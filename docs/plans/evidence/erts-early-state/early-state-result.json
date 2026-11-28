@@ -1,0 +1,88 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-early-state-qualified/early-state/libknytos_erts_early_state.a",
+  "archive_sha256": "5cde55bd520dfc1360a31145306d752d361c4978658a3f9edbc0151ab7a1ce8b",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-early-state-qualified/early-state/libknytos_erts_early_state.a": "5cde55bd520dfc1360a31145306d752d361c4978658a3f9edbc0151ab7a1ce8b",
+    "/private/tmp/knytos-erts-early-state-qualified/alcu-init/libknytos_erts_alcu_init.a": "ec33d253398c9926ac7aefd57e085a3372f4cec61145f2a4a5c12a247494d811",
+    "/private/tmp/knytos-erts-early-state-qualified/sdk/libknytos_ethread.a": "e91e13e1c97ea3de5f87970a21a414cc64b8723509513cd48c0bf64fd2c405cd"
+  },
+  "source_provenance": {
+    "erts/emulator/beam/erl_term.c": {
+      "base_sha256": "6c831501657f2aa3e3ec16d28fd9da5e2949fb256fbb8c1d47d9a5ddacfedfd6",
+      "sha256": "6c831501657f2aa3e3ec16d28fd9da5e2949fb256fbb8c1d47d9a5ddacfedfd6",
+      "nonnative_preserved": true,
+      "byte_identical": true,
+      "object_sha256": "8b7fb31bee539c563fd3928d82e2edbec93ce176b8858bab0fad850d3ca09bd0"
+    },
+    "erts/emulator/beam/erl_thr_progress.c": {
+      "base_sha256": "3881d6d461bfbd89922070303ee7486d3c0480ae6baa822b99e766f2d69920b6",
+      "sha256": "71dfe94d344fd80437bccab8a3a7c99fbd78b3123e199d7b6eac9943d829f993",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "ab4ef238918aaf97ec9cb566098a05d14b76372fca6305831c3bcdef0b9d3df3"
+    },
+    "erts/emulator/beam/erl_process.c": {
+      "base_sha256": "89cbdb55be2a97e77b2450bb3d339ca6db934b9c4bf556ead29b4eae88072dc9",
+      "sha256": "23eae1029b4836e1a308d6b4e01132ee1a589a70bdfc5627547df8ba0bb4f79e",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "42f613861e6d81763509cd4ba0f96bb75f66fdb475da5e18b2552ea2c9f805cd"
+    }
+  },
+  "negative_controls": {
+    "erl_term": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_term_init"
+    },
+    "erl_thr_progress": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_thr_progress_pre_init"
+    },
+    "erl_process": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_pre_init_process"
+    },
+    "fatal": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_thr_fatal_error"
+    },
+    "ethread": {
+      "status": 1,
+      "diagnostic": "undefined symbol: ethr_tsd_key_create"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "7eeb47230abe219816a986948752f832dd2b337ed031b76481522440b43a15fd",
+  "full_allocator_executed": false,
+  "managed_progress_executed": false,
+  "scheduler_created": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/include",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-early-state-qualified/sdk/clock",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-early-state-qualified/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_early_state.py": "d33e70338a60229e2519656176e544d8235cdd7adf186ec98333648019bbfcc8",
+    "ports/erts/tests/early-state.c": "be7d75602376f922b3a13b9aaddc8913323921229937b3edcfb630a0dafc1ef7",
+    "ports/erts/otp-29.1.2-early-state.patch": "5779971657634473ade991ecc29da6c063f0466cb5af9047e986364556ea5b43"
+  }
+}

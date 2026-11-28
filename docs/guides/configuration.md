@@ -46,6 +46,15 @@ It defines `pub(super) const POLICY: Policy` and can derive selected fields from
 [larger profile](../../crates/catten/src/resource_policy/larger.rs) co-scales
 scratch-node, snapshot-buffer and mapping-node byte/count budgets by 25%, keeping
 their reserve proportions.
+The [deployment campaign profile](../../crates/catten/src/resource_policy/deployment_campaign.rs)
+instead changes only `local.deployed_domains` from 64 to 128. This fixed registry
+counts both preparing and published scoped deployments. Published records stay
+until confirmed retirement, including desired programs that already exited.
+Ordinary rejected preparation cancels only its exact reservation. The field accepts
+`1..=1024`; it is independent of the immutable store-image cache. The C runner's
+`--resource-policy FILE` selects this same trusted kernel build input and records
+its source hash. Review static table bytes and aggregate root/backing demand when
+sizing a cohort; the profile adds no eviction, cleanup authority or live resize.
 
 For example, copy that profile to `ops/resource-policy.rs`, review its settings,
 then run:

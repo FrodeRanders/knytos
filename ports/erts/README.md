@@ -396,6 +396,45 @@ physical-release authority. Full ERTS allocator initialization, integrated
 pressure, actual mapping failure, enclosing ERTS locks/IRQ contexts and complete
 emulator boot remain unqualified.
 
+### Common early runtime state
+
+Add `--native-early-state` after native allocator fatal handling. Generated
+upstream Make builds actual `erl_term.o`, `erl_thr_progress.o` and
+`erl_process.o`. Retained consumers link common term initialization, progress
+pre-init, process pre-init and their default TSD getters against the real native
+ethread backend and common thread-fatal handler. `erl_term.c` stays
+byte-identical; native-macro removal preserves nonnative progress/process code.
+
+Both mutable initializers permit one startup commit and reject workers before
+reading startup-owned state. Each prepares its sole fallible TSD registration
+in a local value before changing common state. The remaining common writes are
+infallible, ending in its commit flag. Repeated/worker calls and preparation
+failure terminate through bounded common thread-fatal reporting, including when
+the diagnostic fails. Existing registrations remain live; no failed prefix is
+replayed or cleaned up on the failing stack.
+
+The [step and acceptance criteria](../../docs/plans/erlang-m5-early-state.md)
+cover ordered common initialization, distinct keys, NULL default data, actual
+current/later comparisons on startup and a real worker, exact join and seven
+terminal rejection cases. The initial global progress value stays unchanged.
+No managed participant is registered; a future value supplies no grace-period
+or reclamation proof. Fixture thread-event cleanup leaves zero C heap blocks
+while common TSD registrations remain runtime-lifetime metadata. The fixture
+borrows those keys without deleting or adopting them.
+
+Full thread-progress initialization, participant registration, deferred
+reclamation, scheduler/process creation, full allocator startup and emulator
+boot remain separate. This adds no capability owner or runtime ABI.
+The 69-fixture cohort retains more desired deployments than the default
+64-slot registry admits. Select the reviewed 128-slot
+`crates/catten/src/resource_policy/deployment_campaign.rs` through the C
+runner's `--resource-policy` option. This preserves scoped owners until
+retirement and inherits every other resource default.
+The [qualification](../../docs/reports/milestones/2026-11-28-erts-early-state.md)
+passes all 69 signed fixtures and three controls with that explicit profile,
+preserving the earlier default-capacity failure separately. Final inspection
+verifies 96 payloads and the exact bitmap on the unchanged 16 MiB disk.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

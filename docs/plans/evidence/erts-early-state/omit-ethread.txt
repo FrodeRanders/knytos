@@ -1,0 +1,16 @@
+ld.lld: error: undefined symbol: ethr_fatal_error__
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_thr_fatal_error) in archive /private/tmp/knytos-erts-early-state-qualified/alcu-init/libknytos_erts_alcu_init.a
+
+ld.lld: error: undefined symbol: ethr_tsd_key_create
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_pre_init_process) in archive /private/tmp/knytos-erts-early-state-qualified/early-state/libknytos_erts_early_state.a
+>>> referenced by erl_thr_progress.c
+>>>               erl_thr_progress.o:(erts_thr_progress_pre_init) in archive /private/tmp/knytos-erts-early-state-qualified/early-state/libknytos_erts_early_state.a
+
+ld.lld: error: undefined symbol: ethr_tsd_get
+>>> referenced by erl_thr_progress.c
+>>>               erl_thr_progress.o:(erts_thr_progress_data) in archive /private/tmp/knytos-erts-early-state-qualified/early-state/libknytos_erts_early_state.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_get_scheduler_data) in archive /private/tmp/knytos-erts-early-state-qualified/early-state/libknytos_erts_early_state.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

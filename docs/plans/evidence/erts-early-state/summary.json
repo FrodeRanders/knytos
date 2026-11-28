@@ -1,0 +1,106 @@
+{
+  "schema": "knytos.erts-early-state.v1",
+  "base_commit": "d75c52a327a67790b3b28f6b2c2e3b6eafd82ea5",
+  "outcome": "passed-with-explicit-deployment-campaign-profile",
+  "guest_cases": 69,
+  "controls": 3,
+  "new_fixture_ids": [
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143
+  ],
+  "strict_common_objects": 3,
+  "link_omission_controls": 5,
+  "mode_rejection": "--native-early-state requires --native-alloc-fatal",
+  "workspace_formatting": "passed",
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign.rs",
+    "sha256": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735"
+  },
+  "default_deployment_slots": 64,
+  "campaign_deployment_slots": 128,
+  "failed_default_profile": "failed-default64/summary.json",
+  "archive_sha256": "5cde55bd520dfc1360a31145306d752d361c4978658a3f9edbc0151ab7a1ce8b",
+  "source_provenance": {
+    "erts/emulator/beam/erl_term.c": {
+      "base_sha256": "6c831501657f2aa3e3ec16d28fd9da5e2949fb256fbb8c1d47d9a5ddacfedfd6",
+      "sha256": "6c831501657f2aa3e3ec16d28fd9da5e2949fb256fbb8c1d47d9a5ddacfedfd6",
+      "nonnative_preserved": true,
+      "byte_identical": true,
+      "object_sha256": "8b7fb31bee539c563fd3928d82e2edbec93ce176b8858bab0fad850d3ca09bd0"
+    },
+    "erts/emulator/beam/erl_thr_progress.c": {
+      "base_sha256": "3881d6d461bfbd89922070303ee7486d3c0480ae6baa822b99e766f2d69920b6",
+      "sha256": "71dfe94d344fd80437bccab8a3a7c99fbd78b3123e199d7b6eac9943d829f993",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "ab4ef238918aaf97ec9cb566098a05d14b76372fca6305831c3bcdef0b9d3df3"
+    },
+    "erts/emulator/beam/erl_process.c": {
+      "base_sha256": "89cbdb55be2a97e77b2450bb3d339ca6db934b9c4bf556ead29b4eae88072dc9",
+      "sha256": "23eae1029b4836e1a308d6b4e01132ee1a589a70bdfc5627547df8ba0bb4f79e",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "42f613861e6d81763509cd4ba0f96bb75f66fdb475da5e18b2552ea2c9f805cd"
+    }
+  },
+  "disk_inspection": {
+    "disk_sha256": "775066c92f7104ed104d77303cb809d8d271864f82832fc80fa6bb1be7a60933",
+    "disk_bytes": 16777216,
+    "object_count": 96,
+    "free_blocks": 732,
+    "payload_hashes_verified": true,
+    "disjoint_allocations": true,
+    "bitmap_matches_reachable_allocations": true
+  },
+  "inputs_sha256": {
+    "ports/erts/configure.py": "ef5b72c0c68eaad668ddcfbc2e6fb8ecd3ce8a8d0666974db4b855e18156e7b5",
+    "ports/erts/platform_build.py": "766ec63078944e1b3bbe6c7b4a950eb06bdaa19e5fe95ce45d72c2f4fe77e578",
+    "ports/erts/platform_early_state.py": "d33e70338a60229e2519656176e544d8235cdd7adf186ec98333648019bbfcc8",
+    "ports/erts/otp-29.1.2-early-state.patch": "5779971657634473ade991ecc29da6c063f0466cb5af9047e986364556ea5b43",
+    "ports/erts/tests/early-state.c": "be7d75602376f922b3a13b9aaddc8913323921229937b3edcfb630a0dafc1ef7",
+    "ports/libc/run-tests.py": "4391c324554a8c680efaa922a0a96ece12982c22b009387d2da17d5073c8cce5",
+    "crates/catten/src/resource_policy.rs": "3d59c3e5e11ee6aa41d8d927aaf94e8ea4df615cb4287903da4f3e20349741b1",
+    "crates/catten/src/resource_policy/defaults.rs": "b7849bd0afd352b8f940560aa8fb0b01fb712d37918611864cdedad3888e2c34",
+    "crates/catten/src/resource_policy/deployment_campaign.rs": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735",
+    "crates/catten/src/resource_policy/tests.rs": "f23f9630bad2163ac481438a9ea80685f350125d793e6bdead6268f8ceea745f",
+    "crates/catten/src/service/supervisor/deployments.rs": "33913a6f52a059ea487e47450a2a2a1bf29f468fd66eff75e50c5c714e8cd336",
+    "crates/catten/src/service/supervisor/deployments/storage_tests.rs": "0dd0be262037a3396546afef3194a83ea198710cd11a98c5a18b3d740281b442",
+    "scripts/tests/test-resource-policy.py": "91769958174008ebe8edd720c51b8ad8143a626d0dc437854ab9753f6b56f9ba"
+  },
+  "evidence_sha256": {
+    "capacity-validation.json": "debaaf672176209dd5fc8f465a79b4c8264987d243479a1a3a11ce1cba66df45",
+    "configure-result.json": "2297131a131b6f5a5d4f120be2fdd5e231f2de42d1a9f59dff625afe354da8b1",
+    "disk-inspection.json": "3b51510d82f1d9e165045503fde9a7c41018a810abd0779e80313a06d9df0281",
+    "early-state-result.json": "cb1ad163c3b6618c02fb38aad68b7a00d0248999ae1b0c409a9dfc0d4ef6163c",
+    "erl_process-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "erl_term-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "erl_thr_progress-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "failed-default64/cpus.json": "5519c77503226c0dec5ab428f7567f57240ba039e9b14a1217979cbd874f74e3",
+    "failed-default64/deployment-registry.rs": "0957432250db3b7b2912179b81cdeed98383537217df7d68242cd06f2f4deec8",
+    "failed-default64/disk-inspection.json": "1188d31aa44a4a8154d29ce7c4b39084b798feca09e4a75e9f7f0af5a74f76e1",
+    "failed-default64/guest-result.json": "10ea1c111d5f182ef372cb1ef26355ff8b51eeeb85347a40db2ae984bec466c2",
+    "failed-default64/lldb.txt": "b2f59fda15fb045bc705575e45513bb2480089395830820a2ace94ca311885d2",
+    "failed-default64/policy.rs": "63feee115e0a374b7e3aa77dddf840b9a45da4fcc3a42e7e1746ab8d68028327",
+    "failed-default64/qemu.txt": "c970b3f6d7df8500725aa751a59c85c1a39a7d55c8cf32ac7ea81dbecbbcc317",
+    "failed-default64/registers.txt": "bff3390edc45f8086d83136615e7600b0d83007d3d58a0521325513016da3e4c",
+    "failed-default64/serial.txt": "95fe2480c80f1a43bb8532603aeed5c504508fd55e1cfd4abb2a93a14d53c96a",
+    "failed-default64/summary.json": "b61723eac0a7df3972638434fff7b408f39671df5fb378e236b08f7de75a668a",
+    "guest-result.json": "7936943d23de757ff98622bae435ef1eeb0e4386ec150209102ffac9a2f7aff1",
+    "link-commands.json": "9bfd1132b013e40f57823cb0b3d6eecdde47f7f8b98d0ba143621c6748a7a715",
+    "omit-erl_process.txt": "ac02b781fbd67a62244208b6e4ee080b4e107598a5ed2f0e0dca0b9ba97c1e97",
+    "omit-erl_term.txt": "447781e00ee3e54dda4b7f3933bf259d3a60078e45adacd9eb58904a3627b885",
+    "omit-erl_thr_progress.txt": "f1479a3630d7fd2b0409179ab9879d1f5dad1aeca9cd0f705d5004d3f0521e35",
+    "omit-ethread.txt": "00ec5a91e90ebdb60b5bc5f96993e3cdbdf6e0c79c53107d34a4c3b07ede7300",
+    "omit-fatal.txt": "31a069e7222526f9c41b1c53a3ec791cbd0cdc28deb8d98c5f52beb9c9b87585",
+    "qemu.txt": "9fd8ec6d1833fa5bedd231609665d6450bed4b75ba467252950a0b264ebb6fd5",
+    "resource-policy.rs": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735",
+    "serial.txt": "023f7e741ad710edb20b18b461cc10581962629c8313ee89985a028012fbc02c",
+    "undefined.txt": "50dd43b72c1a92ebaa245e0176297e19be3d28787745b5f1b419a75d0a1c8ed3"
+  }
+}

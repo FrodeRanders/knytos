@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "crates/catten/src/resource_policy.rs"
 DEFAULT = POLICY.parent / "resource_policy/defaults.rs"
 LARGER = POLICY.parent / "resource_policy/larger.rs"
+DEPLOYMENT_CAMPAIGN = POLICY.parent / "resource_policy/deployment_campaign.rs"
 
 
 class ResourcePolicy(unittest.TestCase):
@@ -46,7 +47,7 @@ class ResourcePolicy(unittest.TestCase):
                               cwd=ROOT, env=env, capture_output=True, text=True)
 
     def test_default_and_larger_profiles_execute_actual_policy_and_counter_tests(self):
-        profiles = [DEFAULT, LARGER]
+        profiles = [DEFAULT, LARGER, DEPLOYMENT_CAMPAIGN]
         if selected := os.environ.get("KNYTOS_RESOURCE_POLICY"):
             selection = self.selector(selected)
             self.assertEqual(selection.returncode, 0, selection.stderr)
@@ -62,6 +63,8 @@ class ResourcePolicy(unittest.TestCase):
 
     def test_invalid_selected_profiles_fail_during_compilation(self):
         cases = {
+            "deployment-registry-zero": "p.local.deployed_domains = 0;",
+            "deployment-registry-capacity": "p.local.deployed_domains = 1025;",
             "memory-capability-reserve": "p.memory_capability_nodes.ordinary = p.memory_capability_nodes.total;",
             "memory-capability-range": "p.memory_capability_nodes.total[0] = u64::MAX;",
             "no-reserve": "p.mapping_nodes.ordinary = p.mapping_nodes.total;",

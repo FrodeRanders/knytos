@@ -109,6 +109,8 @@ impl KernelHeap {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Local {
+    /// Fixed preparing/published deployment slots. Trusted build input only.
+    pub deployed_domains: usize,
     pub waiters_per_source: usize,
     pub watches_per_endpoint: usize,
     pub watches_per_thread: usize,
@@ -279,6 +281,9 @@ impl Policy {
             i += 1;
         }
         let l = self.local;
+        if l.deployed_domains == 0 || l.deployed_domains > 1024 {
+            return Err("deployment registry capacity");
+        }
         if m.principal_kernel_buffer_bytes < l.telemetry_working_bytes as u64
             || m.principal_kernel_buffer_bytes > isize::MAX as u64
         {
@@ -371,3 +376,7 @@ mod tests;
 #[cfg(test)]
 #[path = "resource_policy/larger.rs"]
 mod larger;
+
+#[cfg(test)]
+#[path = "resource_policy/deployment_campaign.rs"]
+mod deployment_campaign;

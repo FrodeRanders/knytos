@@ -10,7 +10,8 @@ use super::{
 };
 use crate::cpu::multiprocessor::spin::mutex::Mutex;
 
-pub(crate) const MAX_DEPLOYED_DOMAINS: usize = 64;
+pub(crate) const MAX_DEPLOYED_DOMAINS: usize =
+    crate::resource_policy::POLICY.local.deployed_domains;
 pub(crate) type DeployedRegistry<const N: usize = MAX_DEPLOYED_DOMAINS> =
     Registry<DeployedDomain, N>;
 

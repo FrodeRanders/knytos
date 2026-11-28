@@ -73,22 +73,26 @@ use super::*;
 
 #[test]
 fn uncommitted_launches_consume_capacity_and_fence_duplicate_principals() {
-    let mut registry = Registry::<u64, 64>::new();
-    let mut reservations = Vec::new();
-    assert_eq!(registry.reserve(0).unwrap_err(), Error::InvalidPrincipal);
-    for principal in 1..=64 {
-        reservations.push(registry.reserve(principal).unwrap());
-        assert_eq!(registry.reserve(principal).unwrap_err(), Error::Duplicate);
+    fn exercise<const N: usize>() {
+        let mut registry = Registry::<u64, N>::new();
+        let mut reservations = Vec::new();
+        assert_eq!(registry.reserve(0).unwrap_err(), Error::InvalidPrincipal);
+        for principal in 1..=N as u64 {
+            reservations.push(registry.reserve(principal).unwrap());
+            assert_eq!(registry.reserve(principal).unwrap_err(), Error::Duplicate);
+        }
+        assert_eq!(registry.len(), 0);
+        assert_eq!(registry.reserve(N as u64 + 1).unwrap_err(), Error::Full);
+        for reservation in reservations {
+            let principal = reservation.principal();
+            registry.publish(reservation, principal);
+        }
+        assert_eq!(registry.len(), N);
+        assert_eq!(registry.reserve(1).unwrap_err(), Error::Duplicate);
+        assert_eq!(registry.reserve(N as u64 + 1).unwrap_err(), Error::Full);
     }
-    assert_eq!(registry.len(), 0);
-    assert_eq!(registry.reserve(65).unwrap_err(), Error::Full);
-    for reservation in reservations {
-        let principal = reservation.principal();
-        registry.publish(reservation, principal);
-    }
-    assert_eq!(registry.len(), 64);
-    assert_eq!(registry.reserve(1).unwrap_err(), Error::Duplicate);
-    assert_eq!(registry.reserve(65).unwrap_err(), Error::Full);
+    exercise::<64>();
+    exercise::<128>();
 }
 
 #[test]

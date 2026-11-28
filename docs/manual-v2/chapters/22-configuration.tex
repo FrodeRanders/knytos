@@ -107,6 +107,16 @@ start from \texttt{DEFAULT} and override related fields. The checked-in
 scratch-node, snapshot-buffer and mapping-node byte/count capacities by one
 quarter while preserving their reserve proportions.
 
+The fixed preparing/published deployment registry uses
+\texttt{local.deployed\_domains}, with a default of 64 and a checked range of
+1--1024. A program exiting does not retire its scoped deployment owner.
+\repofile|crates/catten/src/resource_policy/deployment_campaign.rs| selects
+128 slots for larger retained qualification cohorts and inherits every other
+default. This is independent of the immutable store-image cache. On the
+qualified AArch64 layout, static table storage is $400N+16$ bytes: 25616 bytes
+for 64 slots and 51216 for 128. Review this storage and aggregate root/backing
+demand together; no eviction, cleanup authority or live resizing is added.
+
 \begin{lstlisting}[language=bash]
 KNYTOS_RESOURCE_POLICY="$PWD/ops/resource-policy.rs" \
   scripts/run-aarch64.sh --security-test --http-test

@@ -101,6 +101,19 @@ teardown progress; see [revocation work](ipc-node-admission.md#revocation-work-b
 The node-only sizing plan excludes these buffers; see
 [IPC backing](ipc-node-admission.md#attachment-retirement-capacity).
 
+`local.deployed_domains` selects the fixed preparing/published deployment
+registry capacity: 64 by default, validated in `1..=1024`. Ordinary rejected
+launch preparation cancels its exact bookkeeping reservation. Published slots
+remain occupied until explicit confirmed retirement; a program's exit does
+not retire its scoped deployment owner. This is independent of the store-image
+cache's byte/count pool. The reviewed
+[deployment campaign profile](../../crates/catten/src/resource_policy/deployment_campaign.rs)
+selects 128 slots and inherits every other default. On the qualified AArch64
+layout, the table occupies `400 * slots + 16` static bytes: 25616 at 64 and
+51216 at 128. It remains fixed inline storage with no publication allocation,
+eviction or live resizing. Other root/backing budgets still apply; this bound
+does not establish fairness, aggregate RAM fit or arbitrary IRQ hold-time safety.
+
 Per-source defaults are 64 scheduler waiters, 128 endpoint/thread watches and
 128 completion callbacks. Maximum endpoint capacity is 4096 entries; diagnostic
 snapshot scratch is 1 MiB per request. These forward to `Policy.local`.

@@ -1,0 +1,71 @@
+--- a/erts/emulator/beam/erl_thr_progress.c
++++ b/erts/emulator/beam/erl_thr_progress.c
+@@ -386,10 +386,25 @@
+ void
+ erts_thr_progress_pre_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    static int initialized;
++    erts_tsd_key_t prepared_key;
++    /* Reject workers before reading startup-owned state. Prepare the sole
++     * fallible registration before publishing any common progress state. */
++    if (!knytos_thread_is_startup() || initialized)
++        erts_thr_fatal_error(EINVAL, "pre-initialize thread progress");
++    erts_tsd_key_create(&prepared_key, "erts_thr_prgr_data_key");
++    intrnl = NULL;
++    erts_thr_prgr_data_key__ = prepared_key;
++#else
+     intrnl = NULL;
+     erts_tsd_key_create(&erts_thr_prgr_data_key__,
+ 			"erts_thr_prgr_data_key");
++#endif
+     init_nob(&erts_thr_prgr__.current, ERTS_THR_PRGR_VAL_FIRST);
++#ifdef ERTS_KNYTOS
++    initialized = 1;
++#endif
+ }
+ 
+ void
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -652,7 +652,18 @@
+ void
+ erts_pre_init_process(void)
+ {
++#ifdef ERTS_KNYTOS
++    static int initialized;
++    erts_tsd_key_t prepared_key;
++    /* No worker or reentry may replace the runtime-lifetime key. Everything
++     * after successful preparation is an infallible common startup write. */
++    if (!knytos_thread_is_startup() || initialized)
++        erts_thr_fatal_error(EINVAL, "pre-initialize process");
++    erts_tsd_key_create(&prepared_key, "erts_sched_data_key");
++    sched_data_key = prepared_key;
++#else
+     erts_tsd_key_create(&sched_data_key, "erts_sched_data_key");
++#endif
+ 
+     erts_aux_work_flag_descr[ERTS_SSI_AUX_WORK_DELAYED_AW_WAKEUP_IX]
+ 	= "DELAYED_AW_WAKEUP";
+@@ -750,6 +761,9 @@
+         = ERTS_PSD_PENDING_SUSPEND_GET_LOCKS;
+     erts_psd_required_locks[ERTS_PSD_PENDING_SUSPEND].set_locks
+         = ERTS_PSD_PENDING_SUSPEND_SET_LOCKS;
++#endif
++#ifdef ERTS_KNYTOS
++    initialized = 1;
+ #endif
+ }
+ 
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1001,6 +1001,9 @@
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+ knytos-pre-init-object: $(KNYTOS_PRE_INIT_OBJ)
++.PHONY: knytos-early-state-objects
++knytos-early-state-objects: $(OBJDIR)/erl_term.o $(OBJDIR)/erl_thr_progress.o $(OBJDIR)/erl_process.o
++$(OBJDIR)/erl_term.o $(OBJDIR)/erl_thr_progress.o $(OBJDIR)/erl_process.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-utils-objects
+ knytos-utils-objects: $(OBJDIR)/utils.o $(OBJDIR)/big.o
+ $(OBJDIR)/utils.o $(OBJDIR)/big.o: CFLAGS += -ffunction-sections -fdata-sections

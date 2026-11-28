@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1674,6 +1674,20 @@ The [qualification](../reports/milestones/2026-11-28-erts-allocator-fatal.md)
 passes 61 signed fixtures and three controls, including all eight terminal
 allocator domains. Final inspection verifies 88 payloads and the exact bitmap
 on the unchanged 16 MiB store.
+
+The [common early-state step](erlang-m5-early-state.md) adds
+`--native-early-state`. Actual common term initialization, thread-progress
+pre-init and process pre-init prepare the next startup metadata. Native mutable
+initializers prepare their TSD registration before common-state writes and
+commit once on startup. Repeated/worker calls and preparation failure terminate
+without replacing prior registrations. This does not create schedulers,
+register managed progress participants, advance progress or permit reclamation;
+full allocator, thread-progress and emulator startup remain open.
+The [qualification](../reports/milestones/2026-11-28-erts-early-state.md)
+passes 69 signed fixtures and three controls using the reviewed 128-slot
+deployment campaign policy, with the 64-slot default preserved. The first
+default-profile capacity failure remains separate. All 96 final payloads and
+the exact bitmap verify on the unchanged 16 MiB store.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

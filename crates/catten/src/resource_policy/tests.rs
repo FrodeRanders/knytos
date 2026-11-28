@@ -74,7 +74,24 @@ fn default_selected_and_larger_profiles_preserve_counter_admission() {
     exercise(DEFAULT);
     exercise(POLICY);
     exercise(larger::POLICY);
+    exercise(deployment_campaign::POLICY);
     assert!(larger::POLICY.mapping_nodes.total[1] > DEFAULT.mapping_nodes.total[1]);
+}
+
+#[test]
+fn deployment_registry_capacity_is_bounded_and_independent_of_image_cache() {
+    assert_eq!(DEFAULT.local.deployed_domains, 64);
+    assert_eq!(deployment_campaign::POLICY.local.deployed_domains, 128);
+    assert_eq!(deployment_campaign::POLICY.service_images, DEFAULT.service_images);
+    let mut policy = DEFAULT;
+    for capacity in [0, 1025, usize::MAX] {
+        policy.local.deployed_domains = capacity;
+        assert_eq!(policy.validate(), Err("deployment registry capacity"));
+    }
+    for capacity in [1, 64, 128, 1024] {
+        policy.local.deployed_domains = capacity;
+        assert_eq!(policy.validate(), Ok(()));
+    }
 }
 #[test]
 fn invalid_ordering_zero_and_machine_overflow_reject() {

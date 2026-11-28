@@ -38,6 +38,15 @@ selected IDs; invalid IDs reject before building. Use fresh output directories
 for independent campaigns. A smaller campaign does not resolve a failed larger
 campaign or an underlying persistence incident.
 
+`run-tests.py --resource-policy FILE` selects a trusted Rust kernel policy file
+for the baseline build and records its hash. The default deployment registry
+has 64 slots; distinct desired deployments retain their slots after C exit until
+confirmed scoped retirement. Cohorts exceeding that bound use the reviewed
+`crates/catten/src/resource_policy/deployment_campaign.rs` profile (128 slots,
+all other defaults inherited). The object-store size and observation deadlines
+are independent. Preserve any failed default-profile run separately from a
+repeat with explicitly selected capacity.
+
 Use the normal artifact signing and authenticated deployment process. The
 test harness demonstrates `cluster-sign elf-sign`, `deployment-sign` and
 `deployment-notify`; its development fixture key is not a production key.

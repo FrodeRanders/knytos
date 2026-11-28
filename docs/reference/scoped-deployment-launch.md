@@ -40,10 +40,16 @@ for this register contract. No earlier arity is decoded or translated.
 ## Deployment record admission
 
 Scoped application launch and encrypted connector pickup share one fixed
-64-slot node registry. A slot is reserved for the descriptor-derived nonzero
+node registry sized by trusted `resource_policy.local.deployed_domains`
+(64 slots by default, validated in `1..=1024`). A slot is reserved for the descriptor-derived nonzero
 principal before the launch callback runs. Preparing and published entries both
 consume capacity and fence duplicate principals. Concurrent callers cannot
 pass independent length/name checks and then overbook the registry.
+The [deployment campaign profile](../../crates/catten/src/resource_policy/deployment_campaign.rs)
+selects 128 slots for cohorts retaining more than 64 desired deployments. Every
+other default and the one-shot reservation/publication/retirement contract stays
+the same. A C entry point exiting or aborting does not retire its scoped owner;
+capacity remains occupied until explicit confirmed deployment retirement.
 
 The consuming preparation retains its exact slot, principal and nonreused serial
 while cryptography and domain construction run outside the registry guard.

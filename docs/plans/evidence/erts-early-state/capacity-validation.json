@@ -1,0 +1,35 @@
+{
+  "resource_policy_selector_groups_passed": 3,
+  "registry_tests_passed": 7,
+  "registry_boundary_capacities": [
+    64,
+    128
+  ],
+  "policy_profiles": [
+    "development-default",
+    "larger-metadata-test",
+    "deployment-campaign-128"
+  ],
+  "runner_rejection_controls": [
+    {
+      "selection": "",
+      "status": 2,
+      "diagnostic": "KNYTOS_RESOURCE_POLICY must be an absolute trusted Rust file",
+      "output_created": false
+    },
+    {
+      "selection": "relative.rs",
+      "status": 2,
+      "diagnostic": "KNYTOS_RESOURCE_POLICY must be an absolute trusted Rust file",
+      "output_created": false
+    }
+  ],
+  "aarch64_registry_layout": {
+    "default_slots": 64,
+    "default_bytes": 25616,
+    "campaign_slots": 128,
+    "campaign_bytes": 51216,
+    "extra_bytes": 25600,
+    "guest_ram_bytes": 536870912
+  }
+}

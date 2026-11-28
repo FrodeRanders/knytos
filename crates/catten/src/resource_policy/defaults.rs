@@ -252,6 +252,7 @@ pub(super) const POLICY: Policy = Policy {
         ram_divisor: 64,
     },
     local: Local {
+        deployed_domains: 64,
         waiters_per_source: 64,
         watches_per_endpoint: 128,
         watches_per_thread: 128,

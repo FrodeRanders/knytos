@@ -184,6 +184,8 @@ def main():
     parser.add_argument("--picolibc-source", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--firmware", type=Path)
+    parser.add_argument("--resource-policy", type=Path,
+                        help="trusted kernel resource-policy Rust file for the campaign")
     parser.add_argument("--atomvm-elf", type=Path)
     parser.add_argument("--atomvm-utc-elf", type=Path)
     parser.add_argument("--atomvm-semantics-elf", type=Path)
@@ -233,6 +235,17 @@ def main():
     parser.add_argument("--case", action="append", type=int, dest="selected_cases",
                         help="restrict worker-profile case IDs; base C controls and survivor always run")
     args = parser.parse_args()
+    if args.resource_policy is not None:
+        resource_policy = args.resource_policy.resolve()
+    elif "KNYTOS_RESOURCE_POLICY" in os.environ:
+        selected_policy = os.environ["KNYTOS_RESOURCE_POLICY"]
+        if not selected_policy or not Path(selected_policy).is_absolute():
+            parser.error("KNYTOS_RESOURCE_POLICY must be an absolute trusted Rust file")
+        resource_policy = Path(selected_policy).resolve()
+    else:
+        resource_policy = ROOT / "crates/catten/src/resource_policy/defaults.rs"
+    if not resource_policy.is_file():
+        parser.error("resource policy must be a trusted Rust file")
     selected_headers = args.erts_header or args.erts_diagnostics or args.erts_bootstrap
     if (selected_headers or args.erts_time_init) and args.otp_source is None:
         parser.error("ERTS selected-header and time-initialization profiles require --otp-source")
@@ -462,6 +475,16 @@ def main():
                                (134, "diagnostic-failed"), (135, "resize-number")):
             alloc_fatal_cases[number] = ("c-erts-alloc-fatal-" + suffix, 2 if number == 130 else 1,
                 "ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS")
+    early_state = platform_build.get("native_early_state") if platform_build else None
+    early_state_cases = {}
+    if args.erts_time_init and early_state:
+        for number, suffix in ((136, "handoff"), (137, "progress-repeat"), (138, "process-repeat"),
+                               (139, "progress-worker"), (140, "process-worker"), (141, "progress-key-failed"),
+                               (142, "process-key-failed"), (143, "diagnostic-failed")):
+            marker = ("ERTS EARLY STATE common term progress process startup worker exact join and zero heap owners PASS"
+                      if number == 136 else "ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS")
+            early_state_cases[number] = ("c-erts-early-" + suffix, 2 if number in (136, 139, 140) else 1, marker)
+    worker_cases.update(early_state_cases)
     worker_cases.update(alloc_fatal_cases)
     worker_cases.update(utils_cases)
     worker_cases.update(alcu_cases)
@@ -494,6 +517,8 @@ def main():
         abort_cases += (119, 120, 121, 122, 123, 124)
     if alloc_fatal:
         abort_cases += tuple(alloc_fatal_cases)
+    if early_state:
+        abort_cases += tuple(number for number in early_state_cases if number != 136)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -568,6 +593,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in early_state_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in early_state["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common early-state dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in early_state["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("ethr_tsd_key_create", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/early-state.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in alloc_fatal_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -808,7 +848,11 @@ def main():
                     name, expected_failure=True)
             assert diagnostic in (output / (name + ".txt")).read_text(), name
             record["negative_controls"].append({"name": name, "expected_diagnostic": diagnostic, "passed": True})
-        command([ROOT / "scripts/run-aarch64.sh", "release", "--minimal", "--build-only", "--instance", "cabi-m1"], "baseline-build")
+        record["resource_policy"] = {"path": str(resource_policy), "sha256": digest(resource_policy)}
+        command([ROOT / "scripts/run-aarch64.sh", "release", "--minimal", "--build-only", "--instance", "cabi-m1"],
+                "baseline-build", env=dict(os.environ, KNYTOS_RESOURCE_POLICY=str(resource_policy)))
+        if digest(resource_policy) != record["resource_policy"]["sha256"]:
+            raise RuntimeError("resource policy changed during the kernel build")
         signer = ROOT / "target/debug/cluster-sign"
         key = ROOT / "tools/cluster-sign/dev-key.hex"
         if args.atomvm_active_cancel_elf:
@@ -1033,7 +1077,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1048,6 +1092,10 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in early_state_cases:
+                            assert "ERTS EARLY STATE unexpected finalizer" not in text, name
+                            if number == 136:
+                                assert "released_blocks=0 " in text, name
                         if number in (4, 5, 6):
                             assert "released_blocks=1" in text, name
                         if number in (101, 102, 103) and number not in abort_cases:
