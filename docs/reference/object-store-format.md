@@ -56,3 +56,15 @@ Copy-on-write replacement, dual-bank generations, bounded extents, original
 operation ownership and backing-retention policy remain unchanged. CRC32 and
 FNV-1a detect corruption; they do not authenticate storage or prove power-loss
 atomicity. See [S08a evidence](../reports/audits/2026-10-13-protocol-simplification-object-store.md).
+
+## Explicit test image capacity
+
+`scripts/make-nvme-image.py` keeps the standard 16 MiB boot-disk default.
+`--size-mib N` explicitly selects 16--1024 MiB using the same v4 layout and
+allocation rules. The C campaign runner forwards its `--disk-size-mib N`
+selection and records it in the result. Larger signed fixture bundles can use
+an explicit 32 MiB image without changing deployed defaults, descriptor limits
+or allocation semantics. Default and explicit 16 MiB images are byte-identical
+for the same bundle; 32 MiB round trips through the read-only parser as well.
+Rejected sizes fail before image creation. This does not qualify persistent
+interruption/recovery or change the earlier extent-selection finding.

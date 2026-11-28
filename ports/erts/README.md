@@ -457,6 +457,55 @@ passes 70 signed fixtures and three controls with the reviewed 128-slot campaign
 profile. All 97 payloads and the exact bitmap verify on the unchanged 16 MiB
 disk. The earlier source-checkout failure remains separate.
 
+### Adaptive-fit constructor startup
+
+Add `--native-afit-start` after Unicode. Generated upstream Make builds actual
+adaptive-fit/first-fit, atom, hash, index and global-literal dependency objects.
+The qualification archive also retains the real common allocator utility,
+thread-fatal and allocator objects. Strict builds preserve nonnative source;
+atom/hash/global-literal sources remain byte-identical. Retained consumers and
+six omission controls establish the selected constructor's real linkage.
+
+The native generic constructor validates its pointers/alignment and scans at
+most 249 prefix bytes to establish a maximum length of 248. The fixed atom-name
+buffer has 255 bytes and its longest suffix uses seven, without a copied NUL.
+This bound precedes common instance mutation, mutex preparation and carrier
+creation. Lazy name-atom construction repeats the same check before copying.
+The caller retains stable name storage through its last lazy use; the fixture
+uses static names and fresh static instances. Strategy-specific private field
+preparation precedes entry into the generic constructor.
+
+Native alignment, migration, main-carrier and uninitialized info-atom failures
+use bounded common thread-fatal reporting. The linked index-capacity error also
+uses that terminal boundary. Main-carrier rejection retains its prepared mutex
+and every prior owner until domain abort, including failed diagnostics, without
+failing-stack destruction. Ordinary absent-prefix rejection returns before
+instance resource preparation.
+
+The [step](../../docs/plans/erlang-m5-afit-start.md) exercises empty/short/exact-fit
+names on startup and a real worker. Each instance creates its mutex and aligned
+64 KiB main carrier using actual default callbacks, publishes a free block and
+keeps its carrier/metadata live through exact join. Normal C-runtime exit drains
+workers then releases the retained plain C backing; this is separate from common
+allocator stop or physical retirement. Failure injection covers the constructor's
+mutex/carrier preparation boundaries, rather than a real mapping failure.
+
+The expanded campaign selects `--disk-size-mib 32` explicitly. The C runner and
+image producer keep their 16 MiB defaults; `--size-mib` selects the image
+producer's explicit size, and both reject values outside 16--1024 MiB before
+creating output. The existing reviewed 128-slot deployment profile accommodates
+all desired fixtures. Whole allocator initialization, allocation/resize/free,
+common stop, pooling/migration, atom/global-literal initialization and full
+emulator boot remain open. First-fit construction and index-capacity rejection
+are linked dependencies outside this step's runtime execution coverage.
+Common stop currently links through `erts_sched_finish_poke` to the remaining
+`erts_check_io_interrupt` I/O dependency, retained as a negative link control.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-afit-start.md)
+passes all 81 signed fixtures and three controls. All 108 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 28775 free blocks. The earlier
+source-preservation and fixture-build failures remain separate.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

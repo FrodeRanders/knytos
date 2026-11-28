@@ -1,0 +1,163 @@
+--- a/erts/emulator/beam/erl_alloc_util.c
++++ b/erts/emulator/beam/erl_alloc_util.c
+@@ -5362,6 +5362,24 @@
+     return res;
+ }
+ 
++#ifdef ERTS_KNYTOS
++/* The longest suffix is copied without a NUL into the fixed atom buffer.
++ * Inspect at most maximum+1 prefix bytes; rejected input is never formatted. */
++static size_t
++name_prefix_length(const char *prefix)
++{
++    const size_t maximum = MAX_ATOM_CHARACTERS - (sizeof("realloc") - 1);
++    size_t length;
++    if (!prefix)
++        erts_thr_fatal_error(EINVAL, "validate allocator name");
++    for (length = 0; length <= maximum; ++length) {
++        if (!prefix[length])
++            return length;
++    }
++    erts_thr_fatal_error(EINVAL, "validate allocator name");
++}
++#endif
++
+ static void
+ make_name_atoms(Allctr_t *allctr)
+ {
+@@ -5369,10 +5387,14 @@
+     char realloc[] = "realloc";
+     char free[] = "free";
+     char buf[MAX_ATOM_CHARACTERS];
++#ifdef ERTS_KNYTOS
++    size_t prefix_len = name_prefix_length(allctr->name_prefix);
++#else
+     size_t prefix_len = sys_strlen(allctr->name_prefix);
+ 
+     if (prefix_len > MAX_ATOM_CHARACTERS + sizeof(realloc) - 1)
+ 	erts_exit(ERTS_ERROR_EXIT,"Too long allocator name: %salloc\n",allctr->name_prefix);
++#endif
+ 
+     sys_memcpy((void *) buf, (void *) allctr->name_prefix, prefix_len);
+ 
+@@ -6708,9 +6730,17 @@
+     /* erts_alcu_start assumes that allctr has been zeroed */
+     int i;
+ 
++#ifdef ERTS_KNYTOS
++    if (!allctr || !init)
++        erts_thr_fatal_error(EINVAL, "prepare allocator instance");
++#endif
+     if (((UWord)allctr & ERTS_CRR_ALCTR_FLG_MASK) != 0) {
++#ifdef ERTS_KNYTOS
++        erts_thr_fatal_error(EINVAL, "align allocator instance");
++#else
+         erts_exit(ERTS_ABORT_EXIT, "%s:%d:erts_alcu_start: Alignment error\n",
+                  __FILE__, __LINE__);
++#endif
+     }
+ 
+     /* The various fields packed into the header word must not overlap */
+@@ -6723,6 +6753,14 @@
+ 
+     if (!initialized)
+ 	goto error;
++
++#ifdef ERTS_KNYTOS
++    /* Before changing common instance state, preparing its mutex or creating
++     * a carrier, establish the same bound used by lazy atom construction. */
++    if (!init->name_prefix)
++        goto error;
++    (void) name_prefix_length(init->name_prefix);
++#endif
+ 
+ #if HAVE_ERTS_MSEG
+     sys_memcpy((void *) &allctr->mseg_opt,
+@@ -6831,7 +6869,11 @@
+             allctr->cpool.sentinel = &firstfit_carrier_pools[init->cp].sentinel;
+         }
+         else if (allctr->alloc_no != ERTS_ALC_A_TEST) {
++#ifdef ERTS_KNYTOS
++            erts_thr_fatal_error(EINVAL, "configure allocator migration");
++#else
+             ERTS_INTERNAL_ERROR("Impossible carrier migration config.");
++#endif
+         }
+     }
+     else {
+@@ -6940,11 +6982,17 @@
+ 			     | CFLG_NO_CPOOL
+ 			     | CFLG_MAIN_CARRIER);
+ 	if (!blk) {
++#ifdef ERTS_KNYTOS
++          /* The prepared instance still owns its mutex and prior carriers.
++           * Retain that complete prefix through terminal domain abort. */
++          erts_thr_fatal_error(ENOMEM, "create allocator main carrier");
++#else
+ 	  if (allctr->thread_safe)
+ 	    erts_mtx_destroy(&allctr->mutex);
+ 	  erts_exit(ERTS_ABORT_EXIT,
+ 	    "Failed to create main carrier for %salloc\n",
+ 	    init->name_prefix);
++#endif
+ 	}
+ 
+ 	(*allctr->link_free_block)(allctr, blk);
+--- a/erts/emulator/beam/erl_afit_alloc.c
++++ b/erts/emulator/beam/erl_afit_alloc.c
+@@ -243,8 +243,12 @@
+     if (hpp || szp) {
+ 	
+ 	if (!atoms_initialized)
++#ifdef ERTS_KNYTOS
++	    erts_thr_fatal_error(EINVAL, "format adaptive-fit atoms");
++#else
+ 	    erts_exit(ERTS_ERROR_EXIT, "%s:%d: Internal error: Atoms not initialized",
+ 		     __FILE__, __LINE__);;
++#endif
+ 
+ 	res = NIL;
+ 	add_2tup(hpp, szp, &res, am.as, am.af);
+--- a/erts/emulator/beam/erl_ao_firstfit_alloc.c
++++ b/erts/emulator/beam/erl_ao_firstfit_alloc.c
+@@ -1196,8 +1196,12 @@
+     if (hpp || szp) {
+ 
+ 	if (!atoms_initialized)
++#ifdef ERTS_KNYTOS
++	    erts_thr_fatal_error(EINVAL, "format first-fit atoms");
++#else
+ 	    erts_exit(ERTS_ERROR_EXIT, "%s:%d: Internal error: Atoms not initialized",
+ 		     __FILE__, __LINE__);;
++#endif
+ 
+ 	res = NIL;
+ 	add_2tup(hpp, szp, &res, am.as,
+--- a/erts/emulator/beam/index.c
++++ b/erts/emulator/beam/index.c
+@@ -86,8 +86,12 @@
+ 	Uint sz;
+ 	if (ix >= t->limit) {
+ 	    /* A core dump is unnecessary */
++#ifdef ERTS_KNYTOS
++	    erts_thr_fatal_error(ENOSPC, "extend index table");
++#else
+ 	    erts_exit(ERTS_DUMP_EXIT, "no more index entries in %s (max=%d)\n",
+ 		     t->htable.name, t->limit);
++#endif
+ 	}
+ 	sz = INDEX_PAGE_SIZE*sizeof(IndexSlot*);
+ 	t->seg_table[ix>>INDEX_PAGE_SHIFT] = erts_alloc(t->type, sz);
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1001,6 +1001,10 @@
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+ knytos-pre-init-object: $(KNYTOS_PRE_INIT_OBJ)
++# Common constructor dependencies remain common objects, outside OS_OBJS.
++.PHONY: knytos-afit-start-objects
++knytos-afit-start-objects: $(OBJDIR)/erl_afit_alloc.o $(OBJDIR)/erl_ao_firstfit_alloc.o $(OBJDIR)/atom.o $(OBJDIR)/hash.o $(OBJDIR)/index.o $(OBJDIR)/erl_global_literals.o
++$(OBJDIR)/erl_afit_alloc.o $(OBJDIR)/erl_ao_firstfit_alloc.o $(OBJDIR)/atom.o $(OBJDIR)/hash.o $(OBJDIR)/index.o $(OBJDIR)/erl_global_literals.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-unicode-object
+ knytos-unicode-object: $(OBJDIR)/erl_unicode.o
+ $(OBJDIR)/erl_unicode.o: CFLAGS += -ffunction-sections -fdata-sections

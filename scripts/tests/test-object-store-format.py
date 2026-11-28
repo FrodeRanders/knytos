@@ -4,6 +4,7 @@
 import importlib.util
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,32 @@ inspector = load("object_image_inspector", "scripts/fs-inspect.py")
 
 
 class StoreFormat(unittest.TestCase):
+    def test_cli_explicit_size_and_default_round_trip(self):
+        bundle = Path(self.temp.name) / "bundle"
+        bundle.mkdir()
+        payload = b"image-size-fixture"
+        (bundle / "fixture.elf").write_bytes(payload)
+        images = []
+        for label, arguments, mib in (("default", [], 16), ("explicit", ["--size-mib", "16"], 16),
+                                      ("larger", ["--size-mib", "32"], 32)):
+            path = Path(self.temp.name) / (label + ".img")
+            subprocess.run([sys.executable, ROOT / "scripts/make-nvme-image.py", path, bundle,
+                            *arguments], check=True, capture_output=True)
+            parsed = inspector.ObjectStore(path)
+            self.assertTrue(parsed.is_formatted)
+            self.assertFalse(parsed.errors)
+            self.assertEqual(path.stat().st_size, mib * 1024 * 1024)
+            self.assertEqual(parsed.read_object(self.object_id), payload)
+            images.append(path)
+        self.assertEqual(images[0].read_bytes(), images[1].read_bytes())
+        for size in (0, 15, 1025):
+            path = Path(self.temp.name) / (str(size) + ".img")
+            result = subprocess.run([sys.executable, ROOT / "scripts/make-nvme-image.py", path,
+                                     bundle, "--size-mib", str(size)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("--size-mib must be between 16 and 1024", result.stderr)
+            self.assertFalse(path.exists())
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="knytos-store-format-")
         self.path = Path(self.temp.name) / "store.img"

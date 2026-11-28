@@ -186,6 +186,8 @@ def main():
     parser.add_argument("--firmware", type=Path)
     parser.add_argument("--resource-policy", type=Path,
                         help="trusted kernel resource-policy Rust file for the campaign")
+    parser.add_argument("--disk-size-mib", type=int, default=16,
+                        help="explicit test disk size, 16--1024 MiB (default: 16)")
     parser.add_argument("--atomvm-elf", type=Path)
     parser.add_argument("--atomvm-utc-elf", type=Path)
     parser.add_argument("--atomvm-semantics-elf", type=Path)
@@ -235,6 +237,8 @@ def main():
     parser.add_argument("--case", action="append", type=int, dest="selected_cases",
                         help="restrict worker-profile case IDs; base C controls and survivor always run")
     args = parser.parse_args()
+    if not 16 <= args.disk_size_mib <= 1024:
+        parser.error("--disk-size-mib must be between 16 and 1024")
     if args.resource_policy is not None:
         resource_policy = args.resource_policy.resolve()
     elif "KNYTOS_RESOURCE_POLICY" in os.environ:
@@ -489,6 +493,18 @@ def main():
     if args.erts_time_init and unicode:
         unicode_cases[144] = ("c-erts-unicode", 2,
             "ERTS UNICODE common scalar validation resumable analysis caller-owned lists worker exact join and zero heap owners PASS")
+    afit_start = platform_build.get("native_afit_start") if platform_build else None
+    afit_cases = {}
+    if args.erts_time_init and afit_start:
+        for number, suffix in ((145, "handoff"), (146, "long-name"), (147, "worker-name"),
+                               (148, "alignment"), (149, "carrier-failed"), (150, "diagnostic-failed"),
+                               (151, "mutex-failed"), (152, "atom-info"), (153, "migration"),
+                               (154, "null-instance"), (155, "null-input")):
+            afit_cases[number] = ("c-erts-afit-" + suffix, 2 if number in (145, 147) else 1,
+                "ERTS AFIT START common constructors exact-fit names first carriers worker exact join retained owners PASS"
+                if number == 145 else
+                "ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS")
+    worker_cases.update(afit_cases)
     worker_cases.update(unicode_cases)
     worker_cases.update(early_state_cases)
     worker_cases.update(alloc_fatal_cases)
@@ -525,6 +541,8 @@ def main():
         abort_cases += tuple(alloc_fatal_cases)
     if early_state:
         abort_cases += tuple(number for number in early_state_cases if number != 136)
+    if afit_start:
+        abort_cases += tuple(n for n in afit_cases if n != 145)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -557,7 +575,7 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     record = {"schema": "knytos.c-runtime-m1.v1", "cases": [], "negative_controls": [], "outcome": "running",
-              "selected_profile_cases": args.selected_cases}
+              "selected_profile_cases": args.selected_cases, "disk_size_mib": args.disk_size_mib}
     def save():
         (output / "result.json").write_text(json.dumps(record, indent=2) + "\n")
     def command(arguments, name, env=None, timeout=900, expected_failure=False):
@@ -599,6 +617,22 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in afit_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in afit_start["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Adaptive-fit dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in afit_start["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("ethr_mutex_init", "ethr_mutex_destroy", "erts_sys_aligned_alloc",
+                                   "strlen", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/afit-start.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in unicode_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -927,7 +961,8 @@ def main():
         record["negative_controls"].append({"name": "signature-rejected", "passed": True})
         for image in (ROOT / "target/embedded-services/aarch64-unknown-none-minimal").glob("*.elf"):
             shutil.copyfile(image, images / image.name)
-        command(["python3", ROOT / "scripts/make-nvme-image.py", output / "disk.img", images], "disk")
+        command(["python3", ROOT / "scripts/make-nvme-image.py", output / "disk.img", images,
+                 "--size-mib", args.disk_size_mib], "disk")
         boot = ROOT / "os-images/knytos-aarch64-release-cabi-m1-minimal.img"
         shutil.copyfile(boot, output / "boot.img")
         command(["mcopy", "-i", output / "boot.img", "::/knytos", output / "kernel.elf"], "extract-kernel")
@@ -1096,7 +1131,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1111,6 +1146,10 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in afit_cases:
+                            assert "ERTS AFIT START unexpected finalizer" not in text, name
+                            if number == 145:
+                                assert "released_blocks=13 " in text, name
                         if number in unicode_cases:
                             assert "released_blocks=0 " in text, name
                         if number in early_state_cases:

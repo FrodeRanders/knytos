@@ -1,0 +1,56 @@
+{
+  "controls": [
+    {
+      "command": [
+        "python3",
+        "ports/erts/configure.py",
+        "--native-afit-start",
+        "--otp-source",
+        ".dependencies/otp-29.1.2",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--output",
+        "/private/tmp/knytos-erts-afit-invalid-mode"
+      ],
+      "status": 2,
+      "diagnostic": "--native-afit-start requires --native-unicode",
+      "passed": true
+    },
+    {
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--disk-size-mib",
+        "15",
+        "--output",
+        "/private/tmp/knytos-erts-afit-invalid-disk"
+      ],
+      "status": 2,
+      "diagnostic": "--disk-size-mib must be between 16 and 1024",
+      "passed": true
+    }
+  ],
+  "object_store_format_tests": {
+    "command": [
+      "python3",
+      "scripts/tests/test-object-store-format.py"
+    ],
+    "passed": true,
+    "tests": 6,
+    "cli_sizes_mib": [
+      16,
+      32
+    ],
+    "default_equals_explicit_16": true,
+    "invalid_sizes_rejected_before_creation": [
+      0,
+      15,
+      1025
+    ]
+  },
+  "fixture_strict_syntax": "passed",
+  "fixture_strict_c11_wextra_werror": "passed",
+  "workspace_formatting": "passed"
+}

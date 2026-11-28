@@ -11,11 +11,11 @@ ahead of boot (the same format `objstore` creates and that
 cluster-wide artifact id (`dns::artifact_object_id(name)`).
 
 Usage:
-    python3 scripts/make-nvme-image.py <image> <bundle-dir>
+    python3 scripts/make-nvme-image.py <image> <bundle-dir> [--size-mib 32]
 """
 
+import argparse
 import struct
-import sys
 import zlib
 
 SB_MAGIC = 0x3452_5453_4A42_4F43  # "COBJSTR4"
@@ -243,15 +243,20 @@ class ImageWriter:
 
 
 def main():
-    if len(sys.argv) != 3:
-        print(f"usage: {sys.argv[0]} <image> <bundle-dir>", file=sys.stderr)
-        sys.exit(1)
-    image_path, bundle = sys.argv[1], sys.argv[2]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("image")
+    parser.add_argument("bundle")
+    parser.add_argument("--size-mib", type=int, default=16,
+                        help="explicit test image size, 16--1024 MiB (default: 16)")
+    args = parser.parse_args()
+    if not 16 <= args.size_mib <= 1024:
+        parser.error("--size-mib must be between 16 and 1024")
+    image_path, bundle = args.image, args.bundle
 
     import glob
     import os
 
-    writer = ImageWriter(image_path)
+    writer = ImageWriter(image_path, total_blocks=args.size_mib * 1024 * 1024 // BLOCK_SIZE)
     next_id = 1
     object_names = {}
     for elf_path in sorted(glob.glob(os.path.join(bundle, "*.elf"))):

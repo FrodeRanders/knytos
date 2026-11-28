@@ -1,0 +1,21 @@
+{
+  "outcome": "qualification-rejected-before-guest",
+  "diagnostic": "Constructor patch changed nonnative source: erl_afit_alloc",
+  "patch_sha256": "fea249007ff7ac89780749eb1a9ee56906610db48c6342181508a09ed0e7e4f1",
+  "sources": [
+    {
+      "source": "erl_afit_alloc.c",
+      "base_sha256": "ade6d4a1f4cec4b47168dcfd4fe9f1c3816a29813c657706a7f927ae3c5a61ba",
+      "patched_sha256": "cf62bf28f267cc6a47e6d04b9f9cfe6e0088a37e0052e250b325965c0e0f0583",
+      "nonnative_equal": false,
+      "observation": "Original doubled semicolon split, leaving #endif; after native conditional."
+    },
+    {
+      "source": "erl_ao_firstfit_alloc.c",
+      "base_sha256": "fc553ce3c07e4ba84a1be042ea051a955b0b7c5a4ed5563b1b8e9b9aff09e5cb",
+      "patched_sha256": "920fbfe3fd97bd7c94ed891b3f67a6879769dd6e0f95e603a95baba7f5e527d9",
+      "nonnative_equal": false,
+      "observation": "Original doubled semicolon split, leaving #endif; after native conditional."
+    }
+  ]
+}

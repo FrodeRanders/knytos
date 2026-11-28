@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide the next atom-table prerequisite. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1697,19 +1697,28 @@ resumption exercise the real atom-table dependency without installing an atom
 table, process heap or replacement allocator dispatch. Full allocator and
 emulator initialization remain open.
 
-Before enabling allocator constructors, qualify their name bounds and terminal
-paths. In the pinned `erl_alloc_util.c`, `make_name_atoms` has a
-`MAX_ATOM_CHARACTERS` byte buffer but checks the prefix against
-`MAX_ATOM_CHARACTERS + sizeof(realloc) - 1` before appending the suffix. The
-native path must instead establish that the prefix plus the longest suffix fits
-before copying or atom publication, with exact-fit and rejection coverage.
-This helper is not executed by the qualified initialization prefix or Unicode
-step; constructor qualification remains an open gate.
+The [adaptive-fit constructor step](erlang-m5-afit-start.md) adds
+`--native-afit-start`. The common constructor checks the allocator prefix
+against the fixed atom buffer's longest suffix before common-state writes,
+mutex preparation or carrier creation. Lazy name-atom construction uses that
+same bounded check. This corrects the pinned native path's addition-based bound;
+nonnative source remains preserved. Native constructor failures retain prepared
+owners through bounded fatal reporting and domain abort. Actual first carriers
+remain owned through worker join and normal C-runtime exit. General allocator
+allocation/resize/free, common stop, atom-table initialization and complete
+startup remain separate gates.
 The [Unicode qualification](../reports/milestones/2026-11-29-erts-unicode.md)
 passes 70 signed fixtures and three controls with the reviewed 128-slot campaign
 profile. All 97 payloads and the exact bitmap verify on the unchanged 16 MiB
 store, leaving 430 free blocks. The initial source-checkout failure remains
 separate.
+
+The [constructor qualification](../reports/milestones/2026-11-29-erts-afit-start.md)
+passes 81 signed fixtures and three controls. All 108 payloads and the exact
+bitmap verify on the explicit 32 MiB campaign disk, leaving 28775 free blocks.
+The expanded signed fixtures exceed the previous 16 MiB disk's finite capacity;
+its default remains unchanged. Source-preservation and fixture-build failures
+remain separate from the passing repeat.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
