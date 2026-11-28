@@ -1,0 +1,46 @@
+{
+  "schema": "knytos.object-store-extent-selection.v1",
+  "base_commit": "3ca178afa930261d1158cc2f167dc5063e5ea523",
+  "outcome": "passed",
+  "guest_case_count": 34,
+  "selected_profile_cases": null,
+  "source_inputs_sha256": {
+    "crates/knytos-services/src/objstore_allocation.rs": "3a806facde635742cfb6266d1837f6da281633bac73bca63da4b1665fbbc20ca",
+    "crates/knytos-services/src/bin/objstore.rs": "fdd640da5760a3287d34e6e5462e4ff478520bd8139939d5e88da8665479c669",
+    "crates/knytos-services/src/lib.rs": "bd006f0fcfe10d379c7b41a313753f77ae7e4c422100cbb00a6e8faab8b7168c",
+    "crates/knytos-protocol-objstore/src/disk.rs": "ca9763631dd28906711c50564aea75e6dd1462e370f002a15fc8cea5a626e0bd",
+    "ports/libc/run-tests.py": "94fe3bbeaa4e409d214a5fe1bfbe5c5bbe33977f0a13f29a7e373469e00c4055",
+    "scripts/fs-inspect.py": "571a19f8d644e42afdf19012478e9d539a7986f71be2b2d323029b1bed933b67"
+  },
+  "validation": {
+    "allocator_tests": 6,
+    "service_object_store_tests_including_allocator": 22,
+    "protocol_tests": 5,
+    "producer_inspector_tests": 5,
+    "fragmented_oracle_maps": 256,
+    "aarch64_objstore_clippy": "passed",
+    "signed_minimal_service_bundle": "passed",
+    "cargo_fmt_all_check": "passed",
+    "signed_bundle_reproduction_check": "passed"
+  },
+  "inspection": {
+    "schema": "knytos.object-store-extent-inspection.v1",
+    "format": 4,
+    "disk_sha256": "4f762a7e882918393770333b7f916aeb5057daf6f95f2dce3f135b4aa3b93890",
+    "disk_bytes": 16777216,
+    "total_blocks": 32768,
+    "block_size": 512,
+    "data_lba": 42,
+    "object_count": 61,
+    "payload_hashes_verified": true,
+    "allocation_overlap": false,
+    "bitmap_matches_reachable_allocations": true,
+    "free_blocks": 10192
+  },
+  "retained_evidence_sha256": {
+    "serial.txt": "3eeb4da597b9547b07e986ef750f47cb6e7ea4127120004816408c7e0e32141b",
+    "disk-inspection.json": "d62a4b06aeb6d20c319f85205c2bb27fa4e0312e47f3d8c72a07204bb1e03863",
+    "qemu.txt": "af26a6c9f9aa3e5ab9e5192b916021489ef32274b84bfbe20ca6df391fe925a4",
+    "guest-result.json": "f3f8456a936514529feb989e837df93e503f77d8338a184bd8a6e7149160da4c"
+  }
+}

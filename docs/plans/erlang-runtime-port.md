@@ -1618,6 +1618,15 @@ unchanged preparation outputs and terminal controls. Nonnative code remains
 unchanged under native-macro selection. Descriptor output/sleep and complete
 emulator startup remain open.
 
+The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
+removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
+selection considers later free space within the existing sixteen-descriptor
+format. Both historical bitmap regressions and the complete 34-case native
+console/startup campaign pass; a final read-only inspection verifies all 61
+object payloads and the exact reachable allocation bitmap. Split cohorts are
+no longer the current combined qualification. Persistent I/O recovery remains
+separate from this pre-I/O selection fix.
+
 A full OTP build will need to pass the target configuration through
 the top-level wrapper. An illustrative invocation is:
 

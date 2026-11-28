@@ -40,6 +40,7 @@ use knytos_services::{
     block,
     ns,
     objstore,
+    objstore_allocation::plan_extents,
     sleep_ms,
     wait_for_registered_name_owned,
 };
@@ -771,38 +772,18 @@ impl ObjStore {
         if blocks == 0 {
             return Some(Vec::new());
         }
-        let mut bitmap = self.bitmap.lock();
-        let mut remaining = blocks;
         let mut extents = Vec::new();
-        let mut block = self.layout.data_lba as u32;
-        while block < self.dev.total_blocks && remaining != 0 && extents.len() < MAX_EXTENTS {
-            while block < self.dev.total_blocks && bitmap_range_used(&bitmap, block, 1) {
-                block += 1;
-            }
-            let start = block;
-            while block < self.dev.total_blocks
-                && !bitmap_range_used(&bitmap, block, 1)
-                && block - start < remaining
-            {
-                block += 1;
-            }
-            let count = block - start;
-            if count != 0 {
-                bitmap_set_range(&mut bitmap, start, count, true);
-                extents.push(Extent {
-                    lba: u64::from(start),
-                    blocks: count,
-                });
-                remaining -= count;
-            }
-        }
-        if remaining == 0 {
-            return Some(extents);
-        }
+        // Prepare fallible storage before taking the bitmap guard or reserving
+        // any blocks. Planning failure leaves the bitmap untouched.
+        extents.try_reserve_exact(MAX_EXTENTS).ok()?;
+        let mut bitmap = self.bitmap.lock();
+        let plan =
+            plan_extents(&bitmap, self.layout.data_lba as u32, self.dev.total_blocks, blocks)?;
+        extents.extend_from_slice(plan.extents());
         for extent in &extents {
-            bitmap_set_range(&mut bitmap, extent.lba as u32, extent.blocks, false);
+            bitmap_set_range(&mut bitmap, extent.lba as u32, extent.blocks, true);
         }
-        None
+        Some(extents)
     }
 
     fn free_extents(&self, extents: &[Extent]) {

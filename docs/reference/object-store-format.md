@@ -10,6 +10,20 @@ read-only inspector. Internal RPC version 1 and its opcodes remain unchanged.
 | Object header | `CCOBJHD4`, version 4, exact 384 bytes in one header block; allocated flag; nonzero ID/generation/owner; known attributes; zero reserved/unused fields; CRC32 |
 | Extents | Up to 16 descriptors, nonzero block counts and zero reserved words; exact allocation lengths and device bounds checked against the captured layout |
 
+Payload allocation prefers the first contiguous fit. If no single run fits,
+it selects from the sixteen largest free runs across the complete data region,
+breaking equal-size ties by increasing LBA. It truncates the last selected run
+to the exact request and emits descriptors in increasing LBA order. Thus, after
+header reservation, a payload that fits any sixteen free runs cannot be rejected
+because earlier small holes exhaust the descriptor budget. Actual lack of space
+or a payload requiring more than sixteen runs still rejects.
+
+The planner uses fixed storage and does not mutate the bitmap. The service
+prepares fallible descriptor storage before locking, then plans and reserves
+under one bitmap guard. Rejected planning changes no bits; no partial allocation
+rollback or disk I/O occurs in this phase. This selection policy does not change
+the v4 grammar, committed-object retention or I/O failure/recovery semantics.
+
 Host-staged signed artifacts carry kernel principal 1. Runtime creation stores
 the authenticated creating principal. Ordinary objects require their owner,
 kernel authority, explicit shared-read attributes or operator scope grants.

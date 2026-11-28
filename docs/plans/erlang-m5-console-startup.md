@@ -5,10 +5,12 @@ stdout/stderr, and terminate rejected CPU pre-early initialization before
 publishing any startup state. Descriptor output and descriptor-based sleep
 remain unsupported. The scope is a native startup prefix, not emulator boot.
 
-Qualified on 2026-11-28: fresh-guest core and focused cohorts pass 29 and 16
-cases respectively, each with three deployment controls. Their union covers
-all 34 fixtures. Both library variants and nonnative preservation/link controls
-also pass. See the [results and artifact identities](../reports/milestones/2026-11-28-erts-console-startup.md).
+Qualified on 2026-11-28: the combined 34-case campaign and three controls pass
+after correcting object-store extent selection. The earlier fresh-guest core
+and focused cohorts passed 29 and 16 cases respectively. Both library variants
+and nonnative preservation/link controls also pass. See the
+[runtime results](../reports/milestones/2026-11-28-erts-console-startup.md) and
+[combined storage qualification](../reports/investigations/2026-11-28-object-store-extent-selection.md).
 
 ## Acceptance
 
@@ -34,10 +36,11 @@ also pass. See the [results and artifact identities](../reports/milestones/2026-
 
 The initial combined 34-case campaign stopped at deployment admission after
 32 expectations passed. Raft persistence rejected a 9,849-byte log with object
-store `ERR_NO_SPACE`. The captured bitmap is consistent with the earlier
-sixteen-extent selection limitation despite free space. Preserve that failed
-run and validate the full fixture union in separate fresh-guest cohorts; this
-does not close the storage or persistence-recovery gate.
+store `ERR_NO_SPACE`. The captured bitmap reproduces premature exhaustion of
+the old selector's descriptor budget despite a later contiguous fit. The
+corrected selector passes both captured-bitmap regressions and the full
+34-case campaign in one fresh guest. Preserve the original failed runs;
+uncertain persistent I/O recovery remains a separate gate.
 
 CPU discovery/binding, later topology and allocator initialization, sleep,
 descriptor I/O, actual stack/capacity, continuous refresh, complete startup,

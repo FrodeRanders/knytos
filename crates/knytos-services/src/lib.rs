@@ -62,6 +62,7 @@ pub mod tls_client;
 /// Disk-backed Raft persistent state and log store on top of the object store.
 pub mod disk_raft;
 
+pub mod objstore_allocation;
 mod objstore_client;
 pub mod objstore_mount;
 
