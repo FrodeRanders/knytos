@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include <limits.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 
 #include "knytos.h"
@@ -37,6 +38,17 @@ static void text(struct report *report, const char *string, size_t limit)
     }
 }
 
+static void unsigned_number(struct report *report, uintmax_t magnitude)
+{
+    char reversed[sizeof(magnitude) * CHAR_BIT];
+    size_t length = 0;
+    do {
+        reversed[length++] = (char)('0' + magnitude % 10);
+        magnitude /= 10;
+    } while (magnitude);
+    while (length) put(report, reversed[--length]);
+}
+
 static void number(struct report *report, int value)
 {
     unsigned magnitude = (unsigned)value;
@@ -44,13 +56,7 @@ static void number(struct report *report, int value)
         put(report, '-');
         magnitude = 0u - magnitude; /* Defined even for INT_MIN. */
     }
-    char reversed[sizeof(unsigned) * CHAR_BIT];
-    size_t length = 0;
-    do {
-        reversed[length++] = (char)('0' + magnitude % 10);
-        magnitude /= 10;
-    } while (magnitude);
-    while (length) put(report, reversed[--length]);
+    unsigned_number(report, magnitude);
 }
 
 static void location(struct report *report, const char *file, int line, const char *function)
@@ -90,5 +96,22 @@ _Noreturn void ethr_fatal_error__(const char *file, int line, const char *functi
     location(&report, file, line, function);
     text(&report, " error=", 16);
     number(&report, error);
+    terminate(&report);
+}
+
+_Noreturn void knytos_erts_alloc_fatal(int error, int operation, uint32_t type, size_t size)
+{
+    /* Numeric context remains valid before allocator tables, atoms, stdio or
+     * thread progress initialize, and for corrupt/out-of-range type numbers.
+     * Keep existing owners intact until domain abort; never invoke cleanup. */
+    struct report report = {0};
+    text(&report, "[erts] allocation fatal error=", 32);
+    number(&report, error);
+    text(&report, " operation=", 16);
+    number(&report, operation);
+    text(&report, " type=", 16);
+    unsigned_number(&report, type);
+    text(&report, " size=", 16);
+    unsigned_number(&report, size);
     terminate(&report);
 }

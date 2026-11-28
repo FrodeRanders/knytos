@@ -1,0 +1,57 @@
+--- a/erts/emulator/beam/erl_alloc.c
++++ b/erts/emulator/beam/erl_alloc.c
+@@ -46,6 +46,9 @@
+ #include "erl_cpu_topology.h"
+ #include "erl_thr_queue.h"
+ #include "erl_nfunc_sched.h"
++#ifdef ERTS_KNYTOS
++#include "knytos/ethr_diagnostics.h"
++#endif
+ #if defined(ERTS_ALC_T_DRV_SEL_D_STATE) || defined(ERTS_ALC_T_DRV_EV_D_STATE)
+ #include "erl_check_io.h"
+ #endif
+@@ -1878,6 +1881,7 @@
+ 
+ }
+ 
++#if !defined(ERTS_KNYTOS) || defined(DEBUG)
+ static char *type_no_str(ErtsAlcType_t n)
+ {
+ 
+@@ -1891,6 +1895,7 @@
+ }
+ 
+ #define type_str(T) type_no_str(ERTS_ALC_T2N((T)))
++#endif
+ 
+ void
+ erts_alloc_register_scheduler(void *vesdp)
+@@ -2033,6 +2038,20 @@
+ __decl_noreturn void
+ erts_alc_fatal_error(int error, int func, ErtsAlcType_t n, ...)
+ {
++#ifdef ERTS_KNYTOS
++    /* Fatal allocation can occur before tables or thread progress exist, or
++     * beneath an allocator lock. Preserve scalar context without consulting
++     * those subsystems, running shutdown or touching a realloc caller's owner.
++     * Only the NOMEM contract carries a Uint size in the variable arguments. */
++    Uint size = 0;
++    if (error == ERTS_ALC_E_NOMEM) {
++        va_list args;
++        va_start(args, n);
++        size = va_arg(args, Uint);
++        va_end(args);
++    }
++    knytos_erts_alloc_fatal(error, func, n, (size_t)size);
++#else
+     char buf[10];
+     char *t_str;
+     char *allctr_str;
+@@ -2094,6 +2113,7 @@
+ 	erts_exit(ERTS_ABORT_EXIT, "erts_alloc: Unknown error: %d\n", error);
+ 	break;
+     }
++#endif
+ }
+ 
+ __decl_noreturn void

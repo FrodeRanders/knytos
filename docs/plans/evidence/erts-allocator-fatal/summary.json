@@ -1,0 +1,72 @@
+{
+  "schema": "knytos.erts-allocator-fatal.v1",
+  "base_commit": "cb33183be1582cf0337ba9926fcf69e847a23e66",
+  "outcome": "passed",
+  "guest_cases": 61,
+  "controls": 3,
+  "new_fixture_ids": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135
+  ],
+  "strict_common_objects": 1,
+  "link_omission_controls": 3,
+  "legacy_shutdown_link_control": "undefined symbol: erts_exit",
+  "mode_rejection": "--native-alloc-fatal requires --native-utils",
+  "workspace_formatting": "passed",
+  "archive_sha256": "f06e80a74d71dcde3797745f734658c1986cc33889f534ee117744cd4a25c9bf",
+  "source_provenance": {
+    "base_sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+    "sha256": "38205ab2f74eb8ca1e55b2bae40ba2b4c91ce4f5c953f9b8d35f819445692cfc",
+    "nonnative_preserved": true,
+    "byte_identical": false,
+    "object_sha256": "a5a2f0671626ce5ccbbe480e4711f296b46c46d913e9a3569472add69ad02a1b"
+  },
+  "disk_inspection": {
+    "disk_sha256": "722898971dfda50954d54e3c394c94fdccbc20c2bc73f175b7257d930d53a48d",
+    "disk_bytes": 16777216,
+    "object_count": 88,
+    "free_blocks": 3125,
+    "payload_hashes_verified": true,
+    "disjoint_allocations": true,
+    "bitmap_matches_reachable_allocations": true
+  },
+  "inputs_sha256": {
+    "ports/erts/configure.py": "fd2b8eb9136135b6710cee84e6446cb8998f593a9c95a6f17267c85b2903e713",
+    "ports/erts/platform_build.py": "97759f7e9f574b62df8f4bffc62b50a3864e4309e67269ca4c11d4cf5c7bcc57",
+    "ports/erts/platform_sys_alloc.py": "c6b5f14618376af8ebe287c278ff497f002cd0149aba069a42c33c6e4e22fd84",
+    "ports/erts/platform_alloc_fatal.py": "1ced50b992a331e145762223a5527c2411f43774614f45e2d022c28f07842fbf",
+    "ports/erts/otp-29.1.2-alloc-fatal.patch": "3ef33bb0512653aeb87c7f86343e17e41a1dac8b7d01d67d01405bae727289de",
+    "ports/erts/ethr_diagnostics.c": "ad21bedfab29bb2b3b712409445b1c85c5f3229e9bbc025deb7fb819885338c3",
+    "ports/erts/ethr_diagnostics.h": "eb28fc156e60d9fee175dc43b158f3d7d81d461be1005fcea024111090003fce",
+    "ports/erts/tests/alloc-fatal.c": "ea2a4c89c8f17e5bd014bed9b8ec304e5cd14a979143414e691248491b9dd723",
+    "ports/libc/run-tests.py": "0ab5e71ad7df134f9292b4276ac6aa4e431c37aa6d37cd755d382682a16730c2"
+  },
+  "evidence_sha256": {
+    "configure-result.json": "6047b5e1572dc434cc33364247c891ba15a49f94d7db58bccafc743671e2858d",
+    "disk-inspection.json": "8e85dfd4726990e03471a764994e3679366499ad1da9a0b279bbb2c18396dce4",
+    "fatal-result.json": "8605e491860d634224da1d78dca9bd99084b440d2e6de0656cafe80a7c885427",
+    "guest-result.json": "5cad4675e92ef6ea3b09c159977bf49e8bc9a17fe2dec2f9cc18a81e386776aa",
+    "legacy-compile.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "legacy-link.txt": "927111c22392e902aec587b28f51d1805e715e4c1984edbbd064135c2da25931",
+    "link-commands.json": "2227618b734954e048a329b698b36e62327c136c4a728cb45374bed5b133f0a8",
+    "omit-common.txt": "265a1fed4037fc33ce203cdf00632205d567b034e7a758162f699bc669c83d87",
+    "omit-diagnostic.txt": "f2a94f583a9c2cc28a7fd16d3f38a2905128057ca451dd96465a654e19c4d839",
+    "omit-system.txt": "817f6e5f867ba0afb98135c37490af366390c00a37c70c24805b02ec494a1e4b",
+    "preflight/include-failed.txt": "4df65c36d1338f61a9619c0da6faf4bcfa4bd124148e38f875ac2ba2e418b61e",
+    "preflight/include-missing.patch": "bbf07fe1ab88b2b6ecbb3e5a1cfada9d252cf6dbc50df62e1593b4b7b221cbb6",
+    "preflight/make-command.json": "aa0dae802009f7f67d33fabd09d9ef9569add0c08e4a9f043f7952357f34c9bb",
+    "preflight/summary.json": "e70ba732b1c2361212799155ec1d1c2f3ff6d3de3237c2ca8feea082f33618a2",
+    "preflight/unused-helper-failed.txt": "1e176929330f037472eeac0df1f0133ed26e89402e62359839d4d7ad40d85633",
+    "preflight/unused-helper.patch": "88b686fe4820af6adcd722cb027eb623b9b21c4a0d215f9229271fd7948630c0",
+    "qemu.txt": "fbe52bffd3450a39dccb09f034c680e0cdeff8d22b9d5e92e1685fde3dc537d7",
+    "serial.txt": "451ce350920879ffa10dbbd8f129b73156eebb0b987de04c1ff8f605b1a6dd9a",
+    "strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "undefined.txt": "50dd43b72c1a92ebaa245e0176297e19be3d28787745b5f1b419a75d0a1c8ed3"
+  }
+}

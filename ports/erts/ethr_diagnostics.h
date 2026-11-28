@@ -2,6 +2,9 @@
 #ifndef KNYTOS_ETHR_DIAGNOSTICS_H
 #define KNYTOS_ETHR_DIAGNOSTICS_H
 
+#include <stddef.h>
+#include <stdint.h>
+
 /* Match OTP's noreturn declarations in standalone consumers too. */
 #ifndef ETHR_PROTO_NORETURN__
 #define ETHR_PROTO_NORETURN__ _Noreturn void
@@ -11,6 +14,7 @@ ETHR_PROTO_NORETURN__ ethr_assert_failed(const char *file, int line,
                                         const char *function, const char *expression);
 ETHR_PROTO_NORETURN__ ethr_fatal_error__(const char *file, int line,
                                        const char *function, int error);
+ETHR_PROTO_NORETURN__ knytos_erts_alloc_fatal(int error, int operation, uint32_t type, size_t size);
 
 #if defined(DEBUG) && !defined(ETHR_DEBUG)
 #define ETHR_DEBUG

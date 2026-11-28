@@ -376,7 +376,8 @@ from the caller's alignment scalar. Ordinary C pointer/size validity applies.
 This real aligned backend enables the common allocator's 16 KiB native carrier
 layout and header-offset checks. The only common source adjustment marks a
 captured input used only by the unavailable mseg branch; native-macro removal
-preserves nonnative source. Common `erl_alloc.c` still matches the pin exactly.
+preserves nonnative source. Common `erl_alloc.c` matches the pin exactly without
+the optional native fatal-allocation mode described below.
 Compilation does not establish full allocator startup or carrier migration.
 
 The signed fixtures exercise both allocation families on startup and a registered
@@ -394,6 +395,37 @@ There is no mmap/mseg support, cache retry, new memory capability or added
 physical-release authority. Full ERTS allocator initialization, integrated
 pressure, actual mapping failure, enclosing ERTS locks/IRQ contexts and complete
 emulator boot remain unqualified.
+
+### Terminal allocator failures
+
+Add `--native-alloc-fatal` after common utilities. Actual common
+`erts_alc_fatal_error`, `erts_alloc_enomem`, `erts_alloc_n_enomem`,
+`erts_realloc_enomem` and `erts_realloc_n_enomem` terminate through the native
+bounded diagnostic and domain abort. They retain numeric error, operation, type
+and full-width size without accessing allocator metadata, stdio, crash dumping,
+thread progress or full emulator shutdown. Only the NOMEM vararg contract reads
+a size; other failures report zero. Invalid numbers remain scalar diagnostics
+instead of indexing tables that may be absent or corrupt.
+Operation values `0/1/2` mean allocate/resize/free; error values `0/1/2` mean
+unsupported/out of memory/missing allocator. Type numbers use the generated
+`erl_alloc_types.h` map and retain its unsigned 32-bit representation.
+
+The native common branch never frees an original resize allocation, runs C
+finalizers, retries diagnostics or converts a worker failure into a successful
+thread exit. Existing byte, lock and worker owners remain live until domain
+abort. This is terminal retention, not local disposal or physical-retirement
+proof. The existing console is still serialized and nonreentrant; IRQ/signal
+handlers, arbitrary outer locks and simultaneous terminal callers remain
+unqualified.
+
+The [step and acceptance criteria](../../docs/plans/erlang-m5-allocator-fatal.md)
+cover real rejected allocation/resize, exact scalar reports, invalid metadata,
+a worker holding a mutex while startup holds stderr, and failed diagnostic
+output. Full `erts_alloc_init`, carrier operations and normal `erts_exit` /
+emulator shutdown remain separate work. Nonnative common code is preserved.
+The [qualification](../../docs/reports/milestones/2026-11-28-erts-allocator-fatal.md)
+passes 61 signed fixtures and three controls. All 88 final object payloads,
+disjoint allocations and the exact bitmap verify on the unchanged 16 MiB disk.
 
 ### Common utilities and caller-owned terms
 

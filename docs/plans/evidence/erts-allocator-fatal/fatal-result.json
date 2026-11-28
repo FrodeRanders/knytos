@@ -1,0 +1,68 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-allocator-fatal-final/alloc-fatal/libknytos_erts_alloc_fatal.a",
+  "archive_sha256": "f06e80a74d71dcde3797745f734658c1986cc33889f534ee117744cd4a25c9bf",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-allocator-fatal-final/alloc-fatal/libknytos_erts_alloc_fatal.a": "f06e80a74d71dcde3797745f734658c1986cc33889f534ee117744cd4a25c9bf",
+    "/private/tmp/knytos-erts-allocator-fatal-final/sdk/libknytos_ethread.a": "e91e13e1c97ea3de5f87970a21a414cc64b8723509513cd48c0bf64fd2c405cd",
+    "/private/tmp/knytos-erts-allocator-fatal-final/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d"
+  },
+  "source_provenance": {
+    "base_sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+    "sha256": "38205ab2f74eb8ca1e55b2bae40ba2b4c91ce4f5c953f9b8d35f819445692cfc",
+    "nonnative_preserved": true,
+    "byte_identical": false,
+    "object_sha256": "a5a2f0671626ce5ccbbe480e4711f296b46c46d913e9a3569472add69ad02a1b"
+  },
+  "negative_controls": {
+    "common": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_alloc_enomem"
+    },
+    "diagnostic": {
+      "status": 1,
+      "diagnostic": "undefined symbol: knytos_erts_alloc_fatal"
+    },
+    "system": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_sys_alloc"
+    },
+    "legacy": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_exit"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "8239e24923bbf71cfda2a27d2af303c83622ac684acc7cd1e49f687b1bbf0cb6",
+  "full_allocator_executed": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/include",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-allocator-fatal-final/sdk/clock",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-allocator-fatal-final/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_alloc_fatal.py": "1ced50b992a331e145762223a5527c2411f43774614f45e2d022c28f07842fbf",
+    "ports/erts/tests/alloc-fatal.c": "ea2a4c89c8f17e5bd014bed9b8ec304e5cd14a979143414e691248491b9dd723",
+    "ports/erts/otp-29.1.2-alloc-fatal.patch": "3ef33bb0512653aeb87c7f86343e17e41a1dac8b7d01d67d01405bae727289de",
+    "ports/erts/ethr_diagnostics.c": "ad21bedfab29bb2b3b712409445b1c85c5f3229e9bbc025deb7fb819885338c3",
+    "ports/erts/ethr_diagnostics.h": "eb28fc156e60d9fee175dc43b158f3d7d81d461be1005fcea024111090003fce"
+  }
+}

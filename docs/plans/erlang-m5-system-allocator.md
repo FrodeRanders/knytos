@@ -23,7 +23,9 @@ exactly two releases, and all 70 final stored payload hashes verify. See the
 - Enable the real aligned-carrier layout through an implemented aligned
   allocator; do not invent a mask to bypass the common allocator's layout checks.
   Scope the native mseg-only unused-input adjustment and verify nonnative source
-  preservation. Keep common `erl_alloc.c` byte-identical to the pin.
+  preservation. Keep common `erl_alloc.c` byte-identical to the pin without the
+  later optional [fatal allocator mode](erlang-m5-allocator-fatal.md); that mode
+  qualifies its native-only branch with nonnative source preservation.
 - Delegate ordinary allocation/reallocation/release to the one C heap. Preserve
   original allocation ownership on nonzero resize failure and delegate zero/null
   behavior to the existing C ABI.

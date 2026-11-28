@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1663,6 +1663,17 @@ The [qualification](../reports/milestones/2026-11-28-erts-common-utils.md)
 passes 53 signed fixtures and three controls in one guest, with zero C blocks
 after both utility variants' exact worker joins. All 80 object payloads and
 the exact reachable bitmap verify on the unchanged 16 MiB store.
+
+The [terminal allocator step](erlang-m5-allocator-fatal.md) adds
+`--native-alloc-fatal`. Real common allocation/resize fatal helpers use one
+bounded native scalar diagnostic and domain abort, without allocator metadata,
+stdio, thread progress or whole-emulator shutdown. Original byte/lock/worker
+owners remain live through the terminal path. Full allocator initialization,
+carrier operations and normal shutdown remain open.
+The [qualification](../reports/milestones/2026-11-28-erts-allocator-fatal.md)
+passes 61 signed fixtures and three controls, including all eight terminal
+allocator domains. Final inspection verifies 88 payloads and the exact bitmap
+on the unchanged 16 MiB store.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

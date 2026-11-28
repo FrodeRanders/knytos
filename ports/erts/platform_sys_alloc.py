@@ -14,7 +14,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def qualify_sys_alloc(out, tree, sdk, toolchain, platform, otp_source, pin):
+def qualify_sys_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, native_alloc_fatal=False):
     work = out / "sys-alloc"
     work.mkdir()
     objects = tree / f"erts/emulator/obj/{TARGET}/opt/emu"
@@ -65,7 +65,7 @@ def qualify_sys_alloc(out, tree, sdk, toolchain, platform, otp_source, pin):
     for relative in ("erts/emulator/beam/erl_alloc.c", "erts/emulator/beam/erl_alloc_util.c"):
         original = subprocess.check_output(["git", "-C", otp_source, "show", pin + ":" + relative])
         patched = (tree / relative).read_bytes()
-        if relative.endswith("erl_alloc.c"):
+        if relative.endswith("erl_alloc.c") and not native_alloc_fatal:
             if original != patched:
                 raise SystemExit("Common allocator source differs from pin")
         else:
@@ -79,6 +79,7 @@ def qualify_sys_alloc(out, tree, sdk, toolchain, platform, otp_source, pin):
                 raise SystemExit("Native utility patch changed nonnative source")
         provenance[relative] = dict(base_sha256=hashlib.sha256(original).hexdigest(),
                                    sha256=digest(tree / relative), nonnative_preserved=True,
+                                   byte_identical=original == patched,
                                    object_sha256=digest(objects / (Path(relative).stem + ".o")))
     nm = (sdk / "llvm-ar").resolve().with_name("llvm-nm")
     undefined = subprocess.check_output([nm, "-u", work / "consumer.elf"], text=True)

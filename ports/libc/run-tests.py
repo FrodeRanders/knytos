@@ -454,6 +454,15 @@ def main():
         for number, variant in ((126, "reentrant"), (127, "regular")):
             utils_cases[number] = ("c-erts-utils-" + variant, 2,
                 "ERTS UTILS common formatting term builders finite classification exact join and zero owners PASS")
+    alloc_fatal = platform_build.get("native_alloc_fatal") if platform_build else None
+    alloc_fatal_cases = {}
+    if args.erts_time_init and alloc_fatal:
+        for number, suffix in ((128, "allocation"), (129, "resize"), (130, "worker"),
+                               (131, "unsupported"), (132, "missing-type"), (133, "unknown-error"),
+                               (134, "diagnostic-failed"), (135, "resize-number")):
+            alloc_fatal_cases[number] = ("c-erts-alloc-fatal-" + suffix, 2 if number == 130 else 1,
+                "ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS")
+    worker_cases.update(alloc_fatal_cases)
     worker_cases.update(utils_cases)
     worker_cases.update(alcu_cases)
     worker_cases.update(sys_alloc_cases)
@@ -483,6 +492,8 @@ def main():
         abort_cases += (111, 112, 113, 114, 115)
     if alcu:
         abort_cases += (119, 120, 121, 122, 123, 124)
+    if alloc_fatal:
+        abort_cases += tuple(alloc_fatal_cases)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -557,6 +568,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in alloc_fatal_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in alloc_fatal["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common allocation fatal dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in alloc_fatal["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/alloc-fatal.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in utils_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1007,7 +1033,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82):
+                            if number in (15, 20, 77, 78, 82, 130):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1020,6 +1046,8 @@ def main():
                             assert "CABI FINI" not in text, name
                         if number not in abort_cases:
                             assert "remaining_blocks=0" in text, name
+                        if number in alloc_fatal_cases:
+                            assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
                         if number in (4, 5, 6):
                             assert "released_blocks=1" in text, name
                         if number in (101, 102, 103) and number not in abort_cases:

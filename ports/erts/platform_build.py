@@ -19,7 +19,7 @@ def digest(path):
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
             native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
-            native_utils=False):
+            native_utils=False, native_alloc_fatal=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -59,11 +59,14 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
     if native_utils:
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-common-utils.patch"], cwd=tree, check=True)
+    if native_alloc_fatal:
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-alloc-fatal.patch"], cwd=tree, check=True)
 
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
-            native_sys_alloc=False, native_alcu_init=False, native_utils=False):
+            native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -236,12 +239,16 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
                                                       native_console=native_console, native_sleep=native_sleep)
     if native_sys_alloc:
         from platform_sys_alloc import qualify_sys_alloc
-        result["native_sys_alloc"] = qualify_sys_alloc(out, tree, sdk, toolchain, result, otp_source, otp_pin)
+        result["native_sys_alloc"] = qualify_sys_alloc(out, tree, sdk, toolchain, result, otp_source, otp_pin,
+                                                       native_alloc_fatal=native_alloc_fatal)
     if native_alcu_init:
         from platform_alcu_init import qualify_alcu_init
         result["native_alcu_init"] = qualify_alcu_init(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     if native_utils:
         from platform_utils import qualify_utils
         result["native_utils"] = qualify_utils(out, tree, sdk, toolchain, result, otp_source, otp_pin)
+    if native_alloc_fatal:
+        from platform_alloc_fatal import qualify_alloc_fatal
+        result["native_alloc_fatal"] = qualify_alloc_fatal(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

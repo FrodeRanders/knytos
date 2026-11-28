@@ -1,0 +1,31 @@
+--- a/erts/emulator/beam/erl_alloc.c
++++ b/erts/emulator/beam/erl_alloc.c
+@@ -2033,6 +2033,20 @@
+ __decl_noreturn void
+ erts_alc_fatal_error(int error, int func, ErtsAlcType_t n, ...)
+ {
++#ifdef ERTS_KNYTOS
++    /* Fatal allocation can occur before tables or thread progress exist, or
++     * beneath an allocator lock. Preserve scalar context without consulting
++     * those subsystems, running shutdown or touching a realloc caller's owner.
++     * Only the NOMEM contract carries a Uint size in the variable arguments. */
++    Uint size = 0;
++    if (error == ERTS_ALC_E_NOMEM) {
++        va_list args;
++        va_start(args, n);
++        size = va_arg(args, Uint);
++        va_end(args);
++    }
++    knytos_erts_alloc_fatal(error, func, (int)n, (size_t)size);
++#else
+     char buf[10];
+     char *t_str;
+     char *allctr_str;
+@@ -2094,6 +2108,7 @@
+ 	erts_exit(ERTS_ABORT_EXIT, "erts_alloc: Unknown error: %d\n", error);
+ 	break;
+     }
++#endif
+ }
+ 
+ __decl_noreturn void

@@ -195,9 +195,13 @@ def main():
                         help="also qualify guarded common allocator utility initialization and native thread fatal routing")
     parser.add_argument("--native-utils", action="store_true",
                         help="also build common utilities/bignums with native opaque vectors and formatting")
+    parser.add_argument("--native-alloc-fatal", action="store_true",
+                        help="also route common allocator fatal errors through bounded native domain abort")
     parser.add_argument("--clock-sample-age-ms", type=int,
                         help="explicit finite clock sample-age policy for --native-clock")
     args = parser.parse_args()
+    if args.native_alloc_fatal and not args.native_utils:
+        parser.error("--native-alloc-fatal requires --native-utils")
     if args.native_utils and not args.native_alcu_init:
         parser.error("--native-utils requires --native-alcu-init")
     if args.native_alcu_init and not args.native_sys_alloc:
@@ -248,7 +252,7 @@ def main():
                 native_pre_init=args.native_pre_init, native_internal=args.native_internal,
                 native_console=args.native_console, native_sleep=args.native_sleep,
                 native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
-                native_utils=args.native_utils)
+                native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal)
     if args.native_ethread:
         with (out / "autoconf.txt").open("w") as log:
             subprocess.run(["autoconf", "-I", "../make/autoconf", "-o", "configure", "configure.ac"],
@@ -348,7 +352,7 @@ def main():
                                               native_internal=args.native_internal, otp_pin=OTP_PIN,
                                               native_console=args.native_console, native_sleep=args.native_sleep,
                                               native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
-                                              native_utils=args.native_utils)
+                                              native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal)
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in (ROOT / "ports/erts/platform_build.py",
                                                       ROOT / "ports/erts/otp-29.1.2-platform.patch",
@@ -396,6 +400,13 @@ def main():
                                              for path in (ROOT / "ports/erts/otp-29.1.2-common-utils.patch",
                                                           ROOT / "ports/erts/platform_utils.py",
                                                           ROOT / "ports/erts/tests/common-utils.c")})
+        if args.native_alloc_fatal:
+            evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                                             for path in (ROOT / "ports/erts/otp-29.1.2-alloc-fatal.patch",
+                                                          ROOT / "ports/erts/platform_alloc_fatal.py",
+                                                          ROOT / "ports/erts/ethr_diagnostics.c",
+                                                          ROOT / "ports/erts/ethr_diagnostics.h",
+                                                          ROOT / "ports/erts/tests/alloc-fatal.c")})
     (out / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     print(f"ERTS configure exited {result.returncode}. See {log}")
     return result.returncode

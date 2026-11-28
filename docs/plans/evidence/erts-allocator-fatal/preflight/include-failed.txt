@@ -1,0 +1,15 @@
+beam/erl_alloc.c:2048:5: error: use of undeclared identifier 'knytos_erts_alloc_fatal'; did you mean 'knytos_erts_clock_read'?
+ 2048 |     knytos_erts_alloc_fatal(error, func, (int)n, (size_t)size);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+      |     knytos_erts_clock_read
+sys/knytos/erts_system_time.h:33:5: note: 'knytos_erts_clock_read' declared here
+   33 | int knytos_erts_clock_read(ErtsSystemTime *output);
+      |     ^
+beam/erl_alloc.c:2048:36: error: too many arguments to function call, expected single argument 'output', have 4 arguments
+ 2048 |     knytos_erts_alloc_fatal(error, func, (int)n, (size_t)size);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~        ^~~~~~~~~~~~~~~~~~~~~~~~~~
+sys/knytos/erts_system_time.h:33:5: note: 'knytos_erts_clock_read' declared here
+   33 | int knytos_erts_clock_read(ErtsSystemTime *output);
+      |     ^                      ~~~~~~~~~~~~~~~~~~~~~~
+72 warnings and 2 errors generated.
+make: *** [obj/aarch64-unknown-knytos/opt/emu/erl_alloc.o] Error 1
