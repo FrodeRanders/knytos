@@ -1,0 +1,80 @@
+{
+  "schema": "knytos.erts-unicode.v1",
+  "base_commit": "3389f30cb1ebb72888192a51db7628cd3658311c",
+  "outcome": "passed",
+  "guest_cases": 70,
+  "controls": 3,
+  "new_fixture_ids": [
+    144
+  ],
+  "strict_common_objects": 1,
+  "link_omission_controls": 1,
+  "mode_rejection": "--native-unicode requires --native-early-state",
+  "workspace_formatting": "passed",
+  "default_deployment_slots": 64,
+  "campaign_deployment_slots": 128,
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign.rs",
+    "sha256": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735"
+  },
+  "failed_source_attempt": "failed-source-loss/summary.json",
+  "archive_sha256": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+  "source_provenance": {
+    "erts/emulator/beam/erl_unicode.c": {
+      "base_sha256": "6c1b4a4521a434477d3cce75d9be1b4de3706b064f4e0f2c72f48be8aec9c4a6",
+      "sha256": "6c1b4a4521a434477d3cce75d9be1b4de3706b064f4e0f2c72f48be8aec9c4a6",
+      "byte_identical": true,
+      "object_sha256": "1e531055bb5a4ac4e278f095167f221c23643546830d98d1ba21980316fe01a4"
+    }
+  },
+  "unicode_fixture_sha256": "c781834b3d2105e3c18695d6dad435ef0b1166a627bcf16f0e6cce4744fafc8b",
+  "kernel_sha256": "937f4934e5e114a0df53809c47c25d9eea4e88f9a610d4f831f0fc75612e79e5",
+  "boot_image_sha256": "8601583c8fc7284561a89179ef45537dbe0ca68f40b1d467cd1a981a84a852ae",
+  "disk_inspection": {
+    "disk_sha256": "55991a2a86f8bc96f11e87e1fc63bfb8710ab84fb68ca2537bc61f1d79f52f3d",
+    "disk_bytes": 16777216,
+    "object_count": 97,
+    "free_blocks": 430,
+    "payload_hashes_verified": true,
+    "disjoint_allocations": true,
+    "bitmap_matches_reachable_allocations": true,
+    "inspector_sha256": "571a19f8d644e42afdf19012478e9d539a7986f71be2b2d323029b1bed933b67"
+  },
+  "inputs_sha256": {
+    "ports/erts/configure.py": "5812b95660ae577cc9a93c04210d7efb2a03dbc7fae1cc4be4c62208d04af1ec",
+    "ports/erts/platform_build.py": "50c5923235ba2aa7dfc2744124b9fe547b7c80aa6712b18ce2e06982263dd3c6",
+    "ports/erts/platform_unicode.py": "418ee02a47c8d0eff2beee5d8fe6244282110baa0c01da8513ef4cf269fc0556",
+    "ports/erts/otp-29.1.2-unicode.patch": "d5ce2a1d17a1d014417168a946cb00397e9a7a3cd5fe8f15de958e153025c875",
+    "ports/erts/tests/unicode.c": "4b208f0d35af658f0026fcbcc44177aae1fac7a4851c226f76717f6920d9212c",
+    "ports/libc/run-tests.py": "a69ede4a90d075541af54882a5a78801d02216510b7a92d4ecd2e162a33bbd07",
+    "scripts/fs-inspect.py": "571a19f8d644e42afdf19012478e9d539a7986f71be2b2d323029b1bed933b67",
+    "crates/catten/src/resource_policy/deployment_campaign.rs": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735"
+  },
+  "files_sha256": {
+    ".gitattributes": "44de1c400fbf981689257d46e4ff3fe6a7796292dd5551642680fb7822f2dd97",
+    "commands.json": "7c48ee4a0a054a7e66159ca5ec4c00cd4f206e39debf36bc3ab091cf96b1295f",
+    "configure-result.json": "db36a9dec7e3816c780ad812dc0e7098e4f2db5f48650888b738e00c866b3b8a",
+    "consumer.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disk-inspection.json": "74d860e0b9f4a16994e2288cde2e94df16cd8e85bea7dc4a8cd193de38bcfa59",
+    "failed-source-loss/c-hello-build.txt": "f891df42876591031e5fae4dee33caba111a37c4c4bbdf3ca799085746d1ed0f",
+    "failed-source-loss/configure-result.json": "a14c07d7692446957a47bcc629cda6d7eb6b9b8206ba487a503cf053c45c8fd0",
+    "failed-source-loss/guest-result.json": "873d5d69890f0d4156b9bfaa25f07e1ce0d89b52c8ff57a45d4ac0ee39bc5a94",
+    "failed-source-loss/otp-source-status.txt": "bdfc6d1b2b301163bbc2a4928470a19044681362f8148c1e1731b7b7146ef2a6",
+    "failed-source-loss/picolibc-source-status.txt": "bb2d1c9b224873b6ff0612915245e03c3ba6d27f388d43d9810878bd10ae0df1",
+    "fixture-build.txt": "3f2442bf1172762fa7da68e815faaab1b1e29cd52c9a5b1a3d72daf7c95a1f34",
+    "guest-result.json": "a6cd097b87f99d96e2b7f51a1a7ff68227172cb878476f3ab6557406be16fd0f",
+    "inspect-disk.py": "7f85b833327c8f7da453b7ca34b3953674721a1c29240cf49b4e8b9cb2a06ca9",
+    "make-command.json": "11e38b85adb7cd47e4b41cc0de38cc866c171e1fce422111e973d181683293cd",
+    "mode-rejection.txt": "6963d1915131578c3a44e65ee96feb648da92bc1222c2bea8673f1dab5053835",
+    "qemu.txt": "35f6d08cc7d3ddbb5a18c70e64cda33776c690dc08b97d70d19e730ac5b88782",
+    "resource-policy.rs": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735",
+    "selection.txt": "b6677281fa926b77d3104fa6d3e3b7387ab1134a1ff9ae6a861ec7a1fabeb043",
+    "serial.txt": "0eff746195c6d48c459fa0fd063f79ec40974fd4bead868fbe41ebd0e9e62108",
+    "strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "symbols.txt": "71687f4707e39a3c27bb6daccaaea07b9d867baf0b3206274b2f7aa7db85c9be",
+    "undefined.txt": "50dd43b72c1a92ebaa245e0176297e19be3d28787745b5f1b419a75d0a1c8ed3",
+    "unicode-result.json": "f935fab726da9442a2e565ed287498d7e17af91ada3eaf7d57b68f3da318f43f",
+    "without-unicode.txt": "e698a11ea859195d7d6eeea72b201b78cedd21e32efd4b6387a2d99519d90a34",
+    "failed-source-loss/summary.json": "684a7ca2fd6e199c9ef6eb9efe7335d42ccf2e0102fc41d62ff53aba7f7a4349"
+  }
+}

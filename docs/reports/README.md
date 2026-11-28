@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Common ERTS Unicode prerequisite](milestones/2026-11-29-erts-unicode.md)
 - [Common ERTS early runtime state and deployment capacity](milestones/2026-11-28-erts-early-state.md)
 - [Terminal ERTS allocator failures](milestones/2026-11-28-erts-allocator-fatal.md)
 - [Common ERTS utilities and caller-owned terms](milestones/2026-11-28-erts-common-utils.md)

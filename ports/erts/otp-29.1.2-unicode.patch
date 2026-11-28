@@ -1,0 +1,12 @@
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1001,6 +1001,9 @@
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+ knytos-pre-init-object: $(KNYTOS_PRE_INIT_OBJ)
++.PHONY: knytos-unicode-object
++knytos-unicode-object: $(OBJDIR)/erl_unicode.o
++$(OBJDIR)/erl_unicode.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-early-state-objects
+ knytos-early-state-objects: $(OBJDIR)/erl_term.o $(OBJDIR)/erl_thr_progress.o $(OBJDIR)/erl_process.o
+ $(OBJDIR)/erl_term.o $(OBJDIR)/erl_thr_progress.o $(OBJDIR)/erl_process.o: CFLAGS += -ffunction-sections -fdata-sections

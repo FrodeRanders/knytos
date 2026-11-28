@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide the next atom-table prerequisite. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1688,6 +1688,28 @@ passes 69 signed fixtures and three controls using the reviewed 128-slot
 deployment campaign policy, with the 64-slot default preserved. The first
 default-profile capacity failure remains separate. All 96 final payloads and
 the exact bitmap verify on the unchanged 16 MiB store.
+
+The [common Unicode step](erlang-m5-unicode.md) adds `--native-unicode`.
+It builds the whole pinned common module unchanged and executes UTF-8 analysis
+and caller-owned list construction on startup and a native worker. Exhaustive
+scalar/surrogate checks, malformed/partial input, atom-length limits and scan
+resumption exercise the real atom-table dependency without installing an atom
+table, process heap or replacement allocator dispatch. Full allocator and
+emulator initialization remain open.
+
+Before enabling allocator constructors, qualify their name bounds and terminal
+paths. In the pinned `erl_alloc_util.c`, `make_name_atoms` has a
+`MAX_ATOM_CHARACTERS` byte buffer but checks the prefix against
+`MAX_ATOM_CHARACTERS + sizeof(realloc) - 1` before appending the suffix. The
+native path must instead establish that the prefix plus the longest suffix fits
+before copying or atom publication, with exact-fit and rejection coverage.
+This helper is not executed by the qualified initialization prefix or Unicode
+step; constructor qualification remains an open gate.
+The [Unicode qualification](../reports/milestones/2026-11-29-erts-unicode.md)
+passes 70 signed fixtures and three controls with the reviewed 128-slot campaign
+profile. All 97 payloads and the exact bitmap verify on the unchanged 16 MiB
+store, leaving 430 free blocks. The initial source-checkout failure remains
+separate.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

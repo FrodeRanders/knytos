@@ -484,6 +484,12 @@ def main():
             marker = ("ERTS EARLY STATE common term progress process startup worker exact join and zero heap owners PASS"
                       if number == 136 else "ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS")
             early_state_cases[number] = ("c-erts-early-" + suffix, 2 if number in (136, 139, 140) else 1, marker)
+    unicode = platform_build.get("native_unicode") if platform_build else None
+    unicode_cases = {}
+    if args.erts_time_init and unicode:
+        unicode_cases[144] = ("c-erts-unicode", 2,
+            "ERTS UNICODE common scalar validation resumable analysis caller-owned lists worker exact join and zero heap owners PASS")
+    worker_cases.update(unicode_cases)
     worker_cases.update(early_state_cases)
     worker_cases.update(alloc_fatal_cases)
     worker_cases.update(utils_cases)
@@ -593,6 +599,19 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in unicode_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in unicode["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common Unicode dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in unicode["include_directories"]:
+                        libraries.extend(("--include", include))
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/unicode.c",
+                             "--service-worker", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in early_state_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1092,6 +1111,8 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in unicode_cases:
+                            assert "released_blocks=0 " in text, name
                         if number in early_state_cases:
                             assert "ERTS EARLY STATE unexpected finalizer" not in text, name
                             if number == 136:

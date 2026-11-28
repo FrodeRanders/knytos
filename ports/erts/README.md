@@ -435,6 +435,28 @@ passes all 69 signed fixtures and three controls with that explicit profile,
 preserving the earlier default-capacity failure separately. Final inspection
 verifies 96 payloads and the exact bitmap on the unchanged 16 MiB disk.
 
+### Common Unicode prerequisite
+
+Add `--native-unicode` after early state. Generated upstream Make builds the
+whole pinned `erl_unicode.c` unchanged. Strict compilation and retained
+consumers qualify `erts_analyze_utf8`, `erts_analyze_utf8_x` and
+`erts_make_list_from_utf8_buf` without replacement VM providers. An omission
+control rejects all three consumers; the linked ELF retains no strong imports.
+
+The [step](../../docs/plans/erlang-m5-unicode.md) checks every Unicode scalar,
+prohibited surrogate encodings, malformed and partial input, exact consumed
+prefixes, Latin-1 classification, atom-length limits and resumable scan budgets
+on startup and a real worker. The list constructor receives only valid,
+nonempty analyzed input and sufficient caller-owned words. Terms and the worker
+argument remain borrowed through their last observation and exact join; no
+process heap or atom table is manufactured. These pure helpers require no
+Unicode initializer. Unicode BIFs, normalization, filename conversion, atom-table
+initialization and complete allocator/emulator startup remain separate work.
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-unicode.md)
+passes 70 signed fixtures and three controls with the reviewed 128-slot campaign
+profile. All 97 payloads and the exact bitmap verify on the unchanged 16 MiB
+disk. The earlier source-checkout failure remains separate.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common
