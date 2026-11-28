@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, routes fixed console streams and executes CPU/thread/clock startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, routes fixed console streams and native timer delays, and executes CPU/thread/clock startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1615,8 +1615,20 @@ even when the diagnostic fails. The
 [qualification](../reports/milestones/2026-11-28-erts-console-startup.md) covers
 whole formatted records, short-write errors, recursive locks, exact CRLF bytes,
 unchanged preparation outputs and terminal controls. Nonnative code remains
-unchanged under native-macro selection. Descriptor output/sleep and complete
-emulator startup remain open.
+unchanged under native-macro selection. Descriptor output and complete emulator
+startup remain open; sleep has the additional native mode below.
+
+The [native sleep step](erlang-m5-native-sleep.md) adds `--native-sleep`.
+Both internal archives build the actual common `erts_milli_sleep` with one
+checked monotonic deadline through participant-private CQ wakes and bounded
+wait chunks. Nonpositive durations retain the upstream no-op. Clock/arithmetic
+failure, rejected waiting, shutdown and unexpected statuses terminate without
+replay, even when diagnostic output fails. The helper retains no resource owner
+or heap allocation. See the
+[qualification](../reports/milestones/2026-11-28-erts-native-sleep.md) for
+nonnative preservation, arithmetic/fault checks and the signed combined cohort.
+Full-emulator callers, IRQ/signal and arbitrary enclosing-lock contexts remain
+unqualified; this timer delay does not replace resource readiness or refresh.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

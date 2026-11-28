@@ -253,7 +253,7 @@ regular and reentrant three-member archives: `erl_printf_format.o`,
 Native target-specific function/data sections let section GC discard unused
 utilities from those objects. The common CPU pre-early object also builds
 through emulator Make rules. The selected prefix must link without replacement
-ERTS symbols; explicitly selecting the unported `select`-based sleep helper or
+ERTS symbols; without later native modes, selecting the `select`-based sleep helper or
 descriptor stream formatter still rejects. The existing optional weak Picolibc
 `getentropy` hook remains;
 its absence uses the already-qualified non-secret stack-guard fallback.
@@ -289,8 +289,8 @@ through a whole formatted call, including native `erts_vprintf`. Character
 and bulk output use actual `fputc`/`fwrite`; there is no descriptor backend or
 retry of a short output prefix. Unsupported FILE objects reject before locking,
 and oversized callback spans reject before I/O. CRLF conversion still reports
-the logical input length. Descriptor-formatting and sleep helpers remain
-unported and fail linkage.
+the logical input length. Descriptor formatting remains unported. Sleep fails
+linkage unless the additional native-sleep mode below is selected.
 
 Native CPU pre-early initialization now requires fresh startup state. It
 prepares the CPU-info object before publishing outputs or its runtime owner.
@@ -305,8 +305,47 @@ records and CRLF bytes, output faults, untouched preparation outputs and
 terminal controls. Nonnative source is preserved by native-macro removal and
 comparison against the pinned source, retaining string-literal whitespace.
 The formatter and CPU source identities are now patched native identities;
-the other two internal C sources still match the pin. Full emulator startup,
+the other two internal C sources still match the pin in console-only mode. Full emulator startup,
 CPU discovery, descriptor I/O, stack/capacity and continuous refresh remain open.
+
+### Native millisecond sleep
+
+Add `--native-sleep` after native console selection and run the same signed
+guest command. Generated Make rules build the real common `erts_milli_sleep`
+in both internal archives. Its native branch calls the staged
+`knytos_erts_sleep.h`; removing `ERTS_KNYTOS` preserves the pinned nonnative
+source. Earlier modes retain their unsupported-POSIX-sleep link control.
+
+Nonpositive durations return zero without clock reads or waits. A positive
+duration prepares one checked unsigned monotonic deadline. It waits on the
+registered participant's private CQ through `knytos_thread_wait`, rounds
+fractional milliseconds upward and caps individual waits at `UINT32_MAX`
+milliseconds. Ready and deadline results are hints: it rereads the local clock
+and retains the original deadline across every wake and long-delay chunk.
+It creates no event, completion capability or heap allocation and does not
+consume the reactor's CQ zero.
+
+Clock failure/reversal, unrepresentable deadlines, waiter rejection, shutdown
+and unexpected wait statuses diagnose and abort the domain, including when
+diagnostic output fails. Returning a retryable-looking result would let existing
+ERTS callers loop over rejected waits. This initial native policy returns zero
+only after a valid delay or a nonpositive no-op; it provides no recoverable
+interruption result. No formatter, finalizers or local resource teardown enter
+the failure path.
+
+The host boundary checker uses the same staged helper under UBSan with an
+independent clock/wait source. Signed fixtures call the actual common function
+from both archives on startup and a worker, deliberately send unrelated private
+CQ wakes, join the exact worker and destroy their fixture event. Link-only
+wrappers inject terminal errors; production libraries contain no fault hooks.
+See the [step and acceptance criteria](../../docs/plans/erlang-m5-native-sleep.md).
+The [qualification](../../docs/reports/milestones/2026-11-28-erts-native-sleep.md)
+passes the full 41-case combined guest campaign and three controls, plus fifteen
+host boundary/fault cases, without changing production deadlines or disk size.
+
+This is a timer delay, not resource readiness or continuous clock refresh. A
+reactor using it delays its own application work. IRQ/signal contexts, arbitrary
+enclosing locks, full-emulator call sites and complete startup remain unqualified.
 
 ## Native monotonic clock prerequisite
 

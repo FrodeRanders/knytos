@@ -2,8 +2,9 @@
 
 Add native fixed-stream formatting through the actual locked C runtime
 stdout/stderr, and terminate rejected CPU pre-early initialization before
-publishing any startup state. Descriptor output and descriptor-based sleep
-remain unsupported. The scope is a native startup prefix, not emulator boot.
+publishing any startup state. Descriptor output remains unsupported;
+console-only mode also retains the POSIX sleep rejection. The scope is a
+native startup prefix, not emulator boot.
 
 Qualified on 2026-11-28: the combined 34-case campaign and three controls pass
 after correcting object-store extent selection. The earlier fresh-guest core
@@ -42,6 +43,9 @@ corrected selector passes both captured-bitmap regressions and the full
 34-case campaign in one fresh guest. Preserve the original failed runs;
 uncertain persistent I/O recovery remains a separate gate.
 
-CPU discovery/binding, later topology and allocator initialization, sleep,
+The subsequent [native sleep step](erlang-m5-native-sleep.md) implements the
+common timer-delay utility through private CQ waits.
+
+CPU discovery/binding, later topology and allocator initialization,
 descriptor I/O, actual stack/capacity, continuous refresh, complete startup,
 dependency closure and matching host bootstrap remain open.

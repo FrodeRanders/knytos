@@ -424,6 +424,15 @@ def main():
             107: ("c-erts-cpu-worker", 2, "[erts] CPU pre-init requires fresh startup state"),
             108: ("c-erts-cpu-log-failed", 1, "ERTS CPU rejected preparation preserves outputs and owns zero blocks PASS"),
         })
+    native_sleep = bool(platform_build and platform_build.get("native_internal", {}).get("native_sleep"))
+    sleep_cases = {}
+    if args.erts_time_init and native_sleep:
+        for number, suffix in ((109, "reentrant"), (110, "regular"), (111, "wait-rejected"),
+                               (112, "overflow"), (113, "clock-failed"), (114, "shutdown"), (115, "diagnostic-failed")):
+            sleep_cases[number] = ("c-erts-sleep-" + suffix, 2 if number < 111 else 1,
+                "ERTS SLEEP common startup worker unrelated wakes exact deadline and zero owners PASS"
+                if number < 111 else "ERTS SLEEP terminal no replay and zero owners PASS")
+    worker_cases.update(sleep_cases)
     worker_cases.update(libc_cases)
     worker_cases.update(mutex_cases)
     worker_cases.update(tse_cases)
@@ -445,6 +454,8 @@ def main():
     abort_cases = (7, 9, 11, 13, 15, 20, 39, 41, 47, 49, 52, 54, 56, 58, 61, 66, 77, 78, 82, 91, 94, 95, 97, 98, 99, 100)
     if native_console:
         abort_cases += (102, 106, 107, 108)
+    if native_sleep:
+        abort_cases += (111, 112, 113, 114, 115)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -519,6 +530,18 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in sleep_cases:
+                    variant = platform_build["native_internal"]["archives"]["regular" if number == 110 else "reentrant"]
+                    archive = Path(variant["path"])
+                    if digest(archive) != variant["sha256"]:
+                        raise RuntimeError("Native sleep archive identity mismatch")
+                    libraries = ["--library", archive, "--include", platform_root / "otp/erts/include/internal"]
+                    for symbol in ("abort", "knytos_clock_monotonic_ns", "knytos_thread_wait", "knytos_console_write"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/sleep.c",
+                             "--worker-libc", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 source = {17: "sync.c", 18: "rwlock.c", 37: "events.c"}.get(number, "workers.c")
                 profile = "--native-workers"
                 if number in libc_cases or number in mutex_cases or number in tse_cases or number in header_cases:

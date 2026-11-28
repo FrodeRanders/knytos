@@ -1,0 +1,27 @@
+--- a/erts/lib_src/common/erl_misc_utils.c
++++ b/erts/lib_src/common/erl_misc_utils.c
+@@ -157,9 +157,16 @@
+ 
+ #endif
+ 
++#ifdef ERTS_KNYTOS
++#include "knytos_erts_sleep.h"
++#endif
++
+ int
+ erts_milli_sleep(long ms)
+ {
++#ifdef ERTS_KNYTOS
++    return knytos_erts_milli_sleep(ms);
++#else
+     if (ms > 0) {
+ #ifdef __WIN32__
+ 	Sleep((DWORD) ms);
+@@ -172,6 +179,7 @@
+ #endif
+     }
+     return 0;
++#endif
+ }
+ 
+ struct erts_cpu_info_t_ {

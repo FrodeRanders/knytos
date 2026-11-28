@@ -16,7 +16,8 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin, native_console=False):
+def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin, native_console=False,
+                     native_sleep=False):
     work = out / "internal"
     work.mkdir()
     sources = [tree / "erts/lib_src/common" / name for name in SOURCES]
@@ -27,7 +28,8 @@ def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin
         relative = str(path.relative_to(tree))
         expected = subprocess.check_output(["git", "-C", otp_source, "rev-parse", pin + ":" + relative], text=True).strip()
         actual = subprocess.check_output(["git", "hash-object", path], text=True).strip()
-        patched = native_console and path.name in ("erl_printf.c", "erl_cpu_topology.c")
+        patched = ((native_console and path.name in ("erl_printf.c", "erl_cpu_topology.c"))
+                   or (native_sleep and path.name == "erl_misc_utils.c"))
         if not patched and actual != expected:
             raise SystemExit("Internal/common CPU source differs from the pin: " + relative)
         if patched:
@@ -39,7 +41,7 @@ def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin
                     raise SystemExit("Cannot check nonnative source preservation")
                 outputs.append(b"\n".join(line.strip() for line in control.stdout.splitlines() if line.strip()))
             if outputs[0] != outputs[1]:
-                raise SystemExit("Native console patch changed nonnative source tokens: " + relative)
+                raise SystemExit("Native patch changed nonnative source tokens: " + relative)
             nonnative_controls[relative] = {"unchanged_without_native_macro": True}
         provenance[relative] = {"base_git_blob": expected, "git_blob": actual,
                                 "native_patch": patched, "sha256": digest(path)}
@@ -72,6 +74,10 @@ def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin
         text = consumer.read_text().replace('int main(void)',
             'static int (*volatile stream)(const char*,...) = erts_printf;\nint main(void)')
         consumer.write_text(text.replace('entry == 0 || format == 0;', 'entry == 0 || format == 0 || stream == 0;'))
+    if native_sleep:
+        text = consumer.read_text().replace('int main(void)',
+            'static int (*volatile sleep_entry)(long) = erts_milli_sleep;\nint main(void)')
+        consumer.write_text(text.replace('return entry == 0', 'return sleep_entry == 0 || entry == 0'))
 
     def link(name, source, libraries):
         cmd = [*common_flags, source, "-Wl,--start-group", *libraries, "-Wl,--end-group",
@@ -95,12 +101,13 @@ def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin
         controls[name] = link("reject-" + name, consumer, libraries)
         if not controls[name]["status"] or "undefined symbol: " + missing not in (work / ("reject-" + name + ".txt")).read_text():
             raise SystemExit("Internal CPU archive omission did not reject: " + name)
-    sleep = work / "reject-sleep.c"
-    sleep.write_text('#include "config.h"\n#include "erl_misc_utils.h"\n'
-                     'static int (*volatile entry)(long) = erts_milli_sleep;\nint main(void) { return entry == 0; }\n')
-    controls["sleep"] = link("reject-sleep", sleep, [archives["reentrant"]])
-    if not controls["sleep"]["status"] or "undefined symbol: select" not in (work / "reject-sleep.txt").read_text():
-        raise SystemExit("Unported POSIX sleep helper unexpectedly linked")
+    if not native_sleep:
+        sleep = work / "reject-sleep.c"
+        sleep.write_text('#include "config.h"\n#include "erl_misc_utils.h"\n'
+                         'static int (*volatile entry)(long) = erts_milli_sleep;\nint main(void) { return entry == 0; }\n')
+        controls["sleep"] = link("reject-sleep", sleep, [archives["reentrant"]])
+        if not controls["sleep"]["status"] or "undefined symbol: select" not in (work / "reject-sleep.txt").read_text():
+            raise SystemExit("Unported POSIX sleep helper unexpectedly linked")
     stream = work / "reject-stream.c"
     stream_entry = ('static int (*volatile entry)(int,const char*,...) = erts_fdprintf;' if native_console else
                     'static int (*volatile entry)(const char*,...) = erts_printf;')
@@ -121,16 +128,23 @@ def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin
         if any(parts != ["w", "getentropy"] for parts in imports):
             raise SystemExit("Internal consumer retained an unsupported undefined symbol")
         weak_imports[name] = imports
+    sleep_check = None
+    if native_sleep:
+        subprocess.run(["python3", ROOT / "ports/erts/check-sleep.py", "--output", work / "sleep-check"], check=True)
+        sleep_check = json.loads((work / "sleep-check/result.json").read_text())
     result = {"archives": {name: {"path": str(path), "sha256": digest(path), "members": members[name]}
                             for name, path in archives.items()},
               "cpu_archive": str(cpu_archive), "cpu_archive_sha256": digest(cpu_archive),
               "source_provenance": provenance, "make_command": command, "links": links,
               "negative_controls": controls, "cpu_discovery": "unsupported",
-              "native_console": native_console, "nonnative_controls": nonnative_controls,
+              "native_console": native_console, "native_sleep": native_sleep, "sleep_check": sleep_check,
+              "nonnative_controls": nonnative_controls,
               "sdk_weak_imports": weak_imports,
               "inputs_sha256": {str(path.relative_to(ROOT)): digest(path) for path in (
                   ROOT / "ports/erts/tests/internal-cpu.c", ROOT / "ports/libc/build.py",
-                  *([ROOT / "ports/erts/tests/console.c"] if native_console else []))},
+                  *([ROOT / "ports/erts/tests/console.c"] if native_console else []),
+                  *([ROOT / "ports/erts/tests/sleep.c", ROOT / "ports/erts/check-sleep.py",
+                     ROOT / "ports/erts/tests/sleep-host.c", ROOT / "ports/erts/knytos_erts_sleep.h"] if native_sleep else []))},
               "full_emulator_executed": False}
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
