@@ -1,0 +1,43 @@
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -492,6 +492,7 @@
+ CREATE_DIRS += $(BINDIR)
+ 
+ ERLANG_OSTYPE = @ERLANG_OSTYPE@
++KNYTOS_SYS_ALLOC = yes
+ 
+ KNYTOS_PRE_INIT_OBJ = $(OBJDIR)/erts_pre_init.o
+ KNYTOS_CLOCK_SRC = erts_monotonic.c erts_system_time.c erts_time_init.c erts_calendar.c
+@@ -1000,6 +1001,9 @@
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+ knytos-pre-init-object: $(KNYTOS_PRE_INIT_OBJ)
++.PHONY: knytos-sys-alloc-objects
++knytos-sys-alloc-objects: $(OBJDIR)/erts_sys_alloc.o $(OBJDIR)/erl_alloc.o $(OBJDIR)/erl_alloc_util.o
++$(OBJDIR)/erts_sys_alloc.o $(OBJDIR)/erl_alloc.o $(OBJDIR)/erl_alloc_util.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-cpu-topology-object
+ knytos-cpu-topology-object: $(OBJDIR)/erl_cpu_topology.o
+ $(OBJDIR)/erl_cpu_topology.o: CFLAGS += -ffunction-sections -fdata-sections
+@@ -1271,6 +1275,9 @@
+ # Only the implemented native platform sources. Missing startup, I/O and CPU
+ # accounting remain integration gates; do not import Unix implementations.
+ OS_OBJS = $(KNYTOS_CLOCK_OBJS) $(KNYTOS_PRE_INIT_OBJ)
++ifdef KNYTOS_SYS_ALLOC
++OS_OBJS += $(OBJDIR)/erts_sys_alloc.o
++endif
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)
+--- a/erts/emulator/beam/erl_alloc_util.c
++++ b/erts/emulator/beam/erl_alloc_util.c
+@@ -4368,6 +4368,10 @@
+ 
+     ASSERT(flags & CFLG_SBC);
+     create_flags = flags|CFLG_SBC;
++#ifdef ERTS_KNYTOS
++    /* The native malloc-only profile has no mseg resize branch. */
++    (void)create_flags;
++#endif
+ 
+     HARD_CHECK_BLK_CARRIER(allctr, old_blk);
+ 

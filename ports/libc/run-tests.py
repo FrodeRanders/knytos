@@ -432,6 +432,14 @@ def main():
             sleep_cases[number] = ("c-erts-sleep-" + suffix, 2 if number < 111 else 1,
                 "ERTS SLEEP common startup worker unrelated wakes exact deadline and zero owners PASS"
                 if number < 111 else "ERTS SLEEP terminal no replay and zero owners PASS")
+    sys_alloc = platform_build.get("native_sys_alloc") if platform_build else None
+    sys_alloc_cases = {}
+    if args.erts_time_init and sys_alloc:
+        sys_alloc_cases = {
+            116: ("c-erts-sys-alloc", 2, "ERTS SYS ALLOC startup worker alignment failed resize preserves original and zero owners PASS"),
+            117: ("c-erts-sys-alloc-retained", 1, "ERTS SYS ALLOC retained ordinary and aligned C owners until exit PASS"),
+        }
+    worker_cases.update(sys_alloc_cases)
     worker_cases.update(sleep_cases)
     worker_cases.update(libc_cases)
     worker_cases.update(mutex_cases)
@@ -530,6 +538,20 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in sys_alloc_cases:
+                    archive = Path(sys_alloc["archive_path"])
+                    if digest(archive) != sys_alloc["archive_sha256"]:
+                        raise RuntimeError("Native system allocator archive identity mismatch")
+                    libraries = ["--library", archive, "--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "HAVE_CONFIG_H",
+                                 "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for include in sys_alloc["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("malloc", "realloc", "aligned_alloc"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/sys-alloc.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in sleep_cases:
                     variant = platform_build["native_internal"]["archives"]["regular" if number == 110 else "reentrant"]
                     archive = Path(variant["path"])
@@ -960,6 +982,8 @@ def main():
                                 records = re.findall(r"\[EL0 LOG\] lp=\d+ asid=\d+ ERTS CONSOLE " +
                                                      label + r" n=([0-9]+)$", text, re.MULTILINE)
                                 assert sorted(map(int, records)) == list(range(8)), (name, label, records)
+                        if number == 117:
+                            assert "released_blocks=2 " in text, name
                         if number in (4, 5):
                             assert text.index("CABI ATEXIT") < text.index("CABI FINI"), name
                         if number in (10, idle_case):

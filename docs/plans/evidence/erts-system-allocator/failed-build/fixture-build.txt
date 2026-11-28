@@ -1,0 +1,31 @@
+-- Configuring done (2.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/froran/Projects/private/knytos/target/c-runtime/picolibc-aarch64-workers-v1
+ninja: no work to do.
+    Finished `release` profile [optimized] target(s) in 0.10s
+/Users/froran/Projects/private/knytos/ports/erts/tests/sys-alloc.c:109:20: error: use of undeclared identifier 'ERTS_SA_MB_CARRIERS'
+  109 |     _Static_assert(ERTS_SA_MB_CARRIERS && MBC_ABLK_OFFSET_BITS, "Real aligned carrier layout required");
+      |                    ^~~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/sys-alloc.c:109:43: error: use of undeclared identifier 'MBC_ABLK_OFFSET_BITS'
+  109 |     _Static_assert(ERTS_SA_MB_CARRIERS && MBC_ABLK_OFFSET_BITS, "Real aligned carrier layout required");
+      |                                           ^~~~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/sys-alloc.c:110:32: error: use of undeclared identifier 'ERTS_SACRR_UNIT_SZ'
+  110 |     p = erts_sys_aligned_alloc(ERTS_SACRR_UNIT_SZ, 1);
+      |                                ^~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/sys-alloc.c:111:31: error: use of undeclared identifier 'ERTS_SACRR_UNIT_SZ'
+  111 |     assert(p && !((UWord)p & (ERTS_SACRR_UNIT_SZ-1)));
+      |                               ^~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/sys-alloc.c:113:27: error: use of undeclared identifier 'ERTS_SACRR_UNIT_SZ'
+  113 |     erts_sys_aligned_free(ERTS_SACRR_UNIT_SZ, p);
+      |                           ^~~~~~~~~~~~~~~~~~
+5 errors generated.
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/ports/libc/build.py", line 180, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/ports/libc/build.py", line 129, in main
+    run(*common, *["-D" + d for d in args.define], "-Dmain=knytos_c_main", "-c", args.source.resolve(), "-o", objects / "application.o")
+  File "/Users/froran/Projects/private/knytos/ports/libc/build.py", line 16, in run
+    subprocess.run([str(a) for a in args], check=True, **kwargs)
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['clang', '--target=aarch64-none-elf', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-stack-protector', '-fno-pic', '-fno-pie', '-mno-outline-atomics', '-ffunction-sections', '-fdata-sections', '-fstack-usage', '-Os', '-Wall', '-Wextra', '-Werror', '-isystem', '/Users/froran/Projects/private/knytos/target/c-runtime/picolibc-aarch64-workers-v1/picolibc/include', '-I', '/Users/froran/Projects/private/knytos/ports/libc/include', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/aarch64-unknown-knytos', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/beam', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/sys/knytos', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/sys/common', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include/aarch64-unknown-knytos', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include/internal', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include/internal/aarch64-unknown-knytos', '-I', '/private/tmp/knytos-erts-sys-alloc-final/sdk/clock', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/aarch64-unknown-knytos/opt/emu', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/aarch64-unknown-knytos', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/zlib', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/zstd', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/ryu', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/pcre', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/drivers/common', '-I', '/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/nifs/common', '-DKNYTOS_NATIVE_WORKERS', '-D__STDIO_LOCKING', '-DKNYTOS_WORKER_LIBC', '-DKNYTOS_SERVICE_WORKER', '-DCASE=116', '-DERTS_KNYTOS_SYS_ALLOC', '-DHAVE_CONFIG_H', '-DUSE_THREADS', '-D_GNU_SOURCE', '-Dmain=knytos_c_main', '-c', '/Users/froran/Projects/private/knytos/ports/erts/tests/sys-alloc.c', '-o', '/private/tmp/knytos-erts-sys-alloc-run/bundle/c-erts-sys-alloc.build/application.o']' returned non-zero exit status 1.

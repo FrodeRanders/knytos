@@ -1,0 +1,65 @@
+{
+  "schema": "knytos.erts-system-allocator.v1",
+  "base_commit": "4669e5d64df83817776ec7e27e5fce038ecf6fb6",
+  "outcome": "passed",
+  "guest_cases": 43,
+  "controls": 3,
+  "sys_alloc_exports": 7,
+  "strict_objects": 3,
+  "backend_archive_sha256": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+  "common_sources": {
+    "erts/emulator/beam/erl_alloc.c": {
+      "base_sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+      "sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+      "nonnative_preserved": true,
+      "object_sha256": "ead28bdb6c3d01b173f226fe9692d3d80e509b0359345c8f9b0cc4cbf997c9a8"
+    },
+    "erts/emulator/beam/erl_alloc_util.c": {
+      "base_sha256": "bb458a70fd373e1e6360bf88df73afb4ec5bf0ba80e78d45b05338362f0b73bf",
+      "sha256": "e1368ae9e3d8616ea0518c1ae4d6dd172ec62a89f9d8da94c1578b1293d99bd1",
+      "nonnative_preserved": true,
+      "object_sha256": "e1e324e72eef764f0cb0e6960be4aefde70b0002b001a444e9fa3b2b99f70c1f"
+    }
+  },
+  "mode_rejection": "--native-sys-alloc requires --native-sleep",
+  "workspace_formatting": "passed",
+  "disk_inspection": {
+    "disk_sha256": "5d250cbd2857e7e7c307408ab7c3a4329f6eb2ce3f2cbe88f521f6649d80eed2",
+    "disk_bytes": 16777216,
+    "object_count": 70,
+    "free_blocks": 8008,
+    "payload_hashes_verified": true,
+    "disjoint_allocations": true,
+    "bitmap_matches_reachable_allocations": true
+  },
+  "inputs_sha256": {
+    "ports/erts/configure.py": "b199aa920a55c012aaaf405464f5f9beb260107a5128dd2bc1577f020d244aa1",
+    "ports/erts/platform_build.py": "5441ccdb84b9325b41f0a9a35731cfab9968ee1e3be29339a92fce1fc19a70ad",
+    "ports/erts/platform_sys_alloc.py": "054b1be238aee3c83a15a164a7472f64bbd9248c456cf6124a4eb00197277bb8",
+    "ports/erts/erts_sys_alloc.c": "8444f5db3482e61b2b146a813cc4b8444ed198b6cb319944c1ee36bc60700347",
+    "ports/erts/erl_knytos_sys.h": "1fb311c39c0dbf8a8367cc5aa4dbd0ea7fa854de6b36f6b5a92ff033883dd387",
+    "ports/erts/otp-29.1.2-sys-alloc.patch": "c159a1acb4b5a28c880ec9714c1097d2e8270dff9d033e3111aea5408495059f",
+    "ports/erts/tests/sys-alloc.c": "11c191395508f89bda992efd25a4e5c5b6560df04cd3aa75cf24027aa14e9602",
+    "ports/libc/run-tests.py": "5caad287a814b3cbd0ae7127b8a0c7a01e45c2101c0197a7406d0c81a9507aff"
+  },
+  "evidence_sha256": {
+    "serial.txt": "4f83625fb2fc4245f2e85459b30d561a210ecd24d9be8cd3881a051a7be32b36",
+    "disk-inspection.json": "320a8d7e549135ed3e0c7463d23e54ddce5f012171ba6fefd8ee988e2ce9cad5",
+    "qemu.txt": "26cab7ddae926a9fa2df845a8a02827a30fd48c9dc2c677ad34222d2f8ce8773",
+    "allocator-symbols.txt": "1bbb621d667251e16bf5114efcaf67d2d2a33b2476ffd2117303812ff8d63873",
+    "selection.txt": "b6677281fa926b77d3104fa6d3e3b7387ab1134a1ff9ae6a861ec7a1fabeb043",
+    "make.txt": "0cb35df8d88acc19cb620389e6cec0bb6180e6028a962695ed7aee6c44fab741",
+    "configure-result.json": "89edac0cae8f71fb9f57b4ae4d5decaa73e85ca9275bf490742f15ac502cea0d",
+    "guest-result.json": "422440261c493caa582463b511f1a4393af36128bb5a7f6f7491e9e628e18bd1",
+    "failed-build/summary.json": "f8c36be768a2f30057908a1cb1cc80bc6abd108f133c47814d9ef1519ff8c2ca",
+    "failed-build/fixture-build.txt": "26ff709ef335820528a13c590977ead933454fbb5ec6e0c1caf05f3c79bb9dd3",
+    "failed-build/constant-assertion.txt": "32d06e256fe43c7b71fe406ab97e8679e33cff53405aaf246e1a88b9e4cf9f1a",
+    "failed-build/fixture.c": "c560c2b716c7dd5776ed875eec48b30aa76cdf4d54df940644ad05dddec03ea8",
+    "failed-build/guest-result.json": "bd8d211ddb0c7ae6e317bb2a29b1cc4630540ea0ce74942ccc3f45073322e3ab",
+    "strict/result.json": "6d551af0506dcd22d12dbea21a90d7da52c70fd2d909bd7d8631a3efd572b598",
+    "strict/erts_sys_alloc.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict/erl_alloc_util.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict/erl_alloc.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight/allocator-utility.txt": "be578a2ebf9cccb3f3371e5298867e033cce1b7cf6bb3d28154fe9cb5ad993b4"
+  }
+}

@@ -189,9 +189,13 @@ def main():
                         help="also route fixed streams and enforce terminal native CPU preparation")
     parser.add_argument("--native-sleep", action="store_true",
                         help="also route common millisecond sleep through private CQ deadlines")
+    parser.add_argument("--native-sys-alloc", action="store_true",
+                        help="also build native ordinary/aligned system allocation on the owned C heap")
     parser.add_argument("--clock-sample-age-ms", type=int,
                         help="explicit finite clock sample-age policy for --native-clock")
     args = parser.parse_args()
+    if args.native_sys_alloc and not args.native_sleep:
+        parser.error("--native-sys-alloc requires --native-sleep")
     if args.native_sleep and not args.native_console:
         parser.error("--native-sleep requires --native-console")
     if args.native_console and not args.native_internal:
@@ -234,7 +238,8 @@ def main():
         from platform_build import prepare
         prepare(tree, metadata=args.native_metadata, native_time=args.native_time,
                 native_pre_init=args.native_pre_init, native_internal=args.native_internal,
-                native_console=args.native_console, native_sleep=args.native_sleep)
+                native_console=args.native_console, native_sleep=args.native_sleep,
+                native_sys_alloc=args.native_sys_alloc)
     if args.native_ethread:
         with (out / "autoconf.txt").open("w") as log:
             subprocess.run(["autoconf", "-I", "../make/autoconf", "-o", "configure", "configure.ac"],
@@ -268,6 +273,8 @@ def main():
     }
     if args.native_clock:
         toolchain["CPPFLAGS"] += " -DKNYTOS_SERVICE_WORKER"
+    if args.native_sys_alloc:
+        toolchain["CPPFLAGS"] += " -DERTS_KNYTOS_SYS_ALLOC"
     if args.native_platform:
         # Generated Make rules run below the configure directory. The SDK must
         # retain its location there too. GNU visibility exposes implemented
@@ -328,7 +335,8 @@ def main():
                                               generate_metadata=args.native_metadata, otp_source=source,
                                               native_time=args.native_time, native_pre_init=args.native_pre_init,
                                               native_internal=args.native_internal, otp_pin=OTP_PIN,
-                                              native_console=args.native_console, native_sleep=args.native_sleep)
+                                              native_console=args.native_console, native_sleep=args.native_sleep,
+                                              native_sys_alloc=args.native_sys_alloc)
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in (ROOT / "ports/erts/platform_build.py",
                                                       ROOT / "ports/erts/otp-29.1.2-platform.patch",
@@ -360,6 +368,12 @@ def main():
             evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                              for path in (ROOT / "ports/erts/knytos_erts_sleep.h",
                                                           ROOT / "ports/erts/otp-29.1.2-native-sleep.patch")})
+        if args.native_sys_alloc:
+            evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                                             for path in (ROOT / "ports/erts/erts_sys_alloc.c",
+                                                          ROOT / "ports/erts/otp-29.1.2-sys-alloc.patch",
+                                                          ROOT / "ports/erts/platform_sys_alloc.py",
+                                                          ROOT / "ports/erts/tests/sys-alloc.c")})
     (out / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     print(f"ERTS configure exited {result.returncode}. See {log}")
     return result.returncode

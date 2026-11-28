@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, routes fixed console streams and native timer delays, and executes CPU/thread/clock startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes CPU/thread/clock startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1629,6 +1629,16 @@ or heap allocation. See the
 nonnative preservation, arithmetic/fault checks and the signed combined cohort.
 Full-emulator callers, IRQ/signal and arbitrary enclosing-lock contexts remain
 unqualified; this timer delay does not replace resource readiness or refresh.
+
+The [native system allocator step](erlang-m5-system-allocator.md) adds
+`--native-sys-alloc`. Generated Make builds the native seven-function platform
+bridge plus the actual common allocator and utility objects. Ordinary and
+aligned allocation use the existing Rust-owned C heap; aligned resize prepares
+replacement storage before copying logical bytes and releasing the original.
+The implemented aligned backend enables real native carrier layout checks.
+The [qualification](../reports/milestones/2026-11-28-erts-system-allocator.md)
+separates strict compilation and platform execution from full `erts_alloc_init`,
+mmap/mseg, carrier migration and arbitrary enclosing ERTS caller contexts.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

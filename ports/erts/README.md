@@ -347,6 +347,54 @@ This is a timer delay, not resource readiness or continuous clock refresh. A
 reactor using it delays its own application work. IRQ/signal contexts, arbitrary
 enclosing locks, full-emulator call sites and complete startup remain unqualified.
 
+### Native system allocator
+
+Add `--native-sys-alloc` after native sleep selection. The explicit
+`ERTS_KNYTOS_SYS_ALLOC` marker propagates through configure and generated Make
+flags. Native Make selects `erts_sys_alloc.o` and builds the actual common
+`erl_alloc.o` and `erl_alloc_util.o`. The native archive exports the seven system
+allocation entry points declared by the real `erl_alloc.h`; it uses the existing
+Rust-owned C heap and creates no second allocator or capability registry.
+
+Ordinary allocation/reallocation/free retain the C ABI contract, including
+freeable zero-size allocation, null release, original preservation on failed
+nonzero resize and consuming nonnull zero-size resize. Initialization is a
+no-op because the C entry point already initialized that heap. Type/context
+arguments retain the upstream system allocator's unused semantics.
+
+Aligned allocation requires a nonzero power of two. It checks rounding before
+calling C11 `aligned_alloc`, since ERTS permits a logical size that is not an
+alignment multiple. Invalid alignment returns null with `EINVAL`; overflow or
+allocation failure returns null with `ENOMEM`. The heap accounts the rounded
+requested bytes and retains its original actual layout. Aligned resize allocates
+first, copies the smaller logical size and frees the original only on success.
+Failure leaves that original live. A zero-size aligned replacement remains a
+freeable allocation, following the upstream allocate/copy/free operation.
+Release uses the C heap's retained layout rather than reconstructing an owner
+from the caller's alignment scalar. Ordinary C pointer/size validity applies.
+
+This real aligned backend enables the common allocator's 16 KiB native carrier
+layout and header-offset checks. The only common source adjustment marks a
+captured input used only by the unavailable mseg branch; native-macro removal
+preserves nonnative source. Common `erl_alloc.c` still matches the pin exactly.
+Compilation does not establish full allocator startup or carrier migration.
+
+The signed fixtures exercise both allocation families on startup and a registered
+C SDK worker, inject preparation failures, check exact logical prefixes after
+grow/shrink, test invalid/overflow/zero/null requests and release all local bytes
+after exact join. A separate fixture leaves one ordinary and one aligned block
+for normal C exit, requiring two releases and zero remaining blocks. Fault
+wrappers exist only at the fixture link boundary. See the
+[step and acceptance criteria](../../docs/plans/erlang-m5-system-allocator.md).
+The [qualification](../../docs/reports/milestones/2026-11-28-erts-system-allocator.md)
+passes strict compilation of all three objects and the complete 43-case signed
+campaign plus three controls. Earlier compile failures are retained separately.
+
+There is no mmap/mseg support, cache retry, new memory capability or added
+physical-release authority. Full ERTS allocator initialization, integrated
+pressure, actual mapping failure, enclosing ERTS locks/IRQ contexts and complete
+emulator boot remain unqualified.
+
 ## Native monotonic clock prerequisite
 
 `erts_monotonic.c` implements OTP's `erts_os_monotonic_time` and

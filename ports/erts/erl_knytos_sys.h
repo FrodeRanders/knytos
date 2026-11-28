@@ -36,6 +36,12 @@
  * require independent native thread-capacity and driver qualification. */
 #define ERTS_MIN_NO_OF_ASYNC_THREADS 0
 
+/* Explicitly selected and linked native system allocator, including genuine
+ * aligned allocation through the C heap. No mmap/mseg support is implied. */
+#ifdef ERTS_KNYTOS_SYS_ALLOC
+#define ERTS_HAVE_ERTS_SYS_ALIGNED_ALLOC 1
+#endif
+
 /* Only the common timer's remaining-duration record. This grants no POSIX
  * time API and does not provide erts_time_remaining or timer delivery. */
 typedef struct {

@@ -1,0 +1,65 @@
+{
+  "outcome": "failed_before_guest_boot",
+  "failed_fixture_sha256": "c560c2b716c7dd5776ed875eec48b30aa76cdf4d54df940644ad05dddec03ea8",
+  "reconstruction": "Exact original fixture bytes verified against the first configure qualification hash",
+  "original_allocator_qualification": {
+    "archive_path": "/private/tmp/knytos-erts-sys-alloc-final/sys-alloc/libknytos_erts_sys_alloc.a",
+    "archive_sha256": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "consumer_elf_sha256": "b6df7f9a459d2644c27a4caa784fd216eb48acee8ac868d1647e955201c70cad",
+    "source_provenance": {
+      "erts/emulator/beam/erl_alloc.c": {
+        "base_sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+        "sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+        "nonnative_preserved": true,
+        "object_sha256": "ead28bdb6c3d01b173f226fe9692d3d80e509b0359345c8f9b0cc4cbf997c9a8"
+      },
+      "erts/emulator/beam/erl_alloc_util.c": {
+        "base_sha256": "bb458a70fd373e1e6360bf88df73afb4ec5bf0ba80e78d45b05338362f0b73bf",
+        "sha256": "e1368ae9e3d8616ea0518c1ae4d6dd172ec62a89f9d8da94c1578b1293d99bd1",
+        "nonnative_preserved": true,
+        "object_sha256": "e1e324e72eef764f0cb0e6960be4aefde70b0002b001a444e9fa3b2b99f70c1f"
+      }
+    },
+    "negative_controls": {
+      "reject-archive": {
+        "status": 1,
+        "diagnostic": "undefined symbol: erts_sys_alloc"
+      },
+      "backend": {
+        "status": 1,
+        "diagnostic": "requires the selected worker-libc backend"
+      },
+      "mseg": {
+        "status": 1,
+        "diagnostic": "has no memory-segment backend"
+      }
+    },
+    "full_allocator_executed": false,
+    "sdk_weak_imports": [],
+    "include_directories": [
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/aarch64-unknown-knytos",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/beam",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/sys/knytos",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/sys/common",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include/aarch64-unknown-knytos",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include/internal",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/include/internal/aarch64-unknown-knytos",
+      "/private/tmp/knytos-erts-sys-alloc-final/sdk/clock",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/aarch64-unknown-knytos",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/zlib",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/zstd",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/ryu",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/pcre",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/drivers/common",
+      "/private/tmp/knytos-erts-sys-alloc-final/otp/erts/emulator/nifs/common"
+    ],
+    "inputs_sha256": {
+      "ports/erts/erts_sys_alloc.c": "8444f5db3482e61b2b146a813cc4b8444ed198b6cb319944c1ee36bc60700347",
+      "ports/erts/tests/sys-alloc.c": "c560c2b716c7dd5776ed875eec48b30aa76cdf4d54df940644ad05dddec03ea8",
+      "ports/erts/platform_sys_alloc.py": "054b1be238aee3c83a15a164a7472f64bbd9248c456cf6124a4eb00197277bb8",
+      "ports/erts/otp-29.1.2-sys-alloc.patch": "c159a1acb4b5a28c880ec9714c1097d2e8270dff9d033e3111aea5408495059f"
+    }
+  }
+}
