@@ -1,0 +1,67 @@
+{
+  "schema": "knytos.erts-allocator-bootstrap.v1",
+  "base_commit": "dead7dc5a27921f04746929a85e04440f9461de1",
+  "outcome": "passed",
+  "guest_cases": 51,
+  "controls": 3,
+  "new_fixture_ids": [
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125
+  ],
+  "strict_common_objects": 2,
+  "mode_rejection": "--native-alcu-init requires --native-sys-alloc",
+  "workspace_formatting": "passed",
+  "archive_sha256": "ec33d253398c9926ac7aefd57e085a3372f4cec61145f2a4a5c12a247494d811",
+  "source_provenance": {
+    "erts/emulator/beam/erl_alloc_util.c": {
+      "base_sha256": "bb458a70fd373e1e6360bf88df73afb4ec5bf0ba80e78d45b05338362f0b73bf",
+      "sha256": "c93826b0856dec72e6baad1c5caf34079408b866bd7834c2c12ef1a42492ed6c",
+      "nonnative_preserved": true,
+      "object_sha256": "6d6095d41c28d4ae0fdb9fba243fb5886d7032ff921387fc6660a46d60d74aa9"
+    },
+    "erts/emulator/beam/erl_init.c": {
+      "base_sha256": "427b8918b7300b6998b2b1d5123a2904c59a67ba917e20461c9300b62d38b027",
+      "sha256": "df81be0fe6ff85a6a32d58c528a218779509e90838468fa753aa4bb7ed7375c7",
+      "nonnative_preserved": true,
+      "object_sha256": "8de599ebc78ca62562c2c75494733eeaec8074b479ee70cd7a7e49b50faa9ca9"
+    }
+  },
+  "disk_inspection": {
+    "disk_sha256": "b9a4546601669c0b4ceb4c8d620d60b79f40ac9ebf73171ffa42829caba27a67",
+    "disk_bytes": 16777216,
+    "object_count": 78,
+    "free_blocks": 5822,
+    "payload_hashes_verified": true,
+    "disjoint_allocations": true,
+    "bitmap_matches_reachable_allocations": true
+  },
+  "inputs_sha256": {
+    "ports/erts/configure.py": "64f4ed2b56ee661fa30f132d83fc165d7395e488da4edd37be8fb443ae01a5c0",
+    "ports/erts/platform_build.py": "795d29371575945c3d2830982b340a601eac95eee381ccc62032664cbf139fea",
+    "ports/erts/platform_alcu_init.py": "0bb4c4b01cf52777567c214893179a6c67cbb80e0ea382d5308506c5f112754e",
+    "ports/erts/otp-29.1.2-alcu-init.patch": "7df95ff6373c1a8d84b202d820b49dc1e716882cf76efe5964f553b12f330c60",
+    "ports/erts/tests/alcu-init.c": "a9ba7fe08328338dae51fd2e25370745cddbe484fbb4143b3159d6f95d5d947c",
+    "ports/libc/run-tests.py": "47f70c26207124faa7a64efdba3d21a2c35d618f218cc03dc149e98cfa91b27d"
+  },
+  "evidence_sha256": {
+    "serial.txt": "b63584958e52bdf2fd83454ebd133143ab8f8d9ee422634311abc1de99ef472f",
+    "disk-inspection.json": "c868fb5413da5c0b2c12dd84f22aaa4dc4cf31cbd05939612199bff7f102fd5c",
+    "init-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "alcu-result.json": "8bbfc6e9c854630d71b15df889a3a9d7211a8af4ebd2ff68fd1474ec21a37ab4",
+    "qemu.txt": "b516392e183cda83b84dc005083c4238f47a5acf8a9acb8de0e2179b0541959f",
+    "configure-result.json": "2e25f398d414aee90f1632a12cdd0f77b46319ce24aafadc53b4b70589938b80",
+    "guest-result.json": "612fa0c5e75c41387a9dafdd5a2baeaecc0fd1d427256fac8c8412f9d8e31621",
+    "utility-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight/summary.json": "226f3478167cf2f59d276e4dfc21a86bf43b3ab9aab4d625e198f7c3fd5332f8",
+    "preflight/fixture-build.txt": "8d39db805763fd9446d6d26b3f861f06a81855b6f6dd6fdaf98aebeb0494cdc3",
+    "preflight/link.txt": "73b47a13eb36903fb58436652e7fe77feb34744ac43fc83e0664035d18331a67",
+    "preflight/fixture.c": "e7633740cc5492ac0796fb02650e98bc451bc05fc8794fdf142cbb2afc9527ac",
+    "preflight/link-command.json": "34f7e9d2a3937660aa2c5c52233dd752850269bbd08ecda82b72134513c6b407"
+  }
+}

@@ -1,0 +1,66 @@
+--- a/erts/emulator/beam/erl_alloc_util.c
++++ b/erts/emulator/beam/erl_alloc_util.c
+@@ -7013,6 +7013,18 @@
+     int i;
+     ErtsAlcCPoolData_t *sentinel;
+ 
++#ifdef ERTS_KNYTOS
++    /* Startup is the sole publisher. Reject workers before reading its
++     * mutable state, and validate rounding before any pool/owner mutation. */
++    if (!knytos_thread_is_startup() || initialized || !init
++        || init->ycs > (~(UWord)0) - 4095)
++        erts_thr_fatal_error(EINVAL, "initialize allocator utility");
++    /* Prepare the sole fallible owner before changing pool/configuration
++     * state. Everything after this succeeds locally until publication. */
++    erts_mtx_init(&init_atoms_mtx, "alcu_init_atoms", NIL,
++        ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_ALLOCATOR);
++#endif
++
+     for (i = ERTS_ALC_A_MIN; i <= ERTS_ALC_A_MAX; i++) {
+         sentinel = &firstfit_carrier_pools[i].sentinel;
+         erts_atomic_init_nob(&sentinel->next, (erts_aint_t) sentinel);
+@@ -7061,8 +7073,10 @@
+         ASSERT(allocator_char_str[i]);
+ #endif
+     
++#ifndef ERTS_KNYTOS
+     erts_mtx_init(&init_atoms_mtx, "alcu_init_atoms", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_ALLOCATOR);
++#endif
+ 
+     atoms_initialized = 0;
+     initialized = 1;
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -2621,6 +2621,11 @@
+ 
+ __decl_noreturn void erts_thr_fatal_error(int err, const char *what)
+ {
++#ifdef ERTS_KNYTOS
++    /* A failed startup/lock operation cannot enter crash-dump cleanup or
++     * stdio beneath an unknown caller lock. Native reporting always aborts. */
++    ethr_fatal_error__(__FILE__, __LINE__, what, err);
++#else
+     const char *errstr = err ? strerror(err) : NULL;
+     if (err == ENOMEM) {
+         erts_exit(ERTS_DUMP_EXIT, "Failed to %s: %s%s(%d)\n",
+@@ -2637,6 +2642,7 @@
+                      err);
+         abort();
+     }
++#endif
+ }
+ 
+ 
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1001,6 +1001,9 @@
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+ knytos-pre-init-object: $(KNYTOS_PRE_INIT_OBJ)
++.PHONY: knytos-alcu-init-objects
++knytos-alcu-init-objects: $(OBJDIR)/erl_alloc_util.o $(OBJDIR)/erl_init.o
++$(OBJDIR)/erl_init.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-sys-alloc-objects
+ knytos-sys-alloc-objects: $(OBJDIR)/erts_sys_alloc.o $(OBJDIR)/erl_alloc.o $(OBJDIR)/erl_alloc_util.o
+ $(OBJDIR)/erts_sys_alloc.o $(OBJDIR)/erl_alloc.o $(OBJDIR)/erl_alloc_util.o: CFLAGS += -ffunction-sections -fdata-sections

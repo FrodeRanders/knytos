@@ -439,6 +439,16 @@ def main():
             116: ("c-erts-sys-alloc", 2, "ERTS SYS ALLOC startup worker alignment failed resize preserves original and zero owners PASS"),
             117: ("c-erts-sys-alloc-retained", 1, "ERTS SYS ALLOC retained ordinary and aligned C owners until exit PASS"),
         }
+    alcu = platform_build.get("native_alcu_init") if platform_build else None
+    alcu_cases = {}
+    if args.erts_time_init and alcu:
+        for number, suffix in ((118, "handoff"), (119, "repeat"), (120, "worker"), (121, "overflow"),
+                               (122, "null"), (123, "mutex-failed"), (124, "diagnostic-failed"), (125, "maximum")):
+            marker = ("ERTS ALCU common bootstrap borrowed mutex worker handoff exact join and retained owner PASS"
+                      if number == 118 else "ERTS ALCU maximum representable carrier input retains one mutex PASS"
+                      if number == 125 else "ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS")
+            alcu_cases[number] = ("c-erts-alcu-" + suffix, 2 if number in (118, 120) else 1, marker)
+    worker_cases.update(alcu_cases)
     worker_cases.update(sys_alloc_cases)
     worker_cases.update(sleep_cases)
     worker_cases.update(libc_cases)
@@ -464,6 +474,8 @@ def main():
         abort_cases += (102, 106, 107, 108)
     if native_sleep:
         abort_cases += (111, 112, 113, 114, 115)
+    if alcu:
+        abort_cases += (119, 120, 121, 122, 123, 124)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -538,6 +550,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in alcu_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "HAVE_CONFIG_H",
+                                 "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in alcu["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common allocator bootstrap dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in alcu["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("ethr_mutex_init", "knytos_mutex_create", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/alcu-init.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in sys_alloc_cases:
                     archive = Path(sys_alloc["archive_path"])
                     if digest(archive) != sys_alloc["archive_sha256"]:
@@ -984,6 +1011,8 @@ def main():
                                 assert sorted(map(int, records)) == list(range(8)), (name, label, records)
                         if number == 117:
                             assert "released_blocks=2 " in text, name
+                        if number in (118, 125):
+                            assert "released_blocks=1 " in text, name
                         if number in (4, 5):
                             assert text.index("CABI ATEXIT") < text.index("CABI FINI"), name
                         if number in (10, idle_case):

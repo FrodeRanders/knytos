@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes CPU/thread/clock startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1639,6 +1639,17 @@ The implemented aligned backend enables real native carrier layout checks.
 The [qualification](../reports/milestones/2026-11-28-erts-system-allocator.md)
 separates strict compilation and platform execution from full `erts_alloc_init`,
 mmap/mseg, carrier migration and arbitrary enclosing ERTS caller contexts.
+
+The [common allocator utility bootstrap](erlang-m5-allocator-bootstrap.md) adds
+`--native-alcu-init`. Actual common `erts_alcu_init` prepares its retained mutex
+before pool/configuration mutation and commits once on startup. Reentry, worker
+calls, null/overflow input and preparation failure terminate through the real
+common thread-fatal handler, now using bounded native diagnostics even for
+`ENOMEM`. The
+[qualification](../reports/milestones/2026-11-28-erts-allocator-bootstrap.md)
+executes the common mutex through a real ERTS worker handoff and retains it
+until normal C exit after exact join. This remains a utility prefix, distinct
+from full allocator initialization, atom publication and carrier operations.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

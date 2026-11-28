@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Common ERTS allocator utility bootstrap](milestones/2026-11-28-erts-allocator-bootstrap.md)
 - [Native ERTS system allocator](milestones/2026-11-28-erts-system-allocator.md)
 - [Native ERTS common millisecond sleep](milestones/2026-11-28-erts-native-sleep.md)
 - [AtomVM native request cancellation](milestones/2026-11-25-atomvm-native-cancellation.md)

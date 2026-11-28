@@ -395,6 +395,47 @@ physical-release authority. Full ERTS allocator initialization, integrated
 pressure, actual mapping failure, enclosing ERTS locks/IRQ contexts and complete
 emulator boot remain unqualified.
 
+### Common allocator utility bootstrap
+
+Add `--native-alcu-init` after native system allocation. Generated Make builds
+the real common `erl_alloc_util.o` and `erl_init.o`; the new archive links
+`erts_alcu_init` and `erts_thr_fatal_error` with the actual native ethread backend.
+No replacement common function or unsupported strong import is accepted.
+Both source patches preserve nonnative code under native-macro removal.
+
+The native allocator utility initializes once on startup. It rejects workers
+before reading startup's mutable state, then rejects reentry, null input and
+rounding overflow before mutation. It prepares the common atom-initialization
+mutex before changing pool/configuration state. The remaining local common
+initialization cannot fail; the final `initialized` assignment commits the
+prefix. Preparation failure terminates rather than replaying or rolling back a
+partially accepted initializer.
+
+The common fatal thread handler uses the existing bounded native diagnostic
+and domain abort, retaining operation and error context. This includes `ENOMEM`:
+the native path does not enter full-emulator crash-dump cleanup, stdio,
+`strerror`, finalizers or worker teardown. A failed diagnostic still aborts.
+The existing diagnostic's ordinary-userspace, nonreentrant-console scope applies.
+
+The common mutex stays in the existing Rust-owned C allocation list for the
+runtime's lifetime. A fixture borrows it through an actual ERTS worker handoff,
+joins that exact worker, disposes fixture/thread-event state and retains the
+single common owner until normal C exit. The fixture does not adopt or destroy
+the common mutex. Separate domains test reentry, worker calls, null/overflow
+input, mutex preparation failure and failed diagnostics; another accepts the
+largest representable carrier-size rounding input without allocating a carrier.
+Fault wrappers exist only at the fixture link boundary. See the
+[step and acceptance criteria](../../docs/plans/erlang-m5-allocator-bootstrap.md).
+The [qualification](../../docs/reports/milestones/2026-11-28-erts-allocator-bootstrap.md)
+passes the complete 51-case signed campaign and three controls, with strict
+compilation, source-preservation and link-omission checks. Normal C exit releases
+the one retained bootstrap mutex after exact worker drain.
+
+This qualifies utility bootstrap and its retained mutex, not full
+`erts_alloc_init`, atom publication, carrier allocation/migration, arbitrary
+enclosing lock/IRQ/signal contexts or physical domain retirement. It adds no
+capability owner, cleanup family, memory-segment backend or retry authority.
+
 ## Native monotonic clock prerequisite
 
 `erts_monotonic.c` implements OTP's `erts_os_monotonic_time` and
