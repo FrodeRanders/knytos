@@ -448,6 +448,13 @@ def main():
                       if number == 118 else "ERTS ALCU maximum representable carrier input retains one mutex PASS"
                       if number == 125 else "ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS")
             alcu_cases[number] = ("c-erts-alcu-" + suffix, 2 if number in (118, 120) else 1, marker)
+    utils = platform_build.get("native_utils") if platform_build else None
+    utils_cases = {}
+    if args.erts_time_init and utils:
+        for number, variant in ((126, "reentrant"), (127, "regular")):
+            utils_cases[number] = ("c-erts-utils-" + variant, 2,
+                "ERTS UTILS common formatting term builders finite classification exact join and zero owners PASS")
+    worker_cases.update(utils_cases)
     worker_cases.update(alcu_cases)
     worker_cases.update(sys_alloc_cases)
     worker_cases.update(sleep_cases)
@@ -550,6 +557,20 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in utils_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    variant = utils["variants"]["regular" if number == 127 else "reentrant"]
+                    for path, expected in variant["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common utility dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in utils["include_directories"]:
+                        libraries.extend(("--include", include))
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/common-utils.c",
+                             "--service-worker", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in alcu_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "HAVE_CONFIG_H",
                                  "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]

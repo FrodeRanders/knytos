@@ -42,6 +42,12 @@
 #define ERTS_HAVE_ERTS_SYS_ALIGNED_ALLOC 1
 #endif
 
+#ifdef ERTS_KNYTOS_UTILS
+/* The C SDK provides actual IEEE classification; no CPU accounting or
+ * floating-point exception/rounding-mode interface is implied. */
+#define erts_isfinite isfinite
+#endif
+
 /* Only the common timer's remaining-duration record. This grants no POSIX
  * time API and does not provide erts_time_remaining or timer delivery. */
 typedef struct {

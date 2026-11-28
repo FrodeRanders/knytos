@@ -1,0 +1,81 @@
+{
+  "schema": "knytos.erts-common-utils.v1",
+  "base_commit": "59995597049959d30f323a65882d51db476b3ed7",
+  "outcome": "passed",
+  "guest_cases": 53,
+  "controls": 3,
+  "new_fixture_ids": [
+    126,
+    127
+  ],
+  "strict_common_objects": 2,
+  "link_omission_controls": 6,
+  "mode_rejection": "--native-utils requires --native-alcu-init",
+  "workspace_formatting": "passed",
+  "archive_sha256": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+  "source_provenance": {
+    "erts/emulator/beam/utils.c": {
+      "base_sha256": "d899860f79adae3cf1c52a9e644aad3c58bfe5a2242ee9fd61163ae0bed9800f",
+      "sha256": "0d7fa0b3f3907b87f804d6f6bf02f7e87848b4cca37e910b9a0bc32715243baf",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "6e7fa4884007fe9bd6c8e8308294330ac5dc8ab10f637e80fc0dc310abf1058b"
+    },
+    "erts/emulator/beam/big.c": {
+      "base_sha256": "7e68a6ff381701f2b5bf3bd4afe65ef545d97b34b884f227b637ff259b0fcdde",
+      "sha256": "7e68a6ff381701f2b5bf3bd4afe65ef545d97b34b884f227b637ff259b0fcdde",
+      "nonnative_preserved": true,
+      "byte_identical": true,
+      "object_sha256": "255c5f0169a4b30b33258634832eee6e3d547fb4870868a4eadc3cf34da3ec11"
+    },
+    "erts/emulator/beam/erl_drv_nif.h": {
+      "base_sha256": "e9d4280779e8fd4ac463144f310b4da2346dd3a18e73d445bf1f88ae3c1f1312",
+      "sha256": "e62e81c151aa07c635b7a434edcf0e28d73c41509942a57bab742e3057452cd5",
+      "nonnative_preserved": true,
+      "byte_identical": false
+    }
+  },
+  "disk_inspection": {
+    "disk_sha256": "a91810c93d76fcdbd7c6328a9dafc028397492d760b0b142d9a0e51fd46d1cb1",
+    "disk_bytes": 16777216,
+    "object_count": 80,
+    "free_blocks": 5155,
+    "payload_hashes_verified": true,
+    "disjoint_allocations": true,
+    "bitmap_matches_reachable_allocations": true
+  },
+  "inputs_sha256": {
+    "ports/erts/configure.py": "5c09b2aa74c34b0df5bc147d698e6c696c987de6bb24f196597428e6e24fbf6e",
+    "ports/erts/platform_build.py": "e519a90100fca52bf3de530750eb900ee46a1c3020c7f536df1db8d3f1391400",
+    "ports/erts/platform_utils.py": "28ceaded2b87f5943e1eec7d481dc81035afa05a40fd905c1671b8b19d03974b",
+    "ports/erts/otp-29.1.2-common-utils.patch": "9c4757c2820371b6ce6c844cd29d440624ddfce49a1a0a46082bd93af8756874",
+    "ports/erts/erl_knytos_sys.h": "4e41cf9ff3297363ca766fef2e638506e94361b038821fe5fb73c5af90f52f29",
+    "ports/erts/tests/common-utils.c": "22139a23956eff05ca7bc33cc84633f6558844b5b3a2d8a3e93532ea4a3a980f",
+    "ports/libc/run-tests.py": "8a2043df3fe3b14e3203a11111d79e93a282cea95464a19c73bcab25eedad65d"
+  },
+  "evidence_sha256": {
+    "big-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "configure-result.json": "a413c3a268e18241ab5311d01d1e3fe8df8b936dc233385c356492b5d85bc4b2",
+    "disk-inspection.json": "edafdf70bac41396d4f8a5ed00bc8289ff701e74fe04e1dc884792007e0daae3",
+    "guest-result.json": "ff2eab2b42b4285e729949d41faab42dc9b991041c650ed4f761d97e56044303",
+    "make-command.json": "59424d8a56fb7678d011e0fa2e708d6a3233db2e97690f8b1965f4a24aa43cb4",
+    "preflight/big-compile.txt": "34e40b975931ea23154025d4a517779ddc87dce882d04669ae9080318137ee64",
+    "preflight/carrier-consumer.c": "d912f7ebed8eb16b3a9ea7b83f03fff07eb21f2c11ae1ec91bbe3d1ffbe698dd",
+    "preflight/carrier-link-command.json": "42e2ae9311088c5992e4abe016bcba998b307eacdc60af1130b3dfbafc55a4af",
+    "preflight/carrier-link.txt": "0ced0a8b866e4d19608f84e479700d550a61089209f0b27b255389ed4cc89b55",
+    "preflight/summary.json": "8887a562e6d1d32a4ba88255b395ca66d390bbd6e67192d96a7d4363eab87126",
+    "preflight/utils-compile.txt": "55ddf363ca13f678fc363a4c6a3edd59c2103b1ed34be6d2f8dac9751e2f7358",
+    "qemu.txt": "169270d9ff60542af322a6d06d21a266c04fcc5cd5eac09d123e23930515a392",
+    "reentrant-big.txt": "8872509b8018c56a317aba50b0297550553c96181705c23e650936d1c0e2fdbd",
+    "reentrant-common.txt": "176999b5dbfeaa56f8ff3e4f62c296707e72cb5d0386be3cae75a48de28ed15b",
+    "reentrant-internal.txt": "3e5d201ecc0b98a4ddb3063cf6ae0af9bca16587764bf7012e08a9f3a576a6d9",
+    "reentrant-undefined.txt": "50dd43b72c1a92ebaa245e0176297e19be3d28787745b5f1b419a75d0a1c8ed3",
+    "regular-big.txt": "8872509b8018c56a317aba50b0297550553c96181705c23e650936d1c0e2fdbd",
+    "regular-common.txt": "a3e9174570958b0e6e476d7b098ef85ed79a9c56282d4271a44d490103eda2c4",
+    "regular-internal.txt": "3e5d201ecc0b98a4ddb3063cf6ae0af9bca16587764bf7012e08a9f3a576a6d9",
+    "regular-undefined.txt": "50dd43b72c1a92ebaa245e0176297e19be3d28787745b5f1b419a75d0a1c8ed3",
+    "serial.txt": "b49ec1146433dfc2561f1938b91b7325dfec0244665fe65b86423d42fc7fdbf6",
+    "utils-result.json": "a050e93dca39cb4bf0f3253a738c5cf205ff857493a5b7b17e40e3e3aab0d0aa",
+    "utils-strict.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -18,7 +18,8 @@ def digest(path):
 
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
-            native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False):
+            native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
+            native_utils=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -55,11 +56,14 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
     if native_alcu_init:
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-alcu-init.patch"], cwd=tree, check=True)
+    if native_utils:
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-common-utils.patch"], cwd=tree, check=True)
 
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
-            native_sys_alloc=False, native_alcu_init=False):
+            native_sys_alloc=False, native_alcu_init=False, native_utils=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -105,6 +109,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         command.append("knytos-sys-alloc-objects")
     if native_alcu_init:
         command.append("knytos-alcu-init-objects")
+    if native_utils:
+        command.append("knytos-utils-objects")
     with (work / "make.txt").open("w") as log:
         result = subprocess.run(command, cwd=tree / "erts/emulator",
                                 stdout=log, stderr=subprocess.STDOUT)
@@ -123,7 +129,7 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     inspection.write_text(".PHONY: knytos-inspect\nknytos-inspect:\n"
                           "\t@echo $(ERLANG_OSTYPE)\n\t@echo $(OPSYS)\n"
                           "\t@echo $(OS_OBJS)\n\t@echo drivers=$(DRV_OBJS)\n")
-    target_count = 1 + int(native_pre_init) + int(native_internal) + int(native_sys_alloc) + int(native_alcu_init)
+    target_count = 1 + int(native_pre_init) + int(native_internal) + int(native_sys_alloc) + int(native_alcu_init) + int(native_utils)
     inspect = command[:-target_count] + ["-f", inspection, "knytos-inspect"]
     selection = subprocess.check_output(inspect, cwd=tree / "erts/emulator", text=True)
     (work / "selection.txt").write_text(selection)
@@ -234,5 +240,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     if native_alcu_init:
         from platform_alcu_init import qualify_alcu_init
         result["native_alcu_init"] = qualify_alcu_init(out, tree, sdk, toolchain, result, otp_source, otp_pin)
+    if native_utils:
+        from platform_utils import qualify_utils
+        result["native_utils"] = qualify_utils(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

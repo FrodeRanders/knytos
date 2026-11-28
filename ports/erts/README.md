@@ -395,6 +395,44 @@ physical-release authority. Full ERTS allocator initialization, integrated
 pressure, actual mapping failure, enclosing ERTS locks/IRQ contexts and complete
 emulator boot remain unqualified.
 
+### Common utilities and caller-owned terms
+
+Add `--native-utils` after common allocator utility bootstrap. Generated
+upstream Make builds the real `utils.o` and byte-identical `big.o`. Strict
+compilation, native-macro removal and omission links check both actual internal
+library variants. Native `SysIOVec` describes borrowed opaque bytes through
+`void *` and `size_t`; independent type/layout assertions preserve the LP64
+record without supplying descriptor I/O. `erts_isfinite` uses the real C SDK
+classification for finite values, signed zero, subnormal, infinity and NaN.
+
+The common `erts_print` dispatcher uses the existing console, fixed/bounded
+buffer, dynamic-buffer and callback formatters. Descriptor selection rejects
+before formatting with `-ENOTSUP` and `errno=ENOTSUP`; direct descriptor
+formatter linkage remains unsupported. Callback failure can follow consumed
+output and propagates without retry. Upstream dynamic-buffer growth failure
+returns `-ENOMEM` and clears the visible string, retaining its caller's buffer
+and recorded length. Neither path promises rollback of output.
+
+Actual unsigned/signed small and big integer, cons, string and list builders
+operate on a live caller-owned C allocation. Sizing queries precede allocation;
+the caller must provide sufficient aligned backing, valid lengths and inputs,
+retain every referenced term's backing and end all term borrows before freeing
+it. These upstream internal helpers do not perform general capacity admission.
+They introduce no process heap, GC, atom table or global-literal provider.
+Native `sys_alloc_opt` rejects tuning with upstream's unsupported return value
+zero; it cannot control the Rust-owned C heap through libc `mallopt`.
+`erts_init_utils_mem` runs before worker publication; statistics remain `-1`.
+
+The [step and acceptance criteria](../../docs/plans/erlang-m5-common-utils.md)
+cover startup and actual ERTS worker execution, guarded heap backing, exact
+join and zero remaining C allocations. The
+[qualification](../../docs/reports/milestones/2026-11-28-erts-common-utils.md)
+passes the complete 53-case signed campaign and three controls. All 80 final
+object payloads and the exact reachable bitmap verify on the unchanged disk.
+Full allocator/carrier operations,
+tuple/global-literal and atom publication, general big-number arithmetic,
+thread progress, shutdown and complete ERTS startup remain separate work.
+
 ### Common allocator utility bootstrap
 
 Add `--native-alcu-init` after native system allocation. Generated Make builds

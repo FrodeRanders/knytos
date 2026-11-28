@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1650,6 +1650,19 @@ common thread-fatal handler, now using bounded native diagnostics even for
 executes the common mutex through a real ERTS worker handoff and retains it
 until normal C exit after exact join. This remains a utility prefix, distinct
 from full allocator initialization, atom publication and carrier operations.
+
+The [common utility step](erlang-m5-common-utils.md) adds `--native-utils`.
+Actual common utility and bignum objects supply the print dispatcher and
+unsigned/signed integer, cons, string and list builders over caller-owned C
+heap memory. Native opaque vectors preserve LP64 layout, actual finite
+classification closes the big-integer compile dependency, descriptor dispatch
+rejects explicitly and libc tuning remains unsupported. This does not supply
+global literals, atoms, process heaps/GC, thread progress or full shutdown;
+those remain dependencies of the full allocator/carrier path.
+The [qualification](../reports/milestones/2026-11-28-erts-common-utils.md)
+passes 53 signed fixtures and three controls in one guest, with zero C blocks
+after both utility variants' exact worker joins. All 80 object payloads and
+the exact reachable bitmap verify on the unchanged 16 MiB store.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

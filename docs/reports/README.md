@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Common ERTS utilities and caller-owned terms](milestones/2026-11-28-erts-common-utils.md)
 - [Common ERTS allocator utility bootstrap](milestones/2026-11-28-erts-allocator-bootstrap.md)
 - [Native ERTS system allocator](milestones/2026-11-28-erts-system-allocator.md)
 - [Native ERTS common millisecond sleep](milestones/2026-11-28-erts-native-sleep.md)

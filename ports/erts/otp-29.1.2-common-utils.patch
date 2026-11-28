@@ -1,0 +1,65 @@
+--- a/erts/emulator/beam/erl_drv_nif.h
++++ b/erts/emulator/beam/erl_drv_nif.h
+@@ -149,7 +149,13 @@
+ #define ERTS_NAPI_USEC__	2
+ #define ERTS_NAPI_NSEC__	3
+ 
+-#if (defined(__WIN32__) || defined(_WIN32) || defined(_WIN32_))
++#if defined(ERTS_KNYTOS)
++/* Borrowed opaque byte spans; this record grants no descriptor or I/O API. */
++typedef struct {
++    void *iov_base;
++    size_t iov_len;
++} SysIOVec;
++#elif (defined(__WIN32__) || defined(_WIN32) || defined(_WIN32_))
+ /*
+  * This structure can be cast to a WSABUF structure.
+  */
+--- a/erts/emulator/beam/utils.c
++++ b/erts/emulator/beam/utils.c
+@@ -436,7 +436,13 @@
+ 	    res = erts_vdsprintf((erts_dsprintf_buf_t *) arg, format, arg_list);
+ 	    break;
+         case (UWord)ERTS_PRINT_FD:
++#ifdef ERTS_KNYTOS
++            /* Reject before formatting; the native profile has no descriptors. */
++            errno = ENOTSUP;
++            res = -ENOTSUP;
++#else
+ 	    res = erts_vfdprintf((int)(SWord) arg, format, arg_list);
++#endif
+ 	    break;
+         default:
+             res = erts_vcbprintf(to, arg, format, arg_list);
+@@ -3105,6 +3111,11 @@
+ int
+ sys_alloc_opt(int opt, int value)
+ {
++#ifdef ERTS_KNYTOS
++    /* libc tuning does not control the Rust-owned C heap. */
++    (void)opt; (void)value;
++    return 0;
++#else
+ #if HAVE_MALLOPT
+   int m_opt;
+   int *curr_val;
+@@ -3154,6 +3165,7 @@
+ #endif /* #if HAVE_MALLOPT */
+ 
+   return 0;
++#endif
+ }
+ 
+ void
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1001,6 +1001,9 @@
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+ knytos-pre-init-object: $(KNYTOS_PRE_INIT_OBJ)
++.PHONY: knytos-utils-objects
++knytos-utils-objects: $(OBJDIR)/utils.o $(OBJDIR)/big.o
++$(OBJDIR)/utils.o $(OBJDIR)/big.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-alcu-init-objects
+ knytos-alcu-init-objects: $(OBJDIR)/erl_alloc_util.o $(OBJDIR)/erl_init.o
+ $(OBJDIR)/erl_init.o: CFLAGS += -ffunction-sections -fdata-sections
