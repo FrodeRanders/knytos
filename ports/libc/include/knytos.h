@@ -52,6 +52,8 @@ int32_t knytos_shutdown_via_reactor(void);
  * This is not a descriptor/socket readiness or common ERTS poll API. */
 enum { KNYTOS_POLLSET_INTERRUPTED = 13, KNYTOS_POLLSET_CAPACITY = 8 };
 struct knytos_pollset;
+/* Typed user-heap bytes, excluding allocator overhead and kernel records. */
+size_t knytos_pollset_storage_size(void);
 struct knytos_poll_result { uint64_t token; int64_t result; int32_t status; uint32_t reserved; };
 /* Create/timer/wait commit their outputs only on KNYTOS_OK. Other statuses
  * preserve output and every accepted source. Timer submission failure leaves

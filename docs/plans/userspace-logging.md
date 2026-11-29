@@ -88,6 +88,13 @@ cover chunked exit statistics, an unsafe prefix-only control, a split ASID and
 adjacent sources. A stream read can end inside a record; the future native
 record protocol likewise needs explicit framing before publication.
 
+The [common check-I/O qualification](../reports/milestones/2026-11-29-erts-check-io.md)
+adds an INFO `erts.io` success record after actual common initialization,
+one-shot timer interest, exact worker joins and terminal backend stop. It uses
+the same checked C front end and console framing. Terminal constructor and
+unsupported-dispatch diagnostics retain their existing bounded emergency path;
+this increment adds no routing or sink dependency to startup.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

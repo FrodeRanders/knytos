@@ -1,0 +1,94 @@
+{
+  "cwd": "/Users/froran/Projects/private/knytos",
+  "configure": [
+    "python3",
+    "ports/erts/configure.py",
+    "--otp-source",
+    ".dependencies/otp-29.1.2",
+    "--picolibc-source",
+    ".dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-check-io-qualified",
+    "--native-ethread",
+    "--native-clock",
+    "--clock-sample-age-ms",
+    "5000",
+    "--native-platform",
+    "--native-metadata",
+    "--native-time",
+    "--native-pre-init",
+    "--native-internal",
+    "--native-console",
+    "--native-sleep",
+    "--native-sys-alloc",
+    "--native-alcu-init",
+    "--native-utils",
+    "--native-alloc-fatal",
+    "--native-early-state",
+    "--native-unicode",
+    "--native-afit-start",
+    "--native-poll-wake",
+    "--native-block-alloc",
+    "--native-alloc-prereqs",
+    "--native-terminal-exit",
+    "--native-global-alloc",
+    "--native-errno",
+    "--native-safe-hash",
+    "--native-pollset",
+    "--native-check-io"
+  ],
+  "guest": [
+    "python3",
+    "ports/libc/run-tests.py",
+    "--erts-time-init",
+    "--erts-platform-build",
+    "/private/tmp/knytos-erts-check-io-qualified",
+    "--smp",
+    "2",
+    "--resource-policy",
+    "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign_256.rs",
+    "--disk-size-mib",
+    "48",
+    "--otp-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/otp-29.1.2",
+    "--picolibc-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-check-io-run"
+  ],
+  "disk_inspection": [
+    "python3",
+    "docs/plans/evidence/erts-unicode/inspect-disk.py",
+    "/private/tmp/knytos-erts-check-io-run/disk.img",
+    "--output",
+    "/Users/froran/Projects/private/knytos/docs/plans/evidence/erts-check-io/disk-inspection.json"
+  ],
+  "final_checks": [
+    [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    [
+      "git",
+      "diff",
+      "--check"
+    ],
+    [
+      "python3",
+      "-m",
+      "py_compile",
+      "ports/erts/configure.py",
+      "ports/erts/platform_build.py",
+      "ports/erts/platform_check_io.py",
+      "ports/libc/run-tests.py"
+    ],
+    [
+      "python3",
+      "scripts/tests/test-c-runtime-log-observation.py"
+    ]
+  ],
+  "qemu_permissions": "local control and network sockets permitted; no deadline or guest-policy change"
+}

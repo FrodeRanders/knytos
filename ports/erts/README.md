@@ -827,6 +827,34 @@ the explicitly selected 48 MiB disk, leaving 32458 free blocks. The two new
 development ELFs alone would use most of the prior image's remaining headroom;
 capacity was selected before the full run. Defaults and deadlines are unchanged.
 
+### Common check-I/O initialization
+
+Add `--native-check-io` after the native pollset. The actual common initializer
+parses the private one-pollset/one-poller profile, allocates its thread/result
+vectors and prepares 128 driver locks, the preallocation spinlock and the real
+1024-slot registry with 16 locks. Its eight common poll APIs use the Rust-owned
+timer backend and non-contiguous 64-bit source identities. See the
+[step](../../docs/plans/erlang-m5-check-io.md).
+
+Poll interest is separate from operation custody. DEL preserves accepted work;
+unselected terminal results remain cached. Readiness is one-shot, and rearming
+does not submit another timer. Source close requires deselection. Startup owns
+the poller; peers only interrupt the actual common thread record and end their
+borrows through exact joins. Terminal backend stop leaves the closed outer
+wrapper alive for those common records until C exit.
+
+Only no-timeout and infinite-timeout sentinels are supported. Finite ERTS
+deadlines require its real time-supervisor mapping and reject before mutation.
+Managed driver dispatch rejects before uninitialized participant/driver access.
+Actual socket/IPC sources, borrowed buffers and full ERTS startup remain open.
+No foreign polling backend or fabricated runtime provider is selected.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-check-io.md)
+passes 142 signed fixtures and three controls, thirteen provider omissions and
+strict common/native/fixture compilation. All 169 payloads and the exact bitmap
+verify on the existing explicit 48 MiB disk, leaving 27320 free blocks. All
+18 C ABI and 77 runtime host tests pass. Defaults and deadlines are unchanged.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

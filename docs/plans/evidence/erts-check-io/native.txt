@@ -1,0 +1,38 @@
+ld.lld: error: undefined symbol: erts_poll_interrupt
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(erts_check_io_interrupt) in archive /private/tmp/knytos-erts-check-io-qualified/check-io/without-native.a
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(interrupt)
+
+ld.lld: error: undefined symbol: erts_poll_init
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(poll_init)
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(erts_init_check_io) in archive /private/tmp/knytos-erts-check-io-qualified/check-io/without-native.a
+
+ld.lld: error: undefined symbol: erts_poll_create_pollset
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(create)
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(erts_init_check_io) in archive /private/tmp/knytos-erts-check-io-qualified/check-io/without-native.a
+
+ld.lld: error: undefined symbol: erts_poll_control
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(control)
+
+ld.lld: error: undefined symbol: erts_poll_wait
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(wait_poll)
+
+ld.lld: error: undefined symbol: erts_poll_max_fds
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(max_fds)
+
+ld.lld: error: undefined symbol: erts_poll_info
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(poll_info)
+
+ld.lld: error: undefined symbol: erts_poll_get_selected_events
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-3a6a79.o:(selected)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

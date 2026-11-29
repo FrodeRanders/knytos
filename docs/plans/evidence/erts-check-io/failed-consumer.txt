@@ -1,0 +1,14 @@
+/private/tmp/knytos-erts-check-io-candidate/check-io/consumer.c:20:24: error: redefinition of 'info' as different kind of symbol
+   20 | static void (*volatile info)(ErtsPollSet*,ErtsPollInfo*) = erts_poll_info;
+      |                        ^
+/private/tmp/knytos-erts-check-io-candidate/otp/erts/emulator/beam/global.h:1028:6: note: previous definition is here
+ 1028 | void info(fmtfn_t, void *);
+      |      ^
+/private/tmp/knytos-erts-check-io-candidate/check-io/consumer.c:24:132: error: address of function 'info' will always evaluate to 'true' [-Werror,-Wpointer-bool-conversion]
+   24 | int main(void) { return !bootstrap || !initialize || !poll_init || !create || !control || !wait_poll || !interrupt || !max_fds || !info || !selected || !associate || !common_interrupt; }
+      |                                                                                                                                   ~^~~~
+/private/tmp/knytos-erts-check-io-candidate/check-io/consumer.c:24:132: note: prefix with the address-of operator to silence this warning
+   24 | int main(void) { return !bootstrap || !initialize || !poll_init || !create || !control || !wait_poll || !interrupt || !max_fds || !info || !selected || !associate || !common_interrupt; }
+      |                                                                                                                                    ^
+      |                                                                                                                                    &
+2 errors generated.

@@ -19,7 +19,7 @@ def digest(path):
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
             native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
-            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False):
+            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_check_io=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -101,11 +101,17 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-safe-hash.patch"], cwd=tree, check=True)
 
+    if native_check_io:
+        for name in ("erts_poll_native.c", "erts_poll_native.h"):
+            shutil.copy2(ROOT / "ports/erts" / name, platform)
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-check-io.patch"], cwd=tree, check=True)
+
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
             native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False,
-            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False):
+            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False, native_check_io=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -171,6 +177,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         command.append("knytos-errno-object")
     if native_safe_hash:
         command.append("knytos-safe-hash-object")
+    if native_check_io:
+        command.append("knytos-check-io-objects")
     with (work / "make.txt").open("w") as log:
         result = subprocess.run(command, cwd=tree / "erts/emulator",
                                 stdout=log, stderr=subprocess.STDOUT)
@@ -190,7 +198,7 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
                           "\t@echo $(ERLANG_OSTYPE)\n\t@echo $(OPSYS)\n"
                           "\t@echo $(OS_OBJS)\n\t@echo drivers=$(DRV_OBJS)\n")
     target_count = (1 + int(native_pre_init) + int(native_internal) + int(native_sys_alloc)
-                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake) + int(native_block_alloc) + int(native_alloc_prereqs) + int(native_global_alloc) + int(native_errno) + int(native_safe_hash))
+                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake) + int(native_block_alloc) + int(native_alloc_prereqs) + int(native_global_alloc) + int(native_errno) + int(native_safe_hash) + int(native_check_io))
     inspect = command[:-target_count] + ["-f", inspection, "knytos-inspect"]
     selection = subprocess.check_output(inspect, cwd=tree / "erts/emulator", text=True)
     (work / "selection.txt").write_text(selection)
@@ -200,7 +208,9 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         expected.append(f"obj/{TARGET}/opt/emu/erts_pre_init.o")
     if native_sys_alloc:
         expected.append(f"obj/{TARGET}/opt/emu/erts_sys_alloc.o")
-    if native_poll_wake:
+    if native_check_io:
+        expected.extend(f"obj/{TARGET}/opt/emu/{name}.o" for name in ("erl_check_io", "erts_poll_native"))
+    elif native_poll_wake:
         expected.append(f"obj/{TARGET}/opt/emu/erts_poll_wake.o")
     if native_block_alloc:
         expected.append(f"obj/{TARGET}/opt/emu/erts_assert.o")
@@ -261,9 +271,17 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         ("descriptor", ["-DWANT_NONBLOCKING"], "descriptor readiness is not implemented"),
     ):
         log = work / ("reject-" + name + ".txt")
+        rejected_consumer = consumer
+        if name == "descriptor" and native_check_io:
+            # The new explicit feature admits WANT_NONBLOCKING for native
+            # source tokens. Still reject it when that feature is absent;
+            # undefine after config.h rather than contradicting its definition.
+            rejected_consumer = work / "reject-descriptor.c"
+            rejected_consumer.write_text(contract.replace('#include "sys.h"',
+                '#undef ERTS_KNYTOS_CHECK_IO\n#include "sys.h"', 1))
         with log.open("w") as stream:
             result = subprocess.run([*flags, f"-DERTS_KNYTOS_CLOCK_MAX_AGE_MS={age_ms}", *extra,
-                                     "-fsyntax-only", consumer], cwd=out / "build",
+                                     "-fsyntax-only", rejected_consumer], cwd=out / "build",
                                     stdout=stream, stderr=subprocess.STDOUT)
         if result.returncode == 0 or diagnostic not in log.read_text():
             raise SystemExit("Native platform rejection failed: " + name)
@@ -342,5 +360,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     if native_global_alloc:
         from platform_global_alloc import qualify_global_alloc
         result["native_global_alloc"] = qualify_global_alloc(out, tree, sdk, toolchain, result, otp_source, otp_pin, native_errno=native_errno, native_safe_hash=native_safe_hash, native_pollset=native_pollset)
+    if native_check_io:
+        from platform_check_io import qualify_check_io
+        result["native_check_io"] = qualify_check_io(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

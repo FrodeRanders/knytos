@@ -1,0 +1,78 @@
+{
+  "schema": "knytos.erts-format-limits.v1",
+  "native_cases": [
+    {
+      "mode": 0,
+      "status": 0
+    },
+    {
+      "mode": 1,
+      "status": 0
+    },
+    {
+      "mode": 2,
+      "status": 0
+    },
+    {
+      "mode": 3,
+      "status": 0
+    },
+    {
+      "mode": 4,
+      "status": 0
+    },
+    {
+      "mode": 5,
+      "status": 0
+    },
+    {
+      "mode": 6,
+      "status": 0
+    }
+  ],
+  "baseline_rejection": "signed minimum negation cannot be represented",
+  "commands": {
+    "native": [
+      "clang",
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Werror",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-DERTS_KNYTOS",
+      "-I",
+      "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/internal",
+      "-I",
+      "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/aarch64-unknown-knytos",
+      "/Users/froran/Projects/private/knytos/ports/erts/tests/format-limits-host.c",
+      "/private/tmp/knytos-erts-check-io-qualified/otp/erts/lib_src/common/erl_printf_format.c",
+      "-o",
+      "/private/tmp/knytos-erts-check-io-qualified/global-alloc/format-limits/native"
+    ],
+    "baseline": [
+      "clang",
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Werror",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-DERTS_KNYTOS",
+      "-I",
+      "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/internal",
+      "-I",
+      "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/aarch64-unknown-knytos",
+      "/Users/froran/Projects/private/knytos/ports/erts/tests/format-limits-host.c",
+      "/private/tmp/knytos-erts-check-io-qualified/global-alloc/format-limits/baseline.c",
+      "-o",
+      "/private/tmp/knytos-erts-check-io-qualified/global-alloc/format-limits/baseline"
+    ]
+  },
+  "common_source_sha256": "48a6fc920eb997d7ef8ea30b9e2a6a2bc69e5cd11eb21b924ce5c8120f51864c",
+  "baseline_source_sha256": "aca39bf14c5f6e797c8a2a72fb0a557a1a1d9c7d396f49678a619f5caded741c",
+  "inputs_sha256": {
+    "ports/erts/check-format-limits.py": "3699a00420d348b549ca27c20d5f3affd61780bdc451b5d58da2001142ddf78a",
+    "ports/erts/tests/format-limits-host.c": "47c7fe3b2a097d2f6dd2652952636ad7b24a0d724983be12f6a41dd93ae25362"
+  }
+}

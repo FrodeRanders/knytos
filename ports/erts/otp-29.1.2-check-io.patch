@@ -1,0 +1,282 @@
+--- a/erts/configure.ac
++++ b/erts/configure.ac
+@@ -790,6 +790,16 @@
+   AS_IF([test -z "$with_knytos_ethread" || test "x$with_knytos_ethread" = xno ||
+          test -z "$with_knytos_clock" || test "x$with_knytos_clock" = xno],
+         [AC_MSG_ERROR([the native Knytos platform requires native ethread and clock SDKs])])
++])
++AC_ARG_ENABLE([knytos-check-io],
++  [AS_HELP_STRING([--enable-knytos-check-io], [select the restricted native common check-I/O backend])],
++  [], [enable_knytos_check_io=no])
++AS_CASE([$enable_knytos_check_io], [yes|no], [],
++        [AC_MSG_ERROR([invalid native check-I/O selection])])
++AS_IF([test "x$enable_knytos_check_io" = xyes], [
++  AS_IF([test "x$enable_knytos_platform" != xyes],
++        [AC_MSG_ERROR([native check-I/O requires the native Knytos platform])])
++  AC_DEFINE([ERTS_KNYTOS_CHECK_IO], [1], [Select native common check-I/O and source identities])
+ ])
+ case $chk_opsys_ in
+     knytos*) AS_IF([test "x$enable_knytos_platform" = xyes],
+--- a/erts/config.h.in
++++ b/erts/config.h.in
+@@ -412,6 +412,9 @@
+ 
+ /* Select the native Knytos platform header */
+ #undef ERTS_KNYTOS
++
++/* Select native common check-I/O and source identities */
++#undef ERTS_KNYTOS_CHECK_IO
+ 
+ /* Select the native Knytos clock interface */
+ #undef ERTS_KNYTOS_CLOCK
+--- a/erts/emulator/sys/common/erl_poll.h
++++ b/erts/emulator/sys/common/erl_poll.h
+@@ -118,6 +118,7 @@
+ #  endif
+ #endif
+ 
++#ifndef ERTS_KNYTOS
+ #if ERTS_NO_KERNEL_POLL_VERSION
+ #  if defined(ERTS_USE_POLL)
+ #    undef ERTS_POLL_USE_POLL_EVS
+@@ -132,6 +133,8 @@
+ #  endif
+ #endif
+ 
++#endif /* nonnative descriptor wait selection */
++
+ #define ERTS_POLL_USE_FALLBACK (ERTS_POLL_USE_KQUEUE || ERTS_POLL_USE_EPOLL)
+ #define ERTS_POLL_USE_SCHEDULER_POLLING (ERTS_POLL_USE_KQUEUE || ERTS_POLL_USE_EPOLL)
+ #define ERTS_POLL_SCHEDULER_POLLING_TIMEOUT 10
+@@ -148,7 +151,14 @@
+ #define op2str(op) (op == ERTS_POLL_OP_ADD ? "add" :            \
+                     (op == ERTS_POLL_OP_MOD ? "mod" : "del"))
+ 
+-#if defined(__WIN32__)	/* --- win32  --------------------------------------- */
++#ifdef ERTS_KNYTOS
++#define ERTS_POLL_EV_IN    1
++#define ERTS_POLL_EV_OUT   2
++#define ERTS_POLL_EV_ERR   4
++#define ERTS_POLL_EV_NVAL  8
++#define ERTS_POLL_EV_E2N(EV) (EV)
++#define ERTS_POLL_EV_N2E(EV) (EV)
++#elif defined(__WIN32__)	/* --- win32  --------------------------------------- */
+ 
+ #define ERTS_POLL_EV_IN    1
+ #define ERTS_POLL_EV_OUT   2
+--- a/erts/emulator/sys/common/erl_check_io.c
++++ b/erts/emulator/sys/common/erl_check_io.c
+@@ -46,6 +46,13 @@
+ #include "lttng-wrapper.h"
+ #define ERTS_WANT_TIMER_WHEEL_API
+ #include "erl_time.h"
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++#include "erts_alloc_bootstrap.h"
++#include "erts_poll_native.h"
++static unsigned native_io_phase, native_driver_locks;
++int erts_knytos_check_io_ready(void)
++{ return knytos_thread_is_startup() && native_io_phase == 2; }
++#endif
+ 
+ #if 0
+ #define DEBUG_PRINT(FMT, ...) do { erts_printf(FMT "\r\n", ##__VA_ARGS__); fflush(stdout); } while(0)
+@@ -160,6 +167,10 @@
+  */
+ static ErtsPollSet **pollsetv;
+ static ErtsPollThread *psiv;
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++ErtsPollSet *erts_knytos_check_io_pollset(void)
++{ return erts_knytos_check_io_ready() ? pollsetv[0] : NULL; }
++#endif
+ #if ERTS_POLL_USE_FALLBACK
+ static ErtsPollSet *flbk_pollset;
+ #endif
+@@ -1925,6 +1936,13 @@
+ 
+ ErtsPollThread *
+ erts_create_pollset_thread(int id, ErtsThrPrgrData *tpd) {
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "associate native poll thread");
++    if (native_io_phase != 2 || id != 0 || tpd)
++        erts_thr_fatal_error(EINVAL, "associate native poll thread");
++#endif
++
+     psiv[id].tpd = tpd;
+     return psiv+id;
+ }
+@@ -1932,6 +1950,11 @@
+ void
+ erts_check_io(ErtsPollThread *psi, ErtsMonotonicTime timeout_time, bool needs_thread_progress)
+ {
++#ifdef ERTS_KNYTOS
++    /* Reject before any managed-progress or uninitialized driver state access.
++     * Native initialization and poll API qualification do not supply dispatch. */
++    erts_thr_fatal_error(ENOTSUP, "dispatch native check I/O");
++#endif
+     int pollres_len;
+     int poll_ret, i;
+ #if ERTS_POLL_USE_SCHEDULER_POLLING
+@@ -2529,6 +2552,21 @@
+ {
+     int j, concurrent_waiters, no_poll_threads;
+     int use_sched_poll = ERTS_POLL_USE_SCHEDULER_POLLING;
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++    /* Exact private profile, before common parsing mutates argv or globals.
++     * One terminal attempt retains the whole partially prepared graph. */
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native check I/O");
++    if (!erts_knytos_allocator_prefix_ready() || native_io_phase || !argc || !argv
++        || *argc != 7 || !argv[0] || !argv[1] || !argv[2] || !argv[3]
++        || !argv[4] || !argv[5] || !argv[6] || argv[7]
++        || strcmp(argv[0],"beam.knytos") || strcmp(argv[1],"-IOt") || strcmp(argv[2],"1")
++        || strcmp(argv[3],"-IOp") || strcmp(argv[4],"1")
++        || strcmp(argv[5],"-IOs") || strcmp(argv[6],"false"))
++        erts_thr_fatal_error(EINVAL, "initialize native check I/O");
++    native_io_phase=1;
++#endif
++
+ 
+     ERTS_CT_ASSERT((INT_MIN & (ERL_NIF_SELECT_STOP_CALLED |
+                                ERL_NIF_SELECT_STOP_SCHEDULED |
+@@ -2599,6 +2637,9 @@
+     for (j=0; j < ERTS_CHECK_IO_DRV_EV_STATE_LOCK_CNT; j++) {
+         erts_mtx_init(&drv_ev_state.locks[j].lck, "drv_ev_state", make_small(j),
+                           ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_IO);
++#ifdef ERTS_KNYTOS
++        ++native_driver_locks;
++#endif
+     }
+ 
+ #ifdef ERTS_SYS_CONTINOUS_FD_NUMBERS
+@@ -2622,7 +2663,28 @@
+             ERTS_LOCK_FLAGS_CATEGORY_IO, DRV_EV_STATE_HTAB_SIZE, hf);
+     }
+ #endif
+-}
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++    native_io_phase=2;
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++int erts_knytos_check_io_snapshot(struct erts_knytos_io_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_io_snapshot result={0};
++    result.phase=native_io_phase;
++    result.prepared_driver_locks=native_driver_locks;
++    if (native_io_phase==2) {
++        SafeHashInfo info;
++        safe_hash_get_info(&info,&drv_ev_state.tab);
++        result.registry_objects=info.objs; result.registry_slots=info.size;
++        result.pollsets=erts_no_pollsets; result.poll_threads=erts_no_poll_threads;
++    }
++    *output=result;
++    return 0;
++}
++#endif
+ 
+ int
+ erts_check_io_max_files(void)
+@@ -2678,7 +2740,11 @@
+     Eterm tags[16], values[16], res, list = NIL;
+     Uint sz, *szp, *hp, **hpp;
+     ErtsPollInfo *piv;
++#ifdef ERTS_KNYTOS
++    Sint i, j = 0;
++#else
+     Sint i, j = 0, len;
++#endif
+     int no_pollsets = erts_no_pollsets + ERTS_POLL_USE_FALLBACK + erts_sched_poll_enabled();
+     ERTS_CT_ASSERT(ERTS_POLL_USE_FALLBACK == 0 || ERTS_POLL_USE_FALLBACK == 1);
+     ERTS_ASSERT(erts_sched_poll_enabled() == 0 || erts_sched_poll_enabled() == 1);
+@@ -2852,7 +2918,11 @@
+ static ERTS_INLINE void
+ print_flags(erts_dsprintf_buf_t *dsbufp, EventStateFlags f)
+ {
++#ifdef ERTS_KNYTOS
++    char buff[64] = {0};
++#else
+     const char buff[64];
++#endif
+     if (f & ERTS_EV_FLAG_WANT_ERROR) {
+         erts_dsprintf(dsbufp, "WANTERR|");
+         f &= ~ERTS_EV_FLAG_WANT_ERROR;
+@@ -3201,6 +3271,12 @@
+ }
+ 
+ /* ciodpi can be NULL when called from etp-commands */
++#ifdef ERTS_KNYTOS
++/* Match SafeHash's actual callback type; never cast a function pointer. */
++static void native_debug_entry(void *entry, void *state, void *buffer)
++{ doit_erts_check_io_debug(entry, state, buffer); }
++#endif
++
+ int
+ erts_check_io_debug(ErtsCheckIoDebugInfo *ciodip)
+ {
+@@ -3284,8 +3360,12 @@
+         doit_erts_check_io_debug(&null_des, &counters, dsbufp);
+     }
+ #else
++#ifdef ERTS_KNYTOS
++    safe_hash_for_each(&drv_ev_state.tab, &native_debug_entry, &counters, dsbufp);
++#else
+     safe_hash_for_each(&drv_ev_state.tab, &doit_erts_check_io_debug,
+                        &counters, dsbufp);
++#endif
+ #endif
+ 
+     if (ciodip)
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -190,6 +190,9 @@
+     return 1;
+ }
+ 
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++__attribute__((unused))
++#endif
+ static char*
+ progname(char *fullname) 
+ {
+@@ -542,6 +545,9 @@
+ /* be helpful (or maybe downright rude:-) */
+ __decl_noreturn void __noreturn  erts_usage(void)
+ {
++#if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
++    erts_thr_fatal_error(EINVAL, "parse native runtime arguments");
++#else
+     int this_rel = this_rel_num();
+     erts_fprintf(stderr, "Usage: %s [flags] [ -- [init_args] ]\n", progname(program));
+     erts_fprintf(stderr, "The flags are:\n\n");
+@@ -728,6 +734,7 @@
+     erts_fprintf(stderr, "from the erl script), these flags should be specified with +.\n");
+     erts_fprintf(stderr, "\n\n");
+     erts_exit(1, "");
++#endif
+ }
+ 
+ #ifndef ERTS_KNYTOS
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-check-io-objects
++knytos-check-io-objects: $(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o
++$(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-safe-hash-object
+ knytos-safe-hash-object: $(OBJDIR)/safe_hash.o
+ $(OBJDIR)/safe_hash.o: CFLAGS += -ffunction-sections -fdata-sections
+@@ -1312,7 +1315,7 @@
+ ifdef KNYTOS_SYS_ALLOC
+ OS_OBJS += $(OBJDIR)/erts_sys_alloc.o
+ endif
+-OS_OBJS += $(OBJDIR)/erts_poll_wake.o $(OBJDIR)/erts_assert.o $(OBJDIR)/erts_alloc_bootstrap.o
++OS_OBJS += $(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o $(OBJDIR)/erts_assert.o $(OBJDIR)/erts_alloc_bootstrap.o
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)

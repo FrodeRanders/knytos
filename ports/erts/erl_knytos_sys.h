@@ -17,7 +17,7 @@
 #if !defined(KNYTOS_NATIVE_WORKERS) || !defined(KNYTOS_WORKER_LIBC) || !defined(KNYTOS_SERVICE_WORKER)
 #error "The native Knytos sys header requires the service-worker C profile"
 #endif
-#ifdef WANT_NONBLOCKING
+#if defined(WANT_NONBLOCKING) && !defined(ERTS_KNYTOS_CHECK_IO)
 #error "Native Knytos descriptor readiness is not implemented"
 #endif
 
@@ -30,6 +30,16 @@
 #include <string.h>
 #include "erl_errno.h"
 #include "erts_clock_platform.h"
+
+#ifdef ERTS_KNYTOS_CHECK_IO
+/* Non-contiguous, nonreused source identities from the native owning pollset.
+ * These are observation tokens, never kernel capabilities or Unix FDs. */
+#if defined(ERTS_SYS_CONTINOUS_FD_NUMBERS) || defined(ERTS_USE_POLL) || defined(ERTS_ENABLE_KERNEL_POLL)
+#error "Native source tokens cannot select descriptor backends"
+#endif
+#define ERTS_SYS_FD_TYPE uint64_t
+#define ERTS_SYS_FD_INVALID UINT64_MAX
+#endif
 
 /* The initial headless profile permits upstream's +A0 path. Common
  * erts_init_async creates no async pool at zero; positive pool sizes still

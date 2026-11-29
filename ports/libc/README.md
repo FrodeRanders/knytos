@@ -488,3 +488,10 @@ token before dropping its local timer; destroy cancels remaining timers, release
 the CQ lease and frees typed storage. C finalizers may close the object; unclosed
 normal exit aborts before plain heap disposal. See the
 [M5 step](../../docs/plans/erlang-m5-pollset.md) for scope and qualification gates.
+
+`knytos_pollset_storage_size()` reports the actual typed Rust backend size,
+excluding allocator overhead and kernel records. The restricted ERTS adapter
+adds its C wrapper size when reporting poll memory. Its common poll interface
+and initialization are described in the
+[check-I/O step](../../docs/plans/erlang-m5-check-io.md); the C ABI itself still
+exposes timer operations rather than Unix descriptors.

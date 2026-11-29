@@ -1,0 +1,93 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-check-io-qualified/check-io/libknytos_erts_check_io.a",
+  "archive_sha256": "0ab81da2d01a161704ef012066a32001a812ecd1de2311241987e89fbad8f279",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-check-io-qualified/check-io/libknytos_erts_check_io.a": "0ab81da2d01a161704ef012066a32001a812ecd1de2311241987e89fbad8f279",
+    "/private/tmp/knytos-erts-check-io-qualified/global-alloc/libknytos_erts_alloc_bootstrap.a": "ffbd7e9634481b08d7db777af3b22d80dc12bb860bc088d43fa85e0292da0879",
+    "/private/tmp/knytos-erts-check-io-qualified/alloc-prereqs/libknytos_erts_alloc_prereqs.a": "0640704745881a22ac19063596175e9a67fc5ea59bdf21c5cdda2e2369b66c56",
+    "/private/tmp/knytos-erts-check-io-qualified/block-alloc/libknytos_erts_block_alloc.a": "75fedf26b441775889e5d0033206f6c2a443f288f9bbfbf11fffa3deed80ff16",
+    "/private/tmp/knytos-erts-check-io-qualified/poll-wake/libknytos_erts_poll_wake.a": "13aaa87770a7b881543b319332c30a418261fc6aaf9a1039e9a22fbe04b87633",
+    "/private/tmp/knytos-erts-check-io-qualified/afit-start/libknytos_erts_afit_start.a": "2e747078a1265d1fe81b81c25925122dbdd6b3cfc5f63e9ab37ecdcde98d5fb8",
+    "/private/tmp/knytos-erts-check-io-qualified/common-utils/libknytos_erts_common_utils.a": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+    "/private/tmp/knytos-erts-check-io-qualified/unicode/libknytos_erts_unicode.a": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+    "/private/tmp/knytos-erts-check-io-qualified/early-state/libknytos_erts_early_state.a": "5cde55bd520dfc1360a31145306d752d361c4978658a3f9edbc0151ab7a1ce8b",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/lib/internal/aarch64-unknown-knytos/liberts_internal_r.a": "a126f834d13462dad8f419e2e8d875346ddd4e6ed48396c4b3def1fde656a707",
+    "/private/tmp/knytos-erts-check-io-qualified/platform/libknytos_erts_clock.a": "83edbd7b538840c40eeb7c6c41ca5b30d75bf3d5e89766631611ed9618bf6232",
+    "/private/tmp/knytos-erts-check-io-qualified/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "/private/tmp/knytos-erts-check-io-qualified/sdk/libknytos_ethread.a": "bfe0d61ffcbf7885d6f32f0929574648603319c4ba4dc0880a3ed36ffca7f236",
+    "/private/tmp/knytos-erts-check-io-qualified/pre-init/libknytos_erts_pre_init.a": "c2dee9f2ff18f5961a5a584570e4e720f4d8a3b70d44a416f3d0c852476538ff",
+    "/private/tmp/knytos-erts-check-io-qualified/internal/libknytos_erts_cpu_prefix.a": "f13be76e085511b8a8533b07d9939986ed84835f1538bba89acdab3d9d4fcac9"
+  },
+  "negative_controls": {
+    "native": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_poll_init"
+    },
+    "common": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_init_check_io"
+    },
+    "bootstrap": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_knytos_bootstrap_allocators"
+    },
+    "cabi": {
+      "status": 1,
+      "diagnostic": "undefined symbol: knytos_pollset_create"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "35b18d4b2cc0847c0323b4beefd0a1359ad325a49c02a2217baa09cb028bad3e",
+  "source_provenance": {
+    "erts/emulator/sys/common/erl_check_io.c": {
+      "base_sha256": "fe24e718e0324c305c87621a4d2f71392d5f511630b8cf5edec1806bed21da05",
+      "sha256": "0d168beb806a27c8d71909e4692b14969c88a8e5dc0eee413a6f51c375eb2ec5",
+      "nonnative_preserved": true,
+      "object_sha256": "a13fb732b4aa0bb1b4320c36cc94bc7dc59452e3164b6ddb6de94b53460d8345"
+    },
+    "erts/emulator/sys/common/erl_poll.h": {
+      "base_sha256": "e07752c8044ddec116af68cfe446ae525e8cbc193ded85ce0f58b36fd8adfe78",
+      "sha256": "03ae532ddfbecfe3e3cf5eb11aa3f27e09d383aca48fff29711e814f31d5f9e8",
+      "nonnative_preserved": true,
+      "object_sha256": null
+    }
+  },
+  "common_init_linked": true,
+  "common_init_executed": false,
+  "finite_runtime_clock_deadlines": false,
+  "managed_pollers": false,
+  "driver_dispatch": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-check-io-qualified/sdk/clock",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-check-io-qualified/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_check_io.py": "5d6060b3400a35ef1195a198f32751fc1f9ce296ae7268cf8101e47cba2ae20e",
+    "ports/erts/erts_poll_native.c": "d8511cee38333b304dac6273b0907528d66d4528e06ace02166f90f00f9d0ea2",
+    "ports/erts/erts_poll_native.h": "300e18a7b7008f38b38dc3ca910a6a1220f451f707f90f85deae267e52bb2c90",
+    "ports/erts/otp-29.1.2-check-io.patch": "1ebc7e8db90175c128c378e3eab716e213ba5727185d177eae0b9134fda080f6",
+    "ports/erts/tests/check-io.c": "fe217aa1cbe221c22bd0ab2efeaf440dabed53dc29fc45a08b7e113faa226fa8",
+    "ports/libc/include/knytos.h": "fcd507414ba44c77a20afa63e64751dbaab5bf3933b3939af440c40570142933",
+    "crates/knytos-cabi/src/pollset.rs": "51edf57fff75c713e1e51ffa108cf7a093367692d0a6c23572b0e3c0ec086ae6"
+  }
+}

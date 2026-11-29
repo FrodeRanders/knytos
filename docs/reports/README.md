@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Common ERTS check-I/O initialization and native poll API](milestones/2026-11-29-erts-check-io.md)
 - [Native ERTS poll wake and local stop](milestones/2026-11-29-erts-poll-wake.md)
 - [Common ERTS adaptive-fit constructor startup](milestones/2026-11-29-erts-afit-start.md)
 - [Common ERTS Unicode prerequisite](milestones/2026-11-29-erts-unicode.md)

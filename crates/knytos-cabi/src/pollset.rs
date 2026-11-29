@@ -58,6 +58,12 @@ fn aligned<T>(pointer: *const T) -> bool {
     !pointer.is_null() && (pointer as usize).is_multiple_of(align_of::<T>())
 }
 
+/// Typed user-heap storage, excluding allocator overhead and kernel records.
+#[unsafe(no_mangle)]
+pub extern "C" fn knytos_pollset_storage_size() -> usize {
+    size_of::<PollSet>()
+}
+
 /// # Safety
 /// Output is writable aligned pointer storage; on failure it is unchanged.
 #[unsafe(no_mangle)]

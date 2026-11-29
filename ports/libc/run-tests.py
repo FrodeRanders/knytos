@@ -577,6 +577,15 @@ def main():
             208: ("c-erts-pollset-timers", 2, "ERTS POLLSET real timers fixed deadline interrupt exact tokens cancellation and CQ lease PASS"),
             209: ("c-erts-pollset-unclosed", 1, "ERTS POLLSET unclosed exit retains typed owner and accepted timer before terminal fence PASS"),
         }
+    check_io = platform_build.get("native_check_io") if platform_build else None
+    check_io_cases = {}
+    if args.erts_time_init and check_io:
+        for number, suffix in ((210,"regular"),(211,"repeat"),(212,"worker"),
+                               (213,"mutex-failed"),(214,"backend-failed"),(215,"arguments"),(216,"dispatch-denied")):
+            marker = ("ERTS CHECK IO real common init native one-shot poll interest retained timers exact joins and terminal stop PASS" if number == 210 else
+                      "ERTS CHECK IO terminal rejection retains complete common graph and original backing PASS")
+            check_io_cases[number] = ("c-erts-check-io-"+suffix, 2 if number in (210,212) else 1, marker)
+    worker_cases.update(check_io_cases)
     worker_cases.update(pollset_cases)
     worker_cases.update(safe_hash_cases)
     worker_cases.update(errno_cases)
@@ -637,6 +646,7 @@ def main():
     abort_cases += tuple(n for n in errno_cases if n != 198)
     abort_cases += tuple(n for n in safe_hash_cases if n != 202)
     abort_cases += tuple(n for n in pollset_cases if n == 209)
+    abort_cases += tuple(n for n in check_io_cases if n != 210)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -711,6 +721,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in check_io_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in check_io["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Check-I/O dependency identity mismatch: " + path)
+                        libraries.extend(("--library",path))
+                    for include in check_io["include_directories"]:
+                        libraries.extend(("--include",include))
+                    for symbol in ("ethr_mutex_init", "ethr_mutex_destroy", "knytos_pollset_create", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap="+symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/check-io.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1116,7 +1141,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases:
                 grants.append("time=call")
             if number == active_cancel_case:
                 grants.append("m4.hold=call")
@@ -1313,7 +1338,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1331,6 +1356,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in check_io_cases:
+                            assert "ERTS CHECK IO unexpected finalizer" not in text, name
+                            if number == 210:
+                                assert "[log level=INFO id=erts.io] ERTS CHECK IO real common init" in text, name
                         if number in pollset_cases:
                             assert "[log level=INFO id=erts.io.pollset]" in text, name
                             if number == 209:
