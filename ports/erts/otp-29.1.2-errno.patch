@@ -1,0 +1,205 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -780,6 +780,7 @@
+  * This fence prevents replay; it is not a rollback or a completion receipt. */
+ static int native_allocator_phase;
+ int erts_knytos_allocator_prefix_active(void) { return native_allocator_phase == 1; }
++int erts_knytos_allocator_prefix_ready(void) { return native_allocator_phase == 2; }
+ 
+ int
+ erts_knytos_early_allocator_prefix(int *argc, char **argv)
+@@ -1270,6 +1271,7 @@
+ #ifdef ERTS_KNYTOS
+     (void)skip_read_topology;
+     native_allocator_phase = 2;
++    erts_errno_init();
+     return ncpu;
+ #else
+     aux_threads += erts_no_dirty_alloc_instances;
+--- a/erts/emulator/beam/erl_errno_str.c
++++ b/erts/emulator/beam/erl_errno_str.c
+@@ -39,6 +39,10 @@
+ #include "hash.h"
+ #include "erl_driver.h"
+ #include "erl_alloc.h"
++#ifdef ERTS_KNYTOS
++#include "erts_alloc_bootstrap.h"
++#include "knytos.h"
++#endif
+ 
+ #if defined(HAVE_STRERRORNAME_NP)
+ #  define ERTS_HAVE_ERRNO_NAME_LOOKUP_FUNC
+@@ -55,6 +59,12 @@
+ static bool used_before_init = false;
+ static bool init_done = false;
+ static bool late_init_done = false;
++#ifdef ERTS_KNYTOS
++/* Startup owns each attempt; failures retain the complete runtime-lifetime
++ * prefix. Workers acquire publication before reading any mutable errno state. */
++static int native_init_attempted, native_late_attempted;
++static int native_errno_published;
++#endif
+ 
+ #ifdef DEBUG
+ #  define ERTS_MAX_CACHED_ERRNO 5
+@@ -1129,6 +1139,13 @@
+     char *ptr, *end_ptr;
+     char unknown_buf[ERTS_UNKNOWN_ERRNO_BUF_SZ];
+ 
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize errno cache");
++    if (native_init_attempted || !erts_knytos_allocator_prefix_ready())
++        erts_thr_fatal_error(EINVAL, "initialize errno cache");
++    native_init_attempted = 1;
++#endif
+     if (init_done) {
+         return;
+     }
+@@ -1189,12 +1206,22 @@
+      * We are still single threaded and now the thread lib has been
+      * initialized...
+      */
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize errno lookup lock");
++    if (!init_done || native_late_attempted)
++        erts_thr_fatal_error(EINVAL, "initialize errno lookup lock");
++    native_late_attempted = 1;
++#endif
+     erts_rwmtx_opt_t rwmtx_opt = ERTS_RWMTX_OPT_DEFAULT_INITER;
+     rwmtx_opt.type = ERTS_RWMTX_TYPE_NORMAL;
+     rwmtx_opt.lived = ERTS_RWMTX_LONG_LIVED;
+     erts_rwmtx_init_opt(&errno_rwmtx, &rwmtx_opt, "errno_table", NIL,
+                         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+     late_init_done = true;
++#ifdef ERTS_KNYTOS
++    __atomic_store_n(&native_errno_published, 1, __ATOMIC_RELEASE);
++#endif
+ }
+ 
+ static void rlock(void)
+@@ -1235,6 +1262,14 @@
+      * Note! Returned strings must not move or be deallocated
+      * during the runtime systems lifetime.
+      */
++#ifdef ERTS_KNYTOS
++    if (!__atomic_load_n(&native_errno_published, __ATOMIC_ACQUIRE)) {
++        if (!knytos_thread_is_startup())
++            erts_thr_fatal_error(EINVAL, "lookup errno before lock publication");
++        if (!init_done)
++            erts_thr_fatal_error(EINVAL, "lookup errno before cache initialization");
++    }
++#endif
+     if (!init_done) {
+         /*
+          * Alloc-util allocators have not yet been initialized so we will go
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-errno-object
++knytos-errno-object: $(OBJDIR)/erl_errno_str.o
++$(OBJDIR)/erl_errno_str.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-global-alloc-objects
+ knytos-global-alloc-objects: $(OBJDIR)/erl_async.o $(OBJDIR)/erts_alloc_bootstrap.o
+ $(OBJDIR)/erl_async.o: CFLAGS += -ffunction-sections -fdata-sections
+--- a/erts/lib_src/common/erl_printf_format.c
++++ b/erts/lib_src/common/erl_printf_format.c
+@@ -93,6 +93,12 @@
+ #  ifndef inline
+ #    define inline
+ #  endif
++#endif
++
++#ifdef ERTS_KNYTOS
++/* Convert before subtraction: signed minima have no positive signed value.
++ * Subtraction in the unsigned result width also avoids narrow sign extension. */
++#define NATIVE_MAGNITUDE(U, V) ((V) < 0 ? (U)0 - (U)(V) : (U)(V))
+ #endif
+ 
+ #define FMTC_d    0x0000
+@@ -659,21 +665,33 @@
+ 		switch(fmt & FMTL_MASK) {
+ 		case FMTL_hh: {
+ 		    signed char tval = (signed char) va_arg(ap,int);
++#ifdef ERTS_KNYTOS
++		    ul_val = NATIVE_MAGNITUDE(ErlPfUWord, tval);
++#else
+ 		    ul_val = (ErlPfUWord) (tval < 0 ? (-tval) : tval);
++#endif
+ 		    res = fmt_uword(fn,arg,SIGN(tval),ul_val,
+ 				   width,precision,fmt,&count);
+ 		    break;
+ 		}
+ 		case FMTL_h: {
+ 		    signed short tval = (signed short) va_arg(ap,int);
++#ifdef ERTS_KNYTOS
++		    ul_val = NATIVE_MAGNITUDE(ErlPfUWord, tval);
++#else
+ 		    ul_val = (ErlPfUWord) (tval < 0 ? (-tval) : tval);
++#endif
+ 		    res = fmt_uword(fn,arg,SIGN(tval),ul_val,
+ 				   width,precision,fmt,&count);
+ 		    break;
+ 		}
+ 		case FMTL_l: {
+ 		    signed long tval = (signed long) va_arg(ap,long);
++#ifdef ERTS_KNYTOS
++		    ul_val = NATIVE_MAGNITUDE(ErlPfUWord, tval);
++#else
+ 		    ul_val = (ErlPfUWord) (tval < 0 ? (-tval) : tval);
++#endif
+ 		    res = fmt_uword(fn,arg,SIGN(tval),ul_val,
+ 				   width,precision,fmt,&count);
+ 		    break;
+@@ -683,7 +701,11 @@
+ 		    unsigned_long_long ull_val;
+ 		    signed_long_long tval;
+ 		    tval = (signed_long_long) va_arg(ap,long_long);
++#ifdef ERTS_KNYTOS
++		    ull_val = NATIVE_MAGNITUDE(unsigned_long_long, tval);
++#else
+ 		    ull_val = (unsigned_long_long) (tval < 0 ? (-tval) : tval);
++#endif
+ 		    res = fmt_long_long(fn,arg,SIGN(tval),ull_val,
+ 					width,precision,fmt,&count);
+ 		    break;
+@@ -691,7 +713,11 @@
+ #endif
+ 		default: {
+ 		    signed int tval = (signed int) va_arg(ap,int);
++#ifdef ERTS_KNYTOS
++		    ul_val = NATIVE_MAGNITUDE(ErlPfUWord, tval);
++#else
+ 		    ul_val = (ErlPfUWord) (tval < 0 ? (-tval) : tval);
++#endif
+ 		    res = fmt_uword(fn,arg,SIGN(tval),ul_val,
+ 				   width,precision,fmt,&count);
+ 		    break;
+@@ -937,7 +963,11 @@
+     }
+     if (pad)
+ 	prec = width;
++#ifdef ERTS_KNYTOS
++    ul_val = NATIVE_MAGNITUDE(ErlPfUWord, val);
++#else
+     ul_val = (ErlPfUWord) (val < 0 ? -val : val);
++#endif
+     res = fmt_uword(fn, arg, SIGN(val), ul_val, width, prec, fmt, &count);
+     if (res < 0)
+ 	return res;
+@@ -994,7 +1024,11 @@
+     }
+     if (pad)
+ 	prec = width;
++#ifdef ERTS_KNYTOS
++    ul_val = NATIVE_MAGNITUDE(ErlPfUWord64, val);
++#else
+     ul_val = (ErlPfUWord64) (val < 0 ? -val : val);
++#endif
+     res = fmt_long_long(fn, arg, SIGN(val), ul_val, width, prec, fmt, &count);
+     if (res < 0)
+ 	return res;

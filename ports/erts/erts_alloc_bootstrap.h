@@ -10,5 +10,7 @@ void erts_knytos_bootstrap_allocators(void);
  * containing the adapter's reviewed strings, retained through this call. */
 int erts_knytos_early_allocator_prefix(int *argc, char **argv);
 int erts_knytos_allocator_prefix_active(void);
+/* Available in the errno extension; startup checks identity before this read. */
+int erts_knytos_allocator_prefix_ready(void);
 
 #endif

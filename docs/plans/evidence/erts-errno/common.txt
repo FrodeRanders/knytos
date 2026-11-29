@@ -1,0 +1,38 @@
+ld.lld: error: undefined symbol: erts_knytos_early_allocator_prefix
+>>> referenced by erts_alloc_bootstrap.c
+>>>               erts_alloc_bootstrap.o:(erts_knytos_bootstrap_allocators) in archive /private/tmp/knytos-erts-errno-final/global-alloc/libknytos_erts_alloc_bootstrap.a
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-f6f092.o:(prefix)
+
+ld.lld: error: undefined symbol: erts_knytos_allocator_prefix_ready
+>>> referenced by erl_errno_str.c
+>>>               erl_errno_str.o:(erts_errno_init) in archive /private/tmp/knytos-erts-errno-final/global-alloc/libknytos_erts_alloc_bootstrap.a
+
+ld.lld: error: undefined symbol: erts_thr_fatal_error
+>>> referenced by erl_errno_str.c
+>>>               erl_errno_str.o:(erts_errno_init) in archive /private/tmp/knytos-erts-errno-final/global-alloc/libknytos_erts_alloc_bootstrap.a
+>>> referenced by erl_hl_timer.c
+>>>               erl_hl_timer.o:(erts_timer_type_size) in archive /private/tmp/knytos-erts-errno-final/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(erts_alcu_start) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+>>> referenced 17 more times
+
+ld.lld: error: undefined symbol: erts_knytos_allocator_prefix_active
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(erts_alloc_init) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+
+ld.lld: error: undefined symbol: erts_exit
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(erts_alloc_init) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(erts_alloc_init) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(set_au_allocator) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_usage
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(bad_value) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(bad_param) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-init.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

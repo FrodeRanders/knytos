@@ -1,0 +1,17 @@
+[
+  "clang",
+  "-std=c11",
+  "-O2",
+  "-Wall",
+  "-Werror",
+  "-I",
+  "/private/tmp/knytos-erts-errno-export/otp/erts/include/internal",
+  "-I",
+  "/private/tmp/knytos-erts-errno-export/otp/erts/include/aarch64-unknown-knytos",
+  "/private/tmp/knytos-erts-errno-probe/format-probe.c",
+  "/private/tmp/knytos-erts-errno-export/otp/erts/lib_src/common/erl_printf_format.c",
+  "-o",
+  "/private/tmp/knytos-erts-errno-probe/format-probe-ubsan",
+  "-fsanitize=undefined",
+  "-fno-sanitize-recover=all"
+]

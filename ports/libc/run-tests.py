@@ -25,9 +25,14 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def complete_lines(text):
+    """Serial reads may stop inside a record, including its exit statistics."""
+    return text[:text.rfind("\n") + 1]
+
+
 def domain_logs(text, asid):
     prefix = re.compile(rf"\[EL0 LOG\] lp=\d+ asid={asid} ")
-    return "\n".join(line for line in text.splitlines() if prefix.search(line))
+    return "\n".join(line for line in complete_lines(text).splitlines() if prefix.search(line))
 
 
 def published_hold_service(text, sequence):
@@ -552,6 +557,14 @@ def main():
             marker = ("ERTS GLOBAL ALLOC real early prefix typed dispatch preallocator exact join retained bootstrap owners PASS" if number == 193 else
                       "ERTS GLOBAL ALLOC rejected startup retains complete prefix tables registrations and backing PASS")
             global_cases[number] = ("c-erts-global-" + suffix, 2 if number in (193, 195) else 1, marker)
+    errno_cases = {}
+    if args.erts_time_init and global_alloc and global_alloc.get("native_errno"):
+        for number, suffix in ((198, "concurrent"), (199, "unpublished-worker"),
+                               (200, "repeat-lock"), (201, "lock-failed")):
+            marker = ("ERTS ERRNO real cache full-width names concurrent hash growth stable pointers exact joins PASS" if number == 198 else
+                      "ERTS ERRNO rejected lookup or lock preparation retains complete cache tables and backing PASS")
+            errno_cases[number] = ("c-erts-errno-" + suffix, 3 if number == 198 else 2 if number == 199 else 1, marker)
+    worker_cases.update(errno_cases)
     worker_cases.update(global_cases)
     worker_cases.update(exit_cases)
     worker_cases.update(prereq_cases)
@@ -606,6 +619,7 @@ def main():
         abort_cases += tuple(exit_cases)
     if global_alloc:
         abort_cases += tuple(n for n in global_cases if n != 193)
+    abort_cases += tuple(n for n in errno_cases if n != 198)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -680,7 +694,7 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
-                if number in global_cases:
+                if number in global_cases or number in errno_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
                     for path, expected in global_alloc["dependencies_sha256"].items():
@@ -689,11 +703,14 @@ def main():
                         libraries.extend(("--library", path))
                     for include in global_alloc["include_directories"]:
                         libraries.extend(("--include", include))
-                    for symbol in ("ethr_tsd_key_create", "erts_alcu_start", "erts_sspa_create",
-                                   "erts_sys_aligned_alloc", "erts_sys_aligned_free", "erts_sys_realloc",
-                                   "knytos_console_write", "abort"):
+                    symbols = (("ethr_rwmutex_init_opt", "ethr_rwmutex_destroy", "knytos_console_write", "abort")
+                               if number in errno_cases else
+                               ("ethr_tsd_key_create", "erts_alcu_start", "erts_sspa_create", "erts_sys_aligned_alloc",
+                                "erts_sys_aligned_free", "erts_sys_realloc", "knytos_console_write", "abort"))
+                    for symbol in symbols:
                         libraries.append("--linker-argument=--wrap=" + symbol)
-                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/global-alloc.c",
+                    source = "errno.c" if number in errno_cases else "global-alloc.c"
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests" / source,
                              "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
                              "--output", images / (name + ".elf"), *libraries], name + "-build")
                     continue
@@ -1079,7 +1096,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases:
+            if number in global_cases or number in errno_cases:
                 grants.append("time=call")
             if number == active_cancel_case:
                 grants.append("m4.hold=call")
@@ -1244,12 +1261,11 @@ def main():
                         if number in worker_cases:
                             expected = worker_cases[number][2]
                         def observation(text):
-                            tail = text[before:]
+                            tail = complete_lines(text[before:])
                             launch = re.search(r'\[agent\] launched "' + re.escape(name) + r'" generation=\d+ asid=(\d+)', tail)
                             if not launch:
                                 return ""
-                            return "\n".join(line for line in tail.splitlines()
-                                             if re.search(r'\[EL0 LOG\] lp=\d+ asid=' + launch[1] + r' ', line))
+                            return domain_logs(tail, launch[1])
                         if number == active_cancel_case:
                             waiting = wait_for(lambda s: "{m4,awaiting_replacement}" in observation(s), 60)
                             command([signer, "deployment-notify", hold_replacement, "127.0.0.1:28081"],
@@ -1277,9 +1293,9 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
-                                return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
+                                return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
                         serial_text = wait_for(complete, 60)
                         text = observation(serial_text)
@@ -1292,6 +1308,8 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in errno_cases:
+                            assert "ERTS ERRNO unexpected finalizer" not in text, name
                         if number in global_cases:
                             assert "ERTS GLOBAL ALLOC unexpected finalizer" not in text, name
                         if number in exit_cases:

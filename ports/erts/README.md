@@ -727,6 +727,49 @@ controls. All 150 payloads and the exact bitmap verify on the explicit 32 MiB
 disk, leaving 9512 free blocks. The four development failures remain separate
 from the fresh passing export and unfiltered campaign.
 
+### Common errno lookup
+
+Add `--native-errno` after global allocator bootstrap. The actual common prefix
+then calls `erts_errno_init` after allocator publication, building the permanent
+error-name cache with real typed allocation. Whole `erl_errno_str.c` supplies
+cached names, aliases and stable strings for uncommon signed integer values;
+the real common hash module supplies construction, insertion and growth. No
+replacement table or pre-allocator malloc fallback is used by the native path.
+
+Native signed formatting converts to the unsigned result type before taking a
+magnitude. This handles signed minima without overflow or narrow sign extension
+for all supported variadic signed widths and both signed-word helpers. Seven
+host limit modes compare the actual common formatter to independent strings
+under UBSan; an unpatched-source control rejects signed minimum negation.
+Nonnative source is preserved.
+
+Early and late errno initialization require startup identity before mutable
+phase checks. Each attempt is terminally fenced. Unprepared lookup rejects
+instead of constructing an implicit native cache. Startup can use the cache
+and uncommon-name hash before workers exist. After native thread late setup,
+the startup caller must execute `erts_errno_late_init` before allowing worker
+lookup. It prepares the real native read/write lock before release publication;
+workers acquire that publication before reading any common errno state.
+Repeated lock initialization rejects before replacement or mutation.
+
+The [step](../../docs/plans/erlang-m5-errno.md) exercises cached and full-width
+unknown names, shared uncommon keys on two workers, stable returned pointers
+across hash growth and exact joins. The complete permanent cache/hash/lock graph
+has runtime lifetime. After worker drain, normal C exit disposes its retained
+plain backing; zero C blocks supplies no lock-destruction, TSD retirement or
+physical-release proof. Terminal rejection and lock-constructor submission
+failure retain the complete prefix through bounded reporting and domain abort,
+without finalizers, cleanup or replay. Later common I/O initialization remains
+an unresolved real provider boundary.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-errno.md)
+passes 127 signed fixtures and three controls, seven link omissions and seven
+native signed-format limit modes under UBSan with an unpatched rejection
+control. Four host tests cover complete serial-record observation. All 154
+payloads and the exact bitmap verify on the explicit 32 MiB disk, leaving 6301
+free blocks. The signed-minimum failures and the first full run's incomplete
+exit-record observation remain separate from the passing fresh repeat.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

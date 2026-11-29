@@ -58,6 +58,12 @@ configuration is not applied. The initial in-repository attempt failed with
 The generation-qualified capture/read API, routing, live subscriptions, local
 storage and OTLP Logs export remain the following implementation stages.
 
+The C/ERTS campaign's console reader now waits for complete newline-terminated
+records before checking source identity or exit evidence. Four host tests
+cover chunked exit statistics, an unsafe prefix-only control, a split ASID and
+adjacent sources. A stream read can end inside a record; the future native
+record protocol likewise needs explicit framing before publication.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

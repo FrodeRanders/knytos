@@ -1,0 +1,16 @@
+ld.lld: error: undefined symbol: hash_put
+>>> referenced by index.c
+>>>               index.o:(index_put_entry) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-hash.a
+>>> referenced by erl_errno_str.c
+>>>               erl_errno_str.o:(erl_errno_id) in archive /private/tmp/knytos-erts-errno-final/global-alloc/libknytos_erts_alloc_bootstrap.a
+
+ld.lld: error: undefined symbol: hash_get
+>>> referenced by index.c
+>>>               index.o:(index_get) in archive /private/tmp/knytos-erts-errno-final/global-alloc/without-hash.a
+>>> referenced by erl_errno_str.c
+>>>               erl_errno_str.o:(erl_errno_id) in archive /private/tmp/knytos-erts-errno-final/global-alloc/libknytos_erts_alloc_bootstrap.a
+
+ld.lld: error: undefined symbol: hash_init
+>>> referenced by erl_errno_str.c
+>>>               erl_errno_str.o:(erl_errno_id) in archive /private/tmp/knytos-erts-errno-final/global-alloc/libknytos_erts_alloc_bootstrap.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

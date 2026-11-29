@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix now executes global allocator initialization for a guarded headless profile. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix executes guarded global allocator and errno initialization, with native signed-minimum formatting and concurrent error-name lookup qualified. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1809,6 +1809,25 @@ failed-resize retention and exact worker handoff execute on real tables. All
 fresh export and unfiltered campaign; default capacities and original deadlines
 are unchanged.
 
+The [common errno step](erlang-m5-errno.md) adds `--native-errno`. The actual
+prefix now initializes the permanent error-name cache on the real allocator.
+After native thread late setup, real read/write lock preparation publishes
+worker lookup; common hash insertion/growth retains stable strings across exact
+joins. Startup fences, worker publication checks and constructor rejection
+retain complete prefixes through terminal abort. The following real
+`erts_init_check_io` provider remains open.
+
+The [errno qualification](../reports/milestones/2026-11-29-erts-errno.md) passes
+127 signed fixtures and three controls, seven link omissions and seven native
+signed-format UBSan modes with an unpatched rejection control. Four host tests
+qualify complete serial-record observation. All 154 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 6301 free blocks. The
+original failures remain separate from the passing repeat. The same rebuilt
+service cohort observes the [structured logging increment](userspace-logging.md):
+Rust level/log-ID fields, valid UTF-8 truncation and an operational `observe`
+record; all 73 runtime unit tests pass. Log routing, storage and OTLP Logs
+export remain planned independently of ERTS terminal ownership.
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2179,7 +2198,7 @@ provide full startup or continuous refresh.
 
 Remaining integration:
 
-- Complete native ERTS startup after the qualified platform pre-init prefix,
+- Complete native ERTS startup after the qualified allocator/errno prefixes,
   including CPU topology and the remaining platform source implementations.
 - Whole-emulator build dependencies, preloaded BEAM modules and host bootstrap.
 - ERTS startup and refresh scheduling/notification ownership.

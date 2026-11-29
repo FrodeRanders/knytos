@@ -17,7 +17,7 @@ def digest(path):
 
 
 def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin, native_console=False,
-                     native_sleep=False):
+                     native_sleep=False, native_errno=False):
     work = out / "internal"
     work.mkdir()
     sources = [tree / "erts/lib_src/common" / name for name in SOURCES]
@@ -29,7 +29,8 @@ def qualify_internal(out, tree, sdk, flags, toolchain, platform, otp_source, pin
         expected = subprocess.check_output(["git", "-C", otp_source, "rev-parse", pin + ":" + relative], text=True).strip()
         actual = subprocess.check_output(["git", "hash-object", path], text=True).strip()
         patched = ((native_console and path.name in ("erl_printf.c", "erl_cpu_topology.c"))
-                   or (native_sleep and path.name == "erl_misc_utils.c"))
+                   or (native_sleep and path.name == "erl_misc_utils.c")
+                   or (native_errno and path.name == "erl_printf_format.c"))
         if not patched and actual != expected:
             raise SystemExit("Internal/common CPU source differs from the pin: " + relative)
         if patched:
