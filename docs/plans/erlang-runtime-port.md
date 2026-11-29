@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix now executes global allocator initialization for a guarded headless profile. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1788,6 +1788,26 @@ bitmap verify on the explicit 32 MiB disk, leaving 13218 free blocks. The actual
 global initializer links with no legacy shutdown providers, while its execution
 and coordinated runtime halt remain open. The initial missing-header host build
 is preserved separately from the passing export and signed campaign.
+
+The [global allocator bootstrap step](erlang-m5-global-alloc.md) adds
+`--native-global-alloc`. A reviewed native argument owner drives the actual
+common early-init prefix through global allocator initialization. Real common
+parsers publish scheduler configuration, actual tables and scheduler preallocation;
+no scheduler record or dispatch table is synthesized. Startup identity, attempt
+fences and parsed local-profile guards preserve complete prefixes on failure.
+Typed allocation/resize/free and worker handoff use the real global dispatch.
+Later I/O, managed progress, scheduler creation, full term formatting and
+coordinated halt remain separate integration stages.
+
+The [global bootstrap qualification](../reports/milestones/2026-11-29-erts-global-alloc.md)
+passes 123 signed fixtures and three controls, with five host omission controls.
+This closes the preceding steps' global-initializer execution and scheduler
+preallocator constructor gates for the reviewed local profile. Typed dispatch,
+failed-resize retention and exact worker handoff execute on real tables. All
+150 payloads and the exact bitmap verify on the explicit 32 MiB disk, leaving
+9512 free blocks. Four development failures remain separate from the passing
+fresh export and unfiltered campaign; default capacities and original deadlines
+are unchanged.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

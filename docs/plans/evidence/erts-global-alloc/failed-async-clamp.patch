@@ -1,0 +1,211 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -27,6 +27,8 @@
+ #include "sys.h"
+ #ifdef ERTS_KNYTOS
+ #include "knytos/ethr_diagnostics.h"
++#include "erts_alloc_bootstrap.h"
++#include "knytos.h"
+ #endif
+ #include <ctype.h>
+ #include "erl_vm.h"
+@@ -728,6 +730,7 @@
+     erts_exit(1, "");
+ }
+ 
++#ifndef ERTS_KNYTOS
+ /*
+  * allocators for thread lib
+  */
+@@ -770,12 +773,24 @@
+ }
+ 
+ 
++#endif
++
++#ifdef ERTS_KNYTOS
++/* The complete partial prefix remains runtime-owned after any failure.
++ * This fence prevents replay; it is not a rollback or a completion receipt. */
++static int native_allocator_phase;
++int erts_knytos_allocator_prefix_active(void) { return native_allocator_phase == 1; }
++
++int
++erts_knytos_early_allocator_prefix(int *argc, char **argv)
++#else
+ static int
+ early_init(int *argc, char **argv) /*
+ 				   * Only put things here which are
+ 				   * really important initialize
+ 				   * early!
+ 				   */
++#endif
+ {
+     ErtsAllocInitOpts alloc_opts = ERTS_ALLOC_INIT_DEF_OPTS_INITER;
+     int ncpu;
+@@ -786,25 +801,50 @@
+     int schdlrs_onln;
+     int schdlrs_percentage = 100;
+     int schdlrs_onln_percentage = 100;
++#ifndef ERTS_KNYTOS
+     int max_main_threads;
++#endif
+     int dirty_cpu_scheds;
+     int dirty_cpu_scheds_online;
+     int dirty_cpu_scheds_pctg = 100;
+     int dirty_cpu_scheds_onln_pctg = 100;
+     int dirty_io_scheds;
++#ifndef ERTS_KNYTOS
+     int aux_threads = 1;
++#endif
+     int max_reader_groups;
++#ifndef ERTS_KNYTOS
+     int reader_groups;
++#endif
+     int max_decentralized_counter_groups;
++#ifndef ERTS_KNYTOS
+     int decentralized_counter_groups;
++#endif
+     char envbuf[21]; /* enough for any 64-bit integer */
+     size_t envbufsz;
+     int skip_read_topology = 0;
+ 
++#ifdef ERTS_KNYTOS
++    int i;
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "start early allocator prefix");
++    if (native_allocator_phase || !argc || !argv || *argc < 1 || *argc > 32 || argv[*argc])
++        erts_thr_fatal_error(EINVAL, "start early allocator prefix");
++    for (i = 0; i < *argc; ++i) {
++        size_t length = 0;
++        if (!argv[i]) erts_thr_fatal_error(EINVAL, "validate early allocator arguments");
++        while (length < 128 && argv[i][length]) ++length;
++        if (length == 128) erts_thr_fatal_error(EINVAL, "validate early allocator arguments");
++    }
++    native_allocator_phase = 1;
++#endif
++
+     erts_save_emu_args(*argc, argv);
+ 
+     erts_sched_compact_load = 1;
++#ifndef ERTS_KNYTOS
+     erts_printf_eterm_func = erts_printf_term;
++#endif
+     erts_backtrace_depth = DEFAULT_BACKTRACE_SIZE;
+     erts_async_max_threads = ERTS_DEFAULT_NO_ASYNC_THREADS;
+     erts_async_thread_suggested_stack_size = ERTS_ASYNC_THREAD_MIN_STACK_SIZE;
+@@ -1204,6 +1244,12 @@
+     }
+ 
+ 
++#ifdef ERTS_KNYTOS
++    if (schdlrs != 1 || schdlrs_onln != 1 || dirty_cpu_scheds != 1
++        || dirty_cpu_scheds_online != 1 || dirty_io_scheds != 1 || erts_async_max_threads != 0)
++        erts_thr_fatal_error(EINVAL, "configure early allocator schedulers");
++#endif
++
+     no_schedulers = schdlrs;
+     no_schedulers_online = schdlrs_onln;
+ 
+@@ -1216,6 +1262,11 @@
+     alloc_opts.ncpu = ncpu;
+     erts_alloc_init(argc, argv, &alloc_opts); /* Handles (and removes)
+ 						 -M flags. */
++#ifdef ERTS_KNYTOS
++    (void)skip_read_topology;
++    native_allocator_phase = 2;
++    return ncpu;
++#else
+     aux_threads += erts_no_dirty_alloc_instances;
+     /* Require allocators */
+     erts_errno_init();
+@@ -1291,8 +1342,16 @@
+     erts_dist_buf_busy_limit = ERTS_DE_BUSY_LIMIT;
+ 
+     return ncpu;
+-}
+-
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++static int early_init(int *argc, char **argv)
++{
++    (void)erts_knytos_early_allocator_prefix(argc, argv);
++    erts_thr_fatal_error(ENOTSUP, "continue early runtime startup");
++}
++#endif
+ 
+ void
+ erl_start(int argc, char **argv)
+--- a/erts/emulator/beam/erl_alloc.c
++++ b/erts/emulator/beam/erl_alloc.c
+@@ -48,6 +48,8 @@
+ #include "erl_nfunc_sched.h"
+ #ifdef ERTS_KNYTOS
+ #include "knytos/ethr_diagnostics.h"
++#include "erts_alloc_bootstrap.h"
++#include "knytos.h"
+ #endif
+ #if defined(ERTS_ALC_T_DRV_SEL_D_STATE) || defined(ERTS_ALC_T_DRV_EV_D_STATE)
+ #include "erl_check_io.h"
+@@ -620,6 +622,15 @@
+ 	ERTS_DEFAULT_ALCU_INIT,
+     };
+     size_t fix_type_sizes[ERTS_ALC_NO_FIXED_SIZES] = {0};
++
++#ifdef ERTS_KNYTOS
++    static int started;
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize global allocators");
++    if (started || !eaiop || !erts_knytos_allocator_prefix_active() || erts_no_schedulers != 1)
++        erts_thr_fatal_error(EINVAL, "initialize global allocators");
++    started = 1;
++#endif
+ 
+     fix_type_sizes[ERTS_ALC_FIX_TYPE_IX(ERTS_ALC_T_PROC)]
+ 	= sizeof(Process);
+@@ -682,6 +693,23 @@
+ 
+     if (argc && argv)
+ 	handle_args(argc, argv, &init);
++
++#ifdef ERTS_KNYTOS
++    {
++        struct au_init *profiles[] = {&init.sl_alloc, &init.std_alloc, &init.ll_alloc,
++            &init.temp_alloc, &init.eheap_alloc, &init.binary_alloc, &init.ets_alloc,
++            &init.driver_alloc, &init.fix_alloc, &init.literal_alloc, &init.test_alloc};
++        unsigned index;
++        if (lock_all_physical_memory || init.dirty_alloc_insts || init.fix_alloc.enable)
++            erts_thr_fatal_error(EINVAL, "configure global allocators");
++        for (index = 0; index < sizeof(profiles)/sizeof(profiles[0]); ++index) {
++            struct au_init *profile = profiles[index];
++            if (profile->enable && (profile->thr_spec || !profile->init.util.ts
++                || profile->init.util.atags || profile->init.util.acul || profile->init.util.acful))
++                erts_thr_fatal_error(EINVAL, "configure global allocators");
++        }
++    }
++#endif
+ 
+     if (lock_all_physical_memory) {
+ #ifdef HAVE_MLOCKALL
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-global-alloc-objects
++knytos-global-alloc-objects: $(OBJDIR)/erl_async.o $(OBJDIR)/erts_alloc_bootstrap.o
++$(OBJDIR)/erl_async.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-alloc-prereqs-objects
+ knytos-alloc-prereqs-objects: $(OBJDIR)/erl_bestfit_alloc.o $(OBJDIR)/erl_goodfit_alloc.o $(OBJDIR)/erl_hl_timer.o $(OBJDIR)/erl_sched_spec_pre_alloc.o
+ $(OBJDIR)/erl_bestfit_alloc.o $(OBJDIR)/erl_goodfit_alloc.o $(OBJDIR)/erl_hl_timer.o $(OBJDIR)/erl_sched_spec_pre_alloc.o: CFLAGS += -ffunction-sections -fdata-sections
+@@ -1303,7 +1306,7 @@
+ ifdef KNYTOS_SYS_ALLOC
+ OS_OBJS += $(OBJDIR)/erts_sys_alloc.o
+ endif
+-OS_OBJS += $(OBJDIR)/erts_poll_wake.o $(OBJDIR)/erts_assert.o
++OS_OBJS += $(OBJDIR)/erts_poll_wake.o $(OBJDIR)/erts_assert.o $(OBJDIR)/erts_alloc_bootstrap.o
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)

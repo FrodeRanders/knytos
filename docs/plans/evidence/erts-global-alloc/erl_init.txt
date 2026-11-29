@@ -1,0 +1,36 @@
+ld.lld: error: undefined symbol: erts_thr_fatal_error
+>>> referenced by erl_hl_timer.c
+>>>               erl_hl_timer.o:(erts_timer_type_size) in archive /private/tmp/knytos-erts-global-alloc-final-v4/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced by erl_sched_spec_pre_alloc.c
+>>>               erl_sched_spec_pre_alloc.o:(erts_sspa_create) in archive /private/tmp/knytos-erts-global-alloc-final-v4/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced by index.c
+>>>               index.o:(index_put_entry) in archive /private/tmp/knytos-erts-global-alloc-final-v4/terminal-exit/without-erl_init.a
+>>> referenced 13 more times
+
+ld.lld: error: undefined symbol: erts_exit
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-75ef58.o:(exit_now)
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(erts_alloc_init) in archive /private/tmp/knytos-erts-global-alloc-final-v4/terminal-exit/without-erl_init.a
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(erts_alloc_init) in archive /private/tmp/knytos-erts-global-alloc-final-v4/terminal-exit/without-erl_init.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_flush_exit
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-75ef58.o:(flush_exit)
+
+ld.lld: error: undefined symbol: erts_exit_epilogue
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-75ef58.o:(epilogue)
+
+ld.lld: error: undefined symbol: erts_knytos_allocator_prefix_active
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(erts_alloc_init) in archive /private/tmp/knytos-erts-global-alloc-final-v4/terminal-exit/without-erl_init.a
+
+ld.lld: error: undefined symbol: erts_usage
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(bad_value) in archive /private/tmp/knytos-erts-global-alloc-final-v4/terminal-exit/without-erl_init.a
+>>> referenced by erl_alloc.c
+>>>               erl_alloc.o:(bad_param) in archive /private/tmp/knytos-erts-global-alloc-final-v4/terminal-exit/without-erl_init.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

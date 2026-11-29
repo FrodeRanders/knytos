@@ -544,6 +544,15 @@ def main():
                                (191, "diagnostic-failed"), (192, "orphan-epilogue")):
             exit_cases[number] = ("c-erts-exit-" + suffix, 2 if number == 187 else 1,
                 "ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS")
+    global_alloc = platform_build.get("native_global_alloc") if platform_build else None
+    global_cases = {}
+    if args.erts_time_init and global_alloc:
+        for number, suffix in ((193, "handoff"), (194, "repeat"), (195, "worker"),
+                               (196, "key-failed"), (197, "carrier-failed")):
+            marker = ("ERTS GLOBAL ALLOC real early prefix typed dispatch preallocator exact join retained bootstrap owners PASS" if number == 193 else
+                      "ERTS GLOBAL ALLOC rejected startup retains complete prefix tables registrations and backing PASS")
+            global_cases[number] = ("c-erts-global-" + suffix, 2 if number in (193, 195) else 1, marker)
+    worker_cases.update(global_cases)
     worker_cases.update(exit_cases)
     worker_cases.update(prereq_cases)
     worker_cases.update(block_cases)
@@ -595,6 +604,8 @@ def main():
         abort_cases += tuple(n for n in prereq_cases if n >= 179)
     if terminal_exit:
         abort_cases += tuple(exit_cases)
+    if global_alloc:
+        abort_cases += tuple(n for n in global_cases if n != 193)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -669,6 +680,23 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in global_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in global_alloc["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Global allocator dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in global_alloc["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("ethr_tsd_key_create", "erts_alcu_start", "erts_sspa_create",
+                                   "erts_sys_aligned_alloc", "erts_sys_aligned_free", "erts_sys_realloc",
+                                   "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/global-alloc.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in exit_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1051,6 +1079,8 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
+            if number in global_cases:
+                grants.append("time=call")
             if number == active_cancel_case:
                 grants.append("m4.hold=call")
             if number in retirement_cases and number in service_workers:
@@ -1247,7 +1277,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1262,6 +1292,8 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in global_cases:
+                            assert "ERTS GLOBAL ALLOC unexpected finalizer" not in text, name
                         if number in exit_cases:
                             assert "ERTS TERMINAL EXIT unexpected finalizer" not in text, name
                         if number in prereq_cases:

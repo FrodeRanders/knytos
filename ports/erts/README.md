@@ -659,9 +659,9 @@ is outside this report's bound.
 The [step](../../docs/plans/erlang-m5-terminal-exit.md) retains actual exit
 entry points and the global allocator initializer. Its consumer no longer
 requires the six legacy shutdown/MSACC/code-index providers, and none of those
-names is supplied by a dummy definition. The initializer is linked only;
-execution still needs real startup configuration, early state and containing
-owner/admission/lifetime qualification.
+names is supplied by a dummy definition. At this stage the initializer is
+linked only; the following bootstrap stage qualifies its execution with real
+startup configuration, early state and containing owners.
 
 Runtime fixtures retain a real block, main carrier and held allocator mutex
 through the report and abort. The worker borrows the complete owner while main
@@ -674,6 +674,58 @@ The [qualification](../../docs/reports/milestones/2026-11-29-erts-terminal-exit.
 passes all 118 signed fixtures and three controls. All 145 payloads and the exact
 bitmap verify on the explicit 32 MiB disk, leaving 13218 free blocks. The initial
 missing-header Make failure remains separate from the passing fresh export.
+
+### Global allocator bootstrap
+
+Add `--native-global-alloc` after terminal exit. The native adapter's
+`erts_knytos_bootstrap_allocators` supplies a reviewed private argument array to
+the actual common early-init prefix. That prefix now executes real CPU, term,
+thread/clock, progress and process pre-initialization, parses scheduling options,
+initializes early scheduling storage and calls `erts_alloc_init`. The actual
+common initializer installs its own allocator tables and scheduler preallocator;
+no substitute table, scheduler record or provider global is used.
+
+The [step](../../docs/plans/erlang-m5-global-alloc.md) selects one normal,
+one dirty CPU and one dirty I/O scheduler in configuration, with zero async
+workers. It uses local thread-safe allocators, disabled fixed/tagged/pool/
+thread-specific profiles and 64 KiB initial carriers. These counts configure
+future scheduling; no scheduler or async thread is started. Native parsing
+honors the platform's declared zero-async minimum. Whole `erl_async.c`
+provides the real configuration storage without initializing its worker pool.
+The later native early-init continuation still rejects explicitly.
+
+Startup identity is checked before mutable phase state. Bounded private
+arguments precede common copying and a terminal attempt fence prevents replay.
+The allocator itself requires that active prefix and rejects repeat/worker
+entry before registration or table mutation. Parsed profile validation precedes
+utility/table publication. Every partial prefix and original C backing owner is
+retained through a terminal failure, without rollback or retry.
+
+The bootstrap requires the signed `time=call` grant for real clock
+pre-initialization. It retains the existing five-second sample-age policy.
+The public native entry returns normally only after allocator setup; it does
+not expose the CPU discovery value as a status code. Native CPU discovery still
+reports `-ENOTSUP`, with the common parser selecting the reviewed configuration.
+
+The native launch context has no environment. Explicit host lookup reports
+absence with unchanged output storage and imports no build-host state. Common
+term-printer installation is deferred until its distribution/port/code state is
+available; the existing unsupported conversion and terminal diagnostic policies
+remain in effect. No replacement printer is installed.
+
+Typed allocation, resize and free use the real global dispatch on startup and
+a worker. Exact join ends the worker's complete argument/block borrow before
+release. The complete bootstrap graph has runtime lifetime; after worker drain,
+normal C exit disposes its retained plain backing through the existing owned
+allocation list. Zero C heap blocks do not prove TSD retirement or physical
+release. No managed runtime, timer service, I/O backend, pool/grace period or
+coordinated shutdown is initialized by this profile.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-global-alloc.md)
+passes all 123 signed fixtures and three controls, plus five host link-omission
+controls. All 150 payloads and the exact bitmap verify on the explicit 32 MiB
+disk, leaving 9512 free blocks. The four development failures remain separate
+from the fresh passing export and unfiltered campaign.
 
 ### Terminal allocator failures
 

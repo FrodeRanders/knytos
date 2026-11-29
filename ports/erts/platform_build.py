@@ -19,7 +19,7 @@ def digest(path):
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
             native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
-            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False):
+            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -87,12 +87,17 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
     if native_terminal_exit:
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-terminal-exit.patch"], cwd=tree, check=True)
+    if native_global_alloc:
+        for name in ("erts_alloc_bootstrap.c", "erts_alloc_bootstrap.h"):
+            shutil.copy2(ROOT / "ports/erts" / name, platform)
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-global-alloc.patch"], cwd=tree, check=True)
 
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
             native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False,
-            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False):
+            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -152,6 +157,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         command.append("knytos-block-alloc-objects")
     if native_alloc_prereqs:
         command.append("knytos-alloc-prereqs-objects")
+    if native_global_alloc:
+        command.append("knytos-global-alloc-objects")
     with (work / "make.txt").open("w") as log:
         result = subprocess.run(command, cwd=tree / "erts/emulator",
                                 stdout=log, stderr=subprocess.STDOUT)
@@ -171,7 +178,7 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
                           "\t@echo $(ERLANG_OSTYPE)\n\t@echo $(OPSYS)\n"
                           "\t@echo $(OS_OBJS)\n\t@echo drivers=$(DRV_OBJS)\n")
     target_count = (1 + int(native_pre_init) + int(native_internal) + int(native_sys_alloc)
-                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake) + int(native_block_alloc) + int(native_alloc_prereqs))
+                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake) + int(native_block_alloc) + int(native_alloc_prereqs) + int(native_global_alloc))
     inspect = command[:-target_count] + ["-f", inspection, "knytos-inspect"]
     selection = subprocess.check_output(inspect, cwd=tree / "erts/emulator", text=True)
     (work / "selection.txt").write_text(selection)
@@ -185,6 +192,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         expected.append(f"obj/{TARGET}/opt/emu/erts_poll_wake.o")
     if native_block_alloc:
         expected.append(f"obj/{TARGET}/opt/emu/erts_assert.o")
+    if native_global_alloc:
+        expected.append(f"obj/{TARGET}/opt/emu/erts_alloc_bootstrap.o")
     if rows[:2] != ["knytos", "knytos"] or rows[2].split() != expected or rows[3] != "drivers=":
         raise SystemExit("Generated Make did not select exactly the implemented native platform sources")
     includes = [tree / "erts" / TARGET, tree / "erts/emulator/beam", tree / "erts/emulator/sys/knytos",
@@ -318,5 +327,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     if native_terminal_exit:
         from platform_terminal_exit import qualify_terminal_exit
         result["native_terminal_exit"] = qualify_terminal_exit(out, tree, sdk, toolchain, result)
+    if native_global_alloc:
+        from platform_global_alloc import qualify_global_alloc
+        result["native_global_alloc"] = qualify_global_alloc(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

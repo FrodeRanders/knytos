@@ -1,0 +1,1175 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004131] Knytos Kernel Version 0.8.1
+[+     0.004386] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.004747] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005165] Resource policy: deployment-campaign-128 (compile-time)
+[+     0.005490] Kernel heap: usable=471 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.014532] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.014944] KNYTOS_BOOT_MODE=minimal
+[+     0.015535] [boot validation] memory passed: usable=471 MiB, free=102342 frames, heap reserve=64 MiB
+[+     0.017060] [boot trust] artifact authority selected before platform services
+[+     0.019171] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.020137] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.020434] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.025680] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.078328] [node] name service started (asid=1, tid=2)
+[+     0.085112] [node] capability grant controller started (asid=2, tid=3)
+[+     0.090629] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.091535] [node] observability service started (asid=3, tid=4)
+[+     0.094950] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.104137] [EL0 LOG] lp=0 asid=3 [observe] history=memory archive=disabled
+[+     0.114109] CPU Vendor: ARM
+[+     0.114261] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.114616] Physical Address bits implemented: 40
+[+     0.114784] Virtual Address bits implemented: 48
+[+     0.114948] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.115182] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.116429] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.117870] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.143482] [boot trust] admission policy published: revision=1
+[+     0.144602] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.144845] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     0.154785] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     0.159694] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     0.159944] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     0.160159] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     0.160361] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     0.160558] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     0.161244] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     0.161466] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     0.165905] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     0.185728] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     1.298251] [store] bootstrap seed complete: retained=8 written=0
+[+     1.435413] [launch] cluster services spawned: disco=9 relmsg=10 dns=11 (single Raft owner)
+[+     1.517734] [EL0 LOG] lp=0 asid=12 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     1.627406] [EL0 LOG] lp=0 asid=14 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     1.710274] [launch] deployment plane spawned: clusterctl=15 agent=16 ingress=17 port=7444
+[+     1.710589] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     1.710959] [launch] steady-state service set published.
+[+     1.711375] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     4.723405] [node] boot-done marker registered (generation 1).
+[+     4.723703] BOOT COMPLETE: validation passed; local storage ready; services submitted
+[+     4.732258] [EL0 LOG] lp=0 asid=12 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+     4.749643] [EL0 LOG] lp=0 asid=13 [http] listening port=443; bounded client reactor
+[+     4.761986] [EL0 LOG] lp=0 asid=17 [deployd] listening port=7444
+[+     4.764921] [EL0 LOG] lp=0 asid=12 [tcpip] DHCP assigned 10.0.2.15/24
+[+     5.364992] [EL0 LOG] lp=0 asid=11 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+     5.366283] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Follower term=0 leader=None millis=400 pending=0 queued=0
+[+     5.753413] [EL0 LOG] lp=0 asid=14 [time] requesting NTP sample
+[+     6.782234] [EL0 LOG] lp=0 asid=14 [time] synchronized unix_s=1795948746 utc=2026-11-29T10:39:06.165951696Z stratum=3 uncertainty_ms=514 drift_ppb=0
+[+     8.003075] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2836 pending=0 queued=0
+[+     9.969689] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 0000000042e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
+[+    10.046433] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 0000000042e21edb
+[+    10.235849] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948750
+[+    10.236955] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948750
+[+    10.667423] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.678415] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.692600] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos
+[+    10.693206] [EL0 LOG] lp=0 asid=18 CABI PASS case=0
+[+    10.693557] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    10.694171] [EL0 LOG] lp=0 asid=18 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=688
+[+    10.695547] [EL0 LOG] lp=0 asid=16 [agent] launched "c-hello" generation=1 asid=18 principal=0x9fa51c8c1729c981
+[+    10.777432] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948750
+[+    10.778248] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948750
+[+    11.217768] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    11.233198] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    11.252543] [EL0 LOG] lp=0 asid=19 CABI PASS case=1
+[+    11.252927] [EL0 LOG] lp=0 asid=19 CABI FINI
+[+    11.253609] [EL0 LOG] lp=0 asid=19 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=4133241 sampled_stack=1456
+[+    11.254746] [EL0 LOG] lp=0 asid=16 [agent] launched "c-memory" generation=1 asid=19 principal=0xdb10e383201b2fdd
+[+    11.349267] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948751
+[+    11.349948] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948751
+[+    11.778740] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    11.801340] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    11.819790] [EL0 LOG] lp=0 asid=20 CABI formatting: value -42 123456789abcdef0 2.50
+[+    11.820103] [EL0 LOG] lp=0 asid=20 CABI PASS case=2
+[+    11.820456] [EL0 LOG] lp=0 asid=20 CABI FINI
+[+    11.821248] [EL0 LOG] lp=0 asid=20 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=768
+[+    11.821894] [EL0 LOG] lp=0 asid=16 [agent] launched "c-format" generation=1 asid=20 principal=0xf7f4c69301d2d5f1
+[+    11.923210] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948751
+[+    11.923897] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948751
+[+    12.346262] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.363866] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.380895] [EL0 LOG] lp=0 asid=21 CABI PASS case=3
+[+    12.381299] [EL0 LOG] lp=0 asid=21 CABI FINI
+[+    12.382041] [EL0 LOG] lp=0 asid=21 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=736
+[+    12.383313] [EL0 LOG] lp=0 asid=16 [agent] launched "c-clock" generation=1 asid=21 principal=0xaf4f6db8e06497de
+[+    12.507044] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948752
+[+    12.507767] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948752
+[+    12.912288] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.932942] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.951033] [EL0 LOG] lp=0 asid=16 [agent] launched "c-startup" generation=1 asid=22 principal=0xe7ee06b52ba3c6f0
+[+    12.952340] [EL0 LOG] lp=0 asid=22 CABI PASS case=4
+[+    12.952754] [EL0 LOG] lp=0 asid=22 CABI ATEXIT
+[+    12.952960] [EL0 LOG] lp=0 asid=22 CABI FINI
+[+    12.953812] [EL0 LOG] lp=0 asid=22 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=752
+[+    13.090354] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948752
+[+    13.091107] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948752
+[+    13.486276] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    13.498414] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    13.513595] [EL0 LOG] lp=0 asid=23 CABI explicit exit
+[+    13.513972] [EL0 LOG] lp=0 asid=23 CABI ATEXIT
+[+    13.514155] [EL0 LOG] lp=0 asid=23 CABI FINI
+[+    13.514993] [EL0 LOG] lp=0 asid=23 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=784
+[+    13.515712] [EL0 LOG] lp=0 asid=16 [agent] launched "c-exit" generation=1 asid=23 principal=0xe2a0103d8db38dad
+[+    13.701978] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948753
+[+    13.702830] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948753
+[+    14.043531] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.058625] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.073783] [EL0 LOG] lp=0 asid=24 CABI expected nonzero
+[+    14.074132] [EL0 LOG] lp=0 asid=24 CABI FINI
+[+    14.075054] [EL0 LOG] lp=0 asid=16 [agent] launched "c-error" generation=1 asid=24 principal=0xfc308c0aaf227d00
+[+    14.076101] [EL0 LOG] lp=0 asid=24 [c-runtime] exit=17 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=688
+[+    14.076535] Aborting user address space 24
+[+    14.214552] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948754
+[+    14.215245] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948754
+[+    14.610850] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.624484] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.638517] [EL0 LOG] lp=0 asid=25 CABI expected abort
+[+    14.638911] [EL0 LOG] lp=0 asid=25 [c-runtime] abort
+[+    14.639082] Aborting user address space 25
+[+    14.639872] [EL0 LOG] lp=0 asid=16 [agent] launched "c-abort" generation=1 asid=25 principal=0xcd9ce8ba4aa82ab6
+[+    14.814035] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948754
+[+    14.814749] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948754
+[+    15.175930] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    15.188971] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    15.202422] [EL0 LOG] lp=0 asid=26 CABI PASS case=8
+[+    15.203333] [EL0 LOG] lp=0 asid=26 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=576
+[+    15.204514] [EL0 LOG] lp=0 asid=16 [agent] launched "c-empty" generation=1 asid=26 principal=0xb1cf7a43eb83ed84
+[+    15.340885] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948755
+[+    15.341602] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948755
+[+    15.747472] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    15.761424] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    15.774990] [EL0 LOG] lp=0 asid=27 CABI shutdown without request
+[+    15.775409] [EL0 LOG] lp=0 asid=27 [c-runtime] shutdown completion without a request
+[+    15.775676] [EL0 LOG] lp=0 asid=27 [c-runtime] abort
+[+    15.775852] Aborting user address space 27
+[+    15.776675] [EL0 LOG] lp=0 asid=16 [agent] launched "c-shutdown-without-request" generation=1 asid=27 principal=0xff796389ca63da99
+[+    15.853327] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948755
+[+    15.854002] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948755
+[+    16.318712] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    16.337157] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    16.352542] [EL0 LOG] lp=0 asid=16 [agent] launched "c-workers" generation=1 asid=28 principal=0xae941eca20f0a13d
+[+    16.358975] [EL0 LOG] lp=0 asid=28 WORKER wake-before-wait and deadline
+[+    16.359935] [EL0 LOG] lp=1 asid=28 WORKER private queue entry
+[+    16.362383] [EL0 LOG] lp=0 asid=28 WORKER cross-CPU handshake and admission
+[+    16.362650] [EL0 LOG] lp=0 asid=28 WORKER PASS
+[+    16.363492] [EL0 LOG] lp=0 asid=28 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=528
+[+    16.438870] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948756
+[+    16.439530] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948756
+[+    16.893334] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    16.911274] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    16.925626] [EL0 LOG] lp=1 asid=29 WORKER private queue entry
+[+    16.925954] [EL0 LOG] lp=0 asid=29 WORKER expected unjoined exit
+[+    16.926515] [EL0 LOG] lp=0 asid=29 [c-runtime] exit with an unjoined worker
+[+    16.926760] Aborting user address space 29
+[+    16.927973] [EL0 LOG] lp=0 asid=16 [agent] launched "c-unjoined" generation=1 asid=29 principal=0xb64b4758fb616923
+[+    17.014749] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948756
+[+    17.015426] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948756
+[+    17.473727] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    17.485302] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    17.500082] [EL0 LOG] lp=0 asid=16 [agent] launched "c-worker-reuse" generation=1 asid=30 principal=0x86792345ec499b1b
+[+    17.507841] [EL0 LOG] lp=0 asid=30 WORKER exact join and slot reuse
+[+    17.508404] [EL0 LOG] lp=0 asid=30 WORKER finalizer admission fenced
+[+    17.509151] [EL0 LOG] lp=0 asid=30 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=704
+[+    17.590771] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948757
+[+    17.591419] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948757
+[+    18.051943] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    18.065703] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    18.082921] [EL0 LOG] lp=0 asid=16 [agent] launched "c-sync" generation=1 asid=31 principal=0xa96118460b7ceb03
+[+    18.110994] [EL0 LOG] lp=0 asid=31 SYNC mutex contention and timeout
+[+    18.135334] [EL0 LOG] lp=0 asid=31 SYNC condition signal and broadcast
+[+    18.593989] [EL0 LOG] lp=0 asid=31 SYNC one deadline through reacquisition
+[+    18.609207] [EL0 LOG] lp=0 asid=31 SYNC previous slot owner fenced
+[+    18.609729] [EL0 LOG] lp=0 asid=31 SYNC PASS
+[+    18.611420] [EL0 LOG] lp=0 asid=31 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=169 sampled_stack=528
+[+    18.786519] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948758
+[+    18.787276] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948758
+[+    19.200127] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    19.212279] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    19.228786] [EL0 LOG] lp=0 asid=16 [agent] launched "c-rwlock" generation=1 asid=32 principal=0xa983dc6177b50110
+[+    19.230477] [EL0 LOG] lp=0 asid=32 RWLOCK shared and nested readers
+[+    19.689306] [EL0 LOG] lp=0 asid=32 RWLOCK writer timeout wakes readers
+[+    19.697096] [EL0 LOG] lp=0 asid=32 RWLOCK last reader releases writer
+[+    19.697771] [EL0 LOG] lp=0 asid=32 RWLOCK PASS
+[+    19.701096] [EL0 LOG] lp=0 asid=32 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=231 sampled_stack=528
+[+    19.810993] [EL0 LOG] lp=0 asid=17 [management] connection=16 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948759
+[+    19.811601] [EL0 LOG] lp=0 asid=17 [management] connection=16 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948759
+[+    20.345362] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    20.357508] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    20.373722] [EL0 LOG] lp=0 asid=33 EVENT retained set reset and wake-before-wait
+[+    20.375373] [EL0 LOG] lp=0 asid=16 [agent] launched "c-events" generation=1 asid=33 principal=0xd63ac3f765c407de
+[+    20.707314] [EL0 LOG] lp=0 asid=33 EVENT unrelated wakes preserve deadline elapsed_ns=102532000
+[+    20.713423] [EL0 LOG] lp=0 asid=33 EVENT cross-CPU publication and event-only wait
+[+    20.714244] [EL0 LOG] lp=0 asid=33 EVENT PASS
+[+    20.717085] [EL0 LOG] lp=0 asid=33 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=103 sampled_stack=640
+[+    20.844320] [EL0 LOG] lp=0 asid=17 [management] connection=17 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948760
+[+    20.845077] [EL0 LOG] lp=0 asid=17 [management] connection=17 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948760
+[+    20.954457] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    20.974253] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    21.008955] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-global-handoff" generation=1 asid=34 principal=0xaac7821b2a449c66
+[+    21.039646] [EL0 LOG] lp=0 asid=34 ERTS GLOBAL ALLOC real early prefix typed dispatch preallocator exact join retained bootstrap owners PASS
+[+    21.040516] [EL0 LOG] lp=0 asid=34 [c-runtime] exit=0 released_blocks=21 remaining_blocks=0 heap_peak=3811890 sampled_stack=992
+[+    21.132607] [EL0 LOG] lp=0 asid=17 [management] connection=18 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948760
+[+    21.133238] [EL0 LOG] lp=0 asid=17 [management] connection=18 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948760
+[+    21.571762] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    21.593568] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    21.626998] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-global-repeat" generation=1 asid=35 principal=0xe60a035e7777913c
+[+    21.635701] [EL0 LOG] lp=0 asid=35 [erts] fatal error file=beam/erl_init.c line=2694 function=start early allocator prefix error=22
+[+    21.636162] [EL0 LOG] lp=0 asid=35 ERTS GLOBAL ALLOC rejected startup retains complete prefix tables registrations and backing PASS
+[+    21.636502] [EL0 LOG] lp=0 asid=35 [c-runtime] abort
+[+    21.636627] Aborting user address space 35
+[+    21.712595] [EL0 LOG] lp=0 asid=17 [management] connection=19 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948761
+[+    21.713196] [EL0 LOG] lp=0 asid=17 [management] connection=19 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948761
+[+    22.189802] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    22.211103] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    22.242739] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-global-worker" generation=1 asid=36 principal=0x9adaa93fc8f9ddda
+[+    22.257055] [EL0 LOG] lp=1 asid=36 [erts] fatal error file=beam/erl_init.c line=2694 function=start early allocator prefix error=22
+[+    22.257659] [EL0 LOG] lp=1 asid=36 ERTS GLOBAL ALLOC rejected startup retains complete prefix tables registrations and backing PASS
+[+    22.258216] [EL0 LOG] lp=1 asid=36 [c-runtime] abort
+[+    22.258356] Aborting user address space 36
+[+    22.416009] [EL0 LOG] lp=0 asid=17 [management] connection=20 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948762
+[+    22.416700] [EL0 LOG] lp=0 asid=17 [management] connection=20 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948762
+[+    22.806576] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    22.824261] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    22.857428] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-global-key-failed" generation=1 asid=37 principal=0xa5570823cbd6cb9d
+[+    22.863378] [EL0 LOG] lp=0 asid=37 [erts] fatal error file=beam/erl_init.c line=2694 function=create thread specific data key error=11
+[+    22.864233] [EL0 LOG] lp=0 asid=37 ERTS GLOBAL ALLOC rejected startup retains complete prefix tables registrations and backing PASS
+[+    22.864575] [EL0 LOG] lp=0 asid=37 [c-runtime] abort
+[+    22.864704] Aborting user address space 37
+[+    22.950203] [EL0 LOG] lp=0 asid=17 [management] connection=21 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948762
+[+    22.950832] [EL0 LOG] lp=0 asid=17 [management] connection=21 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948762
+[+    23.425989] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    23.449101] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    23.481902] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-global-carrier-failed" generation=1 asid=38 principal=0xc5e1faa0e5bd34f3
+[+    23.490240] [EL0 LOG] lp=0 asid=38 [erts] fatal error file=beam/erl_init.c line=2694 function=create allocator main carrier error=12
+[+    23.490672] [EL0 LOG] lp=0 asid=38 ERTS GLOBAL ALLOC rejected startup retains complete prefix tables registrations and backing PASS
+[+    23.491014] [EL0 LOG] lp=0 asid=38 [c-runtime] abort
+[+    23.491138] Aborting user address space 38
+[+    23.568389] [EL0 LOG] lp=0 asid=17 [management] connection=22 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948763
+[+    23.569006] [EL0 LOG] lp=0 asid=17 [management] connection=22 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948763
+[+    24.053797] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    24.072636] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    24.093858] [EL0 LOG] lp=0 asid=39 [erts] terminal exit code=-2147483648 flush=0 initialized=0 message=scalar -2147483648 4294967295 %
+[+    24.094376] [EL0 LOG] lp=0 asid=39 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    24.094709] [EL0 LOG] lp=0 asid=39 [c-runtime] abort
+[+    24.094882] Aborting user address space 39
+[+    24.095241] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-scalars" generation=1 asid=39 principal=0xe5cdd6a79d6c3daf
+[+    24.259449] [EL0 LOG] lp=0 asid=17 [management] connection=23 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948764
+[+    24.260145] [EL0 LOG] lp=0 asid=17 [management] connection=23 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948764
+[+    24.669276] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    24.684381] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    24.704307] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-worker-zero" generation=1 asid=40 principal=0xac543c5df0b27531
+[+    24.708192] [EL0 LOG] lp=1 asid=40 [erts] terminal exit code=0 flush=0 initialized=0 message=worker?owner
+[+    24.708644] [EL0 LOG] lp=1 asid=40 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    24.708966] [EL0 LOG] lp=1 asid=40 [c-runtime] abort
+[+    24.709111] Aborting user address space 40
+[+    24.855355] [EL0 LOG] lp=0 asid=17 [management] connection=24 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948764
+[+    24.856051] [EL0 LOG] lp=0 asid=17 [management] connection=24 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948764
+[+    25.273737] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    25.286458] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    25.306456] [EL0 LOG] lp=0 asid=41 [erts] terminal exit code=17 flush=1 initialized=0 message=QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ...
+[+    25.307284] [EL0 LOG] lp=0 asid=41 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    25.307589] [EL0 LOG] lp=0 asid=41 [c-runtime] abort
+[+    25.307719] Aborting user address space 41
+[+    25.308469] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-flush-bounded" generation=1 asid=41 principal=0x8a3da06cc225f020
+[+    25.421822] [EL0 LOG] lp=0 asid=17 [management] connection=25 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948765
+[+    25.422487] [EL0 LOG] lp=0 asid=17 [management] connection=25 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948765
+[+    25.882753] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    25.899610] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    25.919512] [EL0 LOG] lp=0 asid=42 [erts] terminal exit code=-3 flush=0 initialized=1 message=initialized marker
+[+    25.920016] [EL0 LOG] lp=0 asid=42 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    25.920333] [EL0 LOG] lp=0 asid=42 [c-runtime] abort
+[+    25.920473] Aborting user address space 42
+[+    25.921297] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-initialized-marker" generation=1 asid=42 principal=0x93b60c957625cc86
+[+    26.012786] [EL0 LOG] lp=0 asid=17 [management] connection=26 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948765
+[+    26.013463] [EL0 LOG] lp=0 asid=17 [management] connection=26 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948765
+[+    26.498756] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    26.509233] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    26.528687] [EL0 LOG] lp=0 asid=43 [erts] terminal exit code=1 flush=0 initialized=0 message=[unsupported %T]
+[+    26.529145] [EL0 LOG] lp=0 asid=43 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    26.529449] [EL0 LOG] lp=0 asid=43 [c-runtime] abort
+[+    26.529589] Aborting user address space 43
+[+    26.530361] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-unsupported-format" generation=1 asid=43 principal=0xc75e1dea3706e3f7
+[+    26.707773] [EL0 LOG] lp=0 asid=17 [management] connection=27 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948766
+[+    26.708470] [EL0 LOG] lp=0 asid=17 [management] connection=27 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948766
+[+    27.114825] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    27.131912] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    27.150240] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-diagnostic-failed" generation=1 asid=44 principal=0xb4db63c4b94aab1b
+[+    27.152991] [EL0 LOG] lp=0 asid=44 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    27.153320] [EL0 LOG] lp=0 asid=44 [c-runtime] abort
+[+    27.153460] Aborting user address space 44
+[+    27.273065] [EL0 LOG] lp=0 asid=17 [management] connection=28 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948767
+[+    27.273720] [EL0 LOG] lp=0 asid=17 [management] connection=28 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948767
+[+    27.723163] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    27.740268] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    27.758541] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-exit-orphan-epilogue" generation=1 asid=45 principal=0xd92321e8327fce6b
+[+    27.760824] [EL0 LOG] lp=0 asid=45 [erts] fatal error file=beam/erl_init.c line=2694 function=complete native exit without request error=22
+[+    27.761312] [EL0 LOG] lp=0 asid=45 ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS
+[+    27.761627] [EL0 LOG] lp=0 asid=45 [c-runtime] abort
+[+    27.761777] Aborting user address space 45
+[+    27.855471] [EL0 LOG] lp=0 asid=17 [management] connection=29 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948767
+[+    27.856126] [EL0 LOG] lp=0 asid=17 [management] connection=29 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948767
+[+    28.341815] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    28.354238] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    28.384905] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-handoff" generation=1 asid=46 principal=0xb1782bc638fb06aa
+[+    28.388858] [EL0 LOG] lp=0 asid=46 ERTS ALLOC PREREQS best address-best good fit common blocks timer sizes exact join stop PASS
+[+    28.389784] [EL0 LOG] lp=0 asid=46 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=456176 sampled_stack=912
+[+    28.562843] [EL0 LOG] lp=0 asid=17 [management] connection=30 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948768
+[+    28.563545] [EL0 LOG] lp=0 asid=17 [management] connection=30 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948768
+[+    28.975185] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    28.988276] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    29.020518] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-resize-failed" generation=1 asid=47 principal=0xc8130c439c53ea49
+[+    29.024161] [EL0 LOG] lp=0 asid=47 ERTS ALLOC PREREQS best address-best good fit failed resize retained data exact join stop PASS
+[+    29.025034] [EL0 LOG] lp=0 asid=47 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=456176 sampled_stack=912
+[+    29.208258] [EL0 LOG] lp=0 asid=17 [management] connection=31 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948769
+[+    29.208976] [EL0 LOG] lp=0 asid=17 [management] connection=31 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948769
+[+    29.605700] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    29.620229] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    29.642778] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-busy-goodfit" generation=1 asid=48 principal=0xe51d71aac1fa7d31
+[+    29.652339] [EL0 LOG] lp=0 asid=48 [erts] fatal error file=beam/erl_init.c line=2694 function=destroy mutex error=16
+[+    29.652775] [EL0 LOG] lp=0 asid=48 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    29.653097] [EL0 LOG] lp=0 asid=48 [c-runtime] abort
+[+    29.653223] Aborting user address space 48
+[+    29.766415] [EL0 LOG] lp=0 asid=17 [management] connection=32 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948769
+[+    29.767233] [EL0 LOG] lp=0 asid=17 [management] connection=32 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948769
+[+    30.210599] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    30.224490] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    30.250840] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-live-goodfit" generation=1 asid=49 principal=0x9d82cd260cd825bc
+[+    30.254882] [EL0 LOG] lp=0 asid=49 [erts] fatal error file=beam/erl_init.c line=2694 function=verify unused allocator error=16
+[+    30.255348] [EL0 LOG] lp=0 asid=49 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    30.255667] [EL0 LOG] lp=0 asid=49 [c-runtime] abort
+[+    30.256084] Aborting user address space 49
+[+    30.327231] [EL0 LOG] lp=0 asid=17 [management] connection=33 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948770
+[+    30.327823] [EL0 LOG] lp=0 asid=17 [management] connection=33 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948770
+[+    30.841029] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    30.867747] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    30.897603] [EL0 LOG] lp=0 asid=50 [erts] fatal error file=beam/erl_init.c line=2694 function=stop local allocator error=22
+[+    30.898081] [EL0 LOG] lp=0 asid=50 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    30.898407] [EL0 LOG] lp=0 asid=50 [c-runtime] abort
+[+    30.898537] Aborting user address space 50
+[+    30.899500] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-custom-goodfit" generation=1 asid=50 principal=0xdbf59c4846e2f5f9
+[+    31.038748] [EL0 LOG] lp=0 asid=17 [management] connection=34 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948770
+[+    31.039430] [EL0 LOG] lp=0 asid=17 [management] connection=34 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948770
+[+    31.489514] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    31.507430] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    31.536929] [EL0 LOG] lp=0 asid=51 [erts] fatal error file=beam/erl_init.c line=2694 function=format best-fit atoms error=22
+[+    31.537394] [EL0 LOG] lp=0 asid=51 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    31.537704] [EL0 LOG] lp=0 asid=51 [c-runtime] abort
+[+    31.537855] Aborting user address space 51
+[+    31.538763] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-bestfit-atoms" generation=1 asid=51 principal=0x8dec4ceda623e1da
+[+    31.608558] [EL0 LOG] lp=0 asid=17 [management] connection=35 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948771
+[+    31.609163] [EL0 LOG] lp=0 asid=17 [management] connection=35 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948771
+[+    32.134536] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    32.147135] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    32.179319] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-worker-goodfit-atoms" generation=1 asid=52 principal=0xeb4ae788d8da62e0
+[+    32.179738] [EL0 LOG] lp=1 asid=52 [erts] fatal error file=beam/erl_init.c line=2694 function=format good-fit atoms error=22
+[+    32.180441] [EL0 LOG] lp=1 asid=52 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    32.180931] [EL0 LOG] lp=1 asid=52 [c-runtime] abort
+[+    32.181108] Aborting user address space 52
+[+    32.342313] [EL0 LOG] lp=0 asid=17 [management] connection=36 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948772
+[+    32.343009] [EL0 LOG] lp=0 asid=17 [management] connection=36 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948772
+[+    32.776865] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    32.790174] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    32.812231] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-timer-type" generation=1 asid=53 principal=0x9f99d3283a119bda
+[+    32.821088] [EL0 LOG] lp=0 asid=53 [erts] fatal error file=beam/erl_init.c line=2694 function=size timer allocation type error=22
+[+    32.821743] [EL0 LOG] lp=0 asid=53 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    32.822229] [EL0 LOG] lp=0 asid=53 [c-runtime] abort
+[+    32.822435] Aborting user address space 53
+[+    32.925264] [EL0 LOG] lp=0 asid=17 [management] connection=37 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948772
+[+    32.926151] [EL0 LOG] lp=0 asid=17 [management] connection=37 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948772
+[+    33.401069] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    33.412333] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    33.441825] [EL0 LOG] lp=0 asid=54 ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS
+[+    33.442278] [EL0 LOG] lp=0 asid=54 [c-runtime] abort
+[+    33.442451] Aborting user address space 54
+[+    33.443514] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-prereq-diagnostic-failed" generation=1 asid=54 principal=0xef23f06f2d4c119c
+[+    33.625268] [EL0 LOG] lp=0 asid=17 [management] connection=38 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948773
+[+    33.626153] [EL0 LOG] lp=0 asid=17 [management] connection=38 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948773
+[+    34.046895] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    34.065271] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    34.088414] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-handoff" generation=1 asid=55 principal=0xfcc5718687764bc1
+[+    34.094417] [EL0 LOG] lp=0 asid=55 ERTS BLOCK ALLOC common allocation resize free carriers worker exact join local stop PASS
+[+    34.095544] [EL0 LOG] lp=0 asid=55 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=287123 sampled_stack=816
+[+    34.269139] [EL0 LOG] lp=0 asid=17 [management] connection=39 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948774
+[+    34.269960] [EL0 LOG] lp=0 asid=17 [management] connection=39 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948774
+[+    34.689566] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    34.703793] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    34.730016] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-resize-failed" generation=1 asid=56 principal=0x9e72fd7fcdef8c4d
+[+    34.732088] [EL0 LOG] lp=0 asid=56 ERTS BLOCK ALLOC rejected preparation and resize retain original data exact join local stop PASS
+[+    34.733819] [EL0 LOG] lp=0 asid=56 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=287123 sampled_stack=832
+[+    34.904365] [EL0 LOG] lp=0 asid=17 [management] connection=40 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948774
+[+    34.905098] [EL0 LOG] lp=0 asid=17 [management] connection=40 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948774
+[+    35.325379] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    35.340728] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    35.360931] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-live-mbc" generation=1 asid=57 principal=0x835fcc3e876643f0
+[+    35.365444] [EL0 LOG] lp=0 asid=57 [erts] fatal error file=beam/erl_init.c line=2694 function=verify unused allocator error=16
+[+    35.365885] [EL0 LOG] lp=0 asid=57 ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS
+[+    35.366205] [EL0 LOG] lp=0 asid=57 [c-runtime] abort
+[+    35.366352] Aborting user address space 57
+[+    35.535748] [EL0 LOG] lp=0 asid=17 [management] connection=41 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948775
+[+    35.536446] [EL0 LOG] lp=0 asid=17 [management] connection=41 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948775
+[+    35.965542] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    35.979647] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    36.001063] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-live-sbc" generation=1 asid=58 principal=0x8ed457f47272c310
+[+    36.004522] [EL0 LOG] lp=0 asid=58 [erts] fatal error file=beam/erl_init.c line=2694 function=verify unused allocator error=16
+[+    36.005099] [EL0 LOG] lp=0 asid=58 ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS
+[+    36.005400] [EL0 LOG] lp=0 asid=58 [c-runtime] abort
+[+    36.005524] Aborting user address space 58
+[+    36.105196] [EL0 LOG] lp=0 asid=17 [management] connection=42 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948775
+[+    36.105873] [EL0 LOG] lp=0 asid=17 [management] connection=42 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948775
+[+    36.605532] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    36.620023] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    36.643844] [EL0 LOG] lp=0 asid=59 [erts] assertion failed file=/Users/froran/Projects/private/knytos/ports/erts... line=220 function=knytos_c_main expression=0
+[+    36.644344] [EL0 LOG] lp=0 asid=59 ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS
+[+    36.644674] [EL0 LOG] lp=0 asid=59 [c-runtime] abort
+[+    36.644800] Aborting user address space 59
+[+    36.645368] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-assert" generation=1 asid=59 principal=0x806e42fa8b545711
+[+    36.744861] [EL0 LOG] lp=0 asid=17 [management] connection=43 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948776
+[+    36.745484] [EL0 LOG] lp=0 asid=17 [management] connection=43 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948776
+[+    37.247724] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    37.264742] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    37.286655] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-worker-assert" generation=1 asid=60 principal=0x9eaf665233f040a7
+[+    37.292490] [EL0 LOG] lp=1 asid=60 [erts] assertion failed file=/Users/froran/Projects/private/knytos/ports/erts... line=154 function=worker expression=0
+[+    37.293223] [EL0 LOG] lp=1 asid=60 ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS
+[+    37.293687] [EL0 LOG] lp=1 asid=60 [c-runtime] abort
+[+    37.293954] Aborting user address space 60
+[+    37.434446] [EL0 LOG] lp=0 asid=17 [management] connection=44 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948777
+[+    37.435118] [EL0 LOG] lp=0 asid=17 [management] connection=44 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948777
+[+    37.888233] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    37.900518] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    37.922133] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-runtime-stepback" generation=1 asid=61 principal=0x91d14d78e30a1f6b
+[+    37.925037] [EL0 LOG] lp=0 asid=61 [erts] monotonic time stepped backwards source=runtime previous=9223372036854775807 current=-9223372036854775808
+[+    37.925506] [EL0 LOG] lp=0 asid=61 ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS
+[+    37.925809] [EL0 LOG] lp=0 asid=61 [c-runtime] abort
+[+    37.925946] Aborting user address space 61
+[+    38.021264] [EL0 LOG] lp=0 asid=17 [management] connection=45 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948777
+[+    38.021916] [EL0 LOG] lp=0 asid=17 [management] connection=45 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948777
+[+    38.523200] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    38.535422] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    38.559520] [EL0 LOG] lp=0 asid=62 ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS
+[+    38.559893] [EL0 LOG] lp=0 asid=62 [c-runtime] abort
+[+    38.560031] Aborting user address space 62
+[+    38.560426] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-block-os-stepback-output-failed" generation=1 asid=62 principal=0xb966a39e9896d330
+[+    38.732225] [EL0 LOG] lp=0 asid=17 [management] connection=46 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948778
+[+    38.732954] [EL0 LOG] lp=0 asid=17 [management] connection=46 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948778
+[+    39.171260] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    39.187688] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    39.208704] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-handoff" generation=1 asid=63 principal=0xb95c9bb33716b40a
+[+    39.475247] [EL0 LOG] lp=0 asid=63 ERTS POLL WAKE registered event deadlines common poke exact join and local stop PASS
+[+    39.478483] [EL0 LOG] lp=0 asid=63 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=247376 sampled_stack=512
+[+    39.653929] [EL0 LOG] lp=0 asid=17 [management] connection=47 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948779
+[+    39.654664] [EL0 LOG] lp=0 asid=17 [management] connection=47 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948779
+[+    39.800473] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    39.819206] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    39.840739] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-preparation" generation=1 asid=64 principal=0xbf94621c3985795f
+[+    40.109096] [EL0 LOG] lp=0 asid=64 ERTS POLL WAKE preparation and busy close preserve owner PASS
+[+    40.111287] [EL0 LOG] lp=0 asid=64 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=247376 sampled_stack=512
+[+    40.240590] [EL0 LOG] lp=0 asid=17 [management] connection=48 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948780
+[+    40.241320] [EL0 LOG] lp=0 asid=17 [management] connection=48 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948780
+[+    40.435083] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    40.447919] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    40.467134] [EL0 LOG] lp=0 asid=65 [erts] fatal error file=beam/erl_init.c line=2694 function=set poll interrupt error=22
+[+    40.467542] [EL0 LOG] lp=0 asid=65 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    40.467824] [EL0 LOG] lp=0 asid=65 [c-runtime] abort
+[+    40.467973] Aborting user address space 65
+[+    40.469052] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-invalid-interrupt" generation=1 asid=65 principal=0xf1f85e8fe10c0f55
+[+    40.639982] [EL0 LOG] lp=0 asid=17 [management] connection=49 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948780
+[+    40.640682] [EL0 LOG] lp=0 asid=17 [management] connection=49 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948780
+[+    41.083034] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    41.100522] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    41.119375] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-worker-wait-rejected" generation=1 asid=66 principal=0xbaa68f5f49950716
+[+    41.123166] [EL0 LOG] lp=1 asid=66 [erts] event operation failed
+[+    41.123582] [EL0 LOG] lp=1 asid=66 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    41.123909] [EL0 LOG] lp=1 asid=66 [c-runtime] abort
+[+    41.124052] Aborting user address space 66
+[+    41.271324] [EL0 LOG] lp=0 asid=17 [management] connection=50 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948781
+[+    41.271990] [EL0 LOG] lp=0 asid=17 [management] connection=50 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948781
+[+    41.740644] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    41.755713] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    41.774706] [EL0 LOG] lp=0 asid=67 [erts] event operation failed
+[+    41.775284] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-signal-failed" generation=1 asid=67 principal=0xa2e7cfff19254985
+[+    41.776324] [EL0 LOG] lp=0 asid=67 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    41.776618] [EL0 LOG] lp=0 asid=67 [c-runtime] abort
+[+    41.776747] Aborting user address space 67
+[+    41.852849] [EL0 LOG] lp=0 asid=17 [management] connection=51 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948781
+[+    41.853461] [EL0 LOG] lp=0 asid=17 [management] connection=51 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948781
+[+    42.390352] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    42.404099] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    42.423308] [EL0 LOG] lp=0 asid=68 [erts] event operation failed
+[+    42.423600] [EL0 LOG] lp=0 asid=68 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    42.423883] [EL0 LOG] lp=0 asid=68 [c-runtime] abort
+[+    42.424009] Aborting user address space 68
+[+    42.424916] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-reset-failed" generation=1 asid=68 principal=0xa67f035a280c3d88
+[+    42.555291] [EL0 LOG] lp=0 asid=17 [management] connection=52 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948782
+[+    42.555922] [EL0 LOG] lp=0 asid=17 [management] connection=52 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948782
+[+    43.054104] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    43.065377] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    43.084844] [EL0 LOG] lp=0 asid=69 [erts] fatal error file=beam/erl_init.c line=2694 function=destroy mutex error=16
+[+    43.085245] [EL0 LOG] lp=0 asid=69 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    43.085536] [EL0 LOG] lp=0 asid=69 [c-runtime] abort
+[+    43.085661] Aborting user address space 69
+[+    43.086013] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-busy-stop" generation=1 asid=69 principal=0x8921e691007e5324
+[+    43.236195] [EL0 LOG] lp=0 asid=17 [management] connection=53 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948783
+[+    43.236847] [EL0 LOG] lp=0 asid=17 [management] connection=53 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948783
+[+    43.710827] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    43.723789] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    43.743098] [EL0 LOG] lp=0 asid=70 [erts] fatal error file=beam/erl_init.c line=2694 function=verify unused allocator error=16
+[+    43.743527] [EL0 LOG] lp=0 asid=70 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    43.743824] [EL0 LOG] lp=0 asid=70 [c-runtime] abort
+[+    43.743971] Aborting user address space 70
+[+    43.744970] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-live-counter" generation=1 asid=70 principal=0xb458b828a4a93e26
+[+    43.818356] [EL0 LOG] lp=0 asid=17 [management] connection=54 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948783
+[+    43.818978] [EL0 LOG] lp=0 asid=17 [management] connection=54 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948783
+[+    44.378939] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    44.393334] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    44.412988] [EL0 LOG] lp=0 asid=71 [erts] fatal error file=beam/erl_init.c line=2694 function=stop local allocator error=22
+[+    44.413432] [EL0 LOG] lp=0 asid=71 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    44.413716] [EL0 LOG] lp=0 asid=71 [c-runtime] abort
+[+    44.413847] Aborting user address space 71
+[+    44.414374] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-repeat-stop" generation=1 asid=71 principal=0xc65edd9e1e69c95f
+[+    44.505660] [EL0 LOG] lp=0 asid=17 [management] connection=55 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948784
+[+    44.506264] [EL0 LOG] lp=0 asid=17 [management] connection=55 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948784
+[+    45.050200] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    45.067063] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    45.086173] [EL0 LOG] lp=0 asid=72 [erts] fatal error file=beam/erl_init.c line=2694 function=stop local allocator error=22
+[+    45.086574] [EL0 LOG] lp=0 asid=72 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    45.086868] [EL0 LOG] lp=0 asid=72 [c-runtime] abort
+[+    45.086992] Aborting user address space 72
+[+    45.087917] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-pooled-stop" generation=1 asid=72 principal=0x87f5d85c08811a34
+[+    45.187912] [EL0 LOG] lp=0 asid=17 [management] connection=56 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948785
+[+    45.188549] [EL0 LOG] lp=0 asid=17 [management] connection=56 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948785
+[+    45.720052] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    45.730541] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    45.749592] [EL0 LOG] lp=0 asid=73 [erts] fatal error file=beam/erl_init.c line=2694 function=stop local allocator error=22
+[+    45.750017] [EL0 LOG] lp=0 asid=73 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    45.750312] [EL0 LOG] lp=0 asid=73 [c-runtime] abort
+[+    45.750462] Aborting user address space 73
+[+    45.750929] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-deferred-stop" generation=1 asid=73 principal=0x89d1f40e09a47378
+[+    45.822613] [EL0 LOG] lp=0 asid=17 [management] connection=57 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948785
+[+    45.823230] [EL0 LOG] lp=0 asid=17 [management] connection=57 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948785
+[+    46.380787] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    46.394116] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    46.413375] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-backend-stop" generation=1 asid=74 principal=0x9933695fdc1e3380
+[+    46.414397] [EL0 LOG] lp=0 asid=74 [erts] fatal error file=beam/erl_init.c line=2694 function=stop local allocator error=22
+[+    46.414827] [EL0 LOG] lp=0 asid=74 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    46.415161] [EL0 LOG] lp=0 asid=74 [c-runtime] abort
+[+    46.415306] Aborting user address space 74
+[+    46.520446] [EL0 LOG] lp=0 asid=17 [management] connection=58 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948786
+[+    46.521121] [EL0 LOG] lp=0 asid=17 [management] connection=58 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948786
+[+    47.054666] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    47.070939] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    47.090307] [EL0 LOG] lp=0 asid=75 ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS
+[+    47.090642] [EL0 LOG] lp=0 asid=75 [c-runtime] abort
+[+    47.090786] Aborting user address space 75
+[+    47.091843] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-poll-diagnostic-failed" generation=1 asid=75 principal=0xb06fc79e5cbfa109
+[+    47.199931] [EL0 LOG] lp=0 asid=17 [management] connection=59 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948787
+[+    47.200554] [EL0 LOG] lp=0 asid=17 [management] connection=59 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948787
+[+    47.734834] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    47.746985] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    47.769027] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-handoff" generation=1 asid=76 principal=0xb81481ba21779e7b
+[+    47.771642] [EL0 LOG] lp=0 asid=76 ERTS AFIT START common constructors exact-fit names first carriers worker exact join retained owners PASS
+[+    47.772571] [EL0 LOG] lp=0 asid=76 [c-runtime] exit=0 released_blocks=13 remaining_blocks=0 heap_peak=493301 sampled_stack=672
+[+    47.905336] [EL0 LOG] lp=0 asid=17 [management] connection=60 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948787
+[+    47.906010] [EL0 LOG] lp=0 asid=17 [management] connection=60 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948787
+[+    48.403430] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    48.415302] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    48.434474] [EL0 LOG] lp=0 asid=77 [erts] fatal error file=beam/erl_init.c line=2694 function=validate allocator name error=22
+[+    48.434889] [EL0 LOG] lp=0 asid=77 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    48.435260] [EL0 LOG] lp=0 asid=77 [c-runtime] abort
+[+    48.435421] Aborting user address space 77
+[+    48.436343] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-long-name" generation=1 asid=77 principal=0x979b483128f21f01
+[+    48.589488] [EL0 LOG] lp=0 asid=17 [management] connection=61 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948788
+[+    48.590206] [EL0 LOG] lp=0 asid=17 [management] connection=61 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948788
+[+    49.081687] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    49.097568] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    49.120199] [EL0 LOG] lp=1 asid=78 [erts] fatal error file=beam/erl_init.c line=2694 function=validate allocator name error=22
+[+    49.120725] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-worker-name" generation=1 asid=78 principal=0xe52a4872ab138131
+[+    49.121160] [EL0 LOG] lp=1 asid=78 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    49.121791] [EL0 LOG] lp=1 asid=78 [c-runtime] abort
+[+    49.121929] Aborting user address space 78
+[+    49.278008] [EL0 LOG] lp=0 asid=17 [management] connection=62 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948789
+[+    49.278673] [EL0 LOG] lp=0 asid=17 [management] connection=62 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948789
+[+    49.774929] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    49.790499] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    49.810030] [EL0 LOG] lp=0 asid=79 [erts] fatal error file=beam/erl_init.c line=2694 function=align allocator instance error=22
+[+    49.810464] [EL0 LOG] lp=0 asid=79 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    49.810822] [EL0 LOG] lp=0 asid=79 [c-runtime] abort
+[+    49.810973] Aborting user address space 79
+[+    49.812100] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-alignment" generation=1 asid=79 principal=0xf8aa527fb2a966c8
+[+    49.898239] [EL0 LOG] lp=0 asid=17 [management] connection=63 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948789
+[+    49.898822] [EL0 LOG] lp=0 asid=17 [management] connection=63 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948789
+[+    50.457259] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    50.470364] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    50.489944] [EL0 LOG] lp=0 asid=80 [erts] fatal error file=beam/erl_init.c line=2694 function=create allocator main carrier error=12
+[+    50.490385] [EL0 LOG] lp=0 asid=80 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    50.490741] [EL0 LOG] lp=0 asid=80 [c-runtime] abort
+[+    50.490874] Aborting user address space 80
+[+    50.491983] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-carrier-failed" generation=1 asid=80 principal=0xd29edf00d3e7c86f
+[+    50.644667] [EL0 LOG] lp=0 asid=17 [management] connection=64 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948790
+[+    50.645344] [EL0 LOG] lp=0 asid=17 [management] connection=64 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948790
+[+    51.145722] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    51.156295] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    51.174372] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-diagnostic-failed" generation=1 asid=81 principal=0xe4c2711f57ed1d92
+[+    51.176966] [EL0 LOG] lp=0 asid=81 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    51.177334] [EL0 LOG] lp=0 asid=81 [c-runtime] abort
+[+    51.177476] Aborting user address space 81
+[+    51.352603] [EL0 LOG] lp=0 asid=17 [management] connection=65 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948791
+[+    51.353304] [EL0 LOG] lp=0 asid=17 [management] connection=65 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948791
+[+    51.844436] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    51.860850] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    51.880359] [EL0 LOG] lp=0 asid=82 [erts] fatal error file=beam/erl_init.c line=2694 function=initialize mutex error=12
+[+    51.880755] [EL0 LOG] lp=0 asid=82 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    51.881101] [EL0 LOG] lp=0 asid=82 [c-runtime] abort
+[+    51.881237] Aborting user address space 82
+[+    51.882241] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-mutex-failed" generation=1 asid=82 principal=0xcb6b9ebf5c5ffe3d
+[+    51.974549] [EL0 LOG] lp=0 asid=17 [management] connection=66 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948791
+[+    51.975178] [EL0 LOG] lp=0 asid=17 [management] connection=66 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948791
+[+    52.538570] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    52.549794] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    52.569099] [EL0 LOG] lp=0 asid=83 [erts] fatal error file=beam/erl_init.c line=2694 function=format adaptive-fit atoms error=22
+[+    52.569504] [EL0 LOG] lp=0 asid=83 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    52.569851] [EL0 LOG] lp=0 asid=83 [c-runtime] abort
+[+    52.569980] Aborting user address space 83
+[+    52.570356] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-atom-info" generation=1 asid=83 principal=0x85862aaf20a3a49b
+[+    52.721842] [EL0 LOG] lp=0 asid=17 [management] connection=67 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948792
+[+    52.722535] [EL0 LOG] lp=0 asid=17 [management] connection=67 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948792
+[+    53.225247] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    53.236876] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    53.256155] [EL0 LOG] lp=0 asid=84 [erts] fatal error file=beam/erl_init.c line=2694 function=configure allocator migration error=22
+[+    53.256583] [EL0 LOG] lp=0 asid=84 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    53.256940] [EL0 LOG] lp=0 asid=84 [c-runtime] abort
+[+    53.257070] Aborting user address space 84
+[+    53.258257] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-migration" generation=1 asid=84 principal=0xaba4ca2d0b9ade98
+[+    53.351521] [EL0 LOG] lp=0 asid=17 [management] connection=68 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948793
+[+    53.352124] [EL0 LOG] lp=0 asid=17 [management] connection=68 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948793
+[+    53.929409] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    53.941531] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    53.961092] [EL0 LOG] lp=0 asid=85 [erts] fatal error file=beam/erl_init.c line=2694 function=prepare allocator instance error=22
+[+    53.961505] [EL0 LOG] lp=0 asid=85 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    53.961881] [EL0 LOG] lp=0 asid=85 [c-runtime] abort
+[+    53.962010] Aborting user address space 85
+[+    53.962515] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-null-instance" generation=1 asid=85 principal=0xf9e795271f4d9c4b
+[+    54.050171] [EL0 LOG] lp=0 asid=17 [management] connection=69 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948793
+[+    54.050819] [EL0 LOG] lp=0 asid=17 [management] connection=69 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948793
+[+    54.626965] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    54.645369] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    54.664855] [EL0 LOG] lp=0 asid=86 [erts] fatal error file=beam/erl_init.c line=2694 function=prepare allocator instance error=22
+[+    54.665274] [EL0 LOG] lp=0 asid=86 ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS
+[+    54.665656] [EL0 LOG] lp=0 asid=86 [c-runtime] abort
+[+    54.665783] Aborting user address space 86
+[+    54.666269] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-afit-null-input" generation=1 asid=86 principal=0xc494364add5c25bf
+[+    54.748167] [EL0 LOG] lp=0 asid=17 [management] connection=70 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948794
+[+    54.748818] [EL0 LOG] lp=0 asid=17 [management] connection=70 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948794
+[+    55.333909] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    55.351560] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    55.380804] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-unicode" generation=1 asid=87 principal=0xc924d8acec0eae05
+[+    55.565179] [EL0 LOG] lp=0 asid=87 ERTS UNICODE common scalar validation resumable analysis caller-owned lists worker exact join and zero heap owners PASS
+[+    55.566044] [EL0 LOG] lp=0 asid=87 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=730 sampled_stack=512
+[+    55.696856] [EL0 LOG] lp=0 asid=17 [management] connection=71 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948795
+[+    55.697486] [EL0 LOG] lp=0 asid=17 [management] connection=71 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948795
+[+    56.037874] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    56.048198] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    56.063655] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-handoff" generation=1 asid=88 principal=0xb62e7fb8e1738a7e
+[+    56.068178] [EL0 LOG] lp=0 asid=88 ERTS EARLY STATE common term progress process startup worker exact join and zero heap owners PASS
+[+    56.068960] [EL0 LOG] lp=0 asid=88 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=730 sampled_stack=512
+[+    56.173601] [EL0 LOG] lp=0 asid=17 [management] connection=72 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948796
+[+    56.174219] [EL0 LOG] lp=0 asid=17 [management] connection=72 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948796
+[+    56.737510] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    56.751576] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    56.767194] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-progress-repeat" generation=1 asid=89 principal=0xfa85f21c6f95de8d
+[+    56.767986] [EL0 LOG] lp=0 asid=89 [erts] fatal error file=beam/erl_init.c line=2694 function=pre-initialize thread progress error=22
+[+    56.768398] [EL0 LOG] lp=0 asid=89 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    56.768794] [EL0 LOG] lp=0 asid=89 [c-runtime] abort
+[+    56.768927] Aborting user address space 89
+[+    56.832719] [EL0 LOG] lp=0 asid=17 [management] connection=73 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948796
+[+    56.833302] [EL0 LOG] lp=0 asid=17 [management] connection=73 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948796
+[+    57.441151] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    57.451430] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    57.466829] [EL0 LOG] lp=0 asid=90 [erts] fatal error file=beam/erl_init.c line=2694 function=pre-initialize process error=22
+[+    57.467246] [EL0 LOG] lp=0 asid=90 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    57.467623] [EL0 LOG] lp=0 asid=90 [c-runtime] abort
+[+    57.467778] Aborting user address space 90
+[+    57.468804] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-process-repeat" generation=1 asid=90 principal=0xac506f5721cb8c51
+[+    57.651642] [EL0 LOG] lp=0 asid=17 [management] connection=74 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948797
+[+    57.652353] [EL0 LOG] lp=0 asid=17 [management] connection=74 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948797
+[+    58.147706] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    58.159728] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    58.176978] [EL0 LOG] lp=1 asid=91 [erts] fatal error file=beam/erl_init.c line=2694 function=pre-initialize thread progress error=22
+[+    58.177321] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-progress-worker" generation=1 asid=91 principal=0x947041f5eccfd97e
+[+    58.177800] [EL0 LOG] lp=1 asid=91 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    58.178371] [EL0 LOG] lp=1 asid=91 [c-runtime] abort
+[+    58.178548] Aborting user address space 91
+[+    58.265251] [EL0 LOG] lp=0 asid=17 [management] connection=75 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948798
+[+    58.265870] [EL0 LOG] lp=0 asid=17 [management] connection=75 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948798
+[+    58.862961] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    58.875729] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    58.892678] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-process-worker" generation=1 asid=92 principal=0x82e239816b6ed67f
+[+    58.893159] [EL0 LOG] lp=1 asid=92 [erts] fatal error file=beam/erl_init.c line=2694 function=pre-initialize process error=22
+[+    58.893762] [EL0 LOG] lp=1 asid=92 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    58.894271] [EL0 LOG] lp=1 asid=92 [c-runtime] abort
+[+    58.894444] Aborting user address space 92
+[+    58.997309] [EL0 LOG] lp=0 asid=17 [management] connection=76 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948798
+[+    58.997955] [EL0 LOG] lp=0 asid=17 [management] connection=76 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948798
+[+    59.578315] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    59.599333] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    59.612492] [EL0 LOG] lp=0 asid=93 [erts] fatal error file=beam/erl_init.c line=2694 function=create thread specific data key error=11
+[+    59.612936] [EL0 LOG] lp=0 asid=93 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    59.613260] [EL0 LOG] lp=0 asid=93 [c-runtime] abort
+[+    59.613386] Aborting user address space 93
+[+    59.613722] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-progress-key-failed" generation=1 asid=93 principal=0xa2d526586f1d6e95
+[+    59.803975] [EL0 LOG] lp=0 asid=17 [management] connection=77 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948799
+[+    59.804695] [EL0 LOG] lp=0 asid=17 [management] connection=77 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948799
+[+    60.294077] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    60.304044] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    60.317147] [EL0 LOG] lp=0 asid=94 [erts] fatal error file=beam/erl_init.c line=2694 function=create thread specific data key error=11
+[+    60.317614] [EL0 LOG] lp=0 asid=94 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    60.317956] [EL0 LOG] lp=0 asid=94 [c-runtime] abort
+[+    60.318087] Aborting user address space 94
+[+    60.319299] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-process-key-failed" generation=1 asid=94 principal=0xb7c36587676a84f4
+[+    60.479753] [EL0 LOG] lp=0 asid=17 [management] connection=78 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948800
+[+    60.480445] [EL0 LOG] lp=0 asid=17 [management] connection=78 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948800
+[+    61.015864] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    61.029149] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    61.044825] [EL0 LOG] lp=0 asid=95 ERTS EARLY STATE rejected publication preserves registrations one report and terminal abort PASS
+[+    61.045260] [EL0 LOG] lp=0 asid=95 [c-runtime] abort
+[+    61.045393] Aborting user address space 95
+[+    61.046547] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-early-diagnostic-failed" generation=1 asid=95 principal=0xfc9b9a766fbd3729
+[+    61.163408] [EL0 LOG] lp=0 asid=17 [management] connection=79 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948801
+[+    61.164053] [EL0 LOG] lp=0 asid=17 [management] connection=79 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948801
+[+    61.743352] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    61.755073] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    61.766253] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-allocation" generation=1 asid=96 principal=0xa8073fdb5bbc6610
+[+    61.768921] [EL0 LOG] lp=0 asid=96 [erts] allocation fatal error=1 operation=0 type=1 size=18446744073709551615
+[+    61.769266] [EL0 LOG] lp=0 asid=96 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    61.769606] [EL0 LOG] lp=0 asid=96 [c-runtime] abort
+[+    61.769734] Aborting user address space 96
+[+    61.915892] [EL0 LOG] lp=0 asid=17 [management] connection=80 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948801
+[+    61.916649] [EL0 LOG] lp=0 asid=17 [management] connection=80 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948801
+[+    62.448784] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    62.458845] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    62.470315] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-resize" generation=1 asid=97 principal=0x96e4158b942fdabb
+[+    62.473337] [EL0 LOG] lp=0 asid=97 [erts] allocation fatal error=1 operation=1 type=1 size=18446744073709551615
+[+    62.473672] [EL0 LOG] lp=0 asid=97 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    62.474021] [EL0 LOG] lp=0 asid=97 [c-runtime] abort
+[+    62.474184] Aborting user address space 97
+[+    62.596996] [EL0 LOG] lp=0 asid=17 [management] connection=81 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948802
+[+    62.597639] [EL0 LOG] lp=0 asid=17 [management] connection=81 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948802
+[+    63.160410] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    63.175394] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    63.192860] [EL0 LOG] lp=1 asid=98 [erts] allocation fatal error=1 operation=0 type=1 size=9223372036854775815
+[+    63.193475] [EL0 LOG] lp=1 asid=98 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    63.194122] [EL0 LOG] lp=1 asid=98 [c-runtime] abort
+[+    63.194399] Aborting user address space 98
+[+    63.194925] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-worker" generation=1 asid=98 principal=0x815edff80de6de58
+[+    63.275861] [EL0 LOG] lp=0 asid=17 [management] connection=82 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948803
+[+    63.276622] [EL0 LOG] lp=0 asid=17 [management] connection=82 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948803
+[+    63.893594] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    63.909679] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    63.922740] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-unsupported" generation=1 asid=99 principal=0x93472f307d3b4a1a
+[+    63.924574] [EL0 LOG] lp=0 asid=99 [erts] allocation fatal error=0 operation=2 type=4294967295 size=0
+[+    63.924959] [EL0 LOG] lp=0 asid=99 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    63.925383] [EL0 LOG] lp=0 asid=99 [c-runtime] abort
+[+    63.925544] Aborting user address space 99
+[+    64.077350] [EL0 LOG] lp=0 asid=17 [management] connection=83 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948803
+[+    64.078213] [EL0 LOG] lp=0 asid=17 [management] connection=83 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948803
+[+    64.621551] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    64.639673] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    64.653031] [EL0 LOG] lp=0 asid=100 [erts] allocation fatal error=2 operation=0 type=240 size=0
+[+    64.653413] [EL0 LOG] lp=0 asid=100 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    64.653845] [EL0 LOG] lp=0 asid=100 [c-runtime] abort
+[+    64.654038] Aborting user address space 100
+[+    64.654436] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-missing-type" generation=1 asid=100 principal=0xf7bef0ca0310db33
+[+    64.764086] [EL0 LOG] lp=0 asid=17 [management] connection=84 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948804
+[+    64.764938] [EL0 LOG] lp=0 asid=17 [management] connection=84 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948804
+[+    65.364629] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    65.374217] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    65.388428] [EL0 LOG] lp=0 asid=101 [erts] allocation fatal error=-2147483648 operation=2147483647 type=239 size=0
+[+    65.388872] [EL0 LOG] lp=0 asid=101 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    65.389301] [EL0 LOG] lp=0 asid=101 [c-runtime] abort
+[+    65.389484] Aborting user address space 101
+[+    65.390159] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-unknown-error" generation=1 asid=101 principal=0xf8d16856e56b02fd
+[+    65.515107] [EL0 LOG] lp=0 asid=17 [management] connection=85 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948805
+[+    65.515962] [EL0 LOG] lp=0 asid=17 [management] connection=85 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948805
+[+    66.099692] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    66.113964] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    66.127838] [EL0 LOG] lp=0 asid=102 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    66.128294] [EL0 LOG] lp=0 asid=102 [c-runtime] abort
+[+    66.128462] Aborting user address space 102
+[+    66.129734] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-diagnostic-failed" generation=1 asid=102 principal=0xd5986dfd0c2de8e5
+[+    66.322234] [EL0 LOG] lp=0 asid=17 [management] connection=86 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948806
+[+    66.323130] [EL0 LOG] lp=0 asid=17 [management] connection=86 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948806
+[+    66.839687] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    66.847903] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    66.861125] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alloc-fatal-resize-number" generation=1 asid=103 principal=0x9e3d31bcfc26dda1
+[+    66.862956] [EL0 LOG] lp=0 asid=103 [erts] allocation fatal error=1 operation=1 type=1 size=4294967295
+[+    66.863336] [EL0 LOG] lp=0 asid=103 ERTS ALLOC FATAL exact scalar context retained owner one report and terminal abort PASS
+[+    66.863762] [EL0 LOG] lp=0 asid=103 [c-runtime] abort
+[+    66.863968] Aborting user address space 103
+[+    66.953016] [EL0 LOG] lp=0 asid=17 [management] connection=87 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948806
+[+    66.953821] [EL0 LOG] lp=0 asid=17 [management] connection=87 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948806
+[+    67.573057] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    67.583252] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    67.600391] [EL0 LOG] lp=0 asid=104 ERTS UTILS stdout 42
+[+    67.600943] [EL0 LOG] lp=0 asid=104 ERTS UTILS stderr 42
+[+    67.601372] [EL0 LOG] lp=0 asid=104 ERTS UTILS file 42
+[+    67.604159] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-utils-reentrant" generation=1 asid=104 principal=0xdec0a4185d393a93
+[+    67.605186] [EL0 LOG] lp=1 asid=104 ERTS UTILS stdout 42
+[+    67.605740] [EL0 LOG] lp=1 asid=104 ERTS UTILS stderr 42
+[+    67.606320] [EL0 LOG] lp=1 asid=104 ERTS UTILS file 42
+[+    67.608109] [EL0 LOG] lp=0 asid=104 ERTS UTILS common formatting term builders finite classification exact join and zero owners PASS
+[+    67.609006] [EL0 LOG] lp=0 asid=104 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=1009 sampled_stack=1424
+[+    67.738424] [EL0 LOG] lp=0 asid=17 [management] connection=88 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948807
+[+    67.740202] [EL0 LOG] lp=0 asid=17 [management] connection=88 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948807
+[+    68.317775] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    68.328762] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    68.345800] [EL0 LOG] lp=0 asid=105 ERTS UTILS stdout 42
+[+    68.346782] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-utils-regular" generation=1 asid=105 principal=0xcd137ee0bc82e74b
+[+    68.348130] [EL0 LOG] lp=0 asid=105 ERTS UTILS stderr 42
+[+    68.348583] [EL0 LOG] lp=0 asid=105 ERTS UTILS file 42
+[+    68.351866] [EL0 LOG] lp=1 asid=105 ERTS UTILS stdout 42
+[+    68.352485] [EL0 LOG] lp=1 asid=105 ERTS UTILS stderr 42
+[+    68.352885] [EL0 LOG] lp=1 asid=105 ERTS UTILS file 42
+[+    68.354586] [EL0 LOG] lp=0 asid=105 ERTS UTILS common formatting term builders finite classification exact join and zero owners PASS
+[+    68.355406] [EL0 LOG] lp=0 asid=105 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=1009 sampled_stack=1424
+[+    68.429755] [EL0 LOG] lp=0 asid=17 [management] connection=89 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948808
+[+    68.430550] [EL0 LOG] lp=0 asid=17 [management] connection=89 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948808
+[+    69.065639] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    69.086924] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    69.104256] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-handoff" generation=1 asid=106 principal=0xfe3698851dc37fa9
+[+    69.107312] [EL0 LOG] lp=0 asid=106 ERTS ALCU common bootstrap borrowed mutex worker handoff exact join and retained owner PASS
+[+    69.108240] [EL0 LOG] lp=0 asid=106 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=936 sampled_stack=512
+[+    69.219031] [EL0 LOG] lp=0 asid=17 [management] connection=90 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948809
+[+    69.219857] [EL0 LOG] lp=0 asid=17 [management] connection=90 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948809
+[+    69.832332] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    69.850395] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    69.864132] [EL0 LOG] lp=0 asid=107 [erts] fatal error file=beam/erl_init.c line=2694 function=initialize allocator utility error=22
+[+    69.864996] [EL0 LOG] lp=0 asid=107 ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS
+[+    69.866406] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-repeat" generation=1 asid=107 principal=0xc3be92713e1d4e48
+[+    69.867194] [EL0 LOG] lp=0 asid=107 [c-runtime] abort
+[+    69.867379] Aborting user address space 107
+[+    70.014567] [EL0 LOG] lp=0 asid=17 [management] connection=91 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948809
+[+    70.015428] [EL0 LOG] lp=0 asid=17 [management] connection=91 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948809
+[+    70.591007] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    70.605673] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    70.622844] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-worker" generation=1 asid=108 principal=0xf4b494e1a02df462
+[+    70.623358] [EL0 LOG] lp=1 asid=108 [erts] fatal error file=beam/erl_init.c line=2694 function=initialize allocator utility error=22
+[+    70.624514] [EL0 LOG] lp=1 asid=108 ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS
+[+    70.624970] [EL0 LOG] lp=1 asid=108 [c-runtime] abort
+[+    70.625162] Aborting user address space 108
+[+    70.708961] [EL0 LOG] lp=0 asid=17 [management] connection=92 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948810
+[+    70.709720] [EL0 LOG] lp=0 asid=17 [management] connection=92 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948810
+[+    71.351277] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    71.363685] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    71.376706] [EL0 LOG] lp=0 asid=109 [erts] fatal error file=beam/erl_init.c line=2694 function=initialize allocator utility error=22
+[+    71.377595] [EL0 LOG] lp=0 asid=109 ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS
+[+    71.378068] [EL0 LOG] lp=0 asid=109 [c-runtime] abort
+[+    71.378252] Aborting user address space 109
+[+    71.379250] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-overflow" generation=1 asid=109 principal=0xc9a7244f6e65757b
+[+    71.468491] [EL0 LOG] lp=0 asid=17 [management] connection=93 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948811
+[+    71.469269] [EL0 LOG] lp=0 asid=17 [management] connection=93 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948811
+[+    72.108225] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    72.118622] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    72.131839] [EL0 LOG] lp=0 asid=110 [erts] fatal error file=beam/erl_init.c line=2694 function=initialize allocator utility error=22
+[+    72.132749] [EL0 LOG] lp=0 asid=110 ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS
+[+    72.133248] [EL0 LOG] lp=0 asid=110 [c-runtime] abort
+[+    72.133423] Aborting user address space 110
+[+    72.133973] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-null" generation=1 asid=110 principal=0xf59ceb59f46d96dd
+[+    72.259231] [EL0 LOG] lp=0 asid=17 [management] connection=94 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948812
+[+    72.260043] [EL0 LOG] lp=0 asid=17 [management] connection=94 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948812
+[+    72.861822] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    72.874526] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    72.887526] [EL0 LOG] lp=0 asid=111 [erts] fatal error file=beam/erl_init.c line=2694 function=initialize mutex error=12
+[+    72.888857] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-mutex-failed" generation=1 asid=111 principal=0xf080bf0a544df0cb
+[+    72.889936] [EL0 LOG] lp=0 asid=111 ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS
+[+    72.890407] [EL0 LOG] lp=0 asid=111 [c-runtime] abort
+[+    72.890601] Aborting user address space 111
+[+    73.059836] [EL0 LOG] lp=0 asid=17 [management] connection=95 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948812
+[+    73.060726] [EL0 LOG] lp=0 asid=17 [management] connection=95 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948812
+[+    73.600555] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    73.610360] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    73.625114] [EL0 LOG] lp=0 asid=112 ERTS ALCU rejected startup preserves input and exact mutex preparation count PASS
+[+    73.625606] [EL0 LOG] lp=0 asid=112 [c-runtime] abort
+[+    73.625783] Aborting user address space 112
+[+    73.626185] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-diagnostic-failed" generation=1 asid=112 principal=0xbc7b49b7d4f87dc7
+[+    73.801895] [EL0 LOG] lp=0 asid=17 [management] connection=96 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948813
+[+    73.802795] [EL0 LOG] lp=0 asid=17 [management] connection=96 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948813
+[+    74.362263] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    74.371778] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    74.385490] [EL0 LOG] lp=0 asid=113 ERTS ALCU maximum representable carrier input retains one mutex PASS
+[+    74.386484] [EL0 LOG] lp=0 asid=113 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=512
+[+    74.388029] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-alcu-maximum" generation=1 asid=113 principal=0xdf8786fe3a5bf772
+[+    74.518292] [EL0 LOG] lp=0 asid=17 [management] connection=97 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948814
+[+    74.519100] [EL0 LOG] lp=0 asid=17 [management] connection=97 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948814
+[+    75.127768] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    75.140825] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    75.156790] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sys-alloc" generation=1 asid=114 principal=0xc8e7312f94c01bce
+[+    75.157878] [EL0 LOG] lp=0 asid=114 ERTS SYS ALLOC startup worker alignment failed resize preserves original and zero owners PASS
+[+    75.158821] [EL0 LOG] lp=0 asid=114 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=32823 sampled_stack=512
+[+    75.337977] [EL0 LOG] lp=0 asid=17 [management] connection=98 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948815
+[+    75.338865] [EL0 LOG] lp=0 asid=17 [management] connection=98 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948815
+[+    75.895174] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    75.903961] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    75.918148] [EL0 LOG] lp=0 asid=115 ERTS SYS ALLOC retained ordinary and aligned C owners until exit PASS
+[+    75.919049] [EL0 LOG] lp=0 asid=115 [c-runtime] exit=0 released_blocks=2 remaining_blocks=0 heap_peak=32823 sampled_stack=512
+[+    75.919970] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sys-alloc-retained" generation=1 asid=115 principal=0xadaf0ec5fffeeebf
+[+    76.070960] [EL0 LOG] lp=0 asid=17 [management] connection=99 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948815
+[+    76.071768] [EL0 LOG] lp=0 asid=17 [management] connection=99 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948815
+[+    76.657626] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    76.671437] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    76.686032] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-reentrant" generation=1 asid=116 principal=0xc508d5bcb3e22115
+[+    76.720254] [EL0 LOG] lp=0 asid=116 ERTS SLEEP common startup worker unrelated wakes exact deadline and zero owners PASS
+[+    76.721266] [EL0 LOG] lp=0 asid=116 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=103 sampled_stack=512
+[+    76.895763] [EL0 LOG] lp=0 asid=17 [management] connection=100 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948816
+[+    76.896614] [EL0 LOG] lp=0 asid=17 [management] connection=100 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948816
+[+    77.428606] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    77.442665] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    77.457645] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-regular" generation=1 asid=117 principal=0x95f2e49c6c47d859
+[+    77.491410] [EL0 LOG] lp=0 asid=117 ERTS SLEEP common startup worker unrelated wakes exact deadline and zero owners PASS
+[+    77.492430] [EL0 LOG] lp=0 asid=117 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=103 sampled_stack=512
+[+    77.618736] [EL0 LOG] lp=0 asid=17 [management] connection=101 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948817
+[+    77.619577] [EL0 LOG] lp=0 asid=17 [management] connection=101 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948817
+[+    78.223230] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    78.238231] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    78.249872] [EL0 LOG] lp=0 asid=118 [erts] native sleep failed
+[+    78.250420] [EL0 LOG] lp=0 asid=118 ERTS SLEEP terminal no replay and zero owners PASS
+[+    78.250895] [EL0 LOG] lp=0 asid=118 [c-runtime] abort
+[+    78.251066] Aborting user address space 118
+[+    78.251479] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-wait-rejected" generation=1 asid=118 principal=0xa7e35f8d05696ea7
+[+    78.422415] [EL0 LOG] lp=0 asid=17 [management] connection=102 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948818
+[+    78.423255] [EL0 LOG] lp=0 asid=17 [management] connection=102 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948818
+[+    79.007112] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    79.019757] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    79.031581] [EL0 LOG] lp=0 asid=119 [erts] native sleep failed
+[+    79.032141] [EL0 LOG] lp=0 asid=119 ERTS SLEEP terminal no replay and zero owners PASS
+[+    79.032611] [EL0 LOG] lp=0 asid=119 [c-runtime] abort
+[+    79.032788] Aborting user address space 119
+[+    79.034149] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-overflow" generation=1 asid=119 principal=0x827c6b84c8867818
+[+    79.201960] [EL0 LOG] lp=0 asid=17 [management] connection=103 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948819
+[+    79.202860] [EL0 LOG] lp=0 asid=17 [management] connection=103 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948819
+[+    79.788213] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    79.798140] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    79.809456] [EL0 LOG] lp=0 asid=120 [erts] native sleep failed
+[+    79.810071] [EL0 LOG] lp=0 asid=120 ERTS SLEEP terminal no replay and zero owners PASS
+[+    79.810561] [EL0 LOG] lp=0 asid=120 [c-runtime] abort
+[+    79.810745] Aborting user address space 120
+[+    79.811259] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-clock-failed" generation=1 asid=120 principal=0x8e0a0b71d852def6
+[+    79.894346] [EL0 LOG] lp=0 asid=17 [management] connection=104 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948819
+[+    79.895109] [EL0 LOG] lp=0 asid=17 [management] connection=104 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948819
+[+    80.579833] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    80.588163] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    80.599970] [EL0 LOG] lp=0 asid=121 [erts] native sleep failed
+[+    80.600525] [EL0 LOG] lp=0 asid=121 ERTS SLEEP terminal no replay and zero owners PASS
+[+    80.600976] [EL0 LOG] lp=0 asid=121 [c-runtime] abort
+[+    80.601158] Aborting user address space 121
+[+    80.601766] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-shutdown" generation=1 asid=121 principal=0xab5bf976ac07ba70
+[+    80.691027] [EL0 LOG] lp=0 asid=17 [management] connection=105 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948820
+[+    80.691825] [EL0 LOG] lp=0 asid=17 [management] connection=105 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948820
+[+    81.363972] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    81.374105] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    81.385858] [EL0 LOG] lp=0 asid=122 ERTS SLEEP terminal no replay and zero owners PASS
+[+    81.386390] [EL0 LOG] lp=0 asid=122 [c-runtime] abort
+[+    81.386580] Aborting user address space 122
+[+    81.388137] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-sleep-diagnostic-failed" generation=1 asid=122 principal=0xcc5c3ece872ecfcd
+[+    81.498707] [EL0 LOG] lp=0 asid=17 [management] connection=106 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948821
+[+    81.499491] [EL0 LOG] lp=0 asid=17 [management] connection=106 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948821
+[+    82.160007] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    82.175201] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    82.202185] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-time-init" generation=1 asid=123 principal=0xf0bf0e223b3a082e
+[+    82.204385] [EL0 LOG] lp=0 asid=123 ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS
+[+    82.212560] [EL0 LOG] lp=0 asid=123 ERTS TIME INIT pinned metadata local performance counter and worker reads PASS
+[+    82.213359] [EL0 LOG] lp=0 asid=123 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=512
+[+    82.306529] [EL0 LOG] lp=0 asid=17 [management] connection=107 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948822
+[+    82.307316] [EL0 LOG] lp=0 asid=17 [management] connection=107 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948822
+[+    82.970745] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    82.979595] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    82.996569] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-time-init-denied" generation=1 asid=124 principal=0x80497aa95a054d2c
+[+    82.998332] [EL0 LOG] lp=0 asid=124 ERTS TIME INIT missing grant preserves metadata and cold clock PASS
+[+    82.999129] [EL0 LOG] lp=0 asid=124 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=512
+[+    83.154074] [EL0 LOG] lp=0 asid=17 [management] connection=108 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948823
+[+    83.154933] [EL0 LOG] lp=0 asid=17 [management] connection=108 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948823
+[+    83.767437] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    83.787212] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    83.804464] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-time-init-failed" generation=1 asid=125 principal=0xd4cbb3434fdac543
+[+    83.805644] [EL0 LOG] lp=0 asid=125 [erts] clock initialization failed
+[+    83.805939] [EL0 LOG] lp=0 asid=125 [c-runtime] abort
+[+    83.806120] Aborting user address space 125
+[+    83.945287] [EL0 LOG] lp=0 asid=17 [management] connection=109 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948823
+[+    83.946132] [EL0 LOG] lp=0 asid=17 [management] connection=109 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948823
+[+    84.575288] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    84.585042] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    84.599197] [EL0 LOG] lp=0 asid=126 [erts] UTC calendar unavailable stale or out of range
+[+    84.599655] [EL0 LOG] lp=0 asid=126 [c-runtime] abort
+[+    84.599821] Aborting user address space 126
+[+    84.600369] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-calendar-failed" generation=1 asid=126 principal=0x9c33a0b08aa261ed
+[+    84.695900] [EL0 LOG] lp=0 asid=17 [management] connection=110 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948824
+[+    84.696704] [EL0 LOG] lp=0 asid=17 [management] connection=110 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948824
+[+    85.377913] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    85.395937] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    85.414773] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-pre-init" generation=1 asid=127 principal=0xcb591c5690eb2729
+[+    85.434991] [EL0 LOG] lp=0 asid=127 ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS
+[+    85.439602] [EL0 LOG] lp=0 asid=127 ERTS PRE INIT common time metadata early gate late worker handoff and zero owners PASS
+[+    85.440364] [EL0 LOG] lp=0 asid=127 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=730 sampled_stack=672
+[+    85.607270] [EL0 LOG] lp=0 asid=17 [management] connection=111 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948825
+[+    85.608097] [EL0 LOG] lp=0 asid=17 [management] connection=111 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948825
+[+    86.201395] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    86.211130] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    86.228375] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-pre-init-repeat" generation=1 asid=128 principal=0xd5cba66f95c8ab33
+[+    86.233198] [EL0 LOG] lp=0 asid=128 [erts] fatal error file=sys/knytos/erts_pre_init.c line=23 function=erts_sys_pre_init error=22
+[+    86.233639] [EL0 LOG] lp=0 asid=128 [c-runtime] abort
+[+    86.233829] Aborting user address space 128
+[+    86.389554] [EL0 LOG] lp=0 asid=17 [management] connection=112 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948826
+[+    86.390230] [EL0 LOG] lp=0 asid=17 [management] connection=112 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948826
+[+    87.013930] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    87.035110] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    87.050454] [EL0 LOG] lp=0 asid=129 [erts] fatal error file=sys/knytos/erts_pre_init.c line=23 function=erts_sys_pre_init error=11
+[+    87.050873] [EL0 LOG] lp=0 asid=129 [c-runtime] abort
+[+    87.051006] Aborting user address space 129
+[+    87.052758] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-pre-init-keys" generation=1 asid=129 principal=0xe16499332468d2fc
+[+    87.235924] [EL0 LOG] lp=0 asid=17 [management] connection=113 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948827
+[+    87.236597] [EL0 LOG] lp=0 asid=17 [management] connection=113 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948827
+[+    87.842143] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    87.855796] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    87.873514] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-pre-init-denied" generation=1 asid=130 principal=0xacbe6b236b5fb0f7
+[+    87.874531] [EL0 LOG] lp=0 asid=130 [erts] clock initialization failed
+[+    87.874767] [EL0 LOG] lp=0 asid=130 [c-runtime] abort
+[+    87.874901] Aborting user address space 130
+[+    88.027699] [EL0 LOG] lp=0 asid=17 [management] connection=114 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948827
+[+    88.028375] [EL0 LOG] lp=0 asid=17 [management] connection=114 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948827
+[+    88.659872] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    88.673946] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    88.693496] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-pre-init-worker" generation=1 asid=131 principal=0xb87ed6faced5430f
+[+    88.710349] [EL0 LOG] lp=0 asid=131 ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS
+[+    88.713253] [EL0 LOG] lp=1 asid=131 [erts] fatal error file=sys/knytos/erts_pre_init.c line=23 function=erts_sys_pre_init error=13
+[+    88.713703] [EL0 LOG] lp=1 asid=131 [c-runtime] abort
+[+    88.713920] Aborting user address space 131
+[+    88.833146] [EL0 LOG] lp=0 asid=17 [management] connection=115 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948828
+[+    88.833779] [EL0 LOG] lp=0 asid=17 [management] connection=115 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948828
+[+    89.485575] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    89.498745] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    89.520808] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-internal-reentrant" generation=1 asid=132 principal=0x866cec4c73652539
+[+    89.528693] [EL0 LOG] lp=0 asid=132 ERTS INTERNAL CPU unknown counts allocation rejection common prefix formatter and exact join PASS
+[+    89.529491] [EL0 LOG] lp=0 asid=132 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=936 sampled_stack=512
+[+    89.670443] [EL0 LOG] lp=0 asid=17 [management] connection=116 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948829
+[+    89.671071] [EL0 LOG] lp=0 asid=17 [management] connection=116 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948829
+[+    90.318053] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    90.327446] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    90.340691] [EL0 LOG] lp=0 asid=133 [erts] CPU-info allocation failed
+[+    90.341274] [EL0 LOG] lp=0 asid=133 ERTS CPU rejected preparation preserves outputs and owns zero blocks PASS
+[+    90.341686] [EL0 LOG] lp=0 asid=133 [c-runtime] abort
+[+    90.341816] Aborting user address space 133
+[+    90.343169] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-internal-allocation-failed" generation=1 asid=133 principal=0xeb38abeb2bfe1fe5
+[+    90.472839] [EL0 LOG] lp=0 asid=17 [management] connection=117 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948830
+[+    90.473488] [EL0 LOG] lp=0 asid=17 [management] connection=117 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948830
+[+    91.148475] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    91.161750] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    91.183954] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-internal-regular" generation=1 asid=134 principal=0xcee2c67bf189c652
+[+    91.193777] [EL0 LOG] lp=0 asid=134 ERTS INTERNAL CPU unknown counts allocation rejection common prefix formatter and exact join PASS
+[+    91.194802] [EL0 LOG] lp=0 asid=134 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=936 sampled_stack=512
+[+    91.367716] [EL0 LOG] lp=0 asid=17 [management] connection=118 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948831
+[+    91.368407] [EL0 LOG] lp=0 asid=17 [management] connection=118 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948831
+[+    91.992176] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    92.009743] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    92.030204] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-console-reentrant" generation=1 asid=135 principal=0x9bae789386254ecf
+[+    92.035629] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE LONG abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz
+[+    92.036454] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE LONG abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz
+[+    92.037134] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE CRLF
+[+    92.039585] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE held recursive stream
+[+    92.040308] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=0
+[+    92.040820] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=1
+[+    92.041317] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=2
+[+    92.041792] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=3
+[+    92.042609] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=4
+[+    92.043200] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=5
+[+    92.043781] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=6
+[+    92.044342] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE MAIN n=7
+[+    92.045068] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=0
+[+    92.045504] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=1
+[+    92.045937] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=2
+[+    92.046354] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=3
+[+    92.046767] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=4
+[+    92.047171] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=5
+[+    92.047577] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=6
+[+    92.047984] [EL0 LOG] lp=1 asid=135 ERTS CONSOLE WORKER n=7
+[+    92.049771] [EL0 LOG] lp=0 asid=135 ERTS CONSOLE fixed streams errors CRLF recursive locks and exact join PASS
+[+    92.050502] [EL0 LOG] lp=0 asid=135 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=936 sampled_stack=1024
+[+    92.150814] [EL0 LOG] lp=0 asid=17 [management] connection=119 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948832
+[+    92.151453] [EL0 LOG] lp=0 asid=17 [management] connection=119 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948832
+[+    92.842474] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    92.853775] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    92.873980] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-console-regular" generation=1 asid=136 principal=0xd6a949e726f09e4d
+[+    92.880086] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE LONG abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz
+[+    92.881045] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE LONG abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz
+[+    92.881880] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE CRLF
+[+    92.884345] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE held recursive stream
+[+    92.885352] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=0
+[+    92.885974] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=1
+[+    92.886546] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=2
+[+    92.887440] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=3
+[+    92.887996] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=4
+[+    92.888578] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=5
+[+    92.889163] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=6
+[+    92.889812] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE MAIN n=7
+[+    92.890582] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=0
+[+    92.891153] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=1
+[+    92.891651] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=2
+[+    92.892128] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=3
+[+    92.892623] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=4
+[+    92.893148] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=5
+[+    92.893781] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=6
+[+    92.894283] [EL0 LOG] lp=1 asid=136 ERTS CONSOLE WORKER n=7
+[+    92.896394] [EL0 LOG] lp=0 asid=136 ERTS CONSOLE fixed streams errors CRLF recursive locks and exact join PASS
+[+    92.897245] [EL0 LOG] lp=0 asid=136 [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=936 sampled_stack=1024
+[+    93.030530] [EL0 LOG] lp=0 asid=17 [management] connection=120 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948832
+[+    93.031336] [EL0 LOG] lp=0 asid=17 [management] connection=120 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948832
+[+    93.678863] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    93.689241] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    93.700337] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-cpu-repeat" generation=1 asid=137 principal=0xd1e0b56279f9b62a
+[+    93.702441] [EL0 LOG] lp=0 asid=137 [erts] CPU pre-init requires fresh startup state
+[+    93.703850] [EL0 LOG] lp=0 asid=137 [c-runtime] abort
+[+    93.704037] Aborting user address space 137
+[+    93.847934] [EL0 LOG] lp=0 asid=17 [management] connection=121 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948833
+[+    93.848766] [EL0 LOG] lp=0 asid=17 [management] connection=121 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948833
+[+    94.524486] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    94.542468] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    94.563978] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-cpu-worker" generation=1 asid=138 principal=0x858da9f873318669
+[+    94.568528] [EL0 LOG] lp=0 asid=138 ERTS CONSOLE LONG abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz
+[+    94.569453] [EL0 LOG] lp=0 asid=138 ERTS CONSOLE LONG abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz
+[+    94.570196] [EL0 LOG] lp=0 asid=138 ERTS CONSOLE CRLF
+[+    94.572019] [EL0 LOG] lp=1 asid=138 [erts] CPU pre-init requires fresh startup state
+[+    94.572496] [EL0 LOG] lp=1 asid=138 [c-runtime] abort
+[+    94.572794] Aborting user address space 138
+[+    94.750295] [EL0 LOG] lp=0 asid=17 [management] connection=122 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948834
+[+    94.751120] [EL0 LOG] lp=0 asid=17 [management] connection=122 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948834
+[+    95.392319] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    95.411912] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    95.425425] [EL0 LOG] lp=0 asid=139 ERTS CPU rejected preparation preserves outputs and owns zero blocks PASS
+[+    95.425919] [EL0 LOG] lp=0 asid=139 [c-runtime] abort
+[+    95.426095] Aborting user address space 139
+[+    95.426828] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-cpu-log-failed" generation=1 asid=139 principal=0xb5d056c246a8303a
+[+    95.585320] [EL0 LOG] lp=0 asid=17 [management] connection=123 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948835
+[+    95.586139] [EL0 LOG] lp=0 asid=17 [management] connection=123 certificate=93410b38fb60b7dfd04b9c74cba4d604d9d3cb4f2ea33431a45447132b91b55c role=Administrator permission=Mutate allowed=true credential_utc=1795948835
+[+    96.254400] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    96.261737] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    96.273746] [EL0 LOG] lp=0 asid=140 CABI hello: C on Knytos
+[+    96.274274] [EL0 LOG] lp=0 asid=140 CABI PASS case=0
+[+    96.274567] [EL0 LOG] lp=0 asid=140 CABI FINI
+[+    96.275177] [EL0 LOG] lp=0 asid=140 [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=688
+[+    96.275769] [EL0 LOG] lp=0 asid=16 [agent] launched "c-survivor" generation=1 asid=140 principal=0xd9b34b84697e2d4d

@@ -211,9 +211,13 @@ def main():
                         help="also qualify best/good-fit local allocation and common timer sizing")
     parser.add_argument("--native-terminal-exit", action="store_true",
                         help="also route common exit requests through owner-preserving domain abort")
+    parser.add_argument("--native-global-alloc", action="store_true",
+                        help="also execute the guarded real early prefix and global allocator bootstrap")
     parser.add_argument("--clock-sample-age-ms", type=int,
                         help="explicit finite clock sample-age policy for --native-clock")
     args = parser.parse_args()
+    if args.native_global_alloc and not args.native_terminal_exit:
+        parser.error("--native-global-alloc requires --native-terminal-exit")
     if args.native_terminal_exit and not args.native_alloc_prereqs:
         parser.error("--native-terminal-exit requires --native-alloc-prereqs")
     if args.native_alloc_prereqs and not args.native_block_alloc:
@@ -281,7 +285,7 @@ def main():
                 native_console=args.native_console, native_sleep=args.native_sleep,
                 native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
                 native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal,
-                native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit)
+                native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit, native_global_alloc=args.native_global_alloc)
     if args.native_ethread:
         with (out / "autoconf.txt").open("w") as log:
             subprocess.run(["autoconf", "-I", "../make/autoconf", "-o", "configure", "configure.ac"],
@@ -382,7 +386,7 @@ def main():
                                               native_console=args.native_console, native_sleep=args.native_sleep,
                                               native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
                                               native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal,
-                                              native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit)
+                                              native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit, native_global_alloc=args.native_global_alloc)
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in (ROOT / "ports/erts/platform_build.py",
                                                       ROOT / "ports/erts/otp-29.1.2-platform.patch",
@@ -480,6 +484,13 @@ def main():
                                                           ROOT / "ports/erts/ethr_diagnostics.c",
                                                           ROOT / "ports/erts/ethr_diagnostics.h",
                                                           ROOT / "ports/erts/tests/terminal-exit.c")})
+        if args.native_global_alloc:
+            evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                                             for path in (ROOT / "ports/erts/otp-29.1.2-global-alloc.patch",
+                                                          ROOT / "ports/erts/platform_global_alloc.py",
+                                                          ROOT / "ports/erts/erts_alloc_bootstrap.c",
+                                                          ROOT / "ports/erts/erts_alloc_bootstrap.h",
+                                                          ROOT / "ports/erts/tests/global-alloc.c")})
     (out / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     print(f"ERTS configure exited {result.returncode}. See {log}")
     return result.returncode
