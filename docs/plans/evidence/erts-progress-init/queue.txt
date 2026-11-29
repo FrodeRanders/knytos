@@ -1,0 +1,10 @@
+ld.lld: error: undefined symbol: erts_thr_q_init
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-88dee8.o:(queue)
+>>> referenced by erl_thr_progress.c
+>>>               erl_thr_progress.o:(erts_knytos_init_progress) in archive /private/tmp/knytos-erts-progress-init-development/early-state/libknytos_erts_early_state.a
+
+ld.lld: error: undefined symbol: erts_knytos_queue_phase
+>>> referenced by erl_thr_progress.c
+>>>               erl_thr_progress.o:(erts_knytos_progress_snapshot) in archive /private/tmp/knytos-erts-progress-init-development/early-state/libknytos_erts_early_state.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

@@ -95,6 +95,13 @@ the same checked C front end and console framing. Terminal constructor and
 unsupported-dispatch diagnostics retain their existing bounded emergency path;
 this increment adds no routing or sink dependency to startup.
 
+The [progress startup qualification](../reports/milestones/2026-11-29-erts-progress-init.md)
+adds INFO `erts.startup.progress` after actual roster/queue construction,
+balanced unmanaged references and exact worker joins. Constructor failures and
+unsupported registration retain the bounded emergency path. The new namespace
+uses the existing checked C producer; capture, separate storage and export
+remain independent implementation stages.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

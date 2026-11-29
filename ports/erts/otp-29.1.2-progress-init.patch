@@ -1,0 +1,192 @@
+--- a/erts/emulator/beam/erl_thr_progress.c
++++ b/erts/emulator/beam/erl_thr_progress.c
+@@ -81,6 +81,18 @@
+ #include <stddef.h> /* offsetof() */
+ #include "erl_thr_progress.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include <stdatomic.h>
++#include "erts_progress_native.h"
++#include "erts_poll_native.h"
++#include "erl_check_io.h"
++#include "erts_alloc_bootstrap.h"
++#include "erl_thr_queue.h"
++static atomic_uint native_progress_phase;
++static size_t native_progress_requested;
++int erts_knytos_progress_ready(void)
++{ return atomic_load_explicit(&native_progress_phase, memory_order_acquire) == 2; }
++#endif
+ 
+ 
+ #define ERTS_THR_PRGR_DBG_CHK_WAKEUP_REQUEST_VALUE 0
+@@ -415,6 +427,20 @@
+     size_t cb_sz, intrnl_sz, thr_arr_sz, m_wakeup_size, um_wakeup_size,
+ 	tot_size;
+ 
++#ifdef ERTS_KNYTOS
++    /* Identity precedes startup-owned reads. The reviewed profile bounds every
++     * signed size calculation before allocation or roster publication. */
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native thread progress");
++    if (!erts_knytos_allocator_prefix_ready() || !erts_knytos_check_io_ready()
++        || atomic_load_explicit(&native_progress_phase, memory_order_acquire)
++        || intrnl || no_schedulers != 1 || managed != 4 || unmanaged != 2
++        || erts_no_schedulers != 1 || erts_no_dirty_cpu_schedulers != 1
++        || erts_no_dirty_io_schedulers != 1 || erts_no_poll_threads != 1)
++        erts_thr_fatal_error(EINVAL, "initialize native thread progress");
++    atomic_store_explicit(&native_progress_phase, 1, memory_order_release);
++#endif
++
+     intrnl_sz = sizeof(ErtsThrPrgrInternalData);
+     intrnl_sz = ERTS_ALC_CACHE_LINE_ALIGN_SIZE(intrnl_sz);
+ 
+@@ -441,6 +467,9 @@
+     tot_size += m_wakeup_size*ERTS_THR_PRGR_WAKEUP_DATA_SIZE;
+     tot_size += um_wakeup_size*ERTS_THR_PRGR_WAKEUP_DATA_SIZE;
+ 
++#ifdef ERTS_KNYTOS
++    native_progress_requested = tot_size;
++#endif
+     ptr = erts_alloc_permanent_cache_aligned(ERTS_ALC_T_THR_PRGR_IDATA,
+ 					     tot_size);
+ 
+@@ -508,7 +537,51 @@
+ 	ptr += um_wakeup_size;
+     }
+     ERTS_THR_MEMORY_BARRIER;
+-}
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_progress_phase, 2, memory_order_release);
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_init_progress(void)
++{
++    /* Same slot counts as early_init for one scheduler, one aux thread,
++     * one message dispatcher, one poller, and two dirty schedulers (+A0).
++     * These are real reserved slots, not registered or spawned participants. */
++    erts_thr_progress_init(1, 4, 2);
++    erts_thr_q_init();
++    erts_init_utils();
++}
++
++int erts_knytos_progress_snapshot(struct erts_knytos_progress_snapshot *output)
++{
++    struct erts_knytos_progress_snapshot result = {0};
++    int i;
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    result.phase = atomic_load_explicit(&native_progress_phase, memory_order_acquire);
++    result.queue_phase = erts_knytos_queue_phase();
++    result.requested_bytes = native_progress_requested;
++    if (result.phase == 2) {
++        result.current = erts_thr_progress_current();
++        result.managed_slots = intrnl->managed.no;
++        result.unmanaged_slots = intrnl->unmanaged.no;
++        result.managed_registered = erts_atomic32_read_acqb(&intrnl->misc.data.managed_count);
++        result.unmanaged_registered = erts_atomic32_read_acqb(&intrnl->misc.data.unmanaged_id) + 1;
++        for (i = 0; i < intrnl->managed.no; ++i)
++            result.unused_callbacks += intrnl->managed.callbacks[i].wakeup == NULL;
++        for (i = 0; i < intrnl->unmanaged.no; ++i)
++            result.unused_callbacks += intrnl->unmanaged.callbacks[i].wakeup == NULL;
++        for (i = 0; i < ERTS_THR_PRGR_WAKEUP_DATA_SIZE; ++i) {
++            result.empty_wakeup_slots += erts_atomic32_read_acqb(&intrnl->managed.data[i]->len) == 0;
++            result.empty_wakeup_slots += erts_atomic32_read_acqb(&intrnl->unmanaged.data[i]->len) == 0;
++        }
++        result.unmanaged_refs[0] = erts_atomic_read_acqb(&intrnl->umrefc[0].refc);
++        result.unmanaged_refs[1] = erts_atomic_read_acqb(&intrnl->umrefc[1].refc);
++    }
++    *output = result;
++    return 0;
++}
++#endif
+ 
+ static void
+ init_wakeup_request_array(ErtsThrPrgrVal *w)
+@@ -531,6 +604,9 @@
+ void
+ erts_thr_progress_register_unmanaged_thread(ErtsThrPrgrCallbacks *callbacks)
+ {
++#ifdef ERTS_KNYTOS
++    erts_thr_fatal_error(ENOTSUP, "register native unmanaged participant");
++#endif
+     ErtsThrPrgrData *tpd = perhaps_thr_prgr_data(NULL);
+     int is_blocking = 0;
+ 
+@@ -593,6 +669,9 @@
+ 					  int pref_wakeup,
+                                           int deep_sleeper)
+ {
++#ifdef ERTS_KNYTOS
++    erts_thr_fatal_error(ENOTSUP, "register native managed participant");
++#endif
+     ErtsThrPrgrData *tpd = perhaps_thr_prgr_data(NULL);
+     int is_blocking = 0, managed;
+ 
+@@ -1023,6 +1102,10 @@
+ void
+ erts_thr_progress_unmanaged_continue__(ErtsThrPrgrDelayHandle handle)
+ {
++#ifdef ERTS_KNYTOS
++    if (!erts_knytos_progress_ready() || handle < 0 || handle > 1)
++        erts_thr_fatal_error(EINVAL, "continue native unmanaged delay");
++#endif
+ #ifdef ERTS_ENABLE_LOCK_CHECK
+     ErtsThrPrgrData *tpd = perhaps_thr_prgr_data(NULL);
+     ERTS_LC_ASSERT(tpd && tpd->is_delaying);
+@@ -1040,6 +1123,10 @@
+ erts_thr_progress_unmanaged_delay__(void)
+ {
+     int umrefc_ix;
++#ifdef ERTS_KNYTOS
++    if (!erts_knytos_progress_ready())
++        erts_thr_fatal_error(EINVAL, "delay native unmanaged progress");
++#endif
+     ASSERT(!erts_thr_progress_is_managed_thread());
+     umrefc_ix = (int) erts_atomic32_read_acqb(&intrnl->misc.data.umrefc_ix.current);
+     while (1) {
+--- a/erts/emulator/beam/erl_thr_queue.c
++++ b/erts/emulator/beam/erl_thr_queue.c
+@@ -76,6 +76,12 @@
+ #endif
+ 
+ #include "erl_thr_queue.h"
++#ifdef ERTS_KNYTOS
++#include "erts_progress_native.h"
++static unsigned native_queue_phase;
++unsigned erts_knytos_queue_phase(void)
++{ return knytos_thread_is_startup() ? native_queue_phase : UINT_MAX; }
++#endif
+ 
+ #if defined(DEBUG)
+ #define ERTS_THR_Q_DBG_CHK_DATA 1
+@@ -107,7 +113,17 @@
+ void
+ erts_thr_q_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native thread queue");
++    if (!erts_knytos_progress_ready() || native_queue_phase)
++        erts_thr_fatal_error(EINVAL, "initialize native thread queue");
++    native_queue_phase = 1;
++#endif
+     init_sl_element_alloc();
++#ifdef ERTS_KNYTOS
++    native_queue_phase = 2;
++#endif
+ }
+ 
+ static void noop_callback(void *arg) { }
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-progress-object
++knytos-progress-object: $(OBJDIR)/erl_thr_queue.o
++$(OBJDIR)/erl_thr_queue.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-check-io-objects
+ knytos-check-io-objects: $(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o
+ $(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o: CFLAGS += -ffunction-sections -fdata-sections

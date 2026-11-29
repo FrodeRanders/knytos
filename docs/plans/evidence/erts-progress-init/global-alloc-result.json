@@ -1,0 +1,219 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-progress-init-development/global-alloc/libknytos_erts_alloc_bootstrap.a",
+  "archive_sha256": "ffbd7e9634481b08d7db777af3b22d80dc12bb860bc088d43fa85e0292da0879",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-progress-init-development/global-alloc/libknytos_erts_alloc_bootstrap.a": "ffbd7e9634481b08d7db777af3b22d80dc12bb860bc088d43fa85e0292da0879",
+    "/private/tmp/knytos-erts-progress-init-development/alloc-prereqs/libknytos_erts_alloc_prereqs.a": "0640704745881a22ac19063596175e9a67fc5ea59bdf21c5cdda2e2369b66c56",
+    "/private/tmp/knytos-erts-progress-init-development/block-alloc/libknytos_erts_block_alloc.a": "75fedf26b441775889e5d0033206f6c2a443f288f9bbfbf11fffa3deed80ff16",
+    "/private/tmp/knytos-erts-progress-init-development/poll-wake/libknytos_erts_poll_wake.a": "13aaa87770a7b881543b319332c30a418261fc6aaf9a1039e9a22fbe04b87633",
+    "/private/tmp/knytos-erts-progress-init-development/afit-start/libknytos_erts_afit_start.a": "2e747078a1265d1fe81b81c25925122dbdd6b3cfc5f63e9ab37ecdcde98d5fb8",
+    "/private/tmp/knytos-erts-progress-init-development/common-utils/libknytos_erts_common_utils.a": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+    "/private/tmp/knytos-erts-progress-init-development/unicode/libknytos_erts_unicode.a": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+    "/private/tmp/knytos-erts-progress-init-development/early-state/libknytos_erts_early_state.a": "ddffebbb2be41623781f335e438914e02592409aa203d0b01a07ef72ffef0025",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/lib/internal/aarch64-unknown-knytos/liberts_internal_r.a": "a126f834d13462dad8f419e2e8d875346ddd4e6ed48396c4b3def1fde656a707",
+    "/private/tmp/knytos-erts-progress-init-development/platform/libknytos_erts_clock.a": "83edbd7b538840c40eeb7c6c41ca5b30d75bf3d5e89766631611ed9618bf6232",
+    "/private/tmp/knytos-erts-progress-init-development/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "/private/tmp/knytos-erts-progress-init-development/sdk/libknytos_ethread.a": "bfe0d61ffcbf7885d6f32f0929574648603319c4ba4dc0880a3ed36ffca7f236",
+    "/private/tmp/knytos-erts-progress-init-development/pre-init/libknytos_erts_pre_init.a": "c2dee9f2ff18f5961a5a584570e4e720f4d8a3b70d44a416f3d0c852476538ff",
+    "/private/tmp/knytos-erts-progress-init-development/internal/libknytos_erts_cpu_prefix.a": "f13be76e085511b8a8533b07d9939986ed84835f1538bba89acdab3d9d4fcac9"
+  },
+  "negative_controls": {
+    "native": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_knytos_bootstrap_allocators"
+    },
+    "async": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_async_max_threads"
+    },
+    "errno": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_errno_init"
+    },
+    "safe-hash": {
+      "status": 1,
+      "diagnostic": "undefined symbol: safe_hash_init"
+    },
+    "common": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_knytos_early_allocator_prefix"
+    },
+    "hash": {
+      "status": 1,
+      "diagnostic": "undefined symbol: hash_get"
+    },
+    "pre-init": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_sys_pre_init"
+    },
+    "cpu": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_pre_early_init_cpu_topology"
+    },
+    "pollset-cabi": {
+      "status": 1,
+      "diagnostic": "undefined symbol: knytos_pollset_create"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "9482c04375746cc18989642e5f7d11b10fe0573245769af856a92abc590724ff",
+  "source_provenance": {
+    "erts/emulator/beam/erl_init.c": {
+      "base_sha256": "427b8918b7300b6998b2b1d5123a2904c59a67ba917e20461c9300b62d38b027",
+      "sha256": "f769443ade9ca45e766bf84c4b2d26565813e2baa0d7b48be43c3ff0ac20e1bb",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "9e9b384370873898e48f504d74aa87df74c886de8661c1b2ecbfab394b1fb71c"
+    },
+    "erts/emulator/beam/erl_alloc.c": {
+      "base_sha256": "f55a12ff711d71aa53fb8981e1df5642b76a11fdbe4383e7562eaf2503a0c61a",
+      "sha256": "05f82a8464524862d91fc4bf12a67c781bdc4ef4f158e569a17b4cbdc7230580",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "f4a399922e05df704e4486f80d05e6f2f40c846e703736feda4288269da44e92"
+    },
+    "erts/emulator/beam/erl_errno_str.c": {
+      "base_sha256": "94af0f3fff650d47cdd2ed4f00dc31b415a1fd9bf8aad759b62774e222030960",
+      "sha256": "2cb68d2bf50a5302d6c7f79b72401baa0b7ebcb4199700c7e4ed6a53d992a53e",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "9521e602e332ef1d4164d3191495701bdc9c4b2f5b3fe426b62b79f5ee51082a"
+    },
+    "erts/emulator/beam/safe_hash.c": {
+      "base_sha256": "f3ff7eea94ad41896c14c6762a51722d884c671ba6fd13f6c46db95511c9c496",
+      "sha256": "c6a293aca4fa8d51c7cf583255b330a9cedc94e49087cb799958cddc162182ac",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "12e71364ad335463e7ac091ca42858c1473359ec78411cc0feda328a02d5ef75"
+    },
+    "erts/emulator/beam/safe_hash.h": {
+      "base_sha256": "faac4990792f3b6e74744b318130b43e5b355fcd9512982537d926ad635371a8",
+      "sha256": "5f5841dd439683b906356d6575adf4177f58f07a3bb319047fe4f3f019f52d53",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": null
+    }
+  },
+  "native_errno": true,
+  "native_safe_hash": true,
+  "native_pollset": true,
+  "async_byte_identical": true,
+  "scheduler_threads_started": false,
+  "full_early_init": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/include",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-progress-init-development/sdk/clock",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_global_alloc.py": "f975ebd87122120aeea2a088a0691546ecf2198bcc65b6d8cd8b3c7ac29619ed",
+    "ports/erts/tests/global-alloc.c": "bde4236706de916b2dfc03ffb31313204f9c54dc2968045a0dd909d428e3a738",
+    "ports/erts/otp-29.1.2-global-alloc.patch": "a55f5018e64b439151210ac9d9ff0f7fb6fe679bbe7d051d31f2248d367296f3",
+    "ports/erts/erts_alloc_bootstrap.c": "dd4805343f01676ff253d951615896e418826c87a70bbc532ff500c511e0db15",
+    "ports/erts/erts_alloc_bootstrap.h": "a0384b121c57102c3bdea04ead3a65a3db108085a5b36f9b536cdba979fecfb0",
+    "ports/erts/otp-29.1.2-errno.patch": "df34e1ff6e7e458ff77ccb6a7f8b0e61c7ed82ef33bf1b7fb58e2fad292be7e7",
+    "ports/erts/tests/errno.c": "8a7f5379614ee0b249802ad9efdb06de93a3fd8f8dd9b631500027972009d6a1",
+    "ports/erts/check-format-limits.py": "3699a00420d348b549ca27c20d5f3affd61780bdc451b5d58da2001142ddf78a",
+    "ports/erts/tests/format-limits-host.c": "47c7fe3b2a097d2f6dd2652952636ad7b24a0d724983be12f6a41dd93ae25362",
+    "ports/erts/otp-29.1.2-safe-hash.patch": "7e7ba50f2a5b3acbb7236b1457e6bbbbc24db0ba497b5ac1f72cd60a074dcab3",
+    "ports/erts/tests/safe-hash.c": "54d36a29e4efbae9aab61339f4d5b5308a82ed88db440954c757e3c509258d04",
+    "ports/erts/tests/pollset.c": "9261bbe0ca90b8a59b3ce04a6f289e21c822042ca771759f12a08e8fad524517"
+  },
+  "format_limits": {
+    "schema": "knytos.erts-format-limits.v1",
+    "native_cases": [
+      {
+        "mode": 0,
+        "status": 0
+      },
+      {
+        "mode": 1,
+        "status": 0
+      },
+      {
+        "mode": 2,
+        "status": 0
+      },
+      {
+        "mode": 3,
+        "status": 0
+      },
+      {
+        "mode": 4,
+        "status": 0
+      },
+      {
+        "mode": 5,
+        "status": 0
+      },
+      {
+        "mode": 6,
+        "status": 0
+      }
+    ],
+    "baseline_rejection": "signed minimum negation cannot be represented",
+    "commands": {
+      "native": [
+        "clang",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Werror",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-DERTS_KNYTOS",
+        "-I",
+        "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/internal",
+        "-I",
+        "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/aarch64-unknown-knytos",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/format-limits-host.c",
+        "/private/tmp/knytos-erts-progress-init-development/otp/erts/lib_src/common/erl_printf_format.c",
+        "-o",
+        "/private/tmp/knytos-erts-progress-init-development/global-alloc/format-limits/native"
+      ],
+      "baseline": [
+        "clang",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Werror",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-DERTS_KNYTOS",
+        "-I",
+        "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/internal",
+        "-I",
+        "/private/tmp/knytos-erts-progress-init-development/otp/erts/include/aarch64-unknown-knytos",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/format-limits-host.c",
+        "/private/tmp/knytos-erts-progress-init-development/global-alloc/format-limits/baseline.c",
+        "-o",
+        "/private/tmp/knytos-erts-progress-init-development/global-alloc/format-limits/baseline"
+      ]
+    },
+    "common_source_sha256": "48a6fc920eb997d7ef8ea30b9e2a6a2bc69e5cd11eb21b924ce5c8120f51864c",
+    "baseline_source_sha256": "aca39bf14c5f6e797c8a2a72fb0a557a1a1d9c7d396f49678a619f5caded741c",
+    "inputs_sha256": {
+      "ports/erts/check-format-limits.py": "3699a00420d348b549ca27c20d5f3affd61780bdc451b5d58da2001142ddf78a",
+      "ports/erts/tests/format-limits-host.c": "47c7fe3b2a097d2f6dd2652952636ad7b24a0d724983be12f6a41dd93ae25362"
+    }
+  }
+}

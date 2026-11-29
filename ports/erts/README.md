@@ -855,6 +855,30 @@ strict common/native/fixture compilation. All 169 payloads and the exact bitmap
 verify on the existing explicit 48 MiB disk, leaving 27320 free blocks. All
 18 C ABI and 77 runtime host tests pass. Defaults and deadlines are unchanged.
 
+### Common thread-progress and queue startup
+
+Add `--native-progress-init` after common check-I/O. The native helper calls
+actual `erts_thr_progress_init`, `erts_thr_q_init` and `erts_init_utils` on the
+qualified allocator/errno and I/O graph. Four managed and two unmanaged slots
+match the private early-startup profile. The real common core, callback arrays,
+progress cells and wakeup storage are initialized before release/acquire
+publication; the real queue element preallocator follows with its own terminal
+attempt fence. See the [step](../../docs/plans/erlang-m5-progress-init.md).
+
+Native worker/startup borrows exercise balanced unmanaged delay references,
+including nesting, without advancing global progress. Participant registration
+rejects before TSD, callbacks or counters change. No managed cohort, queue
+operation or reclamation contract is qualified by these constructors. The
+current startup-plus-three-worker capacity also needs expansion before running
+the six-slot ERTS profile. Finite supervisor deadlines, CPU topology setup,
+managed pollers and full VM startup remain open.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-progress-init.md)
+passes 152 signed fixtures and three controls, seventeen provider omissions,
+18 C ABI and 77 runtime host tests, and four serial-observation tests. All 179
+stored payloads and the exact bitmap verify on the existing explicit 48 MiB
+disk, leaving 19677 free blocks. Defaults and deadlines are unchanged.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common
