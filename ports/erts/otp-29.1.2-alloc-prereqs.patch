@@ -1,0 +1,111 @@
+--- a/erts/emulator/beam/erl_bestfit_alloc.c
++++ b/erts/emulator/beam/erl_bestfit_alloc.c
+@@ -942,8 +942,12 @@
+     if (hpp || szp) {
+ 
+ 	if (!atoms_initialized)
++#ifdef ERTS_KNYTOS
++	    erts_thr_fatal_error(EINVAL, "format best-fit atoms");
++#else
+ 	    erts_exit(ERTS_ERROR_EXIT, "%s:%d: Internal error: Atoms not initialized",
+ 		     __FILE__, __LINE__);;
++#endif
+ 
+ 	res = NIL;
+ 	add_2tup(hpp, szp, &res,
+--- a/erts/emulator/beam/erl_goodfit_alloc.c
++++ b/erts/emulator/beam/erl_goodfit_alloc.c
+@@ -499,6 +499,16 @@
+     }
+ }
+ 
++#ifdef ERTS_KNYTOS
++/* Only this private, infallible list bookkeeping is qualified for local stop. */
++int
++erts_gfalc_has_default_mbc_callbacks(const Allctr_t *allctr)
++{
++    return allctr->creating_mbc == update_last_aux_mbc
++        && allctr->destroying_mbc == update_last_aux_mbc;
++}
++#endif
++
+ static struct {
+     Eterm mbsd;
+     Eterm as;
+@@ -576,8 +586,12 @@
+     if (hpp || szp) {
+ 	
+ 	if (!atoms_initialized)
++#ifdef ERTS_KNYTOS
++	    erts_thr_fatal_error(EINVAL, "format good-fit atoms");
++#else
+ 	    erts_exit(ERTS_ERROR_EXIT, "%s:%d: Internal error: Atoms not initialized",
+ 		     __FILE__, __LINE__);
++#endif
+ 
+ 	res = NIL;
+ 	add_2tup(hpp, szp, &res, am.as, am.gf);
+--- a/erts/emulator/beam/erl_goodfit_alloc.h
++++ b/erts/emulator/beam/erl_goodfit_alloc.h
+@@ -39,6 +39,9 @@
+ }
+ 
+ void erts_gfalc_init(void);
++#ifdef ERTS_KNYTOS
++int erts_gfalc_has_default_mbc_callbacks(const Allctr_t *);
++#endif
+ Allctr_t *erts_gfalc_start(GFAllctr_t *, GFAllctrInit_t *, AllctrInit_t *);
+ 
+ #endif /* #ifndef ERL_GOODFIT_ALLOC__ */
+--- a/erts/emulator/beam/erl_alloc_util.c
++++ b/erts/emulator/beam/erl_alloc_util.c
+@@ -54,6 +54,9 @@
+ #include "erl_bif_unique.h"
+ #include "erl_nif.h"
+ #include "erl_global_literals.h"
++#ifdef ERTS_KNYTOS
++#include "erl_goodfit_alloc.h"
++#endif
+ 
+ #ifdef ERTS_ENABLE_LOCK_COUNT
+ #include "erl_lock_count.h"
+@@ -7047,7 +7050,12 @@
+      * Reject deferred/pool/custom-backend owners before any release. */
+     if (!allctr || allctr->stopped || !initialized
+         || allctr->alloc_no < ERTS_ALC_A_MIN || allctr->alloc_no > ERTS_ALC_A_MAX
+-        || allctr->alloc_strat != ERTS_ALC_S_AFIT || allctr->remove_mbc || allctr->destroying_mbc
++        || (allctr->alloc_strat != ERTS_ALC_S_AFIT
++            && allctr->alloc_strat != ERTS_ALC_S_BESTFIT
++            && (allctr->alloc_strat != ERTS_ALC_S_GOODFIT
++                || !erts_gfalc_has_default_mbc_callbacks(allctr)))
++        || allctr->remove_mbc
++        || (allctr->alloc_strat != ERTS_ALC_S_GOODFIT && allctr->destroying_mbc)
+         || ERTS_ALC_IS_CPOOL_ENABLED(allctr) || allctr->dd.use || allctr->t || allctr->fix
+         || allctr->cpool.dc_list.first || allctr->cpool.dc_list.last || allctr->cpool.pooled_tree
+         || allctr->sys_alloc != erts_alcu_sys_alloc
+--- a/erts/emulator/beam/erl_hl_timer.c
++++ b/erts/emulator/beam/erl_hl_timer.c
+@@ -661,7 +661,11 @@
+     case ERTS_ALC_T_LL_PTIMER: return sizeof(ErtsTWTimer);
+     case ERTS_ALC_T_HL_PTIMER: return sizeof(ErtsHLTimer);
+     case ERTS_ALC_T_BIF_TIMER: return sizeof(ErtsBifTimer);
++#ifdef ERTS_KNYTOS
++    default: erts_thr_fatal_error(EINVAL, "size timer allocation type");
++#else
+     default: ERTS_INTERNAL_ERROR("Unknown type");
++#endif
+     }
+     return 0;
+ }
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-alloc-prereqs-objects
++knytos-alloc-prereqs-objects: $(OBJDIR)/erl_bestfit_alloc.o $(OBJDIR)/erl_goodfit_alloc.o $(OBJDIR)/erl_hl_timer.o $(OBJDIR)/erl_sched_spec_pre_alloc.o
++$(OBJDIR)/erl_bestfit_alloc.o $(OBJDIR)/erl_goodfit_alloc.o $(OBJDIR)/erl_hl_timer.o $(OBJDIR)/erl_sched_spec_pre_alloc.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-block-alloc-objects
+ knytos-block-alloc-objects: $(OBJDIR)/erl_nif.o $(OBJDIR)/erl_time_sup.o $(OBJDIR)/time.o $(OBJDIR)/erts_assert.o
+ $(OBJDIR)/erl_nif.o $(OBJDIR)/erl_time_sup.o $(OBJDIR)/time.o: CFLAGS += -ffunction-sections -fdata-sections

@@ -54,7 +54,7 @@ No capability owner, runtime ABI, persistent format or cleanup family changes.
 The qualified release is local C backing, not physical retirement or arbitrary
 ERTS enclosing lock/IRQ contexts.
 
-The retained [global allocator consumer](evidence/erts-block-alloc/allocator-frontier.c)
+With the local-block-only archive set, the retained [global allocator consumer](evidence/erts-block-alloc/allocator-frontier.c)
 still rejects twelve unresolved dependencies: timer-type sizing, best-fit and
 good-fit constructors, scheduler-specific preallocation and whole-emulator
 shutdown/MSACC/code-index providers. The [diagnostic](evidence/erts-block-alloc/allocator-frontier.txt)

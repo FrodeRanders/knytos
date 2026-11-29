@@ -15,7 +15,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def qualify_afit_start(out, tree, sdk, toolchain, platform, otp_source, pin):
+def qualify_afit_start(out, tree, sdk, toolchain, platform, otp_source, pin, strategy_archives=()):
     work = out / "afit-start"
     work.mkdir()
     objects = tree / "erts/emulator/obj/aarch64-unknown-knytos/opt/emu"
@@ -66,7 +66,7 @@ int main(void) { return !strategy || !start || !generic || !utility; }
         Path(platform["native_early_state"]["archive_path"]),
         Path(platform["native_internal"]["archives"]["reentrant"]["path"]),
         out / "platform/libknytos_erts_clock.a", Path(platform["native_sys_alloc"]["archive_path"]),
-        sdk / "libknytos_ethread.a"]
+        *strategy_archives, sdk / "libknytos_ethread.a"]
     cases = [("consumer", libraries, None)]
     for name, symbol in (("erl_afit_alloc", "erts_afalc_start"), ("erl_alloc_util", "erts_alcu_start"),
                          ("index", "index_put_entry"), ("hash", "hash_put"),

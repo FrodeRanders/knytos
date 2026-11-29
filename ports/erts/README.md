@@ -594,9 +594,48 @@ physical-retirement or arbitrary enclosing lock/IRQ proof.
 The [qualification](../../docs/reports/milestones/2026-11-29-erts-block-alloc.md)
 passes all 102 signed fixtures and three controls. All 129 payloads and the exact
 bitmap verify on the explicit 32 MiB disk, leaving 20246 free blocks. The retained
-global-init consumer still rejects twelve dependencies, including best/good-fit
+global-init consumer with only this mode rejects twelve dependencies, including best/good-fit
 constructors, timer sizing, scheduler-specific preallocation and emulator
 shutdown providers.
+
+### Additional allocator prerequisites
+
+Add `--native-alloc-prereqs` after local block allocation. Generated upstream
+Make builds whole common `erl_bestfit_alloc.c`, `erl_goodfit_alloc.c`,
+`erl_hl_timer.c` and `erl_sched_spec_pre_alloc.c`. Their actual constructors
+and size query close six more global-init dependencies; no substitute provider
+or global dispatch table is installed. The retained global-init consumer now
+rejects six legacy shutdown/MSACC/code-index dependencies; these require a real
+native exit/shutdown contract.
+
+The [step](../../docs/plans/erlang-m5-alloc-prereqs.md) executes ordinary
+best-fit, address-ordered best-fit and good-fit through the same real common
+block APIs, with default system callbacks and tags/fixed/pool state disabled.
+Stable caller-owned instances and payloads stay borrowed through worker resize
+and exact join. Free all blocks and end all metadata borrows before local stop.
+Normal exit retains only the utility mutex through worker drain.
+
+Native local stop also accepts these best/good-fit instances. Good-fit must
+retain its exact private creation/destruction callback pair; native validation
+checks those identities before any mutation or mutex destruction. The known
+callback only updates private auxiliary-carrier pointers after list changes;
+it neither allocates nor waits. Custom callbacks, busy mutexes and actual live
+payloads reject with the complete prefix retained through domain abort. These
+checks do not replace external lifetime exclusion. Never reuse a stopped
+instance or inspect its stale private strategy roots.
+
+Premature best/good-fit atom formatting and invalid timer sizing use one bounded
+native fatal report and abort, including failed output. The three actual timer
+size queries execute on startup and a worker without allocating. This supplies
+no initialized timer service, scheduled timer, grace period or physical-release
+authority. The real scheduler preallocator constructor is linked only: execution
+still requires actual global dispatch/progress startup. NIF/common-time state,
+pools, full I/O and complete emulator boot remain open.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-alloc-prereqs.md)
+passes all 111 signed fixtures and three controls. All 138 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 15990 free blocks. Both new
+success domains stop all three allocators before C exit and leave zero C blocks.
 
 ### Terminal allocator failures
 

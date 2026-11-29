@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free advance the next integration prefix. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1746,7 +1746,7 @@ monotonic-regression branches use bounded owner-preserving domain abort, with
 full signed time values. Real payloads now qualify the live-block stop guard.
 Global allocator dispatch/startup, fixed/tagged/pool profiles, initialized
 NIF/time state, managed progress and complete boot remain separate gates. A
-retained global-init consumer still rejects timer sizing, best/good-fit,
+global-init consumer with only this prefix rejects timer sizing, best/good-fit,
 scheduler-specific preallocation and whole-emulator shutdown dependencies.
 
 The [block qualification](../reports/milestones/2026-11-29-erts-block-alloc.md)
@@ -1755,6 +1755,22 @@ bitmap verify on the explicit 32 MiB disk, leaving 20246 free blocks. Failed
 resize retains the original usable payload; actual live MBC/SBC blocks reject
 stop. Startup/worker assertions and full-width monotonic helper failures retain
 the complete block/carrier/mutex owner through terminal abort.
+
+The [additional allocator prerequisite step](erlang-m5-alloc-prereqs.md) adds
+`--native-alloc-prereqs`. Whole real best/good-fit, high-level timer and scheduler
+preallocator modules supply more global-init dependencies. Ordinary and
+address-ordered best-fit and good-fit execute local block operations, worker
+handoff and stop; good-fit stop validates its exact private callback pair before
+mutation or mutex destruction. Pure timer sizing executes without initializing
+a timer. Scheduler preallocation execution, global dispatch/startup, managed
+progress and complete emulator boot remain separate gates. With these real
+modules, the retained global-init consumer now rejects only six legacy
+shutdown/MSACC/code-index dependencies; no dummy providers close that boundary.
+
+The [prerequisite qualification](../reports/milestones/2026-11-29-erts-alloc-prereqs.md)
+passes 111 signed fixtures and three controls. All 138 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 15990 free blocks. The new
+success domains stop all three allocators before C exit and leave zero C blocks.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

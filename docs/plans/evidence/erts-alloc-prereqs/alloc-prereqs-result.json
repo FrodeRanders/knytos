@@ -1,0 +1,101 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-alloc-prereqs-final/alloc-prereqs/libknytos_erts_alloc_prereqs.a",
+  "archive_sha256": "0640704745881a22ac19063596175e9a67fc5ea59bdf21c5cdda2e2369b66c56",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-alloc-prereqs-final/alloc-prereqs/libknytos_erts_alloc_prereqs.a": "0640704745881a22ac19063596175e9a67fc5ea59bdf21c5cdda2e2369b66c56",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/block-alloc/libknytos_erts_block_alloc.a": "75fedf26b441775889e5d0033206f6c2a443f288f9bbfbf11fffa3deed80ff16",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/poll-wake/libknytos_erts_poll_wake.a": "13aaa87770a7b881543b319332c30a418261fc6aaf9a1039e9a22fbe04b87633",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/afit-start/libknytos_erts_afit_start.a": "c1c5e69f4bf286b7fa293b055aa978232ed0dd0a01aa12979f49a19d931ed3d0",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/common-utils/libknytos_erts_common_utils.a": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/unicode/libknytos_erts_unicode.a": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/early-state/libknytos_erts_early_state.a": "5cde55bd520dfc1360a31145306d752d361c4978658a3f9edbc0151ab7a1ce8b",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/lib/internal/aarch64-unknown-knytos/liberts_internal_r.a": "7f8624798949851cfad9a25b542bc4167f433bdcf93da7a101f53837087e2d30",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/platform/libknytos_erts_clock.a": "83edbd7b538840c40eeb7c6c41ca5b30d75bf3d5e89766631611ed9618bf6232",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/sdk/libknytos_ethread.a": "eb137a644145eeb9ad8f061152798df3cd8327382ae783a0fc444f1d6ab13d3e"
+  },
+  "source_provenance": {
+    "erts/emulator/beam/erl_bestfit_alloc.c": {
+      "base_sha256": "a304070e5e6076adfa1b84c42a04c187104c6565db0fbbdfe7c3f5161de8badf",
+      "sha256": "173c5c255321b39b89b464c5ee9f7aeb8dad1660d32030dd6d3b24faca82ae76",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "b0ad29ae2455c007b29218f148dd85acbd1a4508a1b1d367b9920c9e2c8e4821"
+    },
+    "erts/emulator/beam/erl_goodfit_alloc.c": {
+      "base_sha256": "de33d361cc37e89c478d17946e1cc02b68a974d8970ebc7efae3539537a31c60",
+      "sha256": "6c655fad34fb691cf782217cc333ac6a24c162a36fc84c08dda40ea4b4b12bec",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "72b59ae2e3339f4be175da5d666cb54964d657d8df1131d92c5944f37c8d27de"
+    },
+    "erts/emulator/beam/erl_hl_timer.c": {
+      "base_sha256": "f5a55450631accad33f43de99a8679d0e526e7687b6058fc3dda7e74e16d49d2",
+      "sha256": "a6b0d9a813b9a599588ff8b8266f45b5f2f8b0159f549b9a2aecda3efd1d77d1",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "12924ce1c990385f2859b6e850a0389755c0f126f04ae7764a7fb920a36ead3c"
+    },
+    "erts/emulator/beam/erl_sched_spec_pre_alloc.c": {
+      "base_sha256": "95dde3bd027973c95d0c34b82181fdd0bef8554a53dc0ead4f56044d7c181fba",
+      "sha256": "95dde3bd027973c95d0c34b82181fdd0bef8554a53dc0ead4f56044d7c181fba",
+      "nonnative_preserved": true,
+      "byte_identical": true,
+      "object_sha256": "4c2ade81108eab80bce11fd0eab4378e7044e295069b8fbd0d7e1a97f4daa0a1"
+    }
+  },
+  "negative_controls": {
+    "erl_bestfit_alloc": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_bfalc_start"
+    },
+    "erl_goodfit_alloc": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_gfalc_start"
+    },
+    "erl_hl_timer": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_timer_type_size"
+    },
+    "erl_sched_spec_pre_alloc": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_sspa_create"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "9dc5361094657e38bfc042faea986839c78c3ab51230fd228c8256049a411cb1",
+  "full_allocator_executed": false,
+  "nif_initialized": false,
+  "common_time_initialized": false,
+  "scheduler_preallocator_executed": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/include",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/sdk/clock",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-alloc-prereqs-final/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_alloc_prereqs.py": "076a80cbd3b2f1ef0176c729fd3deb528557ab5d57a0e1386ae39d2aae1e214c",
+    "ports/erts/tests/alloc-prereqs.c": "85e87efe8cc4fe64325640d191668c4c61a3de86f733f8a962bbf33cede52042",
+    "ports/erts/otp-29.1.2-alloc-prereqs.patch": "2b1d824e364e629b9b5f649465e5e3988ad81d82b706f75fd228489fc4ad57c0",
+    "ports/erts/platform_afit_start.py": "3d88543cefa76718367673e0a1a2c973df662f112e71755ca4ec4ff1fd03c89e"
+  }
+}

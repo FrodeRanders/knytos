@@ -1,0 +1,10 @@
+ld.lld: error: undefined symbol: erts_gfalc_start
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-90e276.o:(good)
+>>> did you mean: erts_bfalc_start
+>>> defined in: /private/tmp/knytos-erts-alloc-prereqs-final/alloc-prereqs/without-erl_goodfit_alloc.a(erl_bestfit_alloc.o)
+
+ld.lld: error: undefined symbol: erts_gfalc_has_default_mbc_callbacks
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(erts_alcu_stop) in archive /private/tmp/knytos-erts-alloc-prereqs-final/afit-start/libknytos_erts_afit_start.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
