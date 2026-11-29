@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1771,6 +1771,23 @@ The [prerequisite qualification](../reports/milestones/2026-11-29-erts-alloc-pre
 passes 111 signed fixtures and three controls. All 138 payloads and the exact
 bitmap verify on the explicit 32 MiB disk, leaving 15990 free blocks. The new
 success domains stop all three allocators before C exit and leave zero C blocks.
+
+The [native terminal-exit step](erlang-m5-terminal-exit.md) adds
+`--native-terminal-exit`. Actual common exit entry points use bounded stack-only
+reporting and whole-domain abort, retaining containing block/carrier/mutex
+owners and worker borrows. Zero status, flush requests and an injected phase
+marker do not enter common shutdown or C finalization. The actual global
+allocator initializer now links without any of the six legacy shutdown
+providers. This closes its selected link boundary; execution still requires
+real startup configuration/early state and owner/admission/lifetime
+qualification. Coordinated halt remains separate.
+
+The [terminal-exit qualification](../reports/milestones/2026-11-29-erts-terminal-exit.md)
+passes 118 signed fixtures and three controls. All 145 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 13218 free blocks. The actual
+global initializer links with no legacy shutdown providers, while its execution
+and coordinated runtime halt remain open. The initial missing-header host build
+is preserved separately from the passing export and signed campaign.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

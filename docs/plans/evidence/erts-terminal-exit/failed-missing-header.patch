@@ -1,0 +1,50 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -2646,6 +2646,7 @@
+ }
+ 
+ 
++#ifndef ERTS_KNYTOS
+ static void
+ system_cleanup(int flush)
+ {
+@@ -2709,10 +2710,15 @@
+ }
+ 
+ static int erts_exit_code;
++#endif
+ 
+ static __decl_noreturn void __noreturn
+ erts_exit_vv(int n, int flush, const char *fmt, va_list args1, va_list args2)
+ {
++#ifdef ERTS_KNYTOS
++    (void)args1;
++    knytos_erts_exit_fatal(n, flush, erts_initialized, fmt, args2);
++#else
+     system_cleanup(flush);
+ 
+     if (fmt != NULL && *fmt != '\0')
+@@ -2727,10 +2733,15 @@
+     }
+ 
+     erts_exit_epilogue(flush);
++#endif
+ }
+ 
+ __decl_noreturn void __noreturn erts_exit_epilogue(int flush)
+ {
++#ifdef ERTS_KNYTOS
++    (void)flush;
++    erts_thr_fatal_error(EINVAL, "complete native exit without request");
++#else
+     int n = erts_exit_code;
+ 
+     sys_tty_reset(n);
+@@ -2746,6 +2757,7 @@
+     else if (n == ERTS_ERROR_EXIT || n == ERTS_ABORT_EXIT)
+         abort();
+     (void) (flush ? exit(n) : _exit(n));
++#endif
+ }
+ 
+ /* Exit without flushing */

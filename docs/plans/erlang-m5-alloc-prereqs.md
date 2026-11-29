@@ -57,7 +57,7 @@ observed. No capability owner,
 runtime ABI, persistent format or cleanup family is introduced. Local backing
 release adds no physical-retirement or arbitrary enclosing ERTS lock/IRQ proof.
 
-The retained [global-init consumer](evidence/erts-alloc-prereqs/allocator-frontier.c)
+With the allocator-prerequisite-only archive set, the retained [global-init consumer](evidence/erts-alloc-prereqs/allocator-frontier.c)
 now rejects six legacy shutdown dependencies: `sys_tty_reset`,
 `erts_exit_flush_async`, `erl_crash_dump_v`, `erts_msacc_enabled`,
 `erts_msacc_key` and `erts_code_ix_finalize_wait`. The

@@ -536,6 +536,15 @@ def main():
                       "ERTS ALLOC PREREQS best address-best good fit failed resize retained data exact join stop PASS" if number == 178 else
                       "ERTS ALLOC PREREQS terminal failure retains strategies blocks carriers and mutexes PASS")
             prereq_cases[number] = ("c-erts-prereq-" + suffix, 2 if number in (177, 178, 183) else 1, marker)
+    terminal_exit = platform_build.get("native_terminal_exit") if platform_build else None
+    exit_cases = {}
+    if args.erts_time_init and terminal_exit:
+        for number, suffix in ((186, "scalars"), (187, "worker-zero"), (188, "flush-bounded"),
+                               (189, "initialized-marker"), (190, "unsupported-format"),
+                               (191, "diagnostic-failed"), (192, "orphan-epilogue")):
+            exit_cases[number] = ("c-erts-exit-" + suffix, 2 if number == 187 else 1,
+                "ERTS TERMINAL EXIT bounded request retains held mutex carrier block and data PASS")
+    worker_cases.update(exit_cases)
     worker_cases.update(prereq_cases)
     worker_cases.update(block_cases)
     worker_cases.update(poll_cases)
@@ -584,6 +593,8 @@ def main():
         abort_cases += tuple(n for n in block_cases if n >= 171)
     if alloc_prereqs:
         abort_cases += tuple(n for n in prereq_cases if n >= 179)
+    if terminal_exit:
+        abort_cases += tuple(exit_cases)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -658,6 +669,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in exit_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in terminal_exit["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Terminal exit dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in terminal_exit["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_aligned_free", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/terminal-exit.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in prereq_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1221,7 +1247,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1236,6 +1262,8 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in exit_cases:
+                            assert "ERTS TERMINAL EXIT unexpected finalizer" not in text, name
                         if number in prereq_cases:
                             assert "ERTS ALLOC PREREQS unexpected finalizer" not in text, name
                             if number in (177, 178):

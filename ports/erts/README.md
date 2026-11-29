@@ -605,8 +605,8 @@ Make builds whole common `erl_bestfit_alloc.c`, `erl_goodfit_alloc.c`,
 `erl_hl_timer.c` and `erl_sched_spec_pre_alloc.c`. Their actual constructors
 and size query close six more global-init dependencies; no substitute provider
 or global dispatch table is installed. The retained global-init consumer now
-rejects six legacy shutdown/MSACC/code-index dependencies; these require a real
-native exit/shutdown contract.
+rejects six legacy shutdown/MSACC/code-index dependencies with this prefix alone;
+the following native terminal-exit mode closes that link boundary.
 
 The [step](../../docs/plans/erlang-m5-alloc-prereqs.md) executes ordinary
 best-fit, address-ordered best-fit and good-fit through the same real common
@@ -636,6 +636,44 @@ The [qualification](../../docs/reports/milestones/2026-11-29-erts-alloc-prereqs.
 passes all 111 signed fixtures and three controls. All 138 payloads and the exact
 bitmap verify on the explicit 32 MiB disk, leaving 15990 free blocks. Both new
 success domains stop all three allocators before C exit and leave zero C blocks.
+
+### Native terminal exit
+
+Add `--native-terminal-exit` after allocator prerequisites. Actual common
+`erts_exit` and `erts_flush_exit` route to one bounded native report and
+whole-domain abort while retaining their complete containing owners. The report
+preserves the requested exit code, flush flag and initialization marker. Zero
+status, flush requests and initialized markers all use this terminal policy;
+it supplies no successful flush, crash dump, graceful halt or C finalization.
+An orphan `erts_exit_epilogue` rejects through bounded native fatal reporting.
+
+The formatter uses private stack storage, with a 160-byte format-scan bound,
+48-byte string fields and a complete write of at most 240 bytes. It supports
+`%s`, `%d`, `%u` and `%%`, preserving full-width `int`/`unsigned` values and
+sanitizing control characters. Unsupported or incomplete conversions stop with
+an explicit marker before reading an unknown argument type. No stdio,
+allocation, common term formatting or shared formatter state is entered.
+Failed output still aborts. Earlier caller output, such as upstream usage text,
+is outside this report's bound.
+
+The [step](../../docs/plans/erlang-m5-terminal-exit.md) retains actual exit
+entry points and the global allocator initializer. Its consumer no longer
+requires the six legacy shutdown/MSACC/code-index providers, and none of those
+names is supplied by a dummy definition. The initializer is linked only;
+execution still needs real startup configuration, early state and containing
+owner/admission/lifetime qualification.
+
+Runtime fixtures retain a real block, main carrier and held allocator mutex
+through the report and abort. The worker borrows the complete owner while main
+only joins; exact-domain kernel abort is observed. An injected initialized
+marker checks terminal policy without constructing scheduler/NIF state.
+Concurrent exit arbitration, reentrant console/IRQ contexts, coordinated halt
+and physical retirement remain separate qualification gates.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-terminal-exit.md)
+passes all 118 signed fixtures and three controls. All 145 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 13218 free blocks. The initial
+missing-header Make failure remains separate from the passing fresh export.
 
 ### Terminal allocator failures
 

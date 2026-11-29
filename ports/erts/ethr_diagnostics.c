@@ -139,3 +139,54 @@ _Noreturn void knytos_erts_monotonic_fatal(int os_time, int64_t previous, int64_
     time_number(&report, current);
     terminate(&report);
 }
+
+static void exit_message(struct report *report, const char *format, va_list arguments)
+{
+    /* Bootstrap diagnostics support only this explicit, type-safe grammar.
+     * Never enter stdio, common term formatting or an allocator on exit.
+     * Unknown conversions stop before consuming their unknown argument type. */
+    if (!format) { text(report, "(null)", 16); return; }
+    size_t index = 0;
+    while (index < 160 && format[index] && report->length < sizeof(report->bytes) - 4) {
+        unsigned char byte = (unsigned char)format[index++];
+        if (byte != '%') {
+            put(report, byte < 32 || byte == 127 ? '?' : (char)byte);
+            continue;
+        }
+        if (index == 160 || !format[index]) {
+            text(report, "[incomplete format]", 32);
+            return;
+        }
+        byte = (unsigned char)format[index++];
+        switch (byte) {
+        case '%': put(report, '%'); break;
+        case 's': text(report, va_arg(arguments, const char *), 48); break;
+        case 'd': number(report, va_arg(arguments, int)); break;
+        case 'u': unsigned_number(report, va_arg(arguments, unsigned)); break;
+        default:
+            text(report, "[unsupported %", 32);
+            put(report, byte < 32 || byte == 127 ? '?' : (char)byte);
+            put(report, ']');
+            return;
+        }
+    }
+    if (index == 160 || format[index]) text(report, "...", 4);
+}
+
+_Noreturn void knytos_erts_exit_fatal(int code, int flush, int initialized,
+                                   const char *format, va_list arguments)
+{
+    /* Every native ERTS exit request is terminal domain abort in this profile,
+     * including zero status and flush requests. This is not coordinated halt,
+     * crash-dump generation, C finalization or permission to release borrows. */
+    struct report report = {0};
+    text(&report, "[erts] terminal exit code=", 32);
+    number(&report, code);
+    text(&report, " flush=", 16);
+    number(&report, flush);
+    text(&report, " initialized=", 16);
+    number(&report, initialized);
+    text(&report, " message=", 16);
+    exit_message(&report, format, arguments);
+    terminate(&report);
+}
