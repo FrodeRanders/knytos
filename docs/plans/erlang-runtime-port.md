@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix executes guarded global allocator and errno initialization, with native signed-minimum formatting and concurrent error-name lookup qualified. The whole common I/O registry hash now executes with concurrent native workers and guarded growth; the C structured logger adds checked severity/log IDs and UTF-8 truncation. An owning native CQ reactor now retains real timer completions through deadlines, interrupts and exact-token cancellation. Actual common check-I/O initialization and its eight native poll APIs now execute with timer sources; common thread-progress and queue constructors now prepare their real startup graph, and native workers exercise balanced unmanaged references. Finite ERTS deadlines and managed driver dispatch remain open alongside complete startup and refresh ownership.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix executes guarded global allocator and errno initialization, with native signed-minimum formatting and concurrent error-name lookup qualified. The whole common I/O registry hash now executes with concurrent native workers and guarded growth; the C structured logger adds checked severity/log IDs and UTF-8 truncation. An owning native CQ reactor now retains real timer completions through deadlines, interrupts and exact-token cancellation. Actual common check-I/O initialization and its eight native poll APIs now execute with timer sources; common thread-progress and queue constructors now prepare their real startup graph, and native workers exercise balanced unmanaged references. Common CPU fallback selection, real late-thread allocator callbacks, errno lock publication and microstate early synchronization now execute. Finite ERTS deadlines and managed driver dispatch remain open alongside complete startup and refresh ownership.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1908,6 +1908,27 @@ and four serial-observation tests. All 179 stored payloads and the exact bitmap
 verify on the existing explicit 48 MiB disk, leaving 19677 free blocks.
 Defaults, clock policy and observation deadlines remain unchanged.
 
+The [late-startup step](erlang-m5-late-startup.md) adds `--native-late-startup`.
+The explicit helper uses actual captured CPU pre-init limits and the common
+fallback: hardware discovery stays unsupported, with one main-thread hint,
+zero reader groups and one counter group. It executes actual counter setup,
+restored upstream allocator callback triplets, late ethread initialization,
+errno lock publication and disabled-by-default microstate early synchronization.
+Callback payloads and worker TSE owners survive failed resize, busy clear and
+producer borrowing through exact joins; rejected event preparation rolls back
+only unaccepted temporary storage. Lock/key rejection retains the complete
+containing graph. The [qualification](../reports/milestones/2026-11-29-erts-late-startup.md)
+distinguishes real construction from missing accounting atoms/threads, CPU
+binding, managed participants and the guarded full `erl_start` continuation.
+The success record uses INFO `erts.startup.late`.
+
+The complete late-startup campaign passes 162 signed fixtures and three
+controls, twenty-one provider omissions, 18 C ABI and 77 runtime host tests,
+and four serial-observation tests. All 189 stored payloads and the exact bitmap
+verify on the existing explicit 48 MiB disk, leaving 11536 free blocks.
+Original fixture failures remain separately captured. Defaults, clock policy
+and observation deadlines are unchanged.
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2280,7 +2301,7 @@ Remaining integration:
 
 - Complete native ERTS startup after the qualified allocator/errno prefixes
   and the explicitly initialized common I/O graph with timer-only polling,
-  including CPU topology and the remaining platform source implementations.
+  including later CPU binding/refresh and the remaining platform source implementations.
 - Whole-emulator build dependencies, preloaded BEAM modules and host bootstrap.
 - ERTS startup and refresh scheduling/notification ownership.
 - Full-platform system-time and paired-read integration.
@@ -2362,6 +2383,7 @@ upstream components; they are not the complete official VM executable.
 | Native threads, clocks, system/global allocation and errno | Qualified in the bounded startup/worker profiles above |
 | Common I/O initialization and native poll interface | Executes with timer sources, one startup poller and exact peer joins; see [check-I/O](erlang-m5-check-io.md) |
 | Common progress and queue initialization | Actual constructors and balanced unmanaged references execute; managed participant publication, active queues and reclamation remain open |
+| CPU early fallback and late thread/errno/accounting synchronization | Actual common setup executes with real allocator callback tuples; CPU discovery/binding and active accounting remain open |
 | Native thread capacity for the complete cohort | Open; the six reserved ERTS slots exceed the current startup-plus-three-worker C profile |
 | Finite ERTS-clock deadlines and managed driver dispatch | Open; unsupported paths reject before accessing uninitialized state |
 | Whole emulator build, remaining platform modules and complete startup | Open |

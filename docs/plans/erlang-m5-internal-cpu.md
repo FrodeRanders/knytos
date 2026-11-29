@@ -33,11 +33,13 @@ rejection controls and prerequisite-mode rejection. See the
   sleep and descriptor stream formatting. Check prerequisite selection and
   retain artifact identities.
 
-This executes only CPU pre-early initialization, not its later allocator/binding
-or topology-lock initialization, common emulator `early_init`, a scheduler or
-an ERTS emulator. Unknown CPU counts are distinct from the chosen one-scheduler
+This prerequisite executes only CPU pre-early initialization. The later
+[native late-startup step](erlang-m5-late-startup.md) now executes actual common
+early CPU fallback and late-thread setup. CPU binding/topology-lock setup,
+complete common emulator `early_init`, schedulers and a full ERTS emulator
+remain open. Unknown CPU counts are distinct from the chosen one-scheduler
 policy. Native CPU discovery, continuous refresh, stack/capacity, remaining
 platform hooks, full dependency closure and matching host bootstrap remain open.
-The full startup caller also needs a terminal policy for rejected CPU-info
-allocation: the common pre-early outputs become `-EINVAL`, while the later
-topology initializer requires a nonnull CPU-info object.
+The [native console/startup step](erlang-m5-console-startup.md) now fences
+rejected CPU-info allocation before later initialization requires that owner.
+Successful CPU-info backing remains runtime-owned through exact worker drain.

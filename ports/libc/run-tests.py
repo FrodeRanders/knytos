@@ -594,6 +594,16 @@ def main():
             marker = ("ERTS PROGRESS INIT real roster queue allocator nested unmanaged delays exact joins and retained current PASS" if number == 217 else
                       "ERTS PROGRESS INIT terminal rejection retains complete roster queue prefix and original backing PASS")
             progress_cases[number] = ("c-erts-progress-init-"+suffix, 2 if number in (217,219) else 1, marker)
+    late_startup = platform_build.get("native_late_startup") if platform_build else None
+    late_cases = {}
+    if args.erts_time_init and late_startup:
+        for number, suffix in ((227,"regular"),(228,"repeat"),(229,"worker"),(230,"profile"),
+                               (231,"event-failed"),(232,"errno-lock-failed"),(233,"msacc-lock-failed"),
+                               (234,"msacc-key-failed"),(235,"prerequisite"),(236,"msacc-repeat")):
+            marker = ("ERTS LATE STARTUP actual CPU fallback global allocator callbacks thread events errno and microstate early setup PASS" if number == 227 else
+                      "ERTS LATE STARTUP terminal rejection retains complete topology thread event lock and key prefix PASS")
+            late_cases[number] = ("c-erts-late-startup-"+suffix, 2 if number in (227,229) else 1, marker)
+    worker_cases.update(late_cases)
     worker_cases.update(progress_cases)
     worker_cases.update(check_io_cases)
     worker_cases.update(pollset_cases)
@@ -658,6 +668,7 @@ def main():
     abort_cases += tuple(n for n in pollset_cases if n == 209)
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
+    abort_cases += tuple(n for n in late_cases if n != 227)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -732,6 +743,24 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in late_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in late_startup["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Late startup dependency identity mismatch: " + path)
+                        libraries.extend(("--library",path))
+                    for include in late_startup["include_directories"]:
+                        libraries.extend(("--include",include))
+                    for symbol in ("ethr_late_init", "erts_early_init_cpu_topology", "knytos_event_create",
+                                   "ethr_rwmutex_init_opt", "ethr_rwmutex_destroy", "ethr_tsd_key_create",
+                                   "erts_sys_realloc", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap="+symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/late-startup.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
+
                 if number in progress_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1168,7 +1197,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases:
                 grants.append("time=call")
             if number == active_cancel_case:
                 grants.append("m4.hold=call")
@@ -1365,7 +1394,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1383,6 +1412,11 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in late_cases:
+                            assert "ERTS LATE STARTUP unexpected finalizer" not in text, name
+                            if number == 227:
+                                assert "[log level=INFO id=erts.startup.late] ERTS LATE STARTUP actual CPU fallback" in text, name
+
                         if number in progress_cases:
                             assert "ERTS PROGRESS INIT unexpected finalizer" not in text, name
                             if number == 217:

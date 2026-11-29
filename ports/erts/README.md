@@ -879,6 +879,30 @@ passes 152 signed fixtures and three controls, seventeen provider omissions,
 stored payloads and the exact bitmap verify on the existing explicit 48 MiB
 disk, leaving 19677 free blocks. Defaults and deadlines are unchanged.
 
+### Common CPU fallback and late thread startup
+
+Add `--native-late-startup` after progress initialization. The explicit helper
+uses actual captured CPU pre-init limits and the common fallback, keeping CPU
+discovery unsupported. It selects one main-thread hint, zero reader groups and
+one counter group. Actual common counter setup, all three upstream ethread
+allocator callback triplets, late thread initialization, errno publication and
+disabled-by-default microstate early synchronization execute in order.
+
+The [step](../../docs/plans/erlang-m5-late-startup.md) retains partial prefixes
+through terminal rejection and keeps real allocator tuples behind worker/TSE
+borrows through exact joins. Event preparation releases only unaccepted
+temporary context/node storage; key failure retains its prepared accounting
+mutex. Microstate atoms, per-thread accounting, CPU binding, managed
+participants and full `erl_start` remain open. The existing native thread
+capacity still needs expansion before the complete ERTS cohort can run.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-late-startup.md)
+passes 162 signed fixtures and three controls, twenty-one provider omissions,
+18 C ABI and 77 runtime host tests, and four serial-observation tests. All 189
+stored payloads and the exact bitmap verify on the existing explicit 48 MiB
+disk, leaving 11536 free blocks. Original failed fixture captures remain
+separate; defaults, clock policy and deadlines are unchanged.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

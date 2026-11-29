@@ -1,0 +1,286 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -28,6 +28,12 @@
+ #ifdef ERTS_KNYTOS
+ #include "knytos/ethr_diagnostics.h"
+ #include "erts_alloc_bootstrap.h"
++#include <stdatomic.h>
++#include "erts_progress_native.h"
++#include "erts_late_startup.h"
++#if !defined(ERTS_ENABLE_MSACC) || ERTS_ENABLE_MSACC != 1 || defined(ERTS_MSACC_ALWAYS_ON)
++#error "Native late startup requires disabled-by-default microstate accounting"
++#endif
+ #include "knytos.h"
+ #endif
+ #include <ctype.h>
+@@ -737,7 +743,6 @@
+ #endif
+ }
+ 
+-#ifndef ERTS_KNYTOS
+ /*
+  * allocators for thread lib
+  */
+@@ -779,13 +784,12 @@
+     erts_free(ERTS_ALC_T_ETHR_LL, ptr);
+ }
+ 
+-
+-#endif
+ 
+ #ifdef ERTS_KNYTOS
+ /* The complete partial prefix remains runtime-owned after any failure.
+  * This fence prevents replay; it is not a rollback or a completion receipt. */
+ static int native_allocator_phase;
++static int native_max_reader_groups, native_max_counter_groups;
+ int erts_knytos_allocator_prefix_active(void) { return native_allocator_phase == 1; }
+ int erts_knytos_allocator_prefix_ready(void) { return native_allocator_phase == 2; }
+ 
+@@ -871,6 +875,11 @@
+ 				     &ncpuonln,
+ 				     &ncpuavail,
+ 				     &ncpuquota);
++
++#ifdef ERTS_KNYTOS
++    native_max_reader_groups = max_reader_groups;
++    native_max_counter_groups = max_decentralized_counter_groups;
++#endif
+ 
+     ignore_break = 0;
+     replace_intr = 0;
+@@ -1360,6 +1369,70 @@
+ }
+ 
+ #ifdef ERTS_KNYTOS
++static atomic_uint native_late_phase;
++static int native_main_threads, native_reader_groups, native_counter_groups;
++
++unsigned erts_knytos_late_startup_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_late_phase, memory_order_acquire) : UINT_MAX; }
++
++int erts_knytos_late_startup_ready(void)
++{ return atomic_load_explicit(&native_late_phase, memory_order_acquire) == 6; }
++
++int erts_knytos_late_snapshot(struct erts_knytos_late_snapshot *output)
++{
++    struct erts_knytos_late_snapshot result = {0};
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    result.phase = atomic_load_explicit(&native_late_phase, memory_order_acquire);
++    result.max_reader_groups = native_max_reader_groups;
++    result.max_counter_groups = native_max_counter_groups;
++    result.main_threads = native_main_threads;
++    result.reader_groups = native_reader_groups;
++    result.counter_groups = native_counter_groups;
++    result.counter_slots = erts_knytos_counter_slots();
++    result.counter_phase = result.counter_slots ? 2 : 0;
++    erts_knytos_topology_snapshot(&result);
++    erts_knytos_msacc_snapshot(&result);
++    *output = result;
++    return 0;
++}
++
++void erts_knytos_late_startup(void)
++{
++    erts_thr_late_init_data_t elid = ERTS_THR_LATE_INIT_DATA_DEF_INITER;
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "complete native early startup");
++    if (atomic_load_explicit(&native_late_phase, memory_order_acquire)
++        || !erts_knytos_allocator_prefix_ready() || !erts_knytos_progress_ready()
++        || erts_knytos_queue_phase() != 2)
++        erts_thr_fatal_error(EINVAL, "complete native early startup");
++    atomic_store_explicit(&native_late_phase, 1, memory_order_release);
++    erts_early_init_cpu_topology(erts_no_schedulers, &native_main_threads,
++        native_max_reader_groups, &native_reader_groups,
++        native_max_counter_groups, &native_counter_groups, 0);
++    atomic_store_explicit(&native_late_phase, 2, memory_order_release);
++    erts_flxctr_setup(native_counter_groups);
++    elid.mem.std.alloc = ethr_std_alloc;
++    elid.mem.std.realloc = ethr_std_realloc;
++    elid.mem.std.free = ethr_std_free;
++    elid.mem.sl.alloc = ethr_sl_alloc;
++    elid.mem.sl.realloc = ethr_sl_realloc;
++    elid.mem.sl.free = ethr_sl_free;
++    elid.mem.ll.alloc = ethr_ll_alloc;
++    elid.mem.ll.realloc = ethr_ll_realloc;
++    elid.mem.ll.free = ethr_ll_free;
++    elid.main_threads = native_main_threads;
++    elid.reader_groups = native_reader_groups;
++    atomic_store_explicit(&native_late_phase, 3, memory_order_release);
++    erts_thr_late_init(&elid);
++    atomic_store_explicit(&native_late_phase, 4, memory_order_release);
++    erts_errno_late_init();
++    atomic_store_explicit(&native_late_phase, 5, memory_order_release);
++    erts_msacc_early_init();
++    atomic_store_explicit(&native_late_phase, 6, memory_order_release);
++}
++#endif
++
++#ifdef ERTS_KNYTOS
+ static int early_init(int *argc, char **argv)
+ {
+     (void)erts_knytos_early_allocator_prefix(argc, argv);
+--- a/erts/emulator/beam/erl_cpu_topology.c
++++ b/erts/emulator/beam/erl_cpu_topology.c
+@@ -40,6 +40,11 @@
+ #include "erl_global_literals.h"
+ #ifdef ERTS_KNYTOS
+ #include "knytos.h"
++#include "erts_progress_native.h"
++#include "erts_late_startup.h"
++static unsigned native_topology_phase;
++unsigned erts_knytos_topology_phase(void)
++{ return knytos_thread_is_startup() ? native_topology_phase : UINT_MAX; }
+ #endif
+ 
+ #define ERTS_MAX_READER_GROUPS 64
+@@ -1706,6 +1711,21 @@
+                              int *decentralized_counter_groups_p,
+                              int skip_read_topology)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "prepare native CPU topology");
++    if (!cpuinfo || native_topology_phase || erts_knytos_late_startup_phase() != 1
++        || !erts_knytos_progress_ready()
++        || erts_knytos_queue_phase() != 2 || no_schedulers != 1
++        || max_reader_groups != ERTS_MAX_READER_GROUPS
++        || max_decentralized_counter_groups != ERTS_MAX_FLXCTR_GROUPS
++        || skip_read_topology || !max_main_threads_p || !reader_groups_p
++        || !decentralized_counter_groups_p || max_main_threads_p == reader_groups_p
++        || max_main_threads_p == decentralized_counter_groups_p
++        || reader_groups_p == decentralized_counter_groups_p)
++        erts_thr_fatal_error(EINVAL, "prepare native CPU topology");
++    native_topology_phase = 1;
++#endif
+     erts_cpu_info_update(cpuinfo, skip_read_topology);
+     user_cpudata = NULL;
+     user_cpudata_size = 0;
+@@ -1742,7 +1762,24 @@
+     if (reader_groups > max_reader_groups)
+ 	reader_groups = max_reader_groups;
+     *reader_groups_p = reader_groups;
+-}
++#ifdef ERTS_KNYTOS
++    native_topology_phase = 2;
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_topology_snapshot(struct erts_knytos_late_snapshot *result)
++{
++    if (!knytos_thread_is_startup() || !result)
++        erts_thr_fatal_error(EINVAL, "inspect native CPU topology");
++    result->topology_phase = native_topology_phase;
++    if (cpuinfo) {
++        get_logical_processors(&result->cpu_configured, &result->cpu_online,
++                               &result->cpu_available, &result->cpu_quota);
++        result->topology_entries = system_cpudata_size;
++    }
++}
++#endif
+ 
+ void
+ erts_init_cpu_topology(void)
+--- a/erts/emulator/beam/erl_flxctr.c
++++ b/erts/emulator/beam/erl_flxctr.c
+@@ -25,6 +25,9 @@
+  */
+ 
+ #include "erl_flxctr.h"
++#ifdef ERTS_KNYTOS
++#include "erts_late_startup.h"
++#endif
+ 
+ static int reader_groups_array_size = 0;
+ #define ERTS_FLXCTR_DECENTRALIZED_NO_SLOTS (reader_groups_array_size)
+@@ -208,8 +211,24 @@
+     return array;
+ }
+ 
++#ifdef ERTS_KNYTOS
++int erts_knytos_counter_slots(void)
++{
++    if (!knytos_thread_is_startup()) return -1;
++    return reader_groups_array_size;
++}
++#endif
++
+ void erts_flxctr_setup(int decentralized_counter_groups)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "prepare native counter groups");
++    if (reader_groups_array_size || erts_knytos_late_startup_phase() != 2
++        || erts_knytos_topology_phase() != 2
++        || decentralized_counter_groups != 1)
++        erts_thr_fatal_error(EINVAL, "prepare native counter groups");
++#endif
+     reader_groups_array_size = decentralized_counter_groups+1;
+ #ifdef FLXCTR_MEM_DEBUG
+     erts_atomic_init_mb(&debug_mem_usage, 0);
+--- a/erts/emulator/beam/erl_msacc.c
++++ b/erts/emulator/beam/erl_msacc.c
+@@ -43,6 +43,10 @@
+ #include "erl_map.h"
+ #include "erl_msacc.h"
+ #include "erl_bif_table.h"
++#ifdef ERTS_KNYTOS
++#include "erts_late_startup.h"
++static unsigned native_msacc_phase, native_msacc_lock_prepared;
++#endif
+ 
+ #ifdef ERTS_ENABLE_MSACC
+ 
+@@ -69,13 +73,39 @@
+ 
+ /* we have to split initiation as atoms are not inited in early init */
+ void erts_msacc_early_init(void) {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "prepare native microstate accounting");
++    if (native_msacc_phase || erts_knytos_late_startup_phase() != 5
++        || erts_knytos_counter_slots() != 2)
++        erts_thr_fatal_error(EINVAL, "prepare native microstate accounting");
++    native_msacc_phase = 1;
++#endif
+ #ifndef ERTS_MSACC_ALWAYS_ON
+     erts_msacc_enabled = 0;
+ #endif
+     erts_rwmtx_init(&msacc_mutex, "msacc_list_mutex", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_DEBUG);
++#ifdef ERTS_KNYTOS
++    native_msacc_lock_prepared = 1;
++#endif
+     erts_tsd_key_create(&erts_msacc_key,"erts_msacc_key");
+-}
++#ifdef ERTS_KNYTOS
++    native_msacc_phase = 2;
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_msacc_snapshot(struct erts_knytos_late_snapshot *result)
++{
++    if (!knytos_thread_is_startup() || !result)
++        erts_thr_fatal_error(EINVAL, "inspect native microstate accounting");
++    result->msacc_phase = native_msacc_phase;
++    result->msacc_lock_prepared = native_msacc_lock_prepared;
++    result->msacc_key_published = native_msacc_phase == 2;
++    result->msacc_enabled = erts_msacc_enabled;
++}
++#endif
+ 
+ void erts_msacc_init(void) {
+     int i;
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-late-startup-objects
++knytos-late-startup-objects: $(OBJDIR)/erl_flxctr.o $(OBJDIR)/erl_msacc.o
++$(OBJDIR)/erl_flxctr.o $(OBJDIR)/erl_msacc.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-progress-object
+ knytos-progress-object: $(OBJDIR)/erl_thr_queue.o
+ $(OBJDIR)/erl_thr_queue.o: CFLAGS += -ffunction-sections -fdata-sections

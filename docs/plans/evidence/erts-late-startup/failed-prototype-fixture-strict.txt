@@ -1,0 +1,10 @@
+ports/erts/tests/late-startup.c:182:27: error: incomplete definition of type 'Allctr_t' (aka 'struct Allctr_t_')
+  182 |     assert(allocator(type)->sbc_threshold<=1024*1024);
+      |            ~~~~~~~~~~~~~~~^
+/private/tmp/knytos-erts-progress-init-development/sdk/include/assert.h:68:23: note: expanded from macro 'assert'
+   68 | #define assert(__e) ((__e) ? (void)0 : __assert_func(__FILE__, __LINE__, __ASSERT_FUNC, #__e))
+      |                       ^~~
+/private/tmp/knytos-erts-progress-init-development/otp/erts/emulator/beam/erl_alloc_util.h:39:16: note: forward declaration of 'struct Allctr_t_'
+   39 | typedef struct Allctr_t_ Allctr_t;
+      |                ^
+1 error generated.

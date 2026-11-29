@@ -102,6 +102,13 @@ unsupported registration retain the bounded emergency path. The new namespace
 uses the existing checked C producer; capture, separate storage and export
 remain independent implementation stages.
 
+The [late-startup qualification](../reports/milestones/2026-11-29-erts-late-startup.md)
+adds INFO `erts.startup.late` after actual CPU fallback, allocator callback,
+thread-event, errno and microstate synchronization setup. It uses the same
+checked C front end, while terminal preparation failures retain their bounded
+emergency report. Separate capture, log-ID/domain routing and independent sinks
+remain the following logging stages.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to
