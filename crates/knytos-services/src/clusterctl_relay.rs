@@ -899,6 +899,7 @@ mod tests {
             object_key: b"probe.elf",
         }];
         let fields = d::DescriptorFields {
+            environment: &[],
             sequence,
             node_key: 1,
             variants: &variants,

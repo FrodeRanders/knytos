@@ -856,6 +856,41 @@ fn try_spawn_deployment_with_manifest(
     {
         return Err(ProfileLaunchError::InvalidDeploymentDescriptor);
     }
+    let extra = usize::from(!descriptor.environment.is_empty());
+    if manifest
+        .len()
+        .checked_add(extra)
+        .is_none_or(|count| count > knytos_launch::MANIFEST_VECTOR_CAPACITY)
+        || (extra != 0 && manifest.iter().any(|entry| entry.key == knytos_launch::environment::KEY))
+    {
+        return Err(ProfileLaunchError::ProfileTooLarge);
+    }
+    let bytes = manifest
+        .iter()
+        .try_fold(descriptor.environment.len(), |used, entry| {
+            used.checked_add(match entry.value {
+                bootstrap::ManifestValue::Bytes(value) => value.len(),
+                _ => 0,
+            })
+        })
+        .ok_or(ProfileLaunchError::ProfileTooLarge)?;
+    if bytes > knytos_launch::MANIFEST_DATA_CAPACITY {
+        return Err(ProfileLaunchError::ProfileTooLarge);
+    }
+    let mut launch_manifest = [bootstrap::ManifestEntry {
+        key: 0,
+        flags: 0,
+        value: bootstrap::ManifestValue::Unsigned(0),
+    }; knytos_launch::MANIFEST_VECTOR_CAPACITY];
+    launch_manifest[..manifest.len()].copy_from_slice(manifest);
+    if extra != 0 {
+        launch_manifest[manifest.len()] = bootstrap::ManifestEntry {
+            key: knytos_launch::environment::KEY,
+            flags: 0,
+            value: bootstrap::ManifestValue::Bytes(descriptor.environment),
+        };
+    }
+    let manifest = &launch_manifest[..manifest.len() + extra];
     let metadata = knytos_launch::signature_note::artifact_metadata(image)
         .ok_or(ProfileLaunchError::DescriptorArtifactMismatch)?;
     if metadata.name() != descriptor.artifact_name

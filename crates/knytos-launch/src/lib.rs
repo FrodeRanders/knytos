@@ -2,6 +2,7 @@
 
 extern crate alloc;
 
+pub mod environment;
 pub mod execution_target;
 pub mod otlp;
 pub mod telemetry;

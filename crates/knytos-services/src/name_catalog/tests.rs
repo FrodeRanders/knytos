@@ -98,6 +98,7 @@ fn signed_deployment_with_policy(
     placement: knytos_launch::placement::PlacementPolicy,
 ) -> Vec<u8> {
     let fields = knytos_launch::deployment::DescriptorFields {
+        environment: &[],
         variants: &[knytos_launch::deployment::ArtifactVariant {
             target: knytos_launch::execution_target::ExecutionTarget::baseline(
                 knytos_launch::execution_target::Architecture::Aarch64,
@@ -1075,6 +1076,7 @@ fn mixed_architecture_rollout_pins_each_binary_and_preserves_it_through_restore(
         },
     ];
     let fields = DescriptorFields {
+        environment: &[],
         sequence: 1,
         node_key: 0,
         variants: &variants,

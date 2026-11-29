@@ -25,6 +25,7 @@ const FIXTURE_VARIANTS: &[knytos_launch::deployment::ArtifactVariant<'static>] =
 
 fn fields(stack_pages_per_thread: u16, max_threads: u16) -> DescriptorFields<'static> {
     DescriptorFields {
+        environment: &[],
         variants: FIXTURE_VARIANTS,
         sequence: 7,
         node_key: 0x1234,
@@ -43,6 +44,38 @@ fn sign(bytes: &mut [u8], pair: &KeyPair) {
     let digest = deployment::signature_digest(bytes).unwrap();
     let signature: Signature = pair.sk.sign(digest, None);
     assert!(deployment::set_signature(bytes, signature.as_ref().try_into().unwrap()));
+}
+
+#[test]
+fn environment_is_bounded_decoded_and_covered_by_the_descriptor_signature() {
+    let entries = [knytos_launch::environment::Entry {
+        key: b"GREETING",
+        value: b"launch",
+    }];
+    let mut environment = [0; 64];
+    let size = knytos_launch::environment::encode(&entries, &mut environment).unwrap();
+    let mut fields = fields(16, 8);
+    fields.environment = &environment[..size];
+    let pair = KeyPair::from_seed([0x73; 32].into());
+    let public = pair.pk.as_ref().try_into().unwrap();
+    let mut bytes = vec![0; deployment::encoded_len(&fields).unwrap()];
+    deployment::encode_unsigned(&fields, public, &mut bytes).unwrap();
+    sign(&mut bytes, &pair);
+    assert_eq!(deployment::decode(&bytes).unwrap().environment, fields.environment);
+    assert_eq!(deployment::verify(&bytes, public), deployment::VerifyOutcome::Valid);
+    let mut tampered = bytes.clone();
+    *tampered.last_mut().unwrap() ^= 1;
+    assert!(deployment::decode(&tampered).is_some());
+    assert_eq!(deployment::verify(&tampered, public), deployment::VerifyOutcome::Invalid);
+    bytes[42] ^= 1;
+    assert!(deployment::decode(&bytes).is_none());
+    fields.environment = b"incomplete";
+    let mut output = [0xa5; 1024];
+    assert_eq!(
+        deployment::encode_unsigned(&fields, public, &mut output),
+        Err(EncodeError::InvalidEnvironment)
+    );
+    assert!(output.iter().all(|b| *b == 0xa5));
 }
 
 #[test]
@@ -278,6 +311,7 @@ fn variants_bind_targets_keys_digests_and_choose_deterministically() {
         },
     ];
     let fields = DescriptorFields {
+        environment: &[],
         variants: &variants,
         ..fields(4, 1)
     };
@@ -306,6 +340,7 @@ fn variants_bind_targets_keys_digests_and_choose_deterministically() {
     let duplicates = [variants[0], variants[0]];
     assert_eq!(
         deployment::encoded_len(&DescriptorFields {
+            environment: &[],
             variants: &duplicates,
             ..fields
         }),
@@ -313,6 +348,7 @@ fn variants_bind_targets_keys_digests_and_choose_deterministically() {
     );
     assert_eq!(
         deployment::encoded_len(&DescriptorFields {
+            environment: &[],
             variants: &[],
             ..fields
         }),
@@ -344,6 +380,7 @@ fn image_gate_rechecks_machine_abi_requirements_and_exact_digest() {
         object_key: b"arm/lse.elf",
     }];
     let fields = DescriptorFields {
+        environment: &[],
         variants: &variants,
         ..fields(4, 1)
     };

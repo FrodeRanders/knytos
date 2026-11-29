@@ -112,9 +112,16 @@ selects 128 slots and inherits every other default. On the qualified AArch64
 layout, the table occupies `400 * slots + 16` static bytes: 25616 at 64 and
 51216 at 128. The separate
 [extended campaign profile](../../crates/catten/src/resource_policy/deployment_campaign_256.rs)
-selects 256 slots (102416 static bytes on that layout) for the 133-deployment
-ERTS registry cohort. Tests compare its complete policy with the default plus
-only the name and deployment-slot change. It remains fixed inline storage with no publication allocation,
+selects 256 slots (102416 static bytes on that layout) and admits 3072 ordinary
+completion queues with 6 MiB backing, within 4096 total queues and 8 MiB backing.
+The native loader installs nine queues per domain: 256 retained deployments
+alone require 2304 queues, above the default 1536 ordinary ceiling. The extended
+profile scales queue bytes alongside count and keeps a separate trusted reserve;
+per-domain limits and every other pool inherit defaults. Tests compare its
+complete policy with these explicit changes and exercise retained-cohort
+admission, rejection at the ordinary ceiling, trusted headroom and exact refund.
+The [environment campaign](../reports/milestones/2026-11-30-erts-sys-env.md)
+records the original queue rejection and qualification. It remains fixed inline storage with no publication allocation,
 eviction or live resizing. Other root/backing budgets still apply; this bound
 does not establish fairness, aggregate RAM fit or arbitrary IRQ hold-time safety.
 

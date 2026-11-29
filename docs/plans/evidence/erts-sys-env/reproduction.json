@@ -1,0 +1,148 @@
+{
+  "cwd": "/Users/froran/Projects/private/knytos",
+  "configure": [
+    "python3",
+    "ports/erts/configure.py",
+    "--otp-source",
+    ".dependencies/otp-29.1.2",
+    "--picolibc-source",
+    ".dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-sys-env-final-v2",
+    "--native-ethread",
+    "--native-clock",
+    "--clock-sample-age-ms",
+    "5000",
+    "--native-platform",
+    "--native-metadata",
+    "--native-time",
+    "--native-pre-init",
+    "--native-internal",
+    "--native-console",
+    "--native-sleep",
+    "--native-sys-alloc",
+    "--native-alcu-init",
+    "--native-utils",
+    "--native-alloc-fatal",
+    "--native-early-state",
+    "--native-unicode",
+    "--native-afit-start",
+    "--native-poll-wake",
+    "--native-block-alloc",
+    "--native-alloc-prereqs",
+    "--native-terminal-exit",
+    "--native-global-alloc",
+    "--native-errno",
+    "--native-safe-hash",
+    "--native-pollset",
+    "--native-check-io",
+    "--native-progress-init",
+    "--native-late-startup",
+    "--native-sys-env"
+  ],
+  "guest": [
+    "python3",
+    "ports/libc/run-tests.py",
+    "--erts-time-init",
+    "--erts-platform-build",
+    "/private/tmp/knytos-erts-sys-env-final-v2",
+    "--smp",
+    "2",
+    "--resource-policy",
+    "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign_256.rs",
+    "--disk-size-mib",
+    "64",
+    "--otp-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/otp-29.1.2",
+    "--picolibc-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-sys-env-full-v3"
+  ],
+  "serial_host": [
+    "python3",
+    "scripts/tests/test-c-runtime-log-observation.py"
+  ],
+  "resource_policy_host": [
+    "python3",
+    "scripts/tests/test-resource-policy.py"
+  ],
+  "focused_cases": [
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248
+  ],
+  "legacy": [
+    "python3",
+    "ports/libc/run-tests.py",
+    "--worker-libc",
+    "--smp",
+    "2",
+    "--picolibc-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-sys-env-worker-libc"
+  ],
+  "kernel": [
+    "scripts/run-aarch64.sh",
+    "release",
+    "--tests",
+    "--smp",
+    "2",
+    "--timeout",
+    "180",
+    "--instance",
+    "erts-env",
+    "--fresh-storage"
+  ],
+  "kernel_campaign": {
+    "env": {
+      "KNYTOS_RESOURCE_POLICY": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign_256.rs"
+    },
+    "command": [
+      "scripts/run-aarch64.sh",
+      "release",
+      "--tests",
+      "--smp",
+      "2",
+      "--timeout",
+      "180",
+      "--instance",
+      "erts-env-cq",
+      "--fresh-storage"
+    ]
+  },
+  "host": {
+    "cwd": "/private/tmp",
+    "command": [
+      "cargo",
+      "+nightly-2026-11-14",
+      "test",
+      "--manifest-path",
+      "/Users/froran/Projects/private/knytos/Cargo.toml",
+      "-p",
+      "knytos-launch",
+      "-p",
+      "knytos-cabi",
+      "-p",
+      "knytos-rt",
+      "-p",
+      "knytos-services",
+      "-p",
+      "cluster-sign"
+    ],
+    "local_loopback_sockets": true
+  },
+  "disk_inspection": [
+    "python3",
+    "docs/plans/evidence/erts-unicode/inspect-disk.py",
+    "/private/tmp/knytos-erts-sys-env-full-v3/disk.img",
+    "--output",
+    "/Users/froran/Projects/private/knytos/docs/plans/evidence/erts-sys-env/disk-inspection.json"
+  ]
+}

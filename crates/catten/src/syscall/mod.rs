@@ -2010,6 +2010,13 @@ fn sys_spawn_artifact_scoped(frame: &mut TrapFrame) {
             &trust.deployment_key,
             &trust.artifact_key,
         )
+        .inspect_err(|error| {
+            crate::logln!(
+                "[deployment] launch rejected principal={:#x} reason={:?}",
+                principal,
+                error
+            );
+        })
         .ok()
         .map(|domain| (domain, decoded.shutdown_grace_ms))
     }) else {
@@ -2142,12 +2149,18 @@ fn sys_spawn_operational_connector(frame: &mut TrapFrame) {
                 if !valid_profile {
                     return None;
                 }
+                let env_manifest = [crate::service::bootstrap::ManifestEntry {
+                    key: knytos_launch::environment::KEY, flags: 0,
+                    value: crate::service::bootstrap::ManifestValue::Bytes(descriptor.environment),
+                }];
+                let manifest = if descriptor.environment.is_empty() { &[][..] } else { &env_manifest[..] };
                 let domain =
-                    crate::service::supervisor::try_spawn_with_read_only_profile_and_limits(
+                    crate::service::supervisor::try_spawn_with_read_only_profile_and_manifest_and_limits(
                         pickup.artifact,
                         name_service,
                         crate::ipc::ConnectionRights::CALL,
                         profile,
+                        manifest,
                         crate::service::supervisor::ServiceLimits::for_deployment(&descriptor),
                     )
                     .ok()?;

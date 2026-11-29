@@ -50,6 +50,8 @@ pub struct CapabilityGrant<'a> {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DescriptorFields<'a> {
+    /// Encoded application environment; empty means absent.
+    pub environment: &'a [u8],
     /// Monotonic deployment revision used to reject stale notifications.
     pub sequence: u64,
     /// Cluster node identity selected by placement policy.
@@ -82,6 +84,7 @@ pub enum EncodeError {
     InvalidMaxThreads,
     InvalidShutdownGrace,
     InvalidPlacement,
+    InvalidEnvironment,
     TooLarge,
     TooManyGrants,
 }
@@ -95,6 +98,7 @@ pub enum VerifyOutcome {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct DeploymentDescriptor<'a> {
+    pub environment: &'a [u8],
     bytes: &'a [u8],
     pub sequence: u64,
     pub node_key: u64,
@@ -246,6 +250,11 @@ fn valid_rights(rights: u16) -> bool {
 }
 
 pub fn encoded_len(fields: &DescriptorFields<'_>) -> Result<usize, EncodeError> {
+    if !fields.environment.is_empty()
+        && crate::environment::Environment::decode(fields.environment).is_err()
+    {
+        return Err(EncodeError::InvalidEnvironment);
+    }
     if fields.sequence == 0 {
         return Err(EncodeError::InvalidSequence);
     }
@@ -293,6 +302,7 @@ pub fn encoded_len(fields: &DescriptorFields<'_>) -> Result<usize, EncodeError> 
         }
         len = len.checked_add(4 + grant.service.len()).ok_or(EncodeError::TooLarge)?;
     }
+    len = len.checked_add(fields.environment.len()).ok_or(EncodeError::TooLarge)?;
     if len > MAX_DESCRIPTOR_LEN {
         return Err(EncodeError::TooLarge);
     }
@@ -323,6 +333,7 @@ pub fn encode_unsigned(
     bytes[34..36].copy_from_slice(&(fields.variants.len() as u16).to_le_bytes());
     bytes[36..38].copy_from_slice(&(fields.grants.len() as u16).to_le_bytes());
     bytes[38..40].copy_from_slice(&fields.stack_pages_per_thread.to_le_bytes());
+    bytes[42..44].copy_from_slice(&(fields.environment.len() as u16).to_le_bytes());
     bytes[72..88].copy_from_slice(&sha256::digest(public_key)[..KEY_ID_LEN]);
     bytes[MAX_THREADS_OFFSET..MAX_THREADS_OFFSET + 2]
         .copy_from_slice(&fields.max_threads.to_le_bytes());
@@ -365,6 +376,8 @@ pub fn encode_unsigned(
         bytes[offset..end].copy_from_slice(grant.service);
         offset = end;
     }
+    bytes[offset..len].copy_from_slice(fields.environment);
+    offset = len;
     debug_assert_eq!(offset, len);
     Ok(len)
 }
@@ -425,9 +438,7 @@ pub fn decode(bytes: &[u8]) -> Option<DeploymentDescriptor<'_>> {
     if node_key != 0 && placement != PlacementPolicy::singleton() {
         return None;
     }
-    if read_u16(bytes, 42)? != 0 {
-        return None;
-    }
+    let environment_len = usize::from(read_u16(bytes, 42)?);
     let name_len = usize::from(read_u16(bytes, 32)?);
     let variant_count = usize::from(read_u16(bytes, 34)?);
     let grant_count = usize::from(read_u16(bytes, 36)?);
@@ -464,10 +475,18 @@ pub fn decode(bytes: &[u8]) -> Option<DeploymentDescriptor<'_>> {
             return None;
         }
     }
-    if grants.offset != total_len || grants.remaining != 0 {
+    let environment = bytes.get(grants.offset..)?;
+    if environment.len() != environment_len
+        || (!environment.is_empty()
+            && crate::environment::Environment::decode(environment).is_err())
+    {
+        return None;
+    }
+    if grants.offset.checked_add(environment_len)? != total_len || grants.remaining != 0 {
         return None;
     }
     Some(DeploymentDescriptor {
+        environment,
         bytes,
         sequence,
         node_key,

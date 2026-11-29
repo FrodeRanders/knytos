@@ -1,0 +1,858 @@
+>>> Limine 12.9.6: checked-in files verified
+exported public development fixture policy; not production enrollment
+wrote private management profile: private-profile.bin (mode 0600)
+sealed management resource resource.bin policy=583617b13b9ee7927776df6f1970d9b1592dd198ed4dac783ef89ecbcb7c57ef sha256=68e48c385b584a07fd2099e88a6d080ceb4be15ce1e1eec6478079b72fa35354
+management signature/context verified against supplied public policy; no installation or custody proof
+>>> Rebuilding embedded EL0 service bundle...
+   Compiling knytos-services v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-services)
+    Finished `release` profile [optimized] target(s) in 10.14s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Blessed raft.elf as raft (service, release 1, flags 0x0).
+>>> Blessed servicemgr.elf as servicemgr (admin, release 1, flags 0x0).
+>>> Blessed echo.elf as echo (service, release 1, flags 0x0).
+>>> Blessed client.elf as client (service, release 1, flags 0x0).
+>>> Blessed nvme_client.elf as nvme_client (service, release 1, flags 0x0).
+>>> Blessed objstore_client.elf as objstore_client (service, release 1, flags 0x0).
+>>> Blessed nclient.elf as nclient (service, release 1, flags 0x0).
+>>> Blessed rclient.elf as rclient (service, release 1, flags 0x0).
+>>> Blessed tcpclient.elf as tcpclient (service, release 1, flags 0x0).
+>>> Blessed greet.elf as greet (service, release 1, flags 0x7).
+>>> Blessed shutdown_probe.elf as shutdown_probe (service, release 1, flags 0x0).
+>>> Blessed security_probe.elf as security_probe (service, release 1, flags 0x1).
+>>> Blessed s3_smoke.elf as s3_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_smoke.elf as kafka_smoke (service, release 1, flags 0x0).
+>>> Blessed cclient.elf as cclient (service, release 1, flags 0x0).
+>>> Blessed kafka_fence_smoke.elf as kafka_fence_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_step_proc.elf as kafka_step_proc (service, release 1, flags 0x0).
+>>> Blessed kafka_step_input.elf as kafka_step_input (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none.
+>>> Building knytos-user ...
+   Compiling knytos-app-sitas v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-app-sitas)
+   Compiling knytos-user v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-user)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 2.59s
+>>> Stripping ELF for embedding ...
+>>> Embedded ELF size:   172520 bytes
+>>> Validating ELF LOAD segments ...
+>>> LOAD segments verified (3 segments, no W+X or page overlap).
+>>> Copied ELF to /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none/sitas-user.elf
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed sitas-user.elf as sitas-user (service, release 1, flags 0x0).
+>>> ELF entry verified (0x20000).
+
+>>> Done. ELF at /tmp/knytos-user.elf (  172520 bytes).
+>>> Building Knytos kernel (aarch64, release, headless)...
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+    Finished `release` profile [optimized] target(s) in 50.67s
+>>> Kernel boot profile verified: test.
+>>> Boot payload architecture: aarch64 (EFI 0xaa64, ELF 183)
+>>> Kernel assembly permissions: 1 native entries verified
+>>> Kernel payload: ./target/aarch64-unknown-none-knytos/release/knytos
+>>> Kernel SHA-256: fd0b8bb8cc1035c94cba47f0465bf5c8b8e35544e5481d59daad2a6187ad115e
+>>> Kernel symbols: ./target/aarch64-unknown-none-knytos/release/knytos.symbols
+>>> Archived symbols: /Users/froran/Projects/private/knytos/target/kernel-symbols/fd0b8bb8cc1035c94cba47f0465bf5c8b8e35544e5481d59daad2a6187ad115e.symbols
+>>> Creating boot image ./os-images/knytos-aarch64-release-erts-env.img...
+>>> Development HTTPS clients (certificates expire after two days): ./os-images/knytos-aarch64-release-erts-env.img.management
+>>> Dashboard: https://localhost:8080/ (QEMU user network)
+>>> curl --cacert ./os-images/knytos-aarch64-release-erts-env.img.management/ca.pem --cert ./os-images/knytos-aarch64-release-erts-env.img.management/reader.pem --key ./os-images/knytos-aarch64-release-erts-env.img.management/reader.key https://localhost:8080/
+>>> Producing initial NVMe disk image ./os-images/nvme-disk-erts-env.img from the signed bundle...
+staged agent.elf (328608 bytes) at object 0xfffe8a15c0f8e1e6
+staged cclient.elf (84936 bytes) at object 0xfffeed3eb94289a1
+staged client.elf (84856 bytes) at object 0xfffea73e7986f3de
+staged clusterctl.elf (307448 bytes) at object 0xfffe67a1ac4d26a2
+staged deployd.elf (843464 bytes) at object 0xfffed3aee13decce
+staged disco.elf (149248 bytes) at object 0xfffe9399c8d09299
+staged dns.elf (968008 bytes) at object 0xfffe2f18f4769a5c
+staged echo.elf (97920 bytes) at object 0xfffee56026044164
+staged frouter.elf (153792 bytes) at object 0xfffecf00fa6360a8
+staged fs.elf (114920 bytes) at object 0xfffe4d07b541bede
+staged grantctl.elf (114128 bytes) at object 0xfffef46ec91a2e02
+staged greet.elf (104592 bytes) at object 0xfffeea29637fe28a
+staged httpd.elf (849776 bytes) at object 0xfffe34c925b26453
+staged kafka.elf (585984 bytes) at object 0xfffe59cf60b4b461
+staged kafka_fence_smoke.elf (89544 bytes) at object 0xfffefc7f0685dc65
+staged kafka_smoke.elf (108752 bytes) at object 0xfffe12ccda23dc93
+staged kafka_step.elf (134032 bytes) at object 0xfffe59979b58ebb8
+staged kafka_step_input.elf (92000 bytes) at object 0xfffec08d98bc733b
+staged kafka_step_proc.elf (98008 bytes) at object 0xfffef71fdbeb8ec1
+staged nclient.elf (85144 bytes) at object 0xfffe4a09a9a1565a
+staged net.elf (109416 bytes) at object 0xfffed2192571b218
+staged ns.elf (180232 bytes) at object 0xfffe3d07b5586b66
+staged nvme.elf (97256 bytes) at object 0xfffe68ba60acc467
+staged nvme_client.elf (90024 bytes) at object 0xfffedc9f9371ac67
+staged objstore.elf (157040 bytes) at object 0xfffe98e3598db0fb
+staged objstore_client.elf (100936 bytes) at object 0xfffee9965587870b
+staged observe.elf (118832 bytes) at object 0xfffe0e5c71e67b3f
+staged otlp.elf (166704 bytes) at object 0xfffedfb44eabb292
+staged raft.elf (403424 bytes) at object 0xfffe151fd203a04e
+staged rclient.elf (95848 bytes) at object 0xfffe876bf35f47ee
+staged relmsg.elf (123432 bytes) at object 0xfffe294d9ab4828d
+staged rng.elf (107496 bytes) at object 0xfffea1196113ad12
+staged s3.elf (535064 bytes) at object 0xfffefd07b578cde3
+staged s3_smoke.elf (113264 bytes) at object 0xfffe80deb7398bed
+staged security_probe.elf (438296 bytes) at object 0xfffe9cee7bbe9cce
+staged servicemgr.elf (90448 bytes) at object 0xfffe4ae5b3fe2ee2
+staged shutdown_probe.elf (91784 bytes) at object 0xfffe093230f92d1e
+staged sitas-user.elf (173256 bytes) at object 0xfffe0ed4dca3d175
+staged tcpclient.elf (121568 bytes) at object 0xfffef45cc5052dbf
+staged tcpip.elf (283496 bytes) at object 0xfffe4e18259857d1
+staged time.elf (135784 bytes) at object 0xfffe85ef2e9f9384
+staged uart.elf (90448 bytes) at object 0xfffebee445cffa95
+wrote ./os-images/nvme-disk-erts-env.img (16777216 bytes, 42 objects)
+>>> Per-run diagnostics: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-hdm2f_jv
+>>> Booting under QEMU (180s timeout, serial to /tmp/knytos-erts-env-serial.log)...
+>>> Selected boot result observed after 17s.
+>>> Diagnostic outcome: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-hdm2f_jv/result.json
+qemu-system-aarch64: terminating on signal 15 from pid 94655 (<unknown process>)
+>>> Serial log (/tmp/knytos-erts-env-serial.log):
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004171] Knytos Kernel Version 0.8.1
+[+     0.004461] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.004816] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005275] Resource policy: development-default (compile-time)
+[+     0.005646] Kernel heap: usable=460 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.015351] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.015763] KNYTOS_BOOT_MODE=tests
+[+     0.016371] [boot validation] memory passed: usable=460 MiB, free=99332 frames, heap reserve=64 MiB
+[+     0.017855] [boot trust] artifact authority selected before platform services
+[+     0.019943] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.020859] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.021157] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.026416] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.080766] [node] name service started (asid=1, tid=2)
+[+     0.087834] [node] capability grant controller started (asid=2, tid=3)
+[+     0.093235] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.094141] [node] observability service started (asid=3, tid=4)
+[+     0.104888] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.105479] [IOMMU unit initialization] 3 allocated region prefixes plus complete private preparation refunded; 5 real waits and publication outside backend/lifecycle/device/table guards; installed once, caller IRQ policy preserved
+[+     0.106230] Running self tests...
+[+     0.112116] [device] stale address-space teardown rejected after ASID reuse
+[+     0.114935] [table lifetime] sparse aliases, 16 unmap/remap rounds, private-tree isolation, retained high-water and teardown refunds passed
+[+     0.115646] [vmem] kernel map/write/read/unmap passed
+[+     0.124277] [kernel physical release] 35-page/2 MiB batches, post-guard completion, terminal partial failure, successor preservation and interrupted owner passed (two additional retained base frames)
+[+     0.125378] [kernel preparation] unpublished/published abandonment retains backing under allocator/table guards (two additional reserved pages)
+[+     0.125808] [kernel retirement] detach-before-release, failed barrier/retry, allocation/map rollback, foreign-leaf preservation, bounded metadata and Drop quarantine under allocator/table guards (one reserved test page) and preparation abandonment passed
+[+     0.126551] Testing first-class memory objects...
+[+     0.141405] [memory budget] limits, failed copy, move/rollback, lend, retirement and late-unpin accounting passed
+[+     0.416057] [memory admission] quota, atomic move batches, cancellation, retirement and ASID reuse passed
+[+     0.814751] [memory staging] hidden copy/loans, mixed retirement, refunds and exact ASID/cap reuse passed
+[+     0.815916] [memory budget] ordinary pool exhaustion preserved platform admission and reconciled all reservations
+[+     0.819958] [memory mapping retained] object=49 asid=6 phase=map-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Ok(()) pages=1 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 6, generation: 4 }, base: VAddr(0x1a0000), installed_pages: 1, writable: true, scratch: false })
+[+     0.821721] [memory mapping retained] object=50 asid=4 phase=map-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Ok(()) pages=1 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 4, generation: 25 }, base: VAddr(0x40000000), installed_pages: 1, writable: true, scratch: true })
+[+     0.823156] [memory mapping retained] object=51 asid=5 phase=unmap-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Ok(()) pages=1 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 5, generation: 24 }, base: VAddr(0x40000000), installed_pages: 1, writable: true, scratch: true })
+[+     0.824134] [object mapping admission] 256 pin-free denials skipped maintenance and recovered scratch; admitted success/rolled-back prefix still invalidate; per-call causes retain exact mapping/backing pin and original charge without replay; rollback/unmap failures capture the original mapping identity and cause
+[+     0.826110] [DMA CPU remap fence] existing shared mapping, read/write remap rejection, three directions, two coherent pins, last-unpin reuse and original charge cleanup passed
+[+     0.830592] [loan revocation] read/write DMA pins reject revocation until explicit unpin
+[+     0.833964] [loan revocation] both roots leased; lifecycle/registry/table-free detach and barrier, reader preservation, preparation rollback, staged close and four failure/Drop quarantines passed (four reserved data pages)
+[+     0.840629] [memory object] quarantined object=68 pages=1 scratch release failed
+[+     0.844063] [memory object] quarantined object=72 pages=2 detached=false quiescent=true
+[+     0.845053] [memory object] quarantined object=73 pages=1 detached=true quiescent=false
+[+     0.847614] [object retirement] bounded lock-separated batches, last-unpin fence, borrower authority, scratch rejection, partial detach, failed barrier, Drop quarantine and foreign-leaf preservation passed (twelve reserved data pages including loan revocation and detached backing)
+[+     0.852717] First-class memory object tests passed.
+[+     0.855300] [heap admission] pool reserve/refund, zero backing, quota, repeated touch, retirement and exact ASID reuse passed
+[+     0.864974] [root metadata phases] 2 mailbox, 2 authority and 2 policy/usage/signed-authority and 2 scratch namespace release entries outside local lifecycle/mailbox/queue/table/physical/heap/capability/policy/usage/signed-authority guards; entry IRQ state preserved
+[+     0.867594] [mailbox node retirement] two nodes 192 bytes retained across rejected invalidation; confirmed retry refunds before root backing, exact ASID reuse and stale extraction preserve replacement, existing guarded complete-root abandonment retains original byte/count charges
+[+     0.868205] [scratch principal recovery] 152 bytes retained through final invalidation rejection and guarded root-attempt abandonment; confirmed release and successor isolation passed
+[+     0.868621] [root container principal recovery] 1680 bytes retained through rejected invalidation, confirmed release zeroed original principal and preserved funded successor; 1680 bytes retained by guarded complete-root abandonment
+[+     0.869124] [root metadata ownership] rejected barrier retains mailbox words and original charges; confirmed custody retry releases metadata post-guard before root backing; stale extraction preserves reused generation; guarded attempt abandonment retains one complete root/slot, two mailbox charges, three shared authority charges, one heap page and queue backing plus its scratch namespace/extent nodes
+[+     0.875809] [root release] rejected frame=0x4010c000: CannotDeallocateUnallocatedFrame
+[+     0.876121] [root release] quarantined failures=1 heap_pages=1 image_pages=0
+[+     0.876328] [root metadata phases] 1 mailbox, 1 authority and 1 policy/usage/signed-authority and 0 scratch namespace release entries outside local lifecycle/mailbox/queue/table/physical/heap/capability/policy/usage/signed-authority guards; entry IRQ state preserved
+[+     0.877848] [root recovery] retained invalidation receipt slot=0 serial=1
+[+     0.878473] [root recovery registry] bounded custody, exact tickets, unlocked retry, attempt/slot limits, abandonment and terminal physical rejection passed
+[+     0.882129] [live operations] explicit completion, busy-close rollback, stale/detached rejection and abandonment passed; retained_frames=5 heap_pages=1
+[+     0.884499] [staged close] lease admission fence, pending owner return, old-operation completion, post-guard release and bounded timeout passed; retained_frames=5 heap_pages=1
+[+     0.886679] [root recovery] retained invalidation receipt slot=0 serial=2
+[+     0.887095] [root retirement] quarantine abandon=false retained_frames=5 heap_pages=1
+[+     0.887700] [root retirement] quarantine abandon=true retained_frames=5 heap_pages=1
+[+     0.887907] [root retirement] preflight rollback, post-guard invalidation, retained backing/charges, leased slot and hardware tag, exact reuse, failed barrier and Drop quarantine passed (two retired roots, one retained live root and one retained closing root)
+[+     0.892888] [shutdown] status pages rejected: Root(StaleHandle)
+[+     0.893401] [shutdown] device status pages rejected: Root(StaleHandle)
+[+     0.894472] [service page ownership] exact backing, close fencing, reuse rejection, cached shutdown failures and abandoned image charges passed
+[+     0.895422] [deployment registry] reserved capacity/identity, Pending retirement, unlocked one-shot launch, rejection and publication passed
+[+     0.897081] [domain retirement] root=18:7 error=AddressSpace(OperationDrainTimedOut) pending=Some(InitialOperations { leases: 1 })
+[+     0.897560] [supervisor] retaining failed deployment reclamation asid=18 generation=7 error=AddressSpace(OperationDrainTimedOut)
+[+     0.898936] [shutdown storage] full 12-phase/3-device plan, one-time transfer and inert parent abandonment passed beneath lifecycle/root/thread/heap guards; node_bytes=6280 device_bytes=1168
+[+     0.899359] [shutdown] status pages rejected: Root(Closing)
+[+     0.899529] [shutdown] device status pages rejected: Root(Closing)
+[+     0.899821] [domain retirement] root=18:7 error=AddressSpace(CloseInProgress) pending=None
+[+     0.900188] [domain retirement] root=18:7 error=AddressSpace(CloseInProgress) pending=None
+[+     0.900721] [shutdown reclamation] terminal error retains phase/device gating and counters; coordinator poll releases registry and rejects competing claim
+[+     0.901066] [supervisor retirement] timeout retains deployment entry/root retained_frames=5 heap_pages=1
+[+     0.901532] [domain retirement] root=24:3 error=AddressSpace(StaleHandle) pending=None
+[+     0.901874] [supervisor retirement] pending ownership, close fencing, exact reuse, cached terminal error and deployment claim/counter retention passed
+[+     0.904003] [root release test] injecting rejection at release 1 (all=false)
+[+     0.904197] [root release] rejected frame=0x4012d000: CannotDeallocateUnallocatedFrame
+[+     0.904408] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.904770] [root release test] injecting rejection at release 2 (all=false)
+[+     0.904956] [root release] rejected frame=0x4012c000: CannotDeallocateUnallocatedFrame
+[+     0.905197] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.905471] [root release test] injecting rejection at release 3 (all=false)
+[+     0.905668] [root release] rejected frame=0x4012b000: CannotDeallocateUnallocatedFrame
+[+     0.905880] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.906142] [root release test] injecting rejection at release 4 (all=false)
+[+     0.906372] [root release] rejected frame=0x4012a000: CannotDeallocateUnallocatedFrame
+[+     0.906589] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.906847] [root release test] injecting rejection at release 5 (all=false)
+[+     0.907071] [root release] rejected frame=0x40129000: CannotDeallocateUnallocatedFrame
+[+     0.907301] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.907586] [root release test] injecting rejection at release 6 (all=false)
+[+     0.907773] [root release] rejected frame=0x40133000: CannotDeallocateUnallocatedFrame
+[+     0.907976] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.908239] [root release test] injecting rejection at release 1 (all=true)
+[+     0.908423] [root release] rejected frame=0x40132000: CannotDeallocateUnallocatedFrame
+[+     0.908631] [root release test] injecting rejection at release 2 (all=true)
+[+     0.908818] [root release] rejected frame=0x40131000: CannotDeallocateUnallocatedFrame
+[+     0.909023] [root release test] injecting rejection at release 3 (all=true)
+[+     0.909201] [root release] rejected frame=0x40130000: CannotDeallocateUnallocatedFrame
+[+     0.909405] [root release test] injecting rejection at release 4 (all=true)
+[+     0.909581] [root release] rejected frame=0x4012f000: CannotDeallocateUnallocatedFrame
+[+     0.909781] [root release test] injecting rejection at release 5 (all=true)
+[+     0.909957] [root release] rejected frame=0x4012e000: CannotDeallocateUnallocatedFrame
+[+     0.910156] [root release test] injecting rejection at release 6 (all=true)
+[+     0.910331] [root release] rejected frame=0x40134000: CannotDeallocateUnallocatedFrame
+[+     0.910524] [root release] quarantined failures=6 heap_pages=1 image_pages=1
+[+     0.910736] [root release] success, each table/root/heap/image failure, all-release failure, no retry, borrowed root and foreign leaf passed (12 retained frames; 7 heap and 7 image charges; 28 table charges)
+[+     0.913741] [backing preparation test] injecting Heap release rejection platform=false
+[+     0.913980] [backing preparation] release rejected frame=0x40135000: CannotDeallocateUnallocatedFrame
+[+     0.914243] [backing preparation] quarantined kind=Heap pages=1 (domain charge retained)
+[+     0.915906] [backing preparation test] injecting Heap release rejection platform=true
+[+     0.916104] [backing preparation] release rejected frame=0x40136000: CannotDeallocateUnallocatedFrame
+[+     0.916325] [backing preparation] quarantined kind=Heap pages=1 (domain charge retained)
+[+     0.921033] [backing preparation test] injecting Image release rejection platform=false
+[+     0.921234] [backing preparation] release rejected frame=0x4013c000: CannotDeallocateUnallocatedFrame
+[+     0.921459] [backing preparation] quarantined kind=Image pages=1 (domain charge retained)
+[+     0.921941] [backing preparation test] injecting Image release rejection platform=true
+[+     0.922138] [backing preparation] release rejected frame=0x4013d000: CannotDeallocateUnallocatedFrame
+[+     0.922362] [backing preparation] quarantined kind=Image pages=1 (domain charge retained)
+[+     0.923888] [backing preparation test] admission/tracking/allocation rejection, explicit cancellation and mapping rollback, fill/success, failed release/domain ceiling, pool identity, mixed teardown/reuse, unconfirmed publication and abandonment under table/allocator/pool guards passed (14 retained frames; 8 heap and 8 image charges)
+[+     0.928454] [root frame tracking] signed unpublished capacity, shared diagnostic/root principal growth, 256 pre-frame denials, original ordinary class, healthy root, close/reuse, late-binding atomicity and guarded retention passed
+[+     0.929435] [table preparation] Arm tag rejection explicitly cancels unpublished root backing and original table charge
+[+     0.932409] [table preparation] scope/floor policy, zeroed-owner cancellation, every construction prefix, retry/cached reuse, sparse partial tree and exact teardown passed (no retained frames)
+[+     0.933119] [raw frame preparation] Drop under allocator/table/pool guards and terminal release rejection passed (two retained frames)
+[+     0.937783] [table admission] sparse domain ceiling, public object map rejection/cleanup, partial-tree charge/retry, cached reuse, independent roots, ordinary-pressure platform root/mapping and exact teardown passed; rejected/abandoned preparation retains three frames/four charges under allocator/table/pool guards
+[+     0.941713] [shared table admission] rejection before backing allocation, unused/zeroed-owner refund, sparse partial-tree retention/retry, cached reuse at the ceiling and shared-root counting passed; rejected/abandoned preparation retains three frames/four charges under allocator/table/pool guards
+[+     0.942657] [namespace node allocation] family=ipc bytes=144; 64 allocator rejections passed
+[+     0.945087] [IPC namespace preparation] missing namespace rejects, 64 heap-held publications/detaches, account disposal and guarded partial/retired retention passed; four standalone nodes and five budget accounts deliberately retained
+[+     0.962403] [IPC root publication] 256 phase rejections release the complete unpublished root; 64 publication leases prevent early close and missing/retired namespaces never recreate
+[+     0.975127] [root metadata pressure] 12194 ordinary + 4087 reserved actual nodes; 12288/16384 ceilings, one/two/three-node partial rollback, trusted root publication and close at total exhaustion passed
+[+     0.975605] [root metadata layouts] three policy nodes 440 bytes; memory account 192 bytes; complete root 632 bytes
+[+     0.975873] [root metadata admission] 192 allocator rejections, partial-quota rollback, ordinary/total real-node exhaustion, trusted reserve, immutable classification and exact-root close/recovery passed
+[+     0.979247] [namespace node principal] completion/mailbox/word namespace additions=504 bytes; separate authority=96 endpoint=96 CQ node=240 buffers=4288 bytes; exact composition passed
+[+     0.980206] [root container principal] root construction layouts=[152, 192, 88, 208, 144, 144], mandatory=928 bytes; sibling sharing, twelve exact quota prefixes, 128 heap-held denials, healthy principal and full five-namespace accounting/release passed
+[+     0.988415] [root authority slot] empty grants no authority; heap-held signed-identity/descriptor installation, duplicate/zero/stale rejection and exact generation reuse passed
+[+     0.993812] [principal history pressure] 3038 ordinary + 1020 reserved real candidate nodes; ordinary registration rejected before publication, trusted root admitted, total exhaustion and existing-root close/recovery passed
+[+     0.994583] [principal history admission] charged candidates/publications, allocation rejection, full ordinary/total pools, trusted-constructor reserve, close progress/recovery and guarded abandonment passed
+[+     1.006878] [principal backing admission] shared heap/image/object ceiling, copy sponsorship, promotion rejection, 256 denied requests with unrelated progress, retained transfer across exit/reuse, and atomic pre-launch binding passed
+[+     1.029617] [principal structural admission] sparse roots share table ceiling; rejected prefixes stay charged and cached branches reuse; full user/kernel stack capacity shares quota before allocation, growth pays once, unrelated principal progresses, confirmed cancellation/refund and root teardown passed
+[+     1.042953] [thread metadata node pressure] 3072 real prepared nodes exhausted ordinary admission; kernel thread reserve and post-deallocation recovery passed
+[+     1.043932] [thread metadata admission] bytes=720 per bundle; shared-root pressure, 256 pre-allocation denials, independent byte/count limits, promotion, retired sponsor/ASID reuse, late release and healthy progress passed
+[+     1.046659] [thread table reserve] counter-only ordinary byte/slot saturation rejects; platform headroom and exact refunds passed
+[+     1.046981] [thread table admission] real backing and guarded publication, shared principal rejection, sticky promotion, independent bytes/slots, retired root and ASID reuse passed
+[+     1.050114] [root table retention] four-slot candidate and original signed charge retained under lifecycle/root/history/heap/pool guards after original root disposal; no cleanup/retry authority
+[+     1.050782] [root table reserve] counter-only ordinary bytes/slots exhausted; platform headroom and exact original refunds passed
+[+     1.051096] [root table admission] real signed backing, 64 pre-allocation denials, guarded scalar publication, exact lease, sticky promotion, independent bytes/slots and late refund after ASID reuse passed
+[+     1.051569] [principal history preparation] 64 heap-held first/duplicate publications; allocation-free monotonic stack/heap updates, root retirement/restart and unrelated-principal ASID reuse passed
+[+     1.052463] [root policy preparation] 320 phase rejections, 64 heap-held publications, exact generation reuse and guarded partial retention passed; ten standalone empty nodes retained
+[+     1.053549] [memory sponsor registration] 64 preparation rejections precede root publication and release original roots outside local guards
+[+     1.055209] [root table conflict] unstarted rejection preserves root/namespaces through one retry; eight-attempt exhaustion releases original ownership after guards with exact frame/backing recovery
+[+     1.058225] [memory sponsor preparation] 64 allocator rejections, four rejection phases, 64 heap/pool-held publications and four guarded abandonments passed; retains three charged 192-byte nodes, two waiter sponsors and one timer sponsor, no root or object/event/entry charge
+[+     1.062083] [memory sponsor metadata] heap-held first lookup/reservation, exact generation reuse, retired memory/node admission and independent waiter/timer lifetimes passed
+[+     1.064017] [memory sponsor registration retention] guarded abandonment retains one unpublished root, capability/IPC namespaces, complete sponsors and policy/usage/authority metadata; no ASID published; 256 namespace + 144 reactor account + 928 metadata original principal bytes retained
+[+     1.069316] [slot publication] repeated rejection releases unpublished roots outside guards, preserves existing namespaces and recovers the exact slot generation
+[+     1.070028] [root preparation] constructor failure returned before namespace publication; ASID capacity preserved
+[+     1.097238] [principal signed launch] two verified instances share image/object ceiling; rejected oversized backing allocates no frames; confirmed teardown refunds both
+[+     1.101002] [principal launch rejection] verified sponsor bound before preparation; moved backing remains charged after unstarted root closes and refunds only at receiver release
+[+     1.101408] [loader admission] bounded validation, fill/zero, quota, mapping rollback, retirement/reuse and signed partial/successful launch cleanup passed
+[+     1.120874] [launch transaction profile] real signed ELF, bootstrap rejection and post-profile-transfer limits rejection recover exact memory/IPC metadata; stale source generation and one-shot busy-root termination passed
+[+     1.121382] [launch transaction] 16 explicit profile/domain/source rollbacks; complete unguarded/guarded abandonment retains roots, profile, backing and charges; busy-profile failure stops without domain cleanup or retry
+[+     1.125651] [upgrade preparation] full arrays max=31 entry=384 bytes=12152; original ordinary/trusted class, pre-transfer quota rejection, prefix cancellation and complete guarded abandonment passed
+[+     1.127324] [service image cache abandonment] four count reservations and two 37-byte private images retained before/after copy; heap/cache/pool guards and IRQ preservation passed
+[+     1.127747] [service image cache] reserved publication, private cancellation and absent/error/attachment response discrimination passed
+[+     1.138740] [waiter account pressure] 6101 ordinary + 2045 reserved actual accounts; 6144/8192 ceilings and exact recovery passed
+[+     1.140176] [waiter account admission] real-account ordinary/total exhaustion, pre-allocation denial, trusted root reserve, immutable classification, root rollback and final-weak release across exact ASID reuse passed
+[+     1.150179] [waiters] SUCCESS: source/domain/node bounds, owning cancellation, detached charges, promotion and ASID reuse
+[+     1.156848] [lock waiters] SUCCESS: bounds/rollback, ready fast path, cancel/rearm, broadcast reentrancy, expired writer, final reader and source destruction
+[+     1.161949] [timer waiters] SUCCESS: bounds/rollback, cancellation, callback reentrancy, expired callback and source destruction
+[+     1.163878] [timer account lifetime] actual event/node/cancellation retention across root close and exact ASID reuse; final-weak backing refund and successor independence passed
+[+     1.168356] [timer cancellation identity] exact live removal, 64 stale predecessor requests, weak-only original charges, fired successor notification and busy-queue identity passed
+[+     1.182459] [timer disposal retention] guarded complete receipt abandonment retained one original event/node/cancellation charge and source; independent waiter cancellation preserved
+[+     1.183034] [timer queue disposal] 64 heap-held exact removals, purge/rejected enqueue, expiry and keyed handback, post-queue guard checks, weak-only original-account retention and IRQ preservation passed
+[+     1.190717] [timer delivery retention] guarded complete selected/purged owner abandonment retained two original event charges and sources; private claim fenced and independent waiter cancellation preserved
+[+     1.191286] [timer callback delivery] 64 ordered heap-held selections, post-queue callback/waiter and final observer destruction, selected/queued cancellation, nested drain fencing, next-pass enqueue, original charges and IRQ policy passed
+[+     1.194484] [timer preparation retention] guarded unpublished owner abandonment retained one original node/event/cancellation charge, callback and source; independent waiter cancellation preserved
+[+     1.195038] [timer preparation disposal] 64 complete unused watchdog nodes, source cleanup, pre-publication cancellation, weak-only original charges, sleep preparation and caller IRQ preservation passed
+[+     1.198789] [timer cancellation retention] guarded final-handle and complete removed-node handback abandonment retained two original event charges and one source; no fabricated flag or notification, independent waiter cancellation preserved
+[+     1.199436] [timer cancellation handback] 64 heap-held complete removals, post-queue node and final-reference disposal, stale final reference under busy queue, remote flag-only cancellation, weak-only original charges and IRQ policy passed
+[+     1.204060] [timer node preparation retention] guarded pre-allocation and empty-backing abandonment retained two original event charges, callback/source fields and one uninitialized Box; independent waiter cancellation preserved
+[+     1.204672] [timer node preparation] 64 heap/queue-held allocation-free initializations, retained allocation rejection, post-callback rollback, unused empty backing, weak-only original charges and IRQ preservation passed
+[+     1.210017] [timer event construction retention] guarded source-only, reservation, holder and cancellation phases retained three original event charges and four source/callback fields; independent waiter cancellation preserved
+[+     1.210665] [timer event construction] 64 guarded allocation-free completions, original source/deadline/admission retention, full sponsor and cancellation rejection, public sleep cleanup, weak-only original charges and IRQ preservation passed
+[+     1.211212] [timer events] SUCCESS: scheduler/domain/node admission, shared reserve, prepared-node rollback, sorted/iterative reclamation, inline quantum, retained cancellation backing and retirement
+[+     1.212018] Testing completion-capability subsystem...
+[+     1.226294] [completion timer observers] allocation rejection, rollback and recovery passed
+[+     1.233573] [completion timers] quota, reserved progress, cancellation churn, rollback and namespace replacement passed
+[+     1.242240] [completion records] quotas, retained strong/weak objects/results, rollback, retirement and exact ASID reuse passed
+[+     1.259913] [completion queues] count/bytes, aliasing, replacement, loader rollback and retirement passed
+[+     1.260260] Completion-capability subsystem tests passed.
+[+     1.260503] Testing capability-free (detached) completion path...
+[+     1.261811] Capability-free (detached) completion tests passed.
+[+     1.268877] [exit watch preparation] allocation rejection, exact-generation reuse, competing source, authorization and heap-held publication/rejection passed
+[+     1.273444] [exit watch owner retention] four guarded captured/source/candidate/entry phases retained four original watch charges, three lists, one entry and four weak-only callback allocations after empty fixture-source closure; no target thread or root retained
+[+     1.274123] [exit watch owner] retained guarded list/borrowed-entry rejection, four ordered unused finishes, final-weak disposal, 64 heap/table-held publications and post-guard finishes with actual token cancellation passed
+[+     1.298314] [exit watches] SUCCESS: bounded source/shared admission, rollback, cancel churn, generation reuse, reentrant exit and teardown/install fencing
+[+     1.301590] [kernel stack ownership] exact owned ranges, unmapped guards, invalid layout and independent release passed
+[+     1.305121] [stack growth handback] unfinished/foreign owners reject without mutation; completed original owners restore usability and charges
+[+     1.310836] [stack retirement diagnostics] distinct invalidation/physical rejections retain leases and count once; counters=[87, 85, 0, 0, 1, 1]
+[+     1.314194] [published stack abandonment] complete pair Drop under lifecycle/table/allocator/pool guards retains two roots/slots, 34 reservation/data pages
+[+     1.317236] [stack preparation abandonment] explicit cancellation/rejection and Drop under lifecycle/table/allocator/pool guards passed; 16 original roots/slots retain 272 reservation pages (136 ordinary) and 10 provisional frames
+[+     1.317752] [stack backing admission] maximum user/kernel reservation, growth/collision/retry, explicit success refund, rejection before allocation, transient-invalidation re-confirmation and platform progress passed; six failed/abandoned owners retain original roots/slots/reservations (20 data frames retained)
+[+     1.326136] [reaper readiness] guarded staging, coalesced exact-LP wake, late registration recheck, full-source rejection and original frame recovery passed
+[+     1.327608] [inline run queue retirement] linked stack/unstarted release rejected under heap, master/retirement/physical guards; complete exact owner returned, explicit unlink and final frame recovery passed
+[+     1.329030] [published stack retirement] failed pair/node retained through two scans; no physical retry
+[+     1.330876] [thread metadata retention] kernel/user payload Drop under table/retirement/root/allocator guards: no exit, waiter cancellation, usage refund or frame return; exact user root remains busy
+[+     1.331334] [thread retirement] node/context-storage rejection, masked entry, same-LP/current-stack retention, unlocked callbacks and physical stack recovery passed
+[+     1.340937] [shutdown] exact domain thread abort rejected: ThreadTerminated
+[+     1.341601] [shutdown] drain pages rejected: Root(StaleHandle)
+[+     1.341796] [shutdown] device drain pages rejected: Root(StaleHandle)
+[+     1.343532] [domain abort] inline fence, rejected prepared/late threads, unlocked generation claim, TID/ASID reuse and root/frame recovery passed
+[+     1.347744] [scheduler selection] heap-held load ties, stale/reused generations, policy fences, architecture dispatch gate, exact Ready owner and empty/no-candidate scans passed; inline queue transfer, rejection before mutation and FIFO reuse passed
+[+     1.484289] [observer backing] actual Arc layouts probe=16 large=1040; weak-only count pressure ordinary=49142 trusted=16382 at 49152/65536; real byte pressure ordinary=12098 trusted=4033 below count ceilings; 128 heap-held bundle denials, payload-layout byte denials, guarded erasure/upgrade, trusted reserve, exact weak-release recovery and real waker rejection passed
+[+     1.488622] [scheduler wait publication] guard-free registration, early/late wake, exact wait/slot identity, registered-before-Blocked Ready control, heap-held publication/detachment and post-guard cancellation passed
+[+     1.550653] [thread admission] collision/quota rejection, slot reuse, launch rollback, scoped watches and privileged owner inspection passed
+[+     1.552943] [CQ waiter preparation] heap-held success/full/ready/reused-source publication, retained rejection charge and post-guard cancellation passed
+[+     1.554401] [device] prepared CQ wake fenced against exact numeric namespace reuse
+[+     1.557717] [backlog charge handback] full/FIFO flush under registry/domain/node/heap guards, ordinary/platform aggregation, original-account replacement and both producers passed
+[+     1.560334] Operation-ID exhaustion controls passed (isolated counters).
+[+     1.563617] [completion node principal] siblings share funding, 192 funded allocator failures, all three adapter denials, heap-held CQ prefix rollback and healthy progress passed
+[+     1.582260] [completion node pressure] actual mixed candidates ordinary=15349 trusted=5101 at 15360/20480; 384 heap-held three-layout denials; all three production adapters reject/recover, trusted reserve progresses, promoted original refund and weak-record independence passed
+[+     1.584568] [completion principal retention] record/authority=176 queue node=240 heap/backlog=4288 detached=152 bytes retained across root close and ASID reuse; each original refund reconciled
+[+     1.585026] [completion node admission] layouts capability=80 detached=152 queue=240; 192 injected allocation rejections, independent byte denial, root close/exact ASID reuse, retained original nodes and exact post-deallocation refund passed
+[+     1.591197] [capability completion preparation] unlocked construction/rejection, hidden authority, heap-held stale publication, original charges, absolute deadline and close-before-enqueue passed
+[+     1.601941] [capability metadata retention] guarded prepared/retired abandonment retained payload, hidden/detached authority, original charges, timer, watch and buffer; numeric successor unchanged
+[+     1.602488] [capability metadata] unlocked allocation/rejection, 64 heap-held publications and paired payload/authority removals, 128 full-ring aborts, weak-only original charges and namespace identity passed
+[+     1.608848] [completion initial admission retention] guarded captured-buffer, record and watch phases retained three 16-byte buffers, two original record charges, one watch charge and captured accounts across namespace replacement; no authority or user root
+[+     1.609562] [completion initial admission] identity/record/watch/factory rejection, retained pre-record buffer and original charge, 64 borrowed factory publication/result transfers and explicit payload-first rollback passed
+[+     1.612109] [waiter source preparation] unlocked allocation/failure, competing initialization, heap-held publication and post-guard original-charge disposal passed
+[+     1.619273] [observer lists] retained token/weak backing, rollback, captured classification, node reserve and subsystem rejection passed
+[+     1.622881] [observer entry construction retention] guarded pre-storage and empty-storage phases retained two original watch charges, two final weak callback allocations and one empty entry Box; no list charge, token or user root retained
+[+     1.623535] [observer entry construction] 64 heap/list-held initializations, exact weak identity, 32 unused disposals, 32 publications/cancellations, retaining rejection, final-weak allocator-return disposal and explicit backing/weak-before-charge passed
+[+     1.629755] [waiter preparation owner retention] three guarded captured/admitted/entry phases retained two original waiter charges, one closed source list, one entry and three weak-only callback allocations after sponsor retirement; no target thread or root retained
+[+     1.630428] [waiter preparation owner] quota/retired/borrowed-entry rejection, three ordered unused finishes, final-weak/source disposal, 64 heap/table-held publications and post-guard finishes, original classification through promotion and actual cancellation passed
+[+     1.635642] [completed observer entry retention] heap/list-held abandonment retained one original watch charge, one original waiter charge, two complete entry Boxes and two weak-only callback allocations after empty sources closed; no list, token, thread or root retained
+[+     1.636424] [completed observer entry] both production charge types: 64 unused finishes, 64 heap-held publications with post-guard empty finishes, full/closed retained rejection, direct-adapter rejection, detached discard and final-weak finish passed
+[+     1.642443] [lazy waiter owner retention] six guarded capture/candidate/selection/release/entry/ published phases retained six lists, one original waiter charge, one entry and five weak-only callback allocations after source closure and sponsor retirement
+[+     1.643121] [lazy waiter owner] six ordered finishes, guarded allocation/retired/quota/closed/full rejection, 64 competing heap-held selections, 63 losing releases before admission, 64 heap/slot-held entry publications and post-guard finish/cancellation passed
+[+     1.648209] [completion record construction retention] guarded buffer/charge, holder and list phases retained three original record charges, three 16-byte buffers, two holders and one empty source list; no root or authority
+[+     1.648776] [completion record construction] 64 exact buffer/operation transfers, weak-only original admission, holder/list/backing rejection and payload-first explicit cancellation passed
+[+     1.655688] [completion callback preparation] unlocked allocation/rejection, heap-held competing/full/ready/retired/reused publication, reentrant namespace disposal and complete charged CQ detachment passed
+[+     1.662258] [completion callback owner retention] guarded captured/charged/list/entry phases retained one exact buffered record, three original watch charges, two candidate lists, one entry and four weak-only callback allocations across namespace replacement
+[+     1.662989] [completion callback owner] quota/list/borrowed-entry rejection, four explicit unused finishes, retained guarded rejection, 64 heap-held publications and post-guard finishes with original charges and no fabricated callback passed
+[+     1.670009] [completion terminal disposal] heap-held owner detachment, post-publication reentrant event/worker disposal, cancellation parity, idempotency, exact CQ replacement and ten installation controls passed
+[+     1.674505] [completion physical principal] backlog=384 bytes, borrowed frame excluded, alias rejection retained both preparations
+[+     1.676691] [CQ namespace retention] heap/registry-held unpublished namespace abandonment retained global node, all original accounts, complete payload and 4960 original-principal bytes
+[+     1.677237] [CQ payload preparation] unlocked list/ring allocation and partial rejection, heap-held competing/stale/retired/aliased publication, unchanged physical bytes, exact original charges and whole namespace replacement passed
+[+     1.682155] [CQ metadata retention] guarded prepared/retired fallback retained two original queue charges and one backlog record; successor and independent waiter cancellation preserved
+[+     1.682687] [CQ metadata] unlocked node rejection, 32 heap-held fresh publications/removals, admission before allocation, complete backlog/source handback and original-account reuse passed
+[+     1.683340] [namespace node allocation] family=completion bytes=240; 64 allocator rejections passed
+[+     1.717258] [completion account pressure] 18409 ordinary + 6138 reserved actual mixed accounts; 18432/24576 ceilings, 192 heap-held denials, zero/one/two-slot namespace rollback, trusted backing without record/CQ/watch privilege, immutable promotion and close/recovery passed
+[+     1.720718] [completion account lifetime] real completion/weak backing, retired heap CQ and owned watch entry retained original accounts across root close and exact ASID reuse; four reactor final-weak original-principal refunds left successor unchanged
+[+     1.740245] [timer account pressure] 12219 ordinary + 4082 reserved actual accounts; 12288/16384 ceilings, heap-held denial, trusted root/namespace backing without event privilege, failed root rollback, immutable promotion and close/recovery at total exhaustion passed
+[+     1.748267] [completion namespace metadata] five unlocked allocation-stage rejections, 64 heap-held fresh publications/removals, complete source/timer/backlog/authority handback, reentrant disposal, retired-generation rejection and original-account reuse passed
+[+     1.752955] [detached timer disposal] heap-held admitted-node removal and direct/backlog/missing-CQ splice, post-registry cancellation and charges, manual/cancel/firing producers, duplicate rejection and exact successor-source fencing passed
+[+     1.757063] [detached preparation] unlocked node/observer allocation and rejection, bounded prepared charges, heap-held stale/replaced/missing/retired publication, public recovery and close-before-enqueue retention passed
+[+     1.764584] [detached metadata retention] guarded namespace/preparation/terminal abandonment retained original nodes/charges, timers, CQ backing, watch and buffer; successors unaffected
+[+     1.765166] [detached metadata] unlocked allocation/rejection, 64 heap-held fresh publications/removals, charged backlog nodes, exact duplicate rejection and complete namespace close/replacement passed
+[+     1.777799] [completion callbacks] SUCCESS: owning cancellation, source/shared admission, late/reentrant notification, abort rollback, retirement and exact namespace reuse
+[+     1.778356] Testing endpoint IPC subsystem...
+[+     1.795793] Endpoint IPC subsystem tests passed.
+[+     1.795949] Testing endpoint capacity adaptation...
+[+     1.797204] Testing aggregate endpoint admission...
+[+     1.802300] Aggregate endpoint admission passed.
+[+     1.812460] [snapshot count pressure] 6143 ordinary + 2048 reserve actual buffers; 6144/8192 limits, three adapter denials, empty escrow and exact old/new-generation unpin refund passed
+[+     1.813856] [snapshot byte pressure] 96 ordinary + 32 reserve actual buffers, up to 128 KiB each; exact 12582912/16777216 byte limits before count limits and post-deallocation baseline recovery passed
+[+     1.817029] [snapshot principal frames] shared-root copy/DMA/map denials, original class, independent sponsor, retained old-principal refund after close/reuse, free-before-refund and guarded abandonment passed
+[+     1.818087] [snapshot buffer admission] 64 charged allocation rejections; 64 buffer-free-before-refund observations; real ordinary/total count and byte exhaustion, three pin/map rejection paths, empty escrow, trusted reserve, promotion/root reuse and exact baseline recovery passed; no quota reset
+[+     1.840953] [object frame-vector admission] real empty buffers ordinary=15426 trusted=16167; byte-only ordinary/total exhaustion, heap-held pre-allocator denial, 64 allocated-prefix rejections, captured trusted reserve, node counts unchanged and exact recovery passed; max=131072 bytes
+[+     1.842459] [object frame-vector preparation] 64 allocated-vector rejections after charged object preparation; no physical allocation, exact metadata/page/object refunds and original error preserved
+[+     1.843558] [memory object node class] original generation captured before allocation; promotion and root reuse preserve ordinary node charge; late private backing release refunds the original owner
+[+     1.853473] WARNING: failed to free memory-object frames; charge quarantined
+[+     1.855246] [backing abandonment] inert reservation-only, private and published owners; all local memory/table/heap/frame/budget/authority guards held for data-owner Drop; two real data pages, three original page/object reservations, complete nodes/authority retained past root retirement and ASID reuse; 128 physical-prefix rejections, 64 post-guard failures and 64 real copy cancellations/publication releases passed
+[+     1.856132] [memory object storage] 128 charged preparation and 64 copied-prefix rejections, 64 heap-held object relinks/detaches, post-physical node/charge disposal, non-reused IDs and terminal release rejection passed; one data page, complete object node and original charge deliberately retained
+[+     1.874456] [memory borrower admission] 24500 ordinary + 8182 reserve pressure nodes; payload/namespace/borrower layouts 64/64/56 bytes; ordinary/total third-node rejection, two-node write cancellation, trusted read reserve and mapped revocation at exhaustion with original charges passed; exact baseline restored
+[+     1.887859] [memory borrower storage] 128 pre-escrow rejections, 64 unused cancellations, 64 heap-held two-reader relinks/detaches and 32 reader-preserving revocation/namespace closes passed; borrower cancellation keeps storage before authority refund
+[+     1.918340] [memory capability node pressure] 24509 ordinary + 8182 reserve unused payload nodes; capability+object+frame-buffer/namespace release bytes 320/64 bytes, ordinary/total byte ceilings 3145728/4194304, node ceilings 24576/32768; exact baseline after real cleanup and root reuse passed
+[+     1.928706] [memory object node pressure] bytes=248 ordinary=12649 trusted=4221; real empty object layouts exhaust independent byte limits below count ceilings; heap-held pre-allocation denials, trusted reserve and exact recovery passed
+[+     1.929220] [memory capability node admission] 256 charged allocator rejections; captured classification, actual ordinary/total exhaustion, trusted reserve, two-/three-node partial rejection, public allocate/move/copy/loan denial without source mutation, published/detached charge lifetime and cleanup at exhaustion passed; no quota reset
+[+     1.931292] [memory capability storage] 192 charged preparation-prefix rejections, 64 heap-held two-capability/namespace publications and paired detachments, post-guard count recovery and stale captured-generation rejection passed
+[+     1.931799] [memory capability preparation] inert partial/full/published ownership; 64 explicit storage-before-authority finishes, 64 local-guard rejection finishes and 192 containing move/loan/copy rejections passed; guarded fallback retains four unused metadata nodes and captured authority/account references, no data/root/pin; namespace retirement may dispose hidden authority, retained payload metadata keeps original byte/count admission
+[+     1.941335] [mapping node pressure] 6131 ordinary + 2048 reserve actual unused nodes plus one public mapping, 136 requested bytes/node; 884736/1179648 bytes and 6144/8192 node ceilings; exact baseline after deallocation, public unmap and generation reuse at total exhaustion passed
+[+     1.943973] [scratch/mapping principal] extent=64 namespace=88 mapping=136 bytes; sibling quotas, both scratch prefix denials, post-scratch mapping denial, healthy map and exact refunds
+[+     1.944388] [mapping node admission] 64 charged allocator rejections; captured classification, published/detached lifetime, actual ordinary/total node exhaustion, trusted reserve, denial before snapshots/pins/leaves and cleanup at exhaustion passed; no quota reset
+[+     1.956765] [memory mapping retained] object=620 asid=64 phase=map-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Err(MapFailed) pages=2 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 64, generation: 32 }, base: VAddr(0x200000), installed_pages: 1, writable: true, scratch: false })
+[+     1.958077] [mapping principal retention] 136 original metadata bytes retained with the detached node and pin after rejected invalidation under principal-history and pool guards
+[+     1.958538] [memory mapping storage] 192 unlocked record/snapshot prefix rejections, source-close revalidation, 64 heap-held snapshot fills/node publications/detachments, 32 rollback receipts through confirmed maintenance, and guarded uncertain rollback passed; two data pages, their mapping node/root and original charge deliberately retained
+[+     1.959253] [mapping preparation ownership] captured generation rejects real ASID reuse; 64 ordinary success/rollback disposal entries outside memory/table/heap/frame guards; guarded partial/full/published preparation retains two empty nodes and two snapshots, no additional data/root/lease; existing uncertain rollback remains separately retained
+[+     1.965694] [copy snapshot storage] 128 unlocked prefix rejections, overflow rejection, source close/write-map/DMA and real ASID-reuse revalidation, 64 heap-held snapshot fills/pin publications and post-guard snapshot-before-unpin disposal passed; guarded fallback retains one unused snapshot and one real pin/snapshot/data page/original charge past source-root retirement and ASID reuse
+[+     1.973013] [DMA snapshot storage] 128 unlocked shared/exclusive prefix rejections, invalid/overflow rejection, source close/CPU-map/DMA/copy/loan and real ASID-reuse revalidation, 64 heap-held fills/dual-counter publications and snapshot-before-unpin disposal passed; guarded exclusive pin/snapshot/data page/original charge retained past source-root retirement and ASID reuse; no hardware claim or retained root
+[+     1.981802] [scratch node pressure] 6127 ordinary + 2048 reserved actual extent nodes; 6144/8192 count ceilings, one-slot rollback, trusted publication and close at total exhaustion passed
+[+     1.986490] [scratch byte pressure] 5572 ordinary + 1862 reserved actual namespace nodes, 88 bytes each; 491520/655360 byte ceilings reject before count limits and return exact baseline after deallocation
+[+     1.986937] [scratch admission] layouts extent=64 namespace=88; 128 funded allocation rejections; ordinary/total byte and node exhaustion, partial-quota rollback, trusted reserve, captured classification and exact-generation close/reuse passed
+[+     1.991112] [scratch storage] 192 unlocked prefix rejections, 64 heap-held namespace/extent publications/detachments, competing namespace, full/invalid/stale rejection and guarded partial/retired retention passed; six isolated metadata nodes retained, no data/root
+[+     2.012947] [IPC borrowed publication] empty and 257-member mixed authority batches with heap held; late transfer/extra namespace rejection preserved every destination/source, cancellation restored baselines; complete mixed commit including payloads needs no heap
+[+     2.018290] [IPC scalar publication] 64 complete prepared call commits with IPC/heap held, enqueue/reply/observation, original count reconciliation and IRQ preservation passed
+[+     2.168455] [IPC unlocked preparation] 320 call-stage and 64 authority-factory rejections; 64 heap-held call revalidations, quota-before-payload/list rejection, retirement race and exact-root/IRQ retention passed; publication vectors and other capability callers remain separate
+[+     2.174287] [IPC vector capacity] real ordinary/total byte pressure, heap-held growth denial, full old/candidate rejection, original pointer/prefix and popped capacity retained; exact recovery; cap=8 transfer=384 loan=32 allocator=1 bytes
+[+     2.177280] [IPC buffer principal] sibling denial, full growth overlap, diagnostic sharing, promotion, independent sponsor, retained old-principal refund after root reuse, attachment-prefix rollback and guarded metadata retention passed
+[+     2.180587] [IPC descriptor principal] 64 public vector-send denials preserve descriptor/source and exact byte prefix; funded retry delivers; principal fully refunded
+[+     2.183829] [IPC loan capacity] real mapped read loan, caller promotion, receive/reply revocation and call close recover exact backing; token keeps original loan-vector allocation until actual disposal
+[+     2.185051] [IPC vector rollback] transfer capacity admitted before cap-ID quota rejection; complete copied transfer retained until post-guard finish; original counts, authority, buffer bytes, source and physical frames recovered
+[+     2.187866] [IPC descriptor capacity] 4082 requested bytes; ordinary/total quota denial under heap guard, trusted headroom, invalid source/length and malformed rollback; public send rejection preserves source/descriptor/frames, retry delivers; immutable copied bytes and original class survive promotion/root retirement until actual buffer disposal
+[+     2.191660] [IPC attachment capacity] ordinary=486 trusted=162 real empty buffers; byte-only ordinary/total exhaustion, 64 allocated-prefix rejections and exact recovery; retired=136 max=34680 bytes; node slots unchanged
+[+     2.194543] [IPC attachment ownership] real copy call quota rollback, queued cancellation and receive/reply/close recover backing, counts and physical frames; promotion retains original ordinary buffer class; delivered storage disposed after IPC unlock
+[+     2.195299] [IPC receive storage] complete delivered receive owner abandonment retains one empty retirement catalog and original byte charge under IPC/heap/pool guards; no physical backing or authority adopted
+[+     2.246570] [IPC node pressure] 216 bytes; 58235 ordinary + 19412 trusted real empty nodes; heap-held quota rejection, separate trusted reserve, independent counter-only byte exhaustion and exact recovery
+[+     2.298919] [IPC node pressure] 216 bytes; 58235 ordinary + 19412 trusted real empty nodes; heap-held quota rejection, separate trusted reserve, independent counter-only byte exhaustion and exact recovery
+[+     2.361074] [IPC node pressure] 136 bytes; 73712 ordinary + 24570 trusted real empty nodes; heap-held quota rejection, separate trusted reserve, independent counter-only byte exhaustion and exact recovery
+[+     2.394224] [IPC node pressure] 336 bytes; 37437 ordinary + 12479 trusted real empty nodes; heap-held quota rejection, separate trusted reserve, independent counter-only byte exhaustion and exact recovery
+[+     2.396354] [IPC node rollback] 64 admitted pending-prefix / rejected reply-node preparations; original resource counts and backing bytes/slots recovered before authority or attachment publication
+[+     2.396826] [IPC node admission] 512 allocator rejections; actual pending/reply/capability/endpoint layouts 216/216/136/336 bytes; complete node keeps backing and logical record reservations through real disposal
+[+     2.401999] [IPC pending storage] 64 invalid-handle and 64 preparation rejections, 64 heap-held publications/detaches, original charge through node disposal and IRQ preservation passed; three abandoned call owners retain storage, three call/reply reservations, five roots and copied backing
+[+     2.409615] [IPC reply storage] 64 second-allocation rejections, 64 heap-held paired publications/detaches and one 64-node retirement batch passed; token charge survives pending-node disposal, original class survives promotion; two abandoned scalar token nodes/counts and one notification entry retained across exact root reuse
+[+     2.412217] [IPC capability backing] 64 heap-held quota denials after authority reservation, namespace-captured class survives promotion and exact cleanup; ordinary grantor uses trusted recipient backing reserve without acquiring trusted logical admission
+[+     2.419138] [IPC capability storage] 128 stage rejections, 64 heap-held joint publications/detaches, post-guard payload/authority refunds, containing-call rejection and guarded retention passed; one call root/lease with two family records and one staged capability, plus one detached connection payload/authority pair deliberately retained
+[+     2.421856] [IPC endpoint backing] 64 backing-quota rejections refund original endpoint/queue reservations; promotion between admission and node allocation preserves original ordinary class and exact cleanup
+[+     2.448027] [IPC endpoint storage] 640 preparation and 96 growth rejections; 64 complete heap-held endpoint publications plus 64 heap-held publications/detaches, heap-held FIFO replacement, concurrent resize/close, hidden connection final-reference cleanup and guarded retention passed; two roots/leases, three endpoint records and twenty slots deliberately retained
+[+     2.557932] [IPC account lifetime] delegated connection retained real closed endpoint/record accounts across root close and exact ASID reuse; final-weak refunds preserved successor
+[+     4.456251] [ipc shared admission] endpoint/delegation refunds, scalar/vector receive pressure, result failure, call/attachment composition, returned authority and retired publication passed
+[+     4.456794] [ipc records] SUCCESS: connection/call/reply bounds, pre-transfer rejection, rollback, result/cancellation cleanup and generation reuse
+[+     4.469703] [IPC connection delivery] guessed send/call/mint/watch/close rejected without charge changes; receive rollback, queue/result cleanup, repeated observation and delivered attenuation passed
+[+     4.512818] [IPC backing retirement] preparation rollback, maximum vectors, bulk queue, call/result release outside IPC passed
+[+     4.526084] [IPC scalar submission] copy/move sends and copy/move/read/write calls prepare outside IPC with both roots; attachment/authority/endpoint rejection restores sources; heap-held send publication and inert complete scalar/vector-send abandonment passed; vector fixture retains two data pages and its complete original root/transfer/catalog owner after promotion
+[+     4.526900] [IPC staged rollback] partial vector, storage/publication rejection, closed destination, unlocked copy release and exact root retention passed
+[+     4.540120] [IPC memory delivery] guessed move/copy/result use rejected; receive rollback, vector delivery, cancellation, endpoint/root cleanup and observed ownership passed
+[+     4.546015] [IPC reply work] parent=1144 entry=200 max=51000 bytes; ordinary/total quota denial under heap guard before claim, original class after promotion, full capacity through final pop/publication, zero-work admission at quota and exact recovery
+[+     4.553565] [IPC claim readiness] preparation rejects a successor episode on the same reply token
+[+     4.721385] [IPC returned connection] source endpoint/connection close waits, external owner close, delivered-source checks, hidden attenuated grants, observed/unobserved cleanup, quota/preparation rollback and rejected publication passed
+[+     4.917092] [deferred node admission] family=memory-close bytes=56 actual candidates ordinary=12287 trusted=4096; ceilings 12288/16384; 64 allocator failures, byte denial, 64 partial-list rejections, 128 heap-held source denials, trusted cancellation, guarded enqueue and exact producer-LP drain/refund passed
+[+     4.926570] [memory close principal] 64 allocation rollbacks; pre-heap quota rejection, sibling sharing, independent principal, queued retention, late interest, promotion and exact-generation reuse refunds passed
+[+     4.927057] [memory close readiness] exact-root wait, rollback/move, closed-source late bind, IPC-deferred notification/list disposal, saturation and preparation race passed
+[+     4.927457] [IPC returned memory] hidden escrow/backing, unlocked source close, observed/unobserved cleanup, quota/loan/publication rollback, delivered-source checks, staged close, joint authority and source-fence release passed
+[+     4.932425] [IPC reply work abandonment] complete parent retains work capacity, returned-memory escrow, hidden grants, roots and two data pages per fixture after promotion; unguarded and cleanup-guard-held Drop inert
+[+     4.932926] [IPC reply ownership] unlocked loan detach, competing reply/close, preparation rollback, staged close, partial failure and abandonment passed; failed cleanup retains exact closing roots and original backing charges
+[+     4.941951] [IPC cancellation work] parent=560 entry=200 max=51000 bytes; queued/delivered ordinary/total quota denial under heap guard before claim, original class after promotion, full capacity through final pop/attachment release, zero-work admission at quota and exact recovery
+[+     4.962552] [IPC DMA loans] cancellation/reply preserve read/write loans until DMA unpin
+[+     4.972967] [IPC] bulk cancellation retained token 1201 after uncertain loan cleanup
+[+     4.975016] [IPC] bulk cancellation retained token 1202 after uncertain loan cleanup
+[+     4.984699] [IPC namespace recheck] removed queued/delivered token drains in one pass; delivered move retains its original charge
+[+     4.986252] [IPC namespace recheck] removed selection preserves the next live claim/epoch and exact closing root until its owner completes
+[+     4.993661] [IPC namespace kernel caller] queued/delivered mapped read/write loans retired without leasing or closing the permanent root
+[+     4.997793] [IPC namespace ownership] unlocked queued/delivered cleanup, both closing peers, preparation rollback, partial failure and abandonment passed; failed roots/backing retained; exact pending token/epoch diagnosed
+[+     5.018826] [IPC cancellation work abandonment] complete parent retains work capacity, queue, claim, roots, mapping and original loan backing after promotion; unguarded and cleanup-guard-held Drop inert
+[+     5.019295] [IPC cancellation ownership] queued/delivered close, unlocked loan cleanup, competing close/reply/receive, staged close, preparation rollback, partial failure and abandonment passed; bulk failure retains queued authority and exact closing roots
+[+     5.037870] [deferred node admission] family=ipc-claim bytes=56 actual candidates ordinary=12287 trusted=4096; ceilings 12288/16384; 64 allocator failures, byte denial, 64 partial-list rejections, 128 heap-held source denials, trusted cancellation, guarded enqueue and exact producer-LP drain/refund passed
+[+     5.066962] [IPC claim principal] reply caller and endpoint owner funded; allocator/list rejection, heap-held quota denial, different actor, promotion, accepted wait rejection, queued retention and original refunds across retired generations passed
+[+     5.067531] [IPC claim readiness] exact-root wait, late closed bind, saturation, admission rejection and completion-before-relink passed
+[+     5.067872] Testing cancellable endpoint-close registrations...
+[+     5.104226] [close watches] cancellation, entry bounds, notification, rollback and generation reuse passed
+[+     5.107281] [IPC waiter preparation] heap-held receive/reply/full/ready/foreign/closed-source publication and post-guard original-charge disposal passed
+[+     5.115343] [ipc waiters] SUCCESS: source bounds, cancellation/rearm, message/reply/close notifications, loan revocation and retired sponsorship
+[+     5.117591] [reply CQ] reply/cancel/late binding, unobserved results, saturated admission and owner cancellation passed
+[+     5.117908] Testing endpoint IPC connection attachment and re-delegation...
+[+     5.120077] Endpoint IPC connection attachment tests passed.
+[+     5.120256] Testing combined connection + copied-memory IPC attachment...
+[+     5.122402] Combined connection + copied-memory IPC attachment tests passed.
+[+     5.122632] Testing vector IPC transaction rollback...
+[+     5.619371] [ipc memory admission] failed second vector move restored full source; rejected reply preserved loan and retried
+[+     6.311821] [ipc vector staging] all four modes cancel privately; mixed reply, queued/delivered cancellation and endpoint close revoke all loans
+[+     6.312215] Vector IPC transaction rollback test passed.
+[+     6.312389] Testing adversarial IPC scenarios...
+[+     6.312760] [adversarial] double-close rejected
+[+     6.313257] [adversarial] double-reply rejected
+[+     6.313595] [adversarial] wrong-ASID rejected, delegation accepted
+[+     6.314191] [adversarial] insufficient-rights rejected
+[+     6.314574] [adversarial] queue-full rejected, ordering preserved
+[+     6.314970] [adversarial] queued-call cancellation clears the queue
+[+     6.315225] Adversarial IPC tests passed.
+[+     6.315380] Testing syscall dispatch subsystem...
+[+     6.327441] [syscall snapshot maxima] image+descriptor=4194304+3584; two pickup+plaintext=4269180+65536 each and 3145728 actual mixed bytes; peak additional=11815160; policy=12582912/16777216; exact recovery
+[+     6.333669] [syscall snapshot consumption] four public handlers, invalid content and quota denial: family/principal denial, original status/input consumption, zero scoped receipt and exact refund passed
+[+     6.336647] [snapshot principal inputs] signed maxima, sibling byte ceiling, frame/diagnostic sharing, promotion, prefix rollback and retained old-principal refund after ASID reuse passed
+[+     6.337066] [syscall snapshots] all six buffers: maxima, original class/generation, ordinary/total denial before allocator entry, prefix cleanup and public input consumption passed; exact byte/count recovery
+[+     6.337900] [EL0 LOG] lp=0 asid=0 a=0xbeef b=0x0
+[+     6.365344] [namespace node pressure] 30499 ordinary + 10214 reserved actual capability-layout nodes; 30720/40960 node ceilings, byte denial, heap-held denial, root rollback, completion/mailbox rejection, trusted five-node reserve, immutable promotion and close/recovery passed
+[+     6.365965] [namespace node layouts] complete five-node root 800 bytes; count-headroom layouts 6553600 total / 4915200 ordinary bytes
+[+     6.410600] [namespace account pressure] 24271 ordinary + 8156 reserved actual accounts; 24576/32768 ceilings, 256 heap-held four-constructor denials, zero/one/two-slot root rollback, trusted backing without authority/IPC/mailbox privilege, existing receiver/word progress and immutable promotion/close/recovery passed
+[+     6.455828] [namespace account principal] actual cap/endpoint/record/mailbox bundles=72/80/104/104 bytes; sibling sharing, 256 heap-held denials, independent sponsor, three root-prefix rollbacks, promotion, four final-weak refunds after ASID reuse and 14560 real bundles at 1048576-byte principal ceiling passed
+[+     6.456737] [namespace node allocation] family=capability bytes=152; 64 allocator rejections passed
+[+     6.459180] [capability namespace storage] first-node/account preparation rejection before ASID publication; heap-held exact namespace publication/detachment; original-charge release outside capability guard; late token cannot alter replacement; guarded abandonment retains one empty node/account (7 allocation, 6 disposal boundaries; entry IRQ preserved)
+[+     6.466459] [capability record phases] 20 prepared-node and 18 disposal boundaries outside local capability/heap guards; entry IRQ state preserved
+[+     6.466803] [capability record ownership] all six kinds reject storage before serial/charge mutation; heap-held captured admission/publication/escrow/detach; mixed batch rejection is atomic, move retains its exact retired source charge until explicit completion; cancellation and late tokens preserve exact accounts; guarded preparation/retirement abandonment retains two original ordinary charges after root reuse
+[+     6.562883] [authority node backing] bytes=96 actual candidates ordinary=98134 trusted=32760; ordinary/total ceilings 98304/131072; 64 allocation failures, byte denials, 128 heap-held admission denials, immutable promotion, trusted storage without grants, retained record across root close/ASID reuse, exact recovery passed
+[+     6.699572] [record node principal] authority/mailbox payload layouts=96/96 bytes; sibling sharing, 128 funded allocator failures, principal denials before allocation, six mailbox prefixes, healthy sponsor, promotion, retained original record across exact ASID reuse and 87371 real candidates at 8388608-byte ceiling passed
+[+     7.050334] [capability account lifetime] stale token, actual root close/ASID reuse and final-weak original backing refund passed
+[+     7.214091] [IOMMU ledger admission] real buffers ordinary=1152 trusted=638; byte-only limits, full replacement overlap, allocator rejection, exact address transfer, bounded capacity, heap-held quota denials and deallocation-before-refund passed
+[+     7.215698] [IOMMU ledger physical admission] fresh/growth quota denial precedes physical allocation; existing capacity and captured trusted class progress; page reservations, buffers and charges recover exactly
+[+     7.220959] [IOMMU admission] rejected table release; whole charge retained
+[+     7.244060] [IOMMU preparation abandonment] explicit metadata/allocation/prefix rollback and Drop under backend/lifecycle/table/heap/physical/pool guards passed; 14 original charges (7 domain), 10 frames and table ledgers retained
+[+     7.247867] [IOMMU admission] rejected table release; whole charge retained
+[+     7.248792] [IOMMU detached ownership] complete metadata retained under guards; exact-slot partial rejection is terminal; 3 original domain charges/2 frames retained
+[+     7.256186] [smmu command owner] private timeout producer, full-ring and malformed-consumer rejection preserved
+[+     7.257902] [IOMMU admission] rejected table release; whole charge retained
+[+     7.258406] [IOMMU unit retention] empty/private abandonment under guards, partial release without retry and uncertain control/published rejection remain fenced; 5 original unit charges/4 frames and complete metadata retained
+[+     7.258926] [IOMMU admission] node/domain/unit limits, private rollback, partial release fence and cached sparse walkers passed; original release fixtures retain 5 charged pages/3 frames
+[+     7.349107] [device node pressure] actual mixed candidates ordinary=104447 trusted=34815 at 104448/139264; 256 heap-held layout and 128 complete-storage denials; MMIO/IRQ/DMA reject before hardware/authority, one-node rollback, two-node recovery, trusted storage without resource privilege and promoted original refund passed
+[+     7.499210] [device node principal] namespace/payload/authority=64/88/96 bytes; siblings, 128 funded allocator failures, 96 heap-held adapter denials, six MMIO/IRQ/DMA prefix controls, healthy grant, immutable promotion, retained candidates across funded ASID reuse and 95314 real candidates at 8388608-byte ceiling passed
+[+     7.500014] [device node admission] layouts namespace=64 capability=88 charge=32; 128 allocator rejections, independent byte denial, retained empty candidates across exact root close/ASID reuse and original-class deallocation refunds passed
+[+     7.503304] [device authority phases] 7 preparation-entry and 10 disposal-entry boundaries outside local lifecycle/device/backend/table/physical/heap/capability guards; entry IRQ state preserved
+[+     7.503825] [device registry phases] 17 allocated-node and 14 disposal boundaries outside local lifecycle/device/backend/table/physical/heap guards; entry IRQ state preserved
+[+     7.504245] [device registry ownership] device/unified node rejection precedes all MMIO/IRQ/DMA authority/hardware; heap-held authority admission, namespace creation/reuse and capability publication; explicit post-guard node disposal and exact-root completion passed
+[+     7.505092] [backend node layout] requester=48 bytes; 64 allocator rejections passed
+[+     7.505510] [backend node layout] dma-mapping=128 bytes; 64 allocator rejections passed
+[+     7.505914] [backend node layout] smmu-walker=48 bytes; 64 allocator rejections passed
+[+     7.506350] [backend node layout] smmu-domain=192 bytes; 64 allocator rejections passed
+[+     7.649428] [backend node count pressure] actual requester-layout candidates ordinary=196608 trusted=65536 at 196608/262144; heap-held all-layout denials, captured grant class, trusted reserve and one/two/three-node rollback/recovery passed
+[+     7.717312] [backend node byte pressure] actual layout=(u64, core::option::Option<knytos::device::smmu::Domain>) empty candidates ordinary=98300 trusted=32765 at bytes=192; ordinary/total byte exhaustion below count ceilings, 128 heap-held byte denials and exact recovery passed
+[+     7.814565] [backend node byte pressure] actual layout=(u64, knytos::device::mapping_storage::Record) empty candidates ordinary=147451 trusted=49146 at bytes=128; ordinary/total byte exhaustion below count ceilings, 128 heap-held byte denials and exact recovery passed
+[+     7.815243] [backend node admission] requested-layout bytes/count, original captured backing class, empty real-layout pressure and complete preparation rollback passed; charge=16 bytes
+[+     7.817182] [backend registry phases] 6 node-preparation and 7 disposal entries outside local backend/lifecycle/device/capability/table/physical/heap guards; entry IRQ state preserved
+[+     7.818428] [backend registry ownership] node rejection, heap-held publication/claimed-cell restoration/detach and exact zero-fence reuse passed; guarded complete-grant abandonment retains one root/reservation and unused backend nodes without new IOMMU table/data charge
+[+     7.821469] [DMA metadata phases] 8 preparation and 6 disposal entries outside local guards; entry IRQ state preserved
+[+     7.821776] [backend registry phases] 8 node-preparation and 6 disposal entries outside local backend/lifecycle/device/capability/table/physical/heap guards; entry IRQ state preserved
+[+     7.822191] [DMA metadata ownership] rejected admission releases pin; heap-held publish/detach/quarantine keeps exact node; duplicate and early close reject; confirmed private completion releases original storage; shared byte/count admission, heap-held denial and trusted headroom passed
+[+     7.828787] [device authority phases] 9 preparation-entry and 22 disposal-entry boundaries outside local lifecycle/device/backend/table/physical/heap/capability guards; entry IRQ state preserved
+[+     7.829238] [device registry phases] 18 allocated-node and 17 disposal boundaries outside local lifecycle/device/backend/table/physical/heap guards; entry IRQ state preserved
+[+     7.829636] [device authority close] heap-held MMIO/IRQ claim retains original charge; scratch/direct/IRQ success disposes metadata before staged root completion; detach/invalidation/scratch rejection and MMIO/IRQ guarded abandonment retain five root leases, five authority charges and four scratch pages
+[+     7.832046] [DMA map readiness] root=109:3 cap=1 domain=18446744073709551615 waiting on original unit
+[+     7.832811] [DMA map readiness] root=109:4 cap=1 domain=18446744073709551615 waiting on original unit
+[+     7.833328] [DMA map readiness] root=109:4 cap=1 domain=18446744073709551615 unit claim admitted once
+[+     7.834238] [DMA map readiness] source/wait rejection, captured ordinary sponsorship, pre-registration wake, detached-cell fence, masked rejection and exactly one admitted claim passed
+[+     7.836090] [DMA unmap phase] only pre-work busy returns OperationInFlight; completion busy/timeout and other rejection remain DmaInvalid; exact public root/claim and original capability cell preserved
+[+     7.837394] [DMA close ownership] busy/timeout/physical rejection with heap held preserves the same payload cell and authority; nested close/map and exact-root close reject; confirmed close consumes authority before the original staged root completes
+[+     7.838347] [DMA unmap phase] final public-claim rejection remains terminal after work; failed completion retains its exact count in the existing abandonment fixture root
+[+     7.839616] [DMA mapping ownership] exact-root/capability busy close and ordinary completion; complete domain/engine/pending-pin Drop under guards retains one domain table, two data frames, metadata, original authority and root
+[+     7.840618] [DMA map readiness] pre-claim Drop under guards retains original root, public claim, two-page pin and interest; source closure is no cleanup proof
+[+     7.861690] [deferred node admission] family=dma-readiness bytes=56 actual candidates ordinary=12287 trusted=4096; ceilings 12288/16384; 64 allocator failures, byte denial, 64 partial-list rejections, 128 heap-held source denials, trusted cancellation, guarded enqueue and exact producer-LP drain/refund passed
+[+     7.866672] [DMA creation readiness] exact root/reservation retained; detached cell gates engine wake; deferred notification, late registration, source rejection, saturation, preparation race, competing epoch and masked rejection passed
+[+     7.868718] [DMA grant cancellation readiness] armed grant kept exact root/reservation through pre-destruction wait; engine-only return did not wake; one admitted cleanup and explicit refund/root completion passed
+[+     7.871760] [device unit principal retention] complete unit/grant/pin owner retains 1368 original-principal metadata bytes through guarded abandonment
+[+     7.872522] [DMA creation ownership] exact unit/engine state restored on success/error; detached-domain and absent-engine claims reject before work; complete-unit/grant Drop under all guards retains one unit and one domain table, two data frames, metadata, exact root and original authority reservation
+[+     7.876059] [PCI boot] real RAM builder: cycle/range fences, multifunction seven, stable reset cell and rejected private prefix passed; device=136 endpoint=200 bus=32 metadata ceiling=5768704 bytes
+[+     7.877601] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     7.882261] [PCI reset ownership] RAM claim rejection, explicit unstarted cancellation/activation and complete-grant abandonment/uncertain cancellation under config and all guards passed; two exact roots/reservations and endpoint claims retained without hardware writes
+[+     8.035876] [DMA grant rollback] unlocked one-shot rollback, guarded containing-owner Drop, exact root/capability retention and successor isolation passed; four roots/reservations retained
+[+     8.037739] [IOMMU admission] rejected table release; whole charge retained
+[+     8.038387] [DMA private retention] complete grant Drop under guards, armed rejection and partial release with no retry passed; 10 original domain charges, 9 frames, both exact roots and authority reservations retained
+[+     8.039718] [DMA creation ownership] backend error preserves registered obligation through unlocked rollback; confirmed refund and failed exact root/reservation retention passed (one additional retained root/reservation)
+[+     8.047985] [device namespace principal retention] remaining nodes=240 authority=192 scratch=152 bytes after Detach; confirmed siblings refunded, exact root/remaining authority retained
+[+     8.049421] [device namespace principal retention] remaining nodes=240 authority=192 scratch=152 bytes after Invalidate; confirmed siblings refunded, exact root/remaining authority retained
+[+     8.050346] [device namespace principal retention] remaining nodes=240 authority=192 scratch=152 bytes after Scratch; confirmed siblings refunded, exact root/remaining authority retained
+[+     8.051266] [device namespace principal retention] remaining nodes=152 authority=96 scratch=88 bytes after Dma; confirmed siblings refunded, exact root/remaining authority retained
+[+     8.052148] [device namespace principal retention] remaining nodes=328 authority=288 scratch=152 bytes after Abandon; confirmed siblings refunded, exact root/remaining authority retained
+[+     8.052738] [device retirement] unlocked MMIO/DMA completion, exact leaf ownership, partial failure, preparation rejection and abandonment passed; six closing roots retained
+[+     8.059670] [memory namespace] stale mapped peer rejected; owner/charged object and successor mapping retained
+[+     8.061146] [memory object] quarantined object=2112 pages=2 detached=false quiescent=true
+[+     8.061905] [memory object] quarantined object=2113 pages=2 detached=true quiescent=false
+[+     8.062456] [memory object] quarantined object=2114 pages=2 scratch release failed
+[+     8.063022] [memory namespace] mapped peers retained outside lifecycle, closing peers, unmapped revocation fence, preparation rollback and four failure/Drop quarantines passed
+[+     8.063484] [device admission] quota, MMIO/IRQ recovery, DMA create/refund/rollback and exact namespace reuse passed
+[+     8.521703] [observer admission] quota recovery, startup claim cancellation and exact generation fencing passed
+[+     8.522004] [capability] shared counts, staged admission, move escrow and generation fencing passed
+[+     8.555527] [mailbox account lifetime] retired identity rejected across real root close/ASID reuse; final-weak original backing refund preserved successor
+[+     8.715612] [mailbox node backing] bytes=96 actual candidates ordinary=12284 trusted=4095; ordinary/total ceilings 12288/16384; 64 allocation failures, byte denials, 128 heap-held admission denials, receiver reuse, pre-promotion capture, fresh promotion reserve, trusted backing without grants, final-root release and exact ASID-reuse recovery passed
+[+     8.716646] [namespace node allocation] family=mailbox-capability bytes=112; 64 allocator rejections passed
+[+     8.720502] [mailbox metadata principal retention] complete unpublished/retired parents retain 1344/1232 original-principal node bytes under history/publication/pool/heap guards
+[+     8.721060] [mailbox authority phases] 12 preparation-entry and 15 disposal-entry boundaries outside local lifecycle/mailbox/queue/table/physical/heap/capability guards; entry IRQ state preserved
+[+     8.721493] [mailbox authority ownership] four storage rejection phases before charge/serial mutation; receiver reuse; heap-held publication/detach; staged-close rejection; guarded complete-owner abandonment retains two roots and two original mailbox/authority charges
+[+     8.722314] [namespace node allocation] family=mailbox-words bytes=152; 64 allocator rejections passed
+[+     8.727915] [mailbox queue backing] 4144 requested bytes per 2-LP queue set; backing rejection refunds, shared per-generation ceiling rejects third preparation, final detach retains charge until release, successor and guarded abandonment preserve original ordinary classification
+[+     8.728549] [mailbox queue phases] 8 preparation-entry and 16 completion-entry boundaries outside local lifecycle/mailbox/queue/table/physical/heap/capability guards; entry IRQ state preserved
+[+     8.728979] [mailbox queue ownership] node rejection, competing creators, 256-word FIFO/backpressure and wrap, heap-held publication/final detach, retired/staged/stale-root rejection; guarded abandonment retains one exact root and its unused queue/node
+[+     8.729585] [mailbox] record quota, churn, rollback, retirement and generation fencing passed
+[+     8.733779] [syscall] delegated queue-full admission returned exact status; same-source retry published one grant and completed once
+[+     8.742972] [diagnostic buffer admission] real shared-principal buffers, 128 denials, healthy sponsor, promotion, retired sponsor/ASID reuse, family rejection rollback and recovery passed
+[+     8.803353] [reactor account principal] waiter/scheduler/timer/record/CQ/watch bundles=72/72/72/64/80/64 bytes; sibling sharing, 384 heap-held denials, four root and eight namespace prefixes, healthy sponsor, immutable promotion and 16381 real bundles at 1048576-byte ceiling passed
+[+     8.810971] [metadata admission] 24 independent pools; heap-held nonblocking observation, busy state and owner sizes passed
+[+     8.818911] [telemetry snapshot] 256 preparation/publication rejections, heap-held captures, checked sizing and generation-qualified heap reads passed
+[+     8.823363] Syscall dispatch subsystem tests passed.
+[+     8.823539] Testing bounded IPI queue and typed-message dispatch...
+[+     8.825026] Bounded IPI queue and typed-message dispatch tests passed.
+[+     8.825236] Testing ShardLocal<T> lock-free discipline...
+[+     8.825663] ShardLocal<T> tests passed.
+[+     8.825855] Testing typed ShardMailbox<M>...
+[+     8.826639] ShardMailbox<M> tests passed.
+[+     8.826962] Running-statistics tests passed.
+[+     8.832480] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     8.833522] CPU Vendor: ARM
+[+     8.833657] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     8.833953] Physical Address bits implemented: 40
+[+     8.834094] Virtual Address bits implemented: 48
+[+     8.834228] The ARM Generic Timer frequency is 62500000 Hz.
+[+     8.834386] The ARM Generic Timer period is 16000 picoseconds.
+[+     8.838535] [backend node real rejection] 32 quota denials before NVMe reset/ID/table publication; requester, registry, authority and table charges unchanged
+[+     8.839325] [backend registry rejection] every required node rejected before reset/domain IDs/backing; original requester/registry snapshot, table charges and authority preserved
+[+     8.845115] [DMA creation phases] complete installed-unit claim, allocation, initial configuration and exact restoration outside backend/lifecycle/device/table/allocator guards; preserved IRQ policy, exact-root busy close and nested mutation/reset exclusion passed
+[+     8.846740] [DMA metadata rejection] mapping/walker admission rejected before new table/data leaves; exact pin cleanup and unchanged table charges; same domain remains usable
+[+     8.851564] [DMA close recovery] original payload cell/authority survived actual rejected drain; public close claim fenced nested close/map/root through real maintenance and physical release, then confirmed success consumed authority once without reinsertion
+[+     8.859949] [DMA private rollback] all 5 allocated prefixes plus complete preparation rejected; physical/metadata cleanup outside backend/lifecycle/device/config guards, exact charge/capability refund and root close passed
+[+     8.861832] [DMA creation rollback] real configuration followed by injected rejection; unlocked maintenance/physical phase with PCI config released and bus mastering disabled, exact charge/capability refund and root close passed
+[+     8.864282] [DMA map readiness] root=139:2 cap=4 domain=10 waiting on original unit
+[+     8.867249] [DMA map readiness] root=139:2 cap=4 domain=10 unit claim admitted once
+[+     8.869968] [DMA map readiness] root=139:2 cap=4 domain=10 waiting on original unit
+[+     8.871672] [DMA map readiness] root=139:2 cap=4 domain=10 unit claim admitted once
+[+     8.872361] [DMA map readiness] real map and map-exclusive parked behind complete unit ownership, resumed original pin/root/cap once, and confirmed unmap before backing release
+[+     8.875503] [DMA mapping maintenance] real map/unmap/prefix completion outside backend/lifecycle/device/table guards; exact-root/capability busy close, unit-wide mutation/reset exclusion and rejected-unmap pin retention until real retirement passed
+[+     8.876038] [IOMMU recovery] detached physical-release boundary keeps pins/source claim, guards available and competing operations fenced; hardware table charges retained until drain, node pressure refunded capability, rejected sparse-prefix cleanup retained pin until real retirement
+[+     8.878404] [DMA creation phases] complete installed-unit claim, allocation, initial configuration and exact restoration outside backend/lifecycle/device/table/allocator guards; preserved IRQ policy, exact-root busy close and nested mutation/reset exclusion passed
+[+     8.879247] [DMA creation closing] real configuration with retained root/reservation; staged close stayed Pending, publication rejected before activation, confirmed post-guard rollback refunded authority and original closing owner completed
+[+     8.882785] [DMA metadata admission] 32 real ordinary map denials after root promotion; unchanged tables/charges and returned pins; fresh trusted grant maps/unmaps under ordinary pressure; original backing fully refunded
+[+     8.883311] [PCI reset publication] 5 real grants: exact root and published capability remain busy with BME disabled until explicit post-publication activation
+[+     8.883700] [PCI reset claim] 14 real reset wait boundaries: local config/device/lifecycle/backend/table/allocator guards available, bus mastering disabled, ordinary config/MSI lookup rejected and captured BAR ranges fenced; IRQ policy preserved
+[+     8.884275] [backend registry phases] 72 node-preparation and 75 disposal entries outside local backend/lifecycle/device/capability/table/physical/heap guards; entry IRQ state preserved
+[+     8.884691] [DMA metadata phases] 20 preparation and 18 disposal entries outside local guards; entry IRQ state preserved
+[+     8.884957] [device authority phases] 66 preparation-entry and 138 disposal-entry boundaries outside local lifecycle/device/backend/table/physical/heap/capability guards; entry IRQ state preserved
+[+     8.885364] [device registry phases] 132 allocated-node and 75 disposal boundaries outside local lifecycle/device/backend/table/physical/heap guards; entry IRQ state preserved
+[+     8.885742] [capability record phases] 81 prepared-node and 81 disposal boundaries outside local capability/heap guards; entry IRQ state preserved
+[+     8.886064] [device recovery] rejected drain retained/fenced DMA; real retry, old-MMIO exclusion and QEMU NVMe reset/reassignment passed
+[+     8.886483] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     8.898385] [boot trust] admission policy published: revision=1
+[+     8.899323] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     8.899622] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     8.905173] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     8.909909] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     8.910080] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     8.910239] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     8.910396] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     8.910552] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     8.911143] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     8.911363] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     8.915860] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     8.933290] [EL0 LOG] lp=0 asid=140 [rng] serving host-backed VirtIO entropy
+[+     9.328957] [store] bootstrap seed complete: retained=8 written=0
+[+     9.455243] [launch] cluster services spawned: disco=144 relmsg=145 dns=146 (single Raft owner)
+[+     9.531332] [EL0 LOG] lp=0 asid=147 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     9.646376] [EL0 LOG] lp=0 asid=149 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     9.737302] [launch] deployment plane spawned: clusterctl=150 agent=151 ingress=152 port=7444
+[+     9.737620] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     9.737994] [launch] steady-state service set published.
+[+     9.805395] [launch] management TLS resource rejected before trust publication: WrongPolicy
+[+     9.829061] [boot trust] signed handoff, cluster/recipient rejection, shared manifest/gate policy and one-shot publication passed; early artifact selection retained
+[+     9.829553] Testing EL0 syscall round-trip...
+[+     9.831265] Testing EL0 userspace NVMe block device driver and object store...
+[+     9.831816] Testing EL0 userspace UART driver (delegated MMIO + interrupt)...
+[+     9.832066] [uart] using node name service (asid=1)
+[+     9.836434] [uart] driver spawned (asid=154) with PL011 MMIO + IRQ grants
+[+     9.838678] [EL0] SUCCESS: user thread ran at ring 3, submit returned cap 2, result page verified.
+[+     9.839575] [domain abort] lifecycle ownership observation: local hold detected, remote contention accepted and caller IRQ state preserved
+[+     9.840893] [domain abort] scheduled root/publication rejection released executor ownership
+[+     9.841979] [user isolation] launching 132 bytes: first=[00, 00, 80, d2, 00, 00, 40, f9] asid=155
+[+     9.842855] [nvme] verifier running, discovering NVMe...
+[+     9.843114] [nvme] driver spawned (asid=139)
+[+     9.843246] [nvme] objstore spawned (asid=143)
+[+     9.843380] [nvme] driver stage=18 raw_dw3=0x10001 irq_count=105
+[+     9.858598] FATAL EL0 DATA/INST ABORT: ASID=155 ESR=92000007 ELR=20004 FAR=0
+[+     9.858874] Aborting user address space 155
+[+     9.871343] [nvme] NVMe driver and object store both initialised and registered.
+[+     9.948810] [uart] console client spawned (asid=156)
+[+     9.949204] Testing EL0 sitas (Rust-compiled knytos-user binary)...
+[+     9.961689] [domain abort] real fault: stale identity rejection, peer request, eight pre-handoff yields, masked self-request/root completion and exact root teardown passed
+[+     9.963291] [user isolation] launching 24 bytes: first=[00, 00, 84, d2, 20, 00, a0, f2] asid=155
+[+     9.964001] FATAL EL0 DATA/INST ABORT: ASID=155 ESR=92000007 ELR=20014 FAR=0
+[+     9.964241] Aborting user address space 155
+[+     9.967260] FATAL EL0 DATA/INST ABORT: ASID=155 ESR=92000007 ELR=20014 FAR=0
+[+     9.967576] Aborting user address space 155
+UART[+    10.046643] Testing EL0 endpoint IPC...
+-[+    10.058862] Testing EL0 blocking endpoint receive...
+[+    10.059847] [EL0 IPC block] server tid=33 client tid=34 asid=159
+[+    10.060370] Testing EL0 cross-address-space endpoint IPC...
+[+    10.061836] [EL0 IPC cross-AS] server tid=36 asid=160 client tid=37 asid=161
+[+    10.062435] Testing EL0 cross-address-space memory IPC...
+[+    10.063919] [EL0 IPC memory] server tid=39 asid=162 client tid=40 asid=163 object_vaddr=0x12000
+[+    10.064518] Testing EL0 copied memory IPC...
+[+    10.065866] [EL0 IPC memory copy] server tid=37 asid=164 client tid=36 asid=165
+[+    10.066514] Testing EL0 queued memory IPC cancellation...
+[+    10.067987] [EL0 IPC memory cancel] server tid=43 asid=166 client tid=44 asid=167
+[+    10.068552] Testing EL0 cross-LP async round-trip (via raw syscall ABI)...
+[+    10.070064] Testing EL0 ping-pong (Ping on LP0, Pong on LP1, via raw syscall ABI)...
+[+    10.079307] [EL0 IPC] SUCCESS: endpoint cap 1, connection cap 2, call cap 3, reply result 0x1234.
+[+    10.080103] [EL0 IPC cross-AS] SUCCESS: client AS 161 called server endpoint; call cap 2, reply result 0x6789.
+[+    10.090079] [domain abort] two faulting executors: nested rejection, mutual abort requests, timer wake and eight deferred-retirement yields each, masked owner completion and exact root teardown passed
+O[+    10.099811] [user isolation] launching 44 bytes: first=[e0, 0f, 40, d1, 81, 46, 82, d2] asid=155
+[+    10.101301] [EL0 IPC block] SUCCESS: server blocked on endpoint 1, client call cap 3, reply result 0x4567.
+[+    10.102022] [EL0 IPC memory copy] SUCCESS: source cap 2, copied server cap 2, payload stayed 0xc091 while server wrote 0xc092.
+K[+    10.119615] FATAL EL0 DATA/INST ABORT: ASID=155 ESR=92000007 ELR=20028 FAR=0
+[+    10.119823] Aborting user address space 155
+[+    10.125614] [stack growth execution] exact-root handback, table reentry and retained abort/migration fence passed; mode=0 irq-qualified-yields=0
+[+    10.126439] [user isolation] launching 44 bytes: first=[e0, 0f, 40, d1, 81, 46, 82, d2] asid=155
+
+[+    10.128544] [EL0 xLP] SUCCESS: EL0 coordinator submitted cap 1, worker completed cross-LP, result 42 drained from CQ ring — all via raw syscall ABI.
+[+    10.135860] [PP] SUCCESS: Ping completed with result 99; Pong read buffer 0xfeedf00d; all via raw syscall ABI (EXIT, MAILBOX_CAP, WAIT_TIMEOUT, SUBMIT Read).
+[+    10.148334] [stack growth execution] exact-root handback, table reentry and retained abort/migration fence passed; mode=1 irq-qualified-yields=0
+[+    10.149711] [user isolation] launching 44 bytes: first=[e0, 0f, 40, d1, 81, 46, 82, d2] asid=155
+[+    10.156483] [uart] console client wrote through the EL0 driver (8 bytes served via PL011 MMIO)
+[+    10.157273] [EL0 IPC memory] SUCCESS: moved cap 2 to server cap 2, returned cap 4, borrow-read 0x42525244, borrow-write 0x42525752.
+[+    10.157871] [EL0 IPC memory cancel] SUCCESS: cancelled queued move cap 3, queued borrow cap 5, delivered borrow cap 7; server recv statuses 2/2.
+[+    10.168946] FATAL EL0 DATA/INST ABORT: ASID=155 ESR=92000047 ELR=20008 FAR=1001000
+[+    10.169139] Aborting user address space 155
+[+    10.173073] [stack growth execution] exact-root handback, table reentry and retained abort/migration fence passed; mode=2 irq-qualified-yields=0
+[+    10.173430] [user isolation] real EL0 stack growth, deferred-abort handback and foreign-leaf rollback passed
+[+    10.178067] [uart] deferred read completed by a delegated device interrupt (result 0x100)
+[+    10.180592] [user isolation] launching 192 bytes: first=[ff, 43, 0c, d1, e0, 07, 00, a9] asid=155
+[+    10.191048] [user isolation] first-entry GPR and FP/SIMD snapshot passed
+[+    10.192747] [uart] verifier got generation-1 console connection
+[+    10.229374] [IPC endpoint retirement] mapped loans from two callers retired with secondary LPs online
+[+    10.232445] [IPC namespace runtime] delivered/queued mapped loans from two callers retired with secondary LPs online
+[+    10.241090] [device retirement runtime] scratch/direct MMIO retired with secondary LPs online
+[+    10.242431] [memory namespace runtime] local/peer mapped backing retired with secondary LPs online
+[+    10.244222] [uart] driver crashed (uncooperative exit) with a deferred read outstanding
+[+    10.245180] [uart] teardown reclaimed device authority, cancelled the outstanding read, and stale connections fail EndpointClosed
+[+    10.249184] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("uart") generation=1
+[+    10.255352] [nvme] 12 KiB PRP-list write/flush/read round trip verified
+[+    10.255681] [nvme] MSI-X delivered 116 completion interrupt(s)
+[+    10.255958] [nvme] DMA domain completed the transfer without translation faults
+[+    10.259982] [supervisor] adaptive stack: principal=16185941133728815485 high_water_pages=1 free_frames=94473 reserve_frames=7362 stack_pages=4
+[+    10.261410] [EL0 LOG] lp=1 asid=157 [sitas] owned IPC future verified
+[+    10.261627] [uart] driver restarted (asid=154) with fresh device grants
+[+    10.262122] [sitas] SUCCESS: basic_kv total_len=3, mailbox index verified 1024 records, join probe sum 81, SDK/Sitas CQ probe verified 64 records
+2[+    10.269179] [uart] SUCCESS: userspace driver served console writes and an interrupt-driven deferred read from EL0; after an uncooperative driver exit, teardown reclaimed the delegated MMIO and interrupt, cancelled the outstanding deferred read, invalidated stale connections, and a restarted generation-2 instance serves with fresh device grants.
+[+    10.281989] [service image cache live] signed store read=180232 bytes, immutable allocation-free hit under heap/pool guards, quota-rejected reseed stops and installed image remains unchanged; exact temporary-byte recovery
+[+    10.282532] Testing EL0 name service, bootstrap delivery, and service restart...
+[+    10.282778] [service] using node name service (asid=1, tid=2)
+[+    10.298046] [service] echo service spawned (asid=171, tid=28)
+[+    10.329067] [service] client spawned (asid=172, tid=30)
+[+    10.329422] Testing completion-queue ring...
+[+    10.330143] Completion-queue ring tests passed.
+[+    10.330304] Testing CQ ring integration with completion subsystem...
+[+    10.341129] [CQ contract] production producer / SDK consumer: 128 wrapped records verified
+[+    10.341470] CQ ring integration tests passed.
+[+    10.341643] Testing blocking CQ wait (completion, wake, and endpoint readiness releases)...
+[+    10.344745] [cq wait] waiter and driver deferred
+[+    10.344915] Testing device capabilities (MMIO regions and interrupt objects)...
+[+    10.348144] [device] capability-model negative tests passed
+[+    10.350054] [device] MMIO map/unmap into a real address space passed
+[+    10.350847] [device] failed DMA map released its memory pin
+[+    10.352382] [scheduler park delivery] timed/event-only precursor delivery before registration, retaining nested IRQ masks and admission rejection; four forced Ready-producer controls passed
+[+    10.353081] [device] deferred IRQ notification reentered device/CQ registries outside guards
+[+    10.353809] [device] flooded stale IRQ wakes retired; fresh rebound wake delivered
+[+    10.354751] [device] interrupt waiter and driver deferred
+[+    10.354956] Synchronous self-tests passed; deferred scheduler/EL0 verifiers are still pending.
+[+    10.360038] [scheduler lifecycle] 3 initially co-located timer-affinity workers deferred
+[+    10.361023] SELFTEST WAITING: passed=11 pending=6 passed_bitmap=0x47fd pending_bitmap=0x1b802
+[+    10.361276] [scheduler rebalance] moved 3 certified Ready thread(s) at boot quiescence.
+[+    10.361732] [scheduler lifecycle] worker tid=25 running on LP1
+[+    10.362224] [scheduler lifecycle] worker tid=26 running on LP1
+[+    10.362530] [scheduler lifecycle] worker tid=31 running on LP1
+[+    10.366272] [device] SUCCESS: MMIO map/unmap, capability-model rejections, and interrupt delivery to a completion queue via both the kernel path and the live routed-interrupt path verified.
+[+    10.368808] [service] EL0 client completed name lookup and echo call (generation 1)
+[+    10.371357] [service] verifier got generation-1 connection
+[+    10.372496] [service] echo acknowledged shutdown
+[+    10.383107] [service] echo generation 1 exited
+[+    10.383737] [service] echo generation 1 shut down and torn down
+[+    10.384779] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("system.console.echo.primary.v1") generation=1
+[+    10.385102] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("echo") generation=1
+[+    10.395143] [supervisor] adaptive stack: principal=9884409323672458654 high_water_pages=1 free_frames=94354 reserve_frames=7362 stack_pages=4
+[+    10.396032] [service] echo service restarted (asid=171)
+[+    10.432693] [service] service manager spawned (asid=173, tid=23)
+[+    10.475071] [supervisor] adaptive stack: principal=9884409323672458654 high_water_pages=1 free_frames=94258 reserve_frames=7362 stack_pages=4
+[+    10.482825] [service] manager upgrade replied: stage=5, error=0
+[+    10.483678] [service] EL0 manager spawned generation-3 echo (asid=174)
+[+    10.488813] [service] live handoff verified
+[+    10.489071] [service] SUCCESS: bootstrap delivery, name lookup, stale-connection failure, and restart generation all verified.
+[+    10.574746] [waiters] SUCCESS: Running/Ready rejection is non-mutating; retained-Waker cancellation; 64 completion/CQ timeout cleanups
+[+    10.588665] [EL0 LOG] lp=0 asid=143 [objstore] operator scope table applied (1 entries)
+[+    10.724236] [scheduler lifecycle] worker tid=31 completed on LP1
+[+    10.724612] [scheduler lifecycle] worker tid=25 completed on LP1
+[+    10.724840] [scheduler lifecycle] worker tid=26 completed on LP1
+[+    10.725091] [scheduler lifecycle] 192 timer wakes retained established LP affinity.
+[+    10.796263] [ipc waiters] SUCCESS: 64 reply/readiness timeout cleanups; non-mutating rejection; forced untimed receive/reply recovery with a live loan
+[+    10.799430] [reply CQ] timed/untimed parked callers awakened by exact pending reply without a completion entry
+[+    10.816753] [EL0 LOG] lp=0 asid=155 [objstore-client] automatic-ID collision preserved foreign ownership; unauthorized scope replacement denied and original read grant preserved
+[+    10.836144] [EL0 LOG] lp=0 asid=143 [objstore] operator scope table applied (0 entries)
+[+    10.844920] [EL0 LOG] lp=0 asid=155 [objstore-client] live scope revocation denied read and info
+[+    10.845591] [nvme] 2 MiB + 4 KiB persistent object round trip verified.
+[+    10.857624] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("objdone") generation=1
+[+    10.867685] [service] zero-size and oversized upgrades rejected and input backing released; authorized manager remains live
+[+    10.883766] [supervisor] adaptive stack: principal=9884409323672458654 high_water_pages=1 free_frames=94303 reserve_frames=7362 stack_pages=4
+[+    10.892039] [service] persistent upgrade completed: ns_waiters=1, ns_handled=614
+[+    10.893749] [service] persistent NVMe ELF reload verified.
+[+    10.893965] [raft-storage] testing NVMe-backed Raft recovery...
+[+    10.926265] [raft-storage] first process waiting: stage=0, state=0, term=0, durable=0
+[+    10.935614] [lock waiters] SUCCESS: timed cleanup, non-mutating rejection, forced mutex/reader/writer retries, remote contention and final-reader wake
+[+    11.164473] [timer waiters] SUCCESS: sleep delivery, timed cleanup, non-mutating rejection and runnable sleep fallback
+[+    11.301512] [raft-storage] first process reached term 1.
+[+    11.313708] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired None generation=1
+[+    11.345307] [raft-storage] restarted process waiting: stage=0, state=0, term=0, durable=0
+[+    11.363271] SELFTEST WAITING: passed=13 pending=4 passed_bitmap=0x6ffd pending_bitmap=0x19002
+[+    11.384079] [timer events] SUCCESS: pre-park rejection, sleep fallback, deferred queue reclamation and sleep/watchdog accounting
+[+    11.386658] [exit watch preparation] scheduled table reentry and caller IRQ preservation passed
+[+    11.391835] [scheduler first entry] exact-dispatch readiness delivered before fresh kernel entry on all selected LPs; exact exit watches completed
+[+    11.554955] [exit watches] SUCCESS: live-target cancel/rearm, self-exit switch ownership, fast worker registration-before-admission and deferred producer cancellation
+[+    11.659607] [raft-storage] restarted process reached term 2.
+[+    11.670998] [raft-storage] SUCCESS: term/vote state survived Raft process restart on NVMe.
+[+    11.671302] [nvme] SUCCESS: storage stack verified.
+[+    11.671880] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired None generation=2
+[+    11.824902] [status waiters] SUCCESS: 64 publication plus 64 result timeout cycles and 32 real worker callbacks reconcile owning admission without weak-entry pruning
+[+    11.832046] [completion timed wait] kernel/dispatcher source and watchdog rejection preserve pending ownership; unrelated wakes repark before actual completion with the original deadline
+[+    11.837739] [memory close readiness] scheduled closer parked on the exact transfer; rollback woke it and both roots closed
+[+    11.842633] [DMA creation readiness] scheduled grant parked with exact root/reservation, woke on unit availability, created once and closed its original fixture authority
+[+    11.847515] [DMA grant cancellation readiness] scheduled armed grant parked before descriptor work; original reservation/root retained, one cleanup admitted and exact root closed
+[+    11.849436] [DMA map readiness] root=175:5 cap=1 domain=18446744073709551615 waiting on original unit
+[+    11.851424] [DMA map readiness] root=175:5 cap=1 domain=18446744073709551615 unit claim admitted once
+[+    11.852764] [DMA map readiness] scheduled map parked with original root/claim/two-page pin, woke on unit restoration, ran once and released original authority/backing
+[+    11.983120] [IPC claim readiness] 32 scheduled claim/endpoint close episodes completed with exact exit watches
+[+    11.983665] [IPC claim readiness] sampled registration before Blocked 0 time(s); registration alone was never accepted as a parked worker
+[+    11.984174] [cq wait] SUCCESS: blocking CQ wait released by completion, by explicit wake, by a per-queue wake on a second shard queue, and by CQ-bound endpoint readiness.
+[+    12.364561] SELFTEST WAITING: passed=16 pending=1 passed_bitmap=0x17fff pending_bitmap=0x8000
+[+    13.365633] [node] boot-done marker registered (generation 1).
+[+    13.380282] [EL0 LOG] lp=0 asid=147 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+    13.398407] [EL0 LOG] lp=0 asid=148 [http] listening port=443; bounded client reactor
+[+    13.421019] [EL0 LOG] lp=0 asid=152 [deployd] listening port=7444
+[+    13.425234] [EL0 LOG] lp=0 asid=147 [tcpip] DHCP assigned 10.0.2.15/24
+[+    13.730192] [scheduler runtime rebalance] constructing LP0 load 2+3 against busiest peer load 0.
+[+    13.829722] [scheduler runtime rebalance] sustained-window sampling advanced certified migrations to 4; starting cross-LP abort regression.
+[+    13.831285] [scheduler remote abort] target stayed on LP1 through request, late admission was rejected, and owner-side retirement completed off-CPU.
+[+    13.831711] [scheduler lifecycle] SUCCESS: timer affinity, certified runtime migration, and safe cross-LP retirement verified.
+[+    13.832166] SELFTEST COMPLETE: passed=17 failed=0 pending=0 passed_bitmap=0x1ffff failed_bitmap=0x0 pending_bitmap=0x0
+[+    13.979352] [EL0 LOG] lp=0 asid=146 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+    13.979863] [EL0 LOG] lp=0 asid=146 [dns] RAFT STATE state=Follower term=0 leader=None millis=380 pending=0 queued=0
+>>> All registered deferred self-tests passed.

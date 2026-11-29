@@ -204,3 +204,11 @@ build failure and later build correction. HVF execution remains unqualified.
 The [broker SDK adoption checkpoint](../reports/audits/2026-11-14-broker-sdk-adoption.md)
 records an existing-workspace consumer using the public manifest/binary builder,
 single-snapshot source dependencies, CQ-driven sessions and explicit worker joins.
+
+## Launch environment
+
+The [application environment](../reference/application-environment.md) uses the
+existing read-only launch manifest. Rust applications can read its checked byte
+record through `Context::manifest_bytes_value`; the C startup adapter supplies
+`envp`/`environ` before constructors. Signed deployment tooling accepts repeatable
+`--env=KEY=VALUE` options. These values do not grant capabilities.

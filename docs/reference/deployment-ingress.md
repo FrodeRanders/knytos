@@ -17,7 +17,7 @@ store credentials.
    the logical artifact name, signed architecture/ABI/feature-specific binary variants, target node key,
    monotonic sequence, per-thread stack allocation in 4 KiB pages, maximum
    active-thread count, cooperative shutdown grace, placement policy, and
-   named capability grants.
+   named capability grants and optional application environment entries.
 5. Submit it with `cluster-sign deployment-notify <descriptor> [IP:port]`.
 6. Inspect the current named deployment with
    `cluster-sign deployment-status <artifact-name> [IP:port] [wait-seconds]`.
@@ -234,6 +234,12 @@ cluster-sign deployment-sign greet.cdep greet releases/greet-42.elf \
 cluster-sign deployment-notify greet.cdep 127.0.0.1:8081
 cluster-sign deployment-status greet 127.0.0.1:8081 120
 ```
+
+Repeat `--env=KEY=VALUE` to include application environment configuration in the
+signed descriptor. The kernel publishes it through the existing launch manifest;
+the C runtime supplies `envp` and `environ` before constructors. See
+[application environment](application-environment.md) for the tagged encoding,
+1024-byte initial bound and exact lifetimes.
 
 For three distinct replicas, bless the ELF with
 `FLAG_PARALLEL_INSTANCES`, use node key zero, and add placement options before

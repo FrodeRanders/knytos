@@ -1115,6 +1115,7 @@ fn deployment_sign(args: &[String]) -> Result<()> {
         artifact_digest,
     )];
     let mut options = Vec::new();
+    let mut environment_storage = Vec::new();
     for option in &args[10..] {
         if let Some(spec) = option.strip_prefix("--variant=") {
             let parts = spec.split(',').collect::<Vec<_>>();
@@ -1139,6 +1140,10 @@ fn deployment_sign(args: &[String]) -> Result<()> {
                 priority,
                 knytos_launch::sha256::digest(&image),
             ));
+        } else if let Some(pair) = option.strip_prefix("--env=") {
+            let (key, value) =
+                pair.split_once('=').ok_or("environment requires --env=KEY=VALUE")?;
+            environment_storage.push((key.to_owned(), value.to_owned()));
         } else if let Some(features) = option.strip_prefix("--features=") {
             variant_storage[0].1.features = parse_required_u64(features, "feature mask")?;
         } else {
@@ -1162,7 +1167,23 @@ fn deployment_sign(args: &[String]) -> Result<()> {
             rights: *rights,
         })
         .collect::<Vec<_>>();
+    let environment_entries = environment_storage
+        .iter()
+        .map(|(key, value)| knytos_launch::environment::Entry {
+            key: key.as_bytes(),
+            value: value.as_bytes(),
+        })
+        .collect::<Vec<_>>();
+    let mut environment = Vec::new();
+    if !environment_entries.is_empty() {
+        let size = knytos_launch::environment::encoded_len(&environment_entries)
+            .map_err(|error| format!("invalid environment: {error:?}"))?;
+        environment.resize(size, 0);
+        knytos_launch::environment::encode(&environment_entries, &mut environment)
+            .map_err(|error| format!("invalid environment: {error:?}"))?;
+    }
     let fields = DescriptorFields {
+        environment: &environment,
         variants: &variants,
         sequence,
         node_key,
@@ -2091,6 +2112,7 @@ fn run() -> Result<()> {
                 rights: deployment::CLIENT_RIGHTS,
             }];
             let fields = DescriptorFields {
+                environment: &[],
                 variants: &[knytos_launch::deployment::ArtifactVariant {
                     target: knytos_launch::execution_target::ExecutionTarget::baseline(
                         knytos_launch::execution_target::Architecture::Aarch64,
@@ -3350,6 +3372,7 @@ mod tests {
 
     fn signed_descriptor(pair: &KeyPair, name: &[u8], sequence: u64) -> Vec<u8> {
         let fields = DescriptorFields {
+            environment: &[],
             variants: &[knytos_launch::deployment::ArtifactVariant {
                 target: knytos_launch::execution_target::ExecutionTarget::baseline(
                     knytos_launch::execution_target::Architecture::Aarch64,

@@ -707,8 +707,9 @@ The public native entry returns normally only after allocator setup; it does
 not expose the CPU discovery value as a status code. Native CPU discovery still
 reports `-ENOTSUP`, with the common parser selecting the reviewed configuration.
 
-The native launch context has no environment. Explicit host lookup reports
-absence with unchanged output storage and imports no build-host state. Common
+Explicit host lookup now reads the validated original launch environment
+through the [configuration adapter](../../docs/reference/application-environment.md),
+including before common allocator initialization. Missing keys preserve outputs. Common
 term-printer installation is deferred until its distribution/port/code state is
 available; the existing unsupported conversion and terminal diagnostic policies
 remain in effect. No replacement printer is installed.
@@ -905,13 +906,39 @@ stored payloads and the exact bitmap verify on the existing explicit 48 MiB
 disk, leaving 11536 free blocks. Original failed fixture captures remain
 separate; defaults, clock policy and deadlines are unchanged.
 
+### Native system arguments and common environment
+
+Add `--native-sys-env` after late startup. The
+[step](../../docs/plans/erlang-m5-sys-env.md) supplies actual `erl_sys_args`
+and synchronized global environment access over the pinned common tree.
+The existing launch manifest carries a signed, bounded environment record;
+the C startup adapter exposes it as `envp` before constructors, and ERTS copies
+its original immutable values after late startup. The writable C copy and ERTS
+mutations remain independent of the initial configuration.
+
+Native node preparation validates entry/byte limits and allocates fallibly
+before replacing an old node. Partial import/merge failures retain the complete
+accepted graph through terminal abort. Workers use the real rwmutex; local and
+global trees clear only after their borrows end. Traversal is unordered.
+Native term conversions, `erl_sys_init`, managed participants and full VM boot
+remain open. Success uses checked INFO `erts.startup.environment`.
+
+The [qualification](../../docs/reports/milestones/2026-11-30-erts-sys-env.md)
+passes the unfiltered 174-fixture M5 campaign and three controls. All 201 stored
+payloads and the exact bitmap verify on the preselected 64 MiB disk, leaving
+32504 free blocks. The opt-in 256-slot campaign now admits 3072 ordinary/4096
+total CQs with 6/8 MiB backing after its original queue admission rejection;
+production defaults remain unchanged. The original failure, diagnostic replay
+and passing fresh build are retained separately.
+
 ### Native capacity for the selected cohort
 
 The [capacity prerequisite](../../docs/plans/erlang-m5-worker-capacity.md)
 expands the C runtime and ethread adapter to startup plus seven workers. Eight
 private completion queues cover those participants, while CQ zero remains the
 reactor. The loader admits the additional four ring pages and queue bundles
-through the existing image and queue accounts. No quota is raised.
+through the existing image and queue accounts. Production resource limits stay
+at their defaults; the extended campaign's queue capacity is described above.
 `knytos_thread_slot_capacity()` reports the trusted queue-backed bound; it
 reserves no kernel thread or stack admission. Synchronization byte bitmaps have
 an explicit compile-time bound of eight participants.
@@ -929,10 +956,6 @@ keeps actual managed participant publication, initialized time supervision,
 platform hooks, managed I/O, full VM/BEAM boot and coordinated halt open.
 Its success record uses checked INFO `erts.startup.workers`; independent log
 capture and sinks remain planned.
-The unfiltered 166-fixture M5 campaign and 32-fixture worker-libc campaign each
-pass three controls. Kernel regression completes all 17 registered deferred
-tests; 95 runtime/C ABI host tests pass. All 193 persisted payloads and the
-exact bitmap verify, leaving 8170 free blocks on the existing 48 MiB disk.
 The unfiltered 166-fixture M5 campaign and 32-fixture worker-libc campaign each
 pass three controls. Kernel regression completes all 17 registered deferred
 tests; 95 runtime/C ABI host tests pass. All 193 persisted payloads and the

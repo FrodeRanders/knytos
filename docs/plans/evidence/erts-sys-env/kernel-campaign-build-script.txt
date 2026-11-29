@@ -1,0 +1,25 @@
+cargo:rustc-check-cfg=cfg(catten_management_resource)
+cargo:rerun-if-env-changed=KNYTOS_MANAGEMENT_TLS_RESOURCE
+cargo:rerun-if-changed=/Users/froran/Projects/private/knytos/target/management-tls-test/run.4GWTsX/resource.bin
+cargo:rustc-env=KNYTOS_MANAGEMENT_TLS_RESOURCE_FILE=/Users/froran/Projects/private/knytos/target/aarch64-unknown-none-knytos/release/build/catten/7c8a4623f9bcda34/out/management-tls-resource.bin
+cargo:rustc-cfg=catten_management_resource
+cargo:rerun-if-env-changed=KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS
+cargo:rustc-env=KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0
+cargo:rerun-if-env-changed=KNYTOS_OTLP_ENDPOINT
+cargo:rerun-if-env-changed=KNYTOS_OTLP_INTERVAL_MS
+cargo:rerun-if-env-changed=KNYTOS_OTLP_TIMEOUT_MS
+cargo:rustc-env=KNYTOS_OTLP_PROFILE_FILE=/Users/froran/Projects/private/knytos/target/aarch64-unknown-none-knytos/release/build/catten/7c8a4623f9bcda34/out/otlp-profile.bin
+cargo:rustc-env=KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+cargo:rerun-if-env-changed=KNYTOS_RESOURCE_POLICY
+cargo:rerun-if-changed=/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign_256.rs
+cargo:rustc-env=KNYTOS_RESOURCE_POLICY_FILE=/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign_256.rs
+cargo:rerun-if-env-changed=KNYTOS_CLUSTER_VIP
+cargo:rerun-if-env-changed=KNYTOS_CLUSTER_TCP_PORT
+cargo:rerun-if-env-changed=KNYTOS_CLUSTER_SERVICE_NAME
+cargo:rerun-if-env-changed=KNYTOS_TRUST_MODE
+cargo:rustc-env=KNYTOS_TRUST_MODE=development
+cargo:warning=DEVELOPMENT image: public fixture trust; do not deploy to production
+cargo:rerun-if-env-changed=KNYTOS_BOOT_TEST_INSTALLED_POLICY
+cargo:rerun-if-env-changed=KNYTOS_LOCAL_DEPLOYMENT_FIXTURE
+cargo:rustc-link-arg=-T./crates/catten/linker/aarch64.ld
+cargo:rerun-if-changed=linker/aarch64.ld

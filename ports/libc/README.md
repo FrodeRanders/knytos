@@ -58,8 +58,12 @@ headers and invalid or writable/executable LOAD layouts.
 
 The Rust `_start` validates the launch context and initializes the standard
 heap status record. Loader-provided data and BSS are retained. Constructors
-run in ascending priority before `main(1, argv)`, with `argv[0] = "knytos-c"`
-and a terminating null pointer. There is no environment or argument parser.
+run in ascending priority after launch environment preparation and before
+`main(1, argv, envp)`, with `argv[0] = "knytos-c"` and terminating null pointers.
+The [environment adapter](../../docs/reference/application-environment.md)
+installs launch-configured `envp` and `environ` before constructors, retains
+their CRT-owned bytes through finalizers and provides checked access to the
+original immutable values. There is no command-line argument parser.
 Constructor boundaries may coincide when no constructors are linked.
 
 `malloc` and `calloc` return independently freeable blocks even for zero size.

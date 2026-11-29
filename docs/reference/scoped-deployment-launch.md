@@ -37,6 +37,15 @@ The old packed-name scoped API and its named wrappers are removed together.
 Scoped launch now accepts signed `CDEPLOY6` variant descriptors; all services must be rebuilt
 for this register contract. No earlier arity is decoded or translated.
 
+## Application configuration
+
+The signed descriptor's optional [environment](application-environment.md)
+record is copied into the existing read-only launch manifest. Prepare its full
+entry and byte capacity before creating the domain. This adds application data,
+without changing grant authority, scoped receipts or the four-register launch
+contract. Encrypted operational-profile launches publish the same signed field
+alongside their independently owned profile.
+
 ## Deployment record admission
 
 Scoped application launch and encrypted connector pickup share one fixed

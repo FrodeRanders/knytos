@@ -87,6 +87,7 @@ impl Fixture {
             object_key: b"connector.elf",
         }];
         let fields = deployment::DescriptorFields {
+            environment: &[],
             variants: &variants,
             sequence: 1,
             node_key: 0,

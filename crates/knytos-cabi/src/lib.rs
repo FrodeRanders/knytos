@@ -7,6 +7,8 @@ extern crate alloc;
 mod allocation;
 mod clock;
 #[cfg(any(target_os = "none", test))]
+mod environment;
+#[cfg(any(target_os = "none", test))]
 mod logging;
 #[cfg(target_os = "none")]
 mod native;

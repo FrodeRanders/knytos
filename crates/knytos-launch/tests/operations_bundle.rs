@@ -33,6 +33,7 @@ fn sign_deployment(bytes: &mut [u8], pair: &KeyPair) {
 fn signed_release(pair: &KeyPair) -> Vec<u8> {
     let public: &[u8; 32] = pair.pk.as_ref().try_into().unwrap();
     let descriptor_fields = DescriptorFields {
+        environment: &[],
         variants: &[knytos_launch::deployment::ArtifactVariant {
             target: knytos_launch::execution_target::ExecutionTarget::baseline(
                 knytos_launch::execution_target::Architecture::Aarch64,

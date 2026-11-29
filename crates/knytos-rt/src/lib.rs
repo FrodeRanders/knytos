@@ -95,6 +95,19 @@ impl Context {
         self.manifest().find(|entry| entry.key == key).map(|entry| entry.value)
     }
 
+    /// One zero-flag byte record. Unlike the general iterator, this rejects
+    /// malformed matching records and duplicates instead of skipping them.
+    pub fn manifest_bytes_value(&self, key: u64) -> Result<Option<&'static [u8]>, ManifestError> {
+        if !config::launch_header_is_compatible() {
+            return Err(ManifestError::Invalid);
+        }
+        select_manifest_bytes(
+            (0..knytos_launch::MANIFEST_VECTOR_CAPACITY).map_while(config::manifest_record),
+            key,
+            config::manifest_bytes,
+        )
+    }
+
     pub fn capabilities(&self) -> InitialCapabilities {
         InitialCapabilities {
             index: 0,
@@ -360,6 +373,29 @@ pub struct ManifestEntry {
     pub key: u64,
     pub flags: u16,
     pub value: ManifestValue,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ManifestError {
+    Invalid,
+}
+
+fn select_manifest_bytes<'a>(
+    records: impl Iterator<Item = knytos_launch::ManifestRecord>,
+    key: u64,
+    mut bytes: impl FnMut(knytos_launch::ManifestRecord) -> Option<&'a [u8]>,
+) -> Result<Option<&'a [u8]>, ManifestError> {
+    let mut result = None;
+    for record in records.filter(|record| record.key == key) {
+        if result.is_some()
+            || record.flags != 0
+            || record.kind != knytos_launch::ManifestValueKind::Bytes as u16
+        {
+            return Err(ManifestError::Invalid);
+        }
+        result = Some(bytes(record).ok_or(ManifestError::Invalid)?);
+    }
+    Ok(result)
 }
 
 pub struct ManifestEntries {
@@ -658,3 +694,61 @@ pub use knytos_syscall::{
     domain_abort,
     thread_exit,
 };
+
+#[cfg(test)]
+mod manifest_tests {
+    use knytos_launch::{
+        ManifestRecord,
+        ManifestValueKind,
+    };
+
+    use super::*;
+    fn record() -> ManifestRecord {
+        ManifestRecord {
+            key: 42,
+            kind: ManifestValueKind::Bytes as u16,
+            flags: 0,
+            value_len: 3,
+            value: 0,
+        }
+    }
+    #[test]
+    fn strict_bytes_selects_one_record_and_distinguishes_absence() {
+        let other = ManifestRecord {
+            key: 43,
+            kind: u16::MAX,
+            ..record()
+        };
+        assert_eq!(
+            select_manifest_bytes([record(), other].into_iter(), 42, |_| Some(b"abc")),
+            Ok(Some(b"abc".as_slice()))
+        );
+        assert_eq!(select_manifest_bytes([other].into_iter(), 42, |_| Some(b"abc")), Ok(None));
+    }
+    #[test]
+    fn strict_bytes_rejects_invalid_matching_records_and_duplicates() {
+        for invalid in [
+            ManifestRecord {
+                flags: 1,
+                ..record()
+            },
+            ManifestRecord {
+                kind: u16::MAX,
+                ..record()
+            },
+        ] {
+            assert_eq!(
+                select_manifest_bytes([invalid].into_iter(), 42, |_| Some(b"abc")),
+                Err(ManifestError::Invalid)
+            );
+        }
+        assert_eq!(
+            select_manifest_bytes([record(), record()].into_iter(), 42, |_| Some(b"abc")),
+            Err(ManifestError::Invalid)
+        );
+        assert_eq!(
+            select_manifest_bytes([record()].into_iter(), 42, |_| None),
+            Err(ManifestError::Invalid)
+        );
+    }
+}

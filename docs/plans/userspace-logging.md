@@ -114,6 +114,12 @@ INFO `erts.startup.workers` after the complete native worker cohort joins and
 its event borrows end. This remains console producer metadata; capture,
 per-source files and network export are still unimplemented.
 
+The [environment startup step](erlang-m5-sys-env.md) adds INFO
+`erts.startup.environment` after real common tree operations, worker joins and
+local/global clear. Its CRT rejects invalid startup configuration before C
+constructors with ERROR `c.runtime`. These remain producer records through the
+console, with independent capture and sinks still open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

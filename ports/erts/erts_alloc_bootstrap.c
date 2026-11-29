@@ -8,14 +8,29 @@
 #include "sys.h"
 #include "global.h"
 #include "erts_alloc_bootstrap.h"
+#include "knytos.h"
 #pragma GCC diagnostic pop
 
 int erts_sys_explicit_host_getenv(const char *key, char *value, size_t *size)
 {
-    if (!key || !value || !size) return -1;
-    /* The native C launch context has no environment. A host process's
-     * environment is not part of this domain's authority or configuration.
-     * Absence leaves both caller outputs unchanged, matching OTP's contract. */
+    if (!key || !size) return -1;
+    size_t length = strnlen(key, KNYTOS_ENVIRONMENT_KEY_LIMIT + 1u);
+    if (!length || length > KNYTOS_ENVIRONMENT_KEY_LIMIT || memchr(key, '=', length)) return -1;
+    uint32_t count = knytos_environment_count();
+    for (uint32_t i = 0; i < count; ++i) {
+        struct knytos_environment_entry entry;
+        if (knytos_environment_entry(i, &entry) != KNYTOS_OK) return -1;
+        if (entry.key_length == (size_t)length && !memcmp(key, entry.key, length)) {
+            if (!value || entry.value_length >= *size) {
+                *size = entry.value_length + 1;
+                return -1;
+            }
+            if (entry.value_length) memcpy(value, entry.value, entry.value_length);
+            value[entry.value_length] = 0;
+            *size = entry.value_length;
+            return 1;
+        }
+    }
     return 0;
 }
 

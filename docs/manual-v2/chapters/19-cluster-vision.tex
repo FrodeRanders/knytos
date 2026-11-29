@@ -644,7 +644,15 @@ CPU hotplug and vector context contracts remain separate work.
 The signer reads an ELF path instead of accepting a supplied digest.
 Additional \texttt{--variant} options supply object key, ELF path, feature mask,
 priority and ABI. Required instruction extensions must match the reviewed build
-configuration. The descriptor has a 152-byte header, and retired descriptor and
+configuration. Repeatable \texttt{--env=KEY=VALUE} options add a signed,
+versioned application environment record. Header bytes 42--43 carry its length;
+the record follows grants and is published through the existing read-only
+launch manifest. Its 1024-byte initial bound shares the manifest data area.
+The C startup adapter supplies \texttt{envp}/\texttt{environ} before constructors
+and retains its copied storage through finalizers; immutable source values
+remain available separately. These values grant no capabilities. See
+\repofile|docs/reference/application-environment.md|.
+The descriptor has a 152-byte header, and retired descriptor and
 catalog formats reject without defaults. See
 \repofile|docs/reference/execution-targets.md| for exact encoding, signing
 examples and future-store migration requirements.

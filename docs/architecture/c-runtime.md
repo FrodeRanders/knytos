@@ -41,9 +41,11 @@ but their scheduler, package-loader and NIF implementations remain separate.
 ## Startup, image and termination
 
 Keep one Rust-owned `_start`. It establishes the existing `Context`/allocator
-and invokes the C application entry through an explicit C ABI. Startup may
-construct bounded `argc`/`argv` from authenticated input; it does not synthesize
-a global Unix environment. The C library must not install a second `_start`,
+and invokes the C application entry through an explicit C ABI. Startup constructs
+bounded application arguments and environment from authenticated input. The
+[launch environment adapter](../reference/application-environment.md) uses an
+explicit typed config record to construct `envp` before C constructors. The C
+library must not install a second `_start`,
 initialize an independent heap over the same arena, or clear mapped memory
 using bare-metal RAM/stack linker symbols.
 

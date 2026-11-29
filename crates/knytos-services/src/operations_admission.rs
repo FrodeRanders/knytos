@@ -654,6 +654,7 @@ mod tests {
             .iter()
             .map(|(name, placement)| {
                 let fields = DescriptorFields {
+                    environment: &[],
                     variants: &[knytos_launch::deployment::ArtifactVariant {
                         target: knytos_launch::execution_target::ExecutionTarget::baseline(
                             knytos_launch::execution_target::Architecture::Aarch64,
@@ -698,6 +699,7 @@ mod tests {
         let release_public: &[u8; 32] = release_pair.pk.as_ref().try_into().unwrap();
         let operational_public: &[u8; 32] = operational_pair.pk.as_ref().try_into().unwrap();
         let descriptor_fields = DescriptorFields {
+            environment: &[],
             variants: &[knytos_launch::deployment::ArtifactVariant {
                 target: knytos_launch::execution_target::ExecutionTarget::baseline(
                     knytos_launch::execution_target::Architecture::Aarch64,

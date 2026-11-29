@@ -1,0 +1,30 @@
+ld.lld: error: undefined symbol: erts_osenv_init
+>>> referenced by erts_sys_env.c
+>>>               erts_sys_env.o:(erts_sys_env_init) in archive /private/tmp/knytos-erts-sys-env-final-v2/sys-env/without-common.a
+
+ld.lld: error: undefined symbol: erts_osenv_put_native
+>>> referenced by erts_sys_env.c
+>>>               erts_sys_env.o:(erts_sys_env_init) in archive /private/tmp/knytos-erts-sys-env-final-v2/sys-env/without-common.a
+>>> referenced by erts_sys_env.c
+>>>               erts_sys_env.o:(erts_sys_explicit_8bit_putenv) in archive /private/tmp/knytos-erts-sys-env-final-v2/sys-env/without-common.a
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5494f2.o:(put)
+
+ld.lld: error: undefined symbol: erts_osenv_clear
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5494f2.o:(clear)
+
+ld.lld: error: undefined symbol: erts_osenv_merge
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5494f2.o:(merge)
+
+ld.lld: error: undefined symbol: erts_osenv_get_native
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5494f2.o:(get)
+>>> referenced by erts_sys_env.c
+>>>               erts_sys_env.o:(erts_sys_explicit_8bit_getenv) in archive /private/tmp/knytos-erts-sys-env-final-v2/sys-env/without-common.a
+
+ld.lld: error: undefined symbol: erts_osenv_unset_native
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5494f2.o:(unset)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

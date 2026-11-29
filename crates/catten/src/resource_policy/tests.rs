@@ -88,6 +88,10 @@ fn deployment_registry_capacity_is_bounded_and_independent_of_image_cache() {
     let mut expected = DEFAULT;
     expected.name = "deployment-campaign-256";
     expected.local.deployed_domains = 256;
+    expected.completion_queues.pool = Pool {
+        total: [4096, 8 * 1024 * 1024],
+        ordinary: [3072, 6 * 1024 * 1024],
+    };
     assert_eq!(deployment_campaign_256::POLICY, expected);
     let mut policy = DEFAULT;
     for capacity in [0, 1025, usize::MAX] {
@@ -98,6 +102,30 @@ fn deployment_registry_capacity_is_bounded_and_independent_of_image_cache() {
         policy.local.deployed_domains = capacity;
         assert_eq!(policy.validate(), Ok(()));
     }
+}
+#[test]
+fn extended_campaign_admits_retained_loader_queues_and_preserves_trusted_reserve() {
+    let policy = deployment_campaign_256::POLICY;
+    let pool = policy.completion_queues.pool;
+    let mut admission = resources::AdmissionPool::new(pool.total, pool.ordinary);
+    // Current loader cohort: CQ zero plus eight private queues per domain.
+    // Reserve backing at 2 KiB per queue too, even for mapped-ring queues that
+    // initially need less kernel storage. These are admission ceilings.
+    let queues = policy.local.deployed_domains as u64 * 9;
+    let cohort = [queues, queues * 2048];
+    admission.reserve(false, cohort).unwrap();
+    let headroom = [pool.ordinary[0] - cohort[0], pool.ordinary[1] - cohort[1]];
+    admission.reserve(false, headroom).unwrap();
+    let full = admission;
+    assert!(admission.reserve(false, [1, 0]).is_err());
+    assert_eq!(admission, full);
+    let reserve = [pool.total[0] - pool.ordinary[0], pool.total[1] - pool.ordinary[1]];
+    admission.reserve(true, reserve).unwrap();
+    assert_eq!(admission.used(), (pool.total, pool.ordinary));
+    admission.release(true, reserve).unwrap();
+    admission.release(false, headroom).unwrap();
+    admission.release(false, cohort).unwrap();
+    assert_eq!(admission.used(), ([0; 2], [0; 2]));
 }
 #[test]
 fn invalid_ordering_zero_and_machine_overflow_reject() {

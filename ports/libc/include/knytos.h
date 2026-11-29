@@ -6,6 +6,14 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* Original immutable launch environment, separate from the writable envp/environ
+ * copy passed to main. Data pointers remain borrowed for the domain lifetime;
+ * never free them. Entries come from the typed env manifest record. */
+enum { KNYTOS_ENVIRONMENT_KEY_LIMIT = 256, KNYTOS_ENVIRONMENT_VALUE_LIMIT = 4096, KNYTOS_ENVIRONMENT_ENTRY_LIMIT = 128 };
+struct knytos_environment_entry { const uint8_t *key; size_t key_length; const uint8_t *value; size_t value_length; };
+uint32_t knytos_environment_count(void);
+/* Invalid index/output preserves the complete output structure. */
+int32_t knytos_environment_entry(uint32_t index, struct knytos_environment_entry *output);
 enum { KNYTOS_OK = 0, KNYTOS_INVALID = 1, KNYTOS_UNAVAILABLE = 2, KNYTOS_OVERFLOW = 3 };
 enum { KNYTOS_DEADLINE = 4, KNYTOS_WAIT_REJECTED = 5, KNYTOS_SHUTDOWN = 6 };
 #ifdef KNYTOS_NATIVE_WORKERS

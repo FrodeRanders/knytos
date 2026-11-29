@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Launch configuration, envp and native ERTS environment](milestones/2026-11-30-erts-sys-env.md)
 - [Native ERTS worker capacity](milestones/2026-11-29-erts-worker-capacity.md)
 - [Common ERTS CPU fallback and late thread startup](milestones/2026-11-29-erts-late-startup.md)
 - [Common ERTS thread-progress and queue startup](milestones/2026-11-29-erts-progress-init.md)

@@ -1,0 +1,147 @@
+--- a/erts/emulator/sys/common/erl_osenv.c
++++ b/erts/emulator/sys/common/erl_osenv.c
+@@ -25,6 +25,9 @@
+ #include "global.h"
+ #include "erl_alloc.h"
+ #include "erl_process.h"
++#ifdef ERTS_KNYTOS
++#include "erts_sys_env.h"
++#endif
+ 
+ #define STACKBUF_SIZE (512)
+ 
+@@ -192,13 +195,22 @@
+     existing_node = env_rbt_lookup(state->env->tree, node->key);
+ 
+     if(existing_node == NULL || state->overwrite_existing) {
++#ifdef ERTS_KNYTOS
++        if (erts_osenv_put_native(state->env, &node->key, &node->value) != 1)
++            erts_thr_fatal_error(ENOMEM, "merge native environment");
++#else
+         erts_osenv_put_native(state->env, &node->key, &node->value);
++#endif
+     }
+     return 1;
+ }
+ 
+ void erts_osenv_merge(erts_osenv_t *env, const erts_osenv_t *with, int overwrite) {
+     struct __env_merge merge_state;
++#ifdef ERTS_KNYTOS
++    if (!env || !with) erts_thr_fatal_error(EINVAL, "merge native environment");
++    if (env == with) return;
++#endif
+ 
+     merge_state.overwrite_existing = overwrite;
+     merge_state.env = env;
+@@ -336,9 +348,22 @@
+     env_rbt_foreach(env->tree, foreach_native_wrapper, &wrapper_state);
+ }
+ 
++#ifdef ERTS_KNYTOS
++static int native_key_valid(const erts_osenv_data_t *key) {
++    return key && key->data && key->length >= 1
++        && key->length <= ERTS_KNYTOS_ENV_KEY_LIMIT
++        && !memchr(key->data, 0, key->length)
++        && !memchr(key->data, '=', key->length);
++}
++#endif
++
+ int erts_osenv_get_native(const erts_osenv_t *env,
+         const erts_osenv_data_t *key,
+         erts_osenv_data_t *value) {
++#ifdef ERTS_KNYTOS
++    if (!env || !native_key_valid(key) || (value && (value->length < 0
++        || (value->length && !value->data)))) return -1;
++#endif
+     env_rbtnode_t *node = env_rbt_lookup(env->tree, *key);
+ 
+     if(node != NULL) {
+@@ -347,7 +372,12 @@
+                 return -1;
+             }
+ 
++#ifdef ERTS_KNYTOS
++            if (node->value.length)
+             sys_memcpy(value->data, node->value.data, node->value.length);
++#else
++            sys_memcpy(value->data, node->value.data, node->value.length);
++#endif
+             value->length = node->value.length;
+         }
+ 
+@@ -361,8 +391,27 @@
+         const erts_osenv_data_t *value) {
+     env_rbtnode_t *old_node, *new_node;
+ 
++#ifdef ERTS_KNYTOS
++    /* Prepare replacement bytes before touching the old node/tree/accounting.
++     * The caller retains the whole tree and its external lock/borrow. */
++    if (!env || !native_key_valid(key) || !value
++        || value->length < 0 || value->length > ERTS_KNYTOS_ENV_VALUE_LIMIT
++        || (value->length && !value->data)
++        || (value->length && memchr(value->data, 0, value->length))
++        || env->variable_count < 0 || env->variable_count > ERTS_KNYTOS_ENV_ENTRY_LIMIT
++        || env->content_size < 0 || env->content_size > ERTS_KNYTOS_ENV_BYTE_LIMIT)
++        return -1;
++    old_node = env_rbt_lookup(env->tree, *key);
++    if ((!old_node && env->variable_count == ERTS_KNYTOS_ENV_ENTRY_LIMIT)
++        || key->length + value->length > ERTS_KNYTOS_ENV_BYTE_LIMIT - env->content_size
++            + (old_node ? old_node->key.length + old_node->value.length : 0))
++        return -1;
++    new_node = erts_knytos_env_alloc(sizeof(env_rbtnode_t) + key->length + value->length);
++    if (!new_node) return -1;
++#else
+     new_node = erts_alloc(ERTS_ALC_T_ENVIRONMENT, sizeof(env_rbtnode_t) +
+         key->length + value->length);
++#endif
+ 
+     new_node->key.data = (char*)(&new_node[1]);
+     new_node->key.length = key->length;
+@@ -370,9 +419,16 @@
+     new_node->value.length = value->length;
+ 
+     sys_memcpy(new_node->key.data, key->data, key->length);
++#ifdef ERTS_KNYTOS
++    if (value->length)
+     sys_memcpy(new_node->value.data, value->data, value->length);
+-
++#else
++    sys_memcpy(new_node->value.data, value->data, value->length);
++#endif
++
++#ifndef ERTS_KNYTOS
+     old_node = env_rbt_lookup(env->tree, *key);
++#endif
+ 
+     if(old_node != NULL) {
+         env->content_size -= old_node->value.length;
+@@ -394,6 +450,9 @@
+ }
+ 
+ int erts_osenv_unset_native(erts_osenv_t *env, const erts_osenv_data_t *key) {
++#ifdef ERTS_KNYTOS
++    if (!env || !native_key_valid(key)) return -1;
++#endif
+     env_rbtnode_t *old_node = env_rbt_lookup(env->tree, *key);
+ 
+     if(old_node != NULL) {
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-sys-env-objects
++knytos-sys-env-objects: $(OBJDIR)/erl_osenv.o $(OBJDIR)/erts_sys_env.o
++$(OBJDIR)/erl_osenv.o $(OBJDIR)/erts_sys_env.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-late-startup-objects
+ knytos-late-startup-objects: $(OBJDIR)/erl_flxctr.o $(OBJDIR)/erl_msacc.o
+ $(OBJDIR)/erl_flxctr.o $(OBJDIR)/erl_msacc.o: CFLAGS += -ffunction-sections -fdata-sections
+@@ -1322,6 +1325,7 @@
+ OS_OBJS += $(OBJDIR)/erts_sys_alloc.o
+ endif
+ OS_OBJS += $(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o $(OBJDIR)/erts_assert.o $(OBJDIR)/erts_alloc_bootstrap.o
++OS_OBJS += $(OBJDIR)/erts_sys_env.o
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)

@@ -1,0 +1,132 @@
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.4
+   Compiling cmov v0.5.4
+   Compiling libc v0.2.186
+   Compiling subtle v2.6.1
+   Compiling rand_core v0.10.1
+   Compiling ct-codecs v1.1.7
+   Compiling zeroize v1.9.0
+   Compiling untrusted v0.9.0
+   Compiling curve25519-dalek v5.0.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling once_cell v1.21.4
+   Compiling ctutils v0.4.6
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling scopeguard v1.2.0
+   Compiling cpufeatures v0.3.1
+   Compiling getrandom v0.4.3
+   Compiling getrandom v0.2.17
+   Compiling lock_api v0.4.14
+   Compiling allocator-api2 v0.4.0
+   Compiling x25519-dalek v3.0.0
+   Compiling ed25519-compact v2.3.1
+   Compiling ring v0.17.14
+   Compiling knytos-lifecycle v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-lifecycle)
+   Compiling talc v5.0.4
+   Compiling knytos-syscall v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-syscall)
+   Compiling hybrid-array v0.4.14
+   Compiling rustls-webpki v0.103.16
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling inout v0.2.2
+   Compiling cluster-sign v0.1.0 (/Users/froran/Projects/private/knytos/tools/cluster-sign)
+   Compiling rustls v0.23.46
+   Compiling digest v0.11.3
+   Compiling universal-hash v0.6.1
+   Compiling cipher v0.5.2
+   Compiling hmac v0.13.0
+   Compiling poly1305 v0.9.1
+   Compiling aead v0.6.1
+   Compiling chacha20 v0.10.2
+   Compiling hkdf v0.13.0
+   Compiling sha2 v0.11.0
+   Compiling chacha20poly1305 v0.11.0
+   Compiling hpke v0.14.0
+   Compiling knytos-rt v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-rt)
+   Compiling knytos-cabi v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-cabi)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1m 06s
+     Running unittests src/main.rs (/Users/froran/Projects/private/knytos/target/debug/build/cluster-sign/329d4814fba5e59d/out/cluster_sign-329d4814fba5e59d)
+
+running 57 tests
+test http_client::tests::body_preserves_suffix_and_non_json_whitespace ... ok
+test http_client::tests::expired_write_budget_stops_before_another_submission ... ok
+test http_client::tests::numeric_endpoint_grammar_rejects_resolution_and_header_material ... ok
+test http_client::tests::partial_and_interrupted_writes_use_remaining_budget_without_replay ... ok
+test http_client::tests::zero_overflow_expiry_and_phase_caps_are_checked ... ok
+test http_client::tests::terminal_write_errors_do_not_resubmit_the_prefix ... ok
+test rollout::tests::admission_requires_one_positive_signed_result ... ok
+test rollout::tests::ambiguous_extended_and_incomplete_records_reject ... ok
+test rollout::tests::field_order_and_json_whitespace_are_accepted ... ok
+test rollout::tests::invalid_ready_counts_generations_and_states_reject ... ok
+test http_client::tests::expired_exchange_opens_no_socket ... FAILED
+test rollout::tests::pending_records_are_distinct_from_ready ... ok
+test rollout::tests::policy_observation_accepts_current_bounds_without_utc_admission ... ok
+test rollout::tests::policy_observation_rejects_ambiguous_and_invalid_fields ... ok
+test rollout::tests::ready_record_preserves_generation ... ok
+test rollout::tests::target_rejection_requires_one_complete_exact_error ... ok
+test tests::ambiguous_missing_and_oversized_response_lengths_reject ... ok
+test tests::argv_rejects_private_and_public_fixture_bytes_without_echoing_them ... ok
+test tests::abandoned_artifact_edit_leaves_input_unchanged ... ok
+test tests::artifact_edit_regular_replacement_cannot_redirect_write ... ok
+test tests::artifact_edit_preserves_inode_mode_and_exact_length ... ok
+test tests::artifact_edit_write_rejection_leaves_input_unchanged ... ok
+test tests::artifact_edit_unlink_does_not_recreate_path ... ok
+test tests::artifact_edit_symlink_replacement_cannot_redirect_write ... ok
+test tests::complete_response_returns_before_peer_reset ... ok
+test tests::fragmented_response_preserves_header_and_exact_body ... ok
+test tests::hex_rejects_unicode_without_panicking ... ok
+test tests::incomplete_response_rejects_eof_and_transport_error ... ok
+test tests::non_utf8_response_and_unterminated_oversized_header_reject ... ok
+test tests::all_signed_control_envelopes_use_key_files ... ok
+test tests::percent_encodes_each_non_unreserved_byte_once ... ok
+test tests::artifact_regular_files_preserve_sign_verify_and_variants ... ok
+test tests::oversized_artifact_edit_rejects_before_write ... ok
+test tests::artifact_variant_count_rejects_before_image_reads ... ok
+test tests::artifact_input_size_rejects_before_parsing ... ok
+test tests::public_key_rejects_directory_fifo_and_missing_file ... ok
+test tests::public_key_rejects_oversized_comment_file ... ok
+test tests::artifact_note_growth_rejects_without_replacing_input ... ok
+test tests::public_key_rejects_symlink ... ok
+test tests::operational_file_limits_accept_bound_and_reject_extra_byte ... ok
+test tests::public_key_accepts_exact_bound_and_rejects_malformed_text ... ok
+test tests::private_file_checks_reject_unsafe_sources_and_bad_encoding ... ok
+test tests::artifact_inputs_reject_aliases_and_nonregular_sources ... ok
+test tests::recipient_generation_writes_matching_restricted_keys_and_preserves_outputs ... ok
+test tests::restricted_files_sign_and_never_overwrite_keys ... ok
+test tests::public_trust_policy_readers_reject_symlinks_directories_and_fifos ... ok
+test tests::release_sign_rejects_excess_descriptors_before_reads ... ok
+test tests::public_trust_policy_creation_is_exclusive_and_checks_exact_cluster_and_revision ... ok
+test tests::public_trust_policy_failures_publish_no_output ... ok
+test tests::signed_control_notifications_and_apply_reject_before_connecting ... FAILED
+test tests::signed_control_regular_files_preserve_verification ... ok
+test tests::signed_release_binds_exact_distinct_component_set ... ok
+test tests::signed_control_verifiers_reject_symlink_sources ... ok
+test tests::signed_control_size_rejection_precedes_decoding ... ok
+test tests::signed_policy_signing_rejects_unsafe_keys_context_and_role_reuse_before_output ... ok
+test tests::signed_policy_commands_require_explicit_state_and_bounded_regular_records ... ok
+test tests::signed_policy_commands_enroll_rotate_and_preserve_existing_output ... ok
+
+failures:
+
+---- http_client::tests::expired_exchange_opens_no_socket stdout ----
+
+thread 'http_client::tests::expired_exchange_opens_no_socket' (13900515) panicked at tools/cluster-sign/src/http_client.rs:286:67:
+called `Result::unwrap()` on an `Err` value: Os { code: 1, kind: PermissionDenied, message: "Operation not permitted" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::signed_control_notifications_and_apply_reject_before_connecting stdout ----
+signed release /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/knytos-key-test-43797-25/release: name="public-release" sequence=1 components=1
+signed shutdown intent /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/knytos-key-test-43797-25/shutdown: target=0x1 sequence=1 valid=1..=301 node_grace_ms=60000 phase_grace_ms=5000
+signed ingress policy /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/knytos-key-test-43797-25/ingress: sequence=1 assignments=1 valid=1..=301
+
+thread 'tests::signed_control_notifications_and_apply_reject_before_connecting' (13900563) panicked at tools/cluster-sign/src/main.rs:3169:67:
+called `Result::unwrap()` on an `Err` value: Os { code: 1, kind: PermissionDenied, message: "Operation not permitted" }
+
+
+failures:
+    http_client::tests::expired_exchange_opens_no_socket
+    tests::signed_control_notifications_and_apply_reject_before_connecting
+
+test result: FAILED. 55 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p cluster-sign --bin cluster-sign`

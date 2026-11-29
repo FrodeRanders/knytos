@@ -1,0 +1,121 @@
+   Compiling subtle v2.6.1
+   Compiling const-oid v0.10.2
+   Compiling version_check v0.9.5
+   Compiling byteorder v1.5.0
+   Compiling heapless v0.9.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling autocfg v1.5.1
+   Compiling rustls v0.23.46
+   Compiling hybrid-array v0.4.14
+   Compiling ctutils v0.4.6
+   Compiling curve25519-dalek v5.0.0
+   Compiling hash32 v0.3.1
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+   Compiling x25519-dalek v3.0.0
+   Compiling der_derive v0.8.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling inout v0.2.2
+   Compiling der v0.8.3
+   Compiling cpubits v0.1.1
+   Compiling digest v0.11.3
+   Compiling hmac v0.13.0
+   Compiling hkdf v0.13.0
+   Compiling sha2 v0.11.0
+   Compiling universal-hash v0.6.1
+   Compiling cipher v0.5.2
+   Compiling poly1305 v0.9.1
+   Compiling chacha20 v0.10.2
+   Compiling aead v0.6.1
+   Compiling crypto-common v0.1.7
+   Compiling chacha20poly1305 v0.11.0
+   Compiling crypto-bigint v0.7.10
+   Compiling ff v0.14.0
+   Compiling hpke v0.14.0
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling spki v0.8.0
+   Compiling group v0.14.0
+   Compiling cpufeatures v0.2.17
+   Compiling base16ct v1.0.0
+   Compiling pkcs8 v0.11.0
+   Compiling sec1 v0.8.1
+   Compiling embassy-crypto v0.1.0 (https://github.com/embassy-rs/embassy?rev=822a76ea91f2c0885c6eb0c65fe91181e31133e1#822a76ea)
+   Compiling knytos-rt v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-rt)
+   Compiling block-buffer v0.10.4
+   Compiling inout v0.1.4
+   Compiling signature v3.0.0
+   Compiling unitrait-macros v2.0.0 (https://github.com/embassy-rs/unitrait?rev=bb96601b3d293fa27d1ca2891f6ea148e534e433#bb96601b)
+   Compiling anyhow v1.0.104
+   Compiling cipher v0.4.4
+   Compiling digest v0.10.7
+   Compiling unitrait v2.0.0 (https://github.com/embassy-rs/unitrait?rev=bb96601b3d293fa27d1ca2891f6ea148e534e433#bb96601b)
+   Compiling universal-hash v0.5.1
+   Compiling curve25519-dalek v4.1.3
+   Compiling opaque-debug v0.3.1
+   Compiling either v1.16.0
+   Compiling itertools v0.13.0
+   Compiling primefield v0.14.0
+   Compiling elliptic-curve v0.14.3
+   Compiling wnaf v0.14.1
+   Compiling rfc6979 v0.6.0
+   Compiling primeorder v0.14.0
+   Compiling ecdsa v0.17.0
+   Compiling polyval v0.6.2
+   Compiling signature v2.2.0
+   Compiling smoltcp v0.13.1
+   Compiling portable-atomic v1.15.0
+   Compiling prost-derive v0.14.4
+   Compiling ed25519 v2.2.3
+   Compiling p256 v0.14.0
+   Compiling ghash v0.5.1
+   Compiling sha2 v0.10.9
+   Compiling ctr v0.9.2
+   Compiling aes v0.8.4
+   Compiling knytos-protocol-kafka v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-kafka)
+   Compiling aead v0.5.2
+   Compiling knytos-protocol-s3 v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-s3)
+   Compiling managed v0.8.0
+   Compiling bytes v1.12.1
+   Compiling log v0.4.35
+   Compiling embedded-io v0.7.1
+   Compiling bitflags v1.3.2
+   Compiling aes-gcm v0.10.3
+   Compiling embedded-io-async v0.7.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling p384 v0.14.0
+   Compiling knytos-protocol-grant v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-grant)
+   Compiling spin v0.9.9
+   Compiling knytos-services v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-services)
+   Compiling prost v0.14.4
+   Compiling knytos-protocol-net v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-net)
+   Compiling embedded-tls v0.19.0 (/Users/froran/Projects/private/knytos/crates/embedded-tls)
+   Compiling knytos-app v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-app)
+   Compiling knytos-graft v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-graft)
+error[E0635]: unknown feature `allocator_ext`
+ --> crates/knytos-graft/src/lib.rs:2:12
+  |
+2 | #![feature(allocator_ext)]
+  |            ^^^^^^^^^^^^^
+  |
+help: there is a feature with a similar name: `allocator_api`
+  |
+2 - #![feature(allocator_ext)]
+2 + #![feature(allocator_api)]
+  |
+
+error[E0658]: use of unstable library feature `allocator_api`
+    --> crates/knytos-graft/src/node.rs:1522:13
+     |
+1522 |             Arc::try_new(()).map_err(|_| crate::types::ERR_RESOURCE_LIMIT)
+     |             ^^^^^^^^^^^^
+     |
+     = note: see issue #32838 <https://github.com/rust-lang/rust/issues/32838> for more information
+     = help: add `#![feature(allocator_api)]` to the crate attributes to enable
+     = note: this compiler was built on 2026-08-22; consider upgrading it if it is out of date
+
+   Compiling knytos-management-tls v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-management-tls)
+Some errors have detailed explanations: E0635, E0658.
+For more information about an error, try `rustc --explain E0635`.
+error: could not compile `knytos-graft` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

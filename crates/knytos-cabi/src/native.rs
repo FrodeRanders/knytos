@@ -37,7 +37,8 @@ static CONSOLE: Mutex<knytos_rt::CountingMutex, Console> = Mutex::new(Console {
 });
 
 unsafe extern "C" {
-    fn knytos_c_main(argc: i32, argv: *mut *mut u8) -> i32;
+    fn knytos_c_main(argc: i32, argv: *mut *mut u8, envp: *mut *mut u8) -> i32;
+    fn knytos_c_set_environ(envp: *mut *mut u8);
     fn exit(status: i32) -> !;
     // Linker boundaries may alias when an array is empty. Zero-sized symbols
     // prevent the optimizer assuming distinct nonzero Rust static objects.
@@ -105,13 +106,28 @@ fn run(_context: knytos_rt::Context) -> ! {
     // startup frame, contains no heap allocation and lasts until termination.
     let mut program = *b"knytos-c\0";
     let mut argv = [program.as_mut_ptr(), ptr::null_mut()];
+    let mut empty_environment = [ptr::null_mut()];
+    let envp = crate::environment::initialize(&_context, &mut empty_environment).unwrap_or_else(
+        |status| {
+            knytos_rt::log_event!(
+                knytos_rt::log::Level::Error,
+                "c.runtime",
+                "[c-runtime] invalid or unavailable startup environment status={}",
+                status
+            );
+            knytos_rt::domain_abort();
+        },
+    );
+    unsafe {
+        knytos_c_set_environ(envp);
+    }
     unsafe {
         callbacks(
             ptr::addr_of!(__init_array_start).cast(),
             ptr::addr_of!(__init_array_end).cast(),
             false,
         );
-        let status = knytos_c_main(1, argv.as_mut_ptr());
+        let status = knytos_c_main(1, argv.as_mut_ptr(), envp);
         exit(status)
     }
 }

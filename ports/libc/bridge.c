@@ -63,3 +63,9 @@ _Noreturn void exit(int status) {
 _Noreturn void _Exit(int status) { knytos_c_terminate(status, 0); }
 _Noreturn void _exit(int status) { _Exit(status); }
 _Noreturn void abort(void) { knytos_c_abort(); }
+
+/* Borrowed CRT-owned startup storage, retained through C finalizers. */
+void knytos_c_set_environ(char **values) {
+    extern char **environ;
+    environ = values;
+}
