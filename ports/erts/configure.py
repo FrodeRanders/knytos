@@ -205,9 +205,13 @@ def main():
                         help="also qualify bounded adaptive-fit startup and retained first carriers")
     parser.add_argument("--native-poll-wake", action="store_true",
                         help="also qualify native I/O interrupt ownership and local allocator stop")
+    parser.add_argument("--native-block-alloc", action="store_true",
+                        help="also qualify common local block allocation, resize and free")
     parser.add_argument("--clock-sample-age-ms", type=int,
                         help="explicit finite clock sample-age policy for --native-clock")
     args = parser.parse_args()
+    if args.native_block_alloc and not args.native_poll_wake:
+        parser.error("--native-block-alloc requires --native-poll-wake")
     if args.native_poll_wake and not args.native_afit_start:
         parser.error("--native-poll-wake requires --native-afit-start")
     if args.native_afit_start and not args.native_unicode:
@@ -269,7 +273,7 @@ def main():
                 native_console=args.native_console, native_sleep=args.native_sleep,
                 native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
                 native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal,
-                native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake)
+                native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc)
     if args.native_ethread:
         with (out / "autoconf.txt").open("w") as log:
             subprocess.run(["autoconf", "-I", "../make/autoconf", "-o", "configure", "configure.ac"],
@@ -370,7 +374,7 @@ def main():
                                               native_console=args.native_console, native_sleep=args.native_sleep,
                                               native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
                                               native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal,
-                                              native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake)
+                                              native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc)
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in (ROOT / "ports/erts/platform_build.py",
                                                       ROOT / "ports/erts/otp-29.1.2-platform.patch",
@@ -447,6 +451,14 @@ def main():
                                                           ROOT / "ports/erts/erts_poll_wake.c",
                                                           ROOT / "ports/erts/erts_poll_wake.h",
                                                           ROOT / "ports/erts/tests/poll-wake.c")})
+        if args.native_block_alloc:
+            evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                                             for path in (ROOT / "ports/erts/otp-29.1.2-block-alloc.patch",
+                                                          ROOT / "ports/erts/platform_block_alloc.py",
+                                                          ROOT / "ports/erts/erts_assert.c",
+                                                          ROOT / "ports/erts/ethr_diagnostics.c",
+                                                          ROOT / "ports/erts/ethr_diagnostics.h",
+                                                          ROOT / "ports/erts/tests/block-alloc.c")})
     (out / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     print(f"ERTS configure exited {result.returncode}. See {log}")
     return result.returncode

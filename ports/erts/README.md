@@ -542,13 +542,61 @@ following known local release suffix retires the carriers, clears the main
 carrier pointer and keeps the stopped fence. Callers must end all block and
 metadata borrows first; these guards do not provide concurrency exclusion.
 Normal C-runtime exit retains the global utility mutex until worker drain.
-Pooled/deferred cleanup, actual block allocation, full I/O and emulator boot
-remain open.
+Pooled/deferred cleanup, full I/O and emulator boot remain open. Local block
+allocation is qualified by the following mode.
 
 The [qualification](../../docs/reports/milestones/2026-11-29-erts-poll-wake.md)
 passes all 94 signed fixtures and three controls. All 121 payloads and the exact
 bitmap verify on the explicit 32 MiB disk, leaving 23611 free blocks. The full
 check-I/O and standard poll-thread association link gates remain explicit.
+
+### Common local block allocation
+
+Add `--native-block-alloc` after native poll wake. Generated upstream Make
+builds whole common `erl_nif.c`, `erl_time_sup.c` and `time.c` plus native
+`erts_assert.o`. The NIF and timer-wheel sources remain byte-identical to the
+pin. The native vector header now includes `stddef.h` itself, so `erl_nif.h`
+can precede `sys.h`. A retained, unwrapped consumer links actual
+`erts_alcu_alloc_ts`, `erts_alcu_realloc_ts`, `erts_alcu_free_ts` and
+`erl_assert_error`; each new provider has an omission control.
+
+The native OS assertion boundary delegates to the bounded ethread diagnostic
+and domain abort. The common time supervisor's two checked monotonic-regression
+branches retain full signed 64-bit previous/current values through one bounded
+native write and abort, including failed output. They preserve complete owners
+and do not enter uninitialized emulator shutdown. Nonnative behavior remains
+preserved.
+
+The [step](../../docs/plans/erlang-m5-block-alloc.md) executes real local
+thread-safe adaptive-fit instances using the nonfixed standard allocation type,
+no tags, no pool and default system callbacks. The caller owns stable instance
+and name storage, retains all blocks through their last use and keeps the entire
+allocator/block borrow through exact worker join. Free all blocks and end all
+metadata borrows before local stop. The stopped instance cannot be reused.
+Thread safety serializes block operations; it does not synchronize destruction.
+
+Coverage includes zero/NULL and overflow behavior, fragmentation/reuse, extra
+multiblock carriers, single-block growth/shrink, both carrier transitions,
+failed preparation/resize with the original block usable, worker resize and
+local stop. Actual live MBC and SBC payloads reject premature stop without
+mutation/release. Startup and worker assertions retain the same complete owner.
+The monotonic helper tests exercise full-width diagnostics and failed output;
+they do not force a clock reversal in an initialized supervisor.
+
+No global allocator dispatch table, scheduler, NIF instance or time provider
+is synthesized. Real NIF/time modules close the retained link dependencies;
+fixture entry guards require those uninitialized providers to remain unused
+in the tags-off/fixed-off profile. Full `erts_alloc_init`, typed/fixed/tagged
+allocators, managed progress, NIF/time startup, pools, continuous refresh and
+complete emulator boot remain open. Local C backing disposal supplies no
+physical-retirement or arbitrary enclosing lock/IRQ proof.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-block-alloc.md)
+passes all 102 signed fixtures and three controls. All 129 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 20246 free blocks. The retained
+global-init consumer still rejects twelve dependencies, including best/good-fit
+constructors, timer sizing, scheduler-specific preallocation and emulator
+shutdown providers.
 
 ### Terminal allocator failures
 

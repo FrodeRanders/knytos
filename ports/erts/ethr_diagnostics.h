@@ -15,6 +15,7 @@ ETHR_PROTO_NORETURN__ ethr_assert_failed(const char *file, int line,
 ETHR_PROTO_NORETURN__ ethr_fatal_error__(const char *file, int line,
                                        const char *function, int error);
 ETHR_PROTO_NORETURN__ knytos_erts_alloc_fatal(int error, int operation, uint32_t type, size_t size);
+ETHR_PROTO_NORETURN__ knytos_erts_monotonic_fatal(int os_time, int64_t previous, int64_t current);
 
 #if defined(DEBUG) && !defined(ETHR_DEBUG)
 #define ETHR_DEBUG

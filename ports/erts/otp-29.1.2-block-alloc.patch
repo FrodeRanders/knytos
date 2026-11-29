@@ -1,0 +1,75 @@
+--- a/erts/emulator/beam/erl_drv_nif.h
++++ b/erts/emulator/beam/erl_drv_nif.h
+@@ -150,6 +150,7 @@
+ #define ERTS_NAPI_NSEC__	3
+ 
+ #if defined(ERTS_KNYTOS)
++#  include <stddef.h>
+ /* Borrowed opaque byte spans; this record grants no descriptor or I/O API. */
+ typedef struct {
+     void *iov_base;
+--- a/erts/emulator/beam/erl_time_sup.c
++++ b/erts/emulator/beam/erl_time_sup.c
+@@ -33,6 +33,7 @@
+ #include "sys.h"
+ #ifdef ERTS_KNYTOS
+ #include "erts_calendar.h"
++#include "knytos/ethr_diagnostics.h"
+ #endif
+ #include "erl_vm.h"
+ #include "global.h"
+@@ -272,12 +273,16 @@
+ #ifdef ERTS_CHECK_MONOTONIC_TIME
+         if (esdp->last_monotonic_time > mtime) {
+             ERTS_ASSERT(esdp == erts_get_scheduler_data());
++#ifdef ERTS_KNYTOS
++            knytos_erts_monotonic_fatal(0, esdp->last_monotonic_time, mtime);
++#else
+             erts_exit(ERTS_ABORT_EXIT,
+                       "Erlang monotonic time stepped backwards!\n"
+                       "Previous time: %b64d\n"
+                       "Current time:  %b64d\n",
+                       esdp->last_monotonic_time,
+                       mtime);
++#endif
+         }
+ #endif
+ 	ASSERT(mtime >= esdp->last_monotonic_time);
+@@ -293,12 +298,16 @@
+     if (esdp) {
+         if (esdp->last_os_monotonic_time > mtime) {
+             ERTS_ASSERT(esdp == erts_get_scheduler_data());
++#ifdef ERTS_KNYTOS
++            knytos_erts_monotonic_fatal(1, esdp->last_os_monotonic_time, mtime);
++#else
+             erts_exit(ERTS_ABORT_EXIT,
+                       "OS monotonic time stepped backwards!\n"
+                       "Previous time: %b64d\n"
+                       "Current time:  %b64d\n",
+                       esdp->last_os_monotonic_time,
+                       mtime);
++#endif
+         }
+         esdp->last_os_monotonic_time = mtime;
+     }
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-block-alloc-objects
++knytos-block-alloc-objects: $(OBJDIR)/erl_nif.o $(OBJDIR)/erl_time_sup.o $(OBJDIR)/time.o $(OBJDIR)/erts_assert.o
++$(OBJDIR)/erl_nif.o $(OBJDIR)/erl_time_sup.o $(OBJDIR)/time.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-poll-wake-object
+ knytos-poll-wake-object: $(OBJDIR)/erts_poll_wake.o
+ $(OBJDIR)/erts_poll_wake.o: sys/knytos/erts_poll_wake.h
+@@ -1297,7 +1300,7 @@
+ ifdef KNYTOS_SYS_ALLOC
+ OS_OBJS += $(OBJDIR)/erts_sys_alloc.o
+ endif
+-OS_OBJS += $(OBJDIR)/erts_poll_wake.o
++OS_OBJS += $(OBJDIR)/erts_poll_wake.o $(OBJDIR)/erts_assert.o
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)

@@ -516,6 +516,17 @@ def main():
                       "ERTS POLL WAKE preparation and busy close preserve owner PASS" if number == 157 else
                       "ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS")
             poll_cases[number] = ("c-erts-poll-" + suffix, 2 if number in (156, 157, 159) else 1, marker)
+    block_alloc = platform_build.get("native_block_alloc") if platform_build else None
+    block_cases = {}
+    if args.erts_time_init and block_alloc:
+        for number, suffix in ((169, "handoff"), (170, "resize-failed"), (171, "live-mbc"),
+                               (172, "live-sbc"), (173, "assert"), (174, "worker-assert"),
+                               (175, "runtime-stepback"), (176, "os-stepback-output-failed")):
+            marker = ("ERTS BLOCK ALLOC common allocation resize free carriers worker exact join local stop PASS" if number == 169 else
+                      "ERTS BLOCK ALLOC rejected preparation and resize retain original data exact join local stop PASS" if number == 170 else
+                      "ERTS BLOCK ALLOC terminal failure retains real block carrier mutex and data PASS")
+            block_cases[number] = ("c-erts-block-" + suffix, 2 if number in (169, 170, 174) else 1, marker)
+    worker_cases.update(block_cases)
     worker_cases.update(poll_cases)
     worker_cases.update(afit_cases)
     worker_cases.update(unicode_cases)
@@ -558,6 +569,8 @@ def main():
         abort_cases += tuple(n for n in afit_cases if n != 145)
     if poll_wake:
         abort_cases += tuple(n for n in poll_cases if n not in (156, 157))
+    if block_alloc:
+        abort_cases += tuple(n for n in block_cases if n >= 171)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -632,6 +645,22 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in block_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in block_alloc["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common block API dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in block_alloc["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_alloc", "erts_sys_realloc", "erts_sys_free",
+                                   "erts_nif_get_module", "erts_get_monotonic_time", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/block-alloc.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in poll_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1163,7 +1192,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1178,6 +1207,10 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in block_cases:
+                            assert "ERTS BLOCK ALLOC unexpected finalizer" not in text, name
+                            if number in (169, 170):
+                                assert "released_blocks=1 " in text, name
                         if number in poll_cases:
                             assert "ERTS POLL WAKE unexpected finalizer" not in text, name
                             if number in (156, 157):

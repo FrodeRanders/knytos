@@ -1,0 +1,94 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-block-alloc-final-v3/block-alloc/libknytos_erts_block_alloc.a",
+  "archive_sha256": "75fedf26b441775889e5d0033206f6c2a443f288f9bbfbf11fffa3deed80ff16",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-block-alloc-final-v3/block-alloc/libknytos_erts_block_alloc.a": "75fedf26b441775889e5d0033206f6c2a443f288f9bbfbf11fffa3deed80ff16",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/poll-wake/libknytos_erts_poll_wake.a": "13aaa87770a7b881543b319332c30a418261fc6aaf9a1039e9a22fbe04b87633",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/afit-start/libknytos_erts_afit_start.a": "33fb56160c9fd2baf40bb0390724a633851bd28a09e44435d22bc5159571980e",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/common-utils/libknytos_erts_common_utils.a": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/unicode/libknytos_erts_unicode.a": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/early-state/libknytos_erts_early_state.a": "5cde55bd520dfc1360a31145306d752d361c4978658a3f9edbc0151ab7a1ce8b",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/lib/internal/aarch64-unknown-knytos/liberts_internal_r.a": "7f8624798949851cfad9a25b542bc4167f433bdcf93da7a101f53837087e2d30",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/platform/libknytos_erts_clock.a": "83edbd7b538840c40eeb7c6c41ca5b30d75bf3d5e89766631611ed9618bf6232",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/sdk/libknytos_ethread.a": "eb137a644145eeb9ad8f061152798df3cd8327382ae783a0fc444f1d6ab13d3e"
+  },
+  "source_provenance": {
+    "erts/emulator/beam/erl_nif.c": {
+      "base_sha256": "66f06ab32aedb5d1e02140c37e0215e797fb80d78c1aa4091eb52be01465299a",
+      "sha256": "66f06ab32aedb5d1e02140c37e0215e797fb80d78c1aa4091eb52be01465299a",
+      "nonnative_preserved": true,
+      "byte_identical": true,
+      "object_sha256": "f7cb55e2219037283264a57fde08aeaf36a063d993a9204cc943f371d3d190d4"
+    },
+    "erts/emulator/beam/erl_time_sup.c": {
+      "base_sha256": "93c92bc2bfde9d7a7b856db6366bb34879435aca4ef5cdeaa3be340e8e29a65c",
+      "sha256": "242cbe2091da562cf6d0733a2053a8b1803d10a8e5e5756e2a08c650e303d463",
+      "nonnative_preserved": true,
+      "byte_identical": false,
+      "object_sha256": "455cb3e5d9a5dd547b2ce4938f164c5382b19ebe8b43267c2775b4a43392d4ce"
+    },
+    "erts/emulator/beam/time.c": {
+      "base_sha256": "607961d846713440fc249597db6aa65183e9c35af3e9bbf602f0cbeb94099c57",
+      "sha256": "607961d846713440fc249597db6aa65183e9c35af3e9bbf602f0cbeb94099c57",
+      "nonnative_preserved": true,
+      "byte_identical": true,
+      "object_sha256": "b9dd2935b75368effdbec0606cfbb225f7a36cc2b18a427531b35719eb7b75e8"
+    }
+  },
+  "negative_controls": {
+    "erl_nif": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_nif_get_module"
+    },
+    "erl_time_sup": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_get_monotonic_time"
+    },
+    "time": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_twheel_set_timer"
+    },
+    "erts_assert": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erl_assert_error"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "b30c0c93fa76056a702d3a41e82b18f698bd595a1ca7ea8467b56ffb866adbbc",
+  "full_allocator_executed": false,
+  "nif_initialized": false,
+  "common_time_initialized": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/include",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/sdk/clock",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-block-alloc-final-v3/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_block_alloc.py": "5c1a846f3efbd2db85f535102cbf1102725790f3e410c7bea70f879ca7b71337",
+    "ports/erts/tests/block-alloc.c": "2986f0ee4fbb81ce16d0b954184e5f93fd38b6f2ba1f0730aee657905f565bae",
+    "ports/erts/otp-29.1.2-block-alloc.patch": "55cc35215d145f7730ceece8f67804446c0e0ed2a7f9f8700cee0ddd1e325053",
+    "ports/erts/erts_assert.c": "acaed72313ef8e38937ff504961d439e62f6344b7d000dd2e7dcd9fd253a6043",
+    "ports/erts/ethr_diagnostics.c": "599d80b630e72c92605c38ec9dd27a4f00e245383a43817ce9c05ca9ea1e2732",
+    "ports/erts/ethr_diagnostics.h": "db608bde9aeb3abee287b90b4a9f273d1fc11adaa5517284df2957fefccf8bee"
+  }
+}

@@ -115,3 +115,27 @@ _Noreturn void knytos_erts_alloc_fatal(int error, int operation, uint32_t type, 
     unsigned_number(&report, size);
     terminate(&report);
 }
+
+static void time_number(struct report *report, int64_t value)
+{
+    uint64_t magnitude = (uint64_t)value;
+    if (value < 0) {
+        put(report, '-');
+        magnitude = UINT64_C(0) - magnitude; /* Defined even for INT64_MIN. */
+    }
+    unsigned_number(report, magnitude);
+}
+
+_Noreturn void knytos_erts_monotonic_fatal(int os_time, int64_t previous, int64_t current)
+{
+    /* The time supervisor may discover regression before emulator shutdown
+     * is available. Preserve both complete values and every existing owner. */
+    struct report report = {0};
+    text(&report, "[erts] monotonic time stepped backwards source=", 64);
+    text(&report, os_time ? "os" : "runtime", 16);
+    text(&report, " previous=", 16);
+    time_number(&report, previous);
+    text(&report, " current=", 16);
+    time_number(&report, current);
+    terminate(&report);
+}
