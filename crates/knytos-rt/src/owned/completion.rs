@@ -4,6 +4,13 @@
 
 use super::*;
 
+mod timer_set;
+pub use timer_set::{
+    TimerReady,
+    TimerSet,
+    TimerSetError,
+};
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CompletionError {
     SubmissionFailed,

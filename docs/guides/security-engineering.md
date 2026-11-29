@@ -38,6 +38,12 @@ object ID and retaining its frames cannot reconstruct that transaction later.
 Make transfer and finalization consume the actual Rust owner. Return that owner
 on rejection when its contract supports continuation.
 
+Construct a lease only after its acquisition succeeds. Eager optional helpers
+such as `condition.then_some(Lease)` construct and drop the value even when the
+condition is false; a rejecting path can therefore release another holder's
+live claim. Use a conditional or lazy success mapping after the atomic claim,
+and test rejection while the original holder remains live.
+
 Use `knytos_rt::owned` and protocol-specific owners in userspace. Local infallible
 cleanup can use ordinary RAII. Fallible remote close needs a consuming explicit
 operation and its documented fallback. Kernel owners used beneath unknown locks

@@ -45,6 +45,34 @@ int32_t knytos_worker_event_wait(int64_t timeout_ms);
  * Private synchronization then relies on peer readiness and terminal policy. */
 int32_t knytos_shutdown_via_reactor(void);
 
+/* Native pollset prerequisite: startup is the sole CQ-zero reactor for the
+ * entire object's lifetime. Exclude all other CQ-zero readers/submissions
+ * that need their ring records; ordinary event_wait rejects BUSY meanwhile.
+ * Eight owned buffer-free timers, each with a domain-local never-reused token.
+ * This is not a descriptor/socket readiness or common ERTS poll API. */
+enum { KNYTOS_POLLSET_INTERRUPTED = 13, KNYTOS_POLLSET_CAPACITY = 8 };
+struct knytos_pollset;
+struct knytos_poll_result { uint64_t token; int64_t result; int32_t status; uint32_t reserved; };
+/* Create/timer/wait commit their outputs only on KNYTOS_OK. Other statuses
+ * preserve output and every accepted source. Timer submission failure leaves
+ * prior work intact; full capacity rejects before accepting another timer. */
+int32_t knytos_pollset_create(struct knytos_pollset **output);
+int32_t knytos_pollset_timer(struct knytos_pollset *set, uint64_t milliseconds, uint64_t *token);
+/* One-shot real terminal observation; result.status describes the operation.
+ * -1 indefinite needs an arranged interrupt/lifecycle terminal path; >=0 ms
+ * keeps one monotonic budget across hints. Wait rejection is not timeout.
+ * Deadline/interrupt retains all sources. Reset, recheck, then wait. */
+int32_t knytos_pollset_wait(struct knytos_pollset *set, int64_t timeout_ms, struct knytos_poll_result *output);
+int32_t knytos_pollset_cancel(struct knytos_pollset *set, uint64_t token);
+/* Peers may only set=1; retain the object through their exact joins. Startup
+ * alone may reset=0 or call other methods. All pointers are live/aligned and
+ * output storage is disjoint from the object throughout each call. */
+int32_t knytos_pollset_interrupt(const struct knytos_pollset *set, uint32_t value);
+/* Exclusive lifetime access consumes the object after all peer borrows end.
+ * Cancels remaining local timers before freeing. Unclosed C exit aborts and
+ * retains the complete owner rather than freeing typed bytes as plain C heap. */
+int32_t knytos_pollset_destroy(struct knytos_pollset *set);
+
 struct knytos_mutex;
 /* Manual-reset event, initially reset, with one waiter. Set persists until
  * reset. Keep it live through waits. Indefinite waits need a terminal path.

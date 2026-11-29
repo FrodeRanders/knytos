@@ -1,0 +1,78 @@
+>>> Limine 12.9.6: checked-in files verified
+exported public development fixture policy; not production enrollment
+wrote private management profile: private-profile.bin (mode 0600)
+sealed management resource resource.bin policy=583617b13b9ee7927776df6f1970d9b1592dd198ed4dac783ef89ecbcb7c57ef sha256=4126a11cdc103f523dda458b8c525a118b6f5a67406d58440a2cfcc6243da36a
+management signature/context verified against supplied public policy; no installation or custody proof
+>>> Rebuilding embedded EL0 service bundle...
+   Compiling knytos-rt v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-rt)
+   Compiling knytos-app v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-app)
+   Compiling knytos-services v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-services)
+    Finished `release` profile [optimized] target(s) in 18.52s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none-minimal.
+>>> Building Knytos kernel (aarch64, release, headless)...
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+    Finished `release` profile [optimized] target(s) in 14.17s
+>>> Kernel boot profile verified: minimal.
+>>> Boot payload architecture: aarch64 (EFI 0xaa64, ELF 183)
+>>> Kernel assembly permissions: 1 native entries verified
+>>> Kernel payload: ./target/aarch64-unknown-none-knytos/release/knytos
+>>> Kernel SHA-256: dc12fe3bd6c7b95c6f10bd39b5c3cb633d91218c83c67e79f98d59b00132d489
+>>> Kernel symbols: ./target/aarch64-unknown-none-knytos/release/knytos.symbols
+>>> Archived symbols: /Users/froran/Projects/private/knytos/target/kernel-symbols/dc12fe3bd6c7b95c6f10bd39b5c3cb633d91218c83c67e79f98d59b00132d489.symbols
+>>> Creating boot image ./os-images/knytos-aarch64-release-cabi-m1-minimal.img...
+>>> Development HTTPS clients (certificates expire after two days): ./os-images/knytos-aarch64-release-cabi-m1-minimal.img.management
+>>> Dashboard: https://localhost:8080/ (QEMU user network)
+>>> curl --cacert ./os-images/knytos-aarch64-release-cabi-m1-minimal.img.management/ca.pem --cert ./os-images/knytos-aarch64-release-cabi-m1-minimal.img.management/reader.pem --key ./os-images/knytos-aarch64-release-cabi-m1-minimal.img.management/reader.key https://localhost:8080/
+>>> Producing initial NVMe disk image ./os-images/nvme-disk-cabi-m1-minimal.img from the signed bundle...
+staged agent.elf (328376 bytes) at object 0xfffe8a15c0f8e1e6
+staged clusterctl.elf (307104 bytes) at object 0xfffe67a1ac4d26a2
+staged deployd.elf (843376 bytes) at object 0xfffed3aee13decce
+staged disco.elf (149248 bytes) at object 0xfffe9399c8d09299
+staged dns.elf (967880 bytes) at object 0xfffe2f18f4769a5c
+staged frouter.elf (153792 bytes) at object 0xfffecf00fa6360a8
+staged fs.elf (114920 bytes) at object 0xfffe4d07b541bede
+staged grantctl.elf (113896 bytes) at object 0xfffef46ec91a2e02
+staged httpd.elf (849912 bytes) at object 0xfffe34c925b26453
+staged kafka.elf (586232 bytes) at object 0xfffe59cf60b4b461
+staged kafka_step.elf (134032 bytes) at object 0xfffe59979b58ebb8
+staged net.elf (109416 bytes) at object 0xfffed2192571b218
+staged ns.elf (180232 bytes) at object 0xfffe3d07b5586b66
+staged nvme.elf (97256 bytes) at object 0xfffe68ba60acc467
+staged objstore.elf (157040 bytes) at object 0xfffe98e3598db0fb
+staged observe.elf (118832 bytes) at object 0xfffe0e5c71e67b3f
+staged otlp.elf (166704 bytes) at object 0xfffedfb44eabb292
+staged relmsg.elf (123432 bytes) at object 0xfffe294d9ab4828d
+staged rng.elf (107496 bytes) at object 0xfffea1196113ad12
+staged s3.elf (539384 bytes) at object 0xfffefd07b578cde3
+staged tcpip.elf (283824 bytes) at object 0xfffe4e18259857d1
+staged time.elf (135784 bytes) at object 0xfffe85ef2e9f9384
+staged uart.elf (90448 bytes) at object 0xfffebee445cffa95
+wrote ./os-images/nvme-disk-cabi-m1-minimal.img (16777216 bytes, 23 objects)
+>>> Image build complete (minimal).
+>>> Boot image: ./os-images/knytos-aarch64-release-cabi-m1-minimal.img
+>>> Data image: ./os-images/nvme-disk-cabi-m1-minimal.img

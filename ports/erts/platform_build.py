@@ -105,7 +105,7 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
             native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False,
-            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False):
+            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -341,6 +341,6 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         result["native_terminal_exit"] = qualify_terminal_exit(out, tree, sdk, toolchain, result)
     if native_global_alloc:
         from platform_global_alloc import qualify_global_alloc
-        result["native_global_alloc"] = qualify_global_alloc(out, tree, sdk, toolchain, result, otp_source, otp_pin, native_errno=native_errno, native_safe_hash=native_safe_hash)
+        result["native_global_alloc"] = qualify_global_alloc(out, tree, sdk, toolchain, result, otp_source, otp_pin, native_errno=native_errno, native_safe_hash=native_safe_hash, native_pollset=native_pollset)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

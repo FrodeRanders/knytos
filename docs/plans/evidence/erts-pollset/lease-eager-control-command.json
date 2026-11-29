@@ -1,0 +1,15 @@
+{
+  "build": [
+    "rustc",
+    "--test",
+    "--edition=2024",
+    "docs/plans/evidence/erts-pollset/lease-eager-control.rs",
+    "-o",
+    "/private/tmp/knytos-lease-eager-control"
+  ],
+  "run": [
+    "/private/tmp/knytos-lease-eager-control"
+  ],
+  "expected_rejection": true,
+  "exit_code": 101
+}

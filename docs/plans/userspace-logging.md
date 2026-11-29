@@ -72,6 +72,16 @@ unit tests pass, including borrowed input/severity validation. The
 observes ordinary C records, two worker DEBUG records and marked UTF-8
 truncation in the full 133-case guest campaign.
 
+C runtime termination now adds `c.runtime` fields: INFO for exit statistics and
+ERROR for abort/unclosed-pollset diagnostics. The existing message bodies and
+kernel source prefix remain available to console observers. This extends
+producer metadata; capture, filtered subscriptions and independent sinks remain
+the next logging subsystem work. The
+[pollset qualification](../reports/milestones/2026-11-29-erts-pollset.md)
+passes 135 guest cases and three controls, observing 42 structured runtime
+exits, 92 structured aborts and an unclosed-owner error. All 18 C ABI and
+77 runtime host unit tests pass.
+
 The C/ERTS campaign's console reader now waits for complete newline-terminated
 records before checking source identity or exit evidence. Four host tests
 cover chunked exit statistics, an unsafe prefix-only control, a split ASID and

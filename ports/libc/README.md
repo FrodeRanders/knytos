@@ -469,3 +469,22 @@ input emits nothing and preserves the flag. `KNYTOS_OK` commits flag 0 or 1;
 It does not acknowledge delivery or persistence. Log ID/severity are application
 metadata; the kernel still supplies its source prefix. See the
 [logging plan](../../docs/plans/userspace-logging.md) for capture and sink work.
+
+## Owning native pollset prerequisite
+
+Worker profiles expose `knytos_pollset_create/timer/wait/cancel/interrupt/destroy`.
+Startup owns the sole CQ-zero reactor lease for the object's complete lifetime;
+overlapping C event waits return busy. Exclude other CQ-zero readers and work
+that needs independent ring records. The fixed eight-source set owns real
+buffer-free timer completions behind domain-local never-reused tokens. No
+descriptor, socket or common ERTS polling interface is supplied.
+
+Only startup mutates source custody. Peers may set the interrupt flag and must
+finish their borrows through exact joins before destruction. Wait uses one
+deadline, drains bounded hints and observes actual results through their owners.
+Timeout, interrupted wait and admission rejection preserve accepted sources and
+the caller's output. Terminal results are one-shot. Cancel validates the exact
+token before dropping its local timer; destroy cancels remaining timers, releases
+the CQ lease and frees typed storage. C finalizers may close the object; unclosed
+normal exit aborts before plain heap disposal. See the
+[M5 step](../../docs/plans/erlang-m5-pollset.md) for scope and qualification gates.

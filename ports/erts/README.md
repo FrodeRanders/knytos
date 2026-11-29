@@ -802,6 +802,31 @@ campaign profile, eight omission controls and strict whole-source/fixture
 compilation. All 160 payloads and the exact bitmap verify on the selected
 32 MiB disk, leaving 1746 free blocks. Defaults remain unchanged.
 
+### Owning native timer-source pollset
+
+Add `--native-pollset` after the registry hash. The
+[step](../../docs/plans/erlang-m5-pollset.md) qualifies a native C ABI reactor
+whose first real sources are buffer-free kernel timer completions. Eight fixed
+slots retain actual Rust `Completion` owners behind never-reused domain-local
+tokens. Startup owns its CQ-zero lease; peer interruption borrows the object
+through exact joins. Timeouts, interrupts and rejected waits preserve accepted
+work. Explicit close cancels local timers before ending the lease and freeing
+typed backing; an unclosed C exit fences plain heap disposal and aborts with
+the complete owner retained.
+
+This is an operation-owning prerequisite, not common `erts_poll_*`, descriptor
+readiness, driver callbacks or `erts_init_check_io`. Independent CQ-zero readers
+and submissions needing their own ring records must be excluded by the caller.
+Source-specific IPC/socket owners, borrowed buffers, managed progress and
+poll-thread association remain integration work.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-pollset.md)
+passes 135 signed fixtures and three controls, nine omissions and strict
+common/fixture compilation. All 162 payloads and the exact bitmap verify on
+the explicitly selected 48 MiB disk, leaving 32458 free blocks. The two new
+development ELFs alone would use most of the prior image's remaining headroom;
+capacity was selected before the full run. Defaults and deadlines are unchanged.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

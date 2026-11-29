@@ -19,6 +19,14 @@ static LOW_SP: AtomicUsize = AtomicUsize::new(usize::MAX);
 #[cfg(feature = "native-workers")]
 static REACTOR_WAITING: AtomicBool = AtomicBool::new(false);
 
+#[cfg(feature = "native-workers")]
+use crate::reactor::ReactorLease;
+
+#[cfg(feature = "native-workers")]
+pub(crate) fn claim_reactor() -> Option<ReactorLease<'static>> {
+    ReactorLease::claim(&REACTOR_WAITING)
+}
+
 struct Console {
     bytes: [u8; 256],
     length: usize,
@@ -238,12 +246,10 @@ fn wait_for_event(timeout_ms: i64) -> i32 {
     };
     #[cfg(feature = "native-workers")]
     {
-        if REACTOR_WAITING.swap(true, Ordering::Acquire) {
+        let Some(_lease) = claim_reactor() else {
             return BUSY;
-        }
-        let result = wait_on_queue(timeout, 0);
-        REACTOR_WAITING.store(false, Ordering::Release);
-        result
+        };
+        wait_on_queue(timeout, 0)
     }
     #[cfg(not(feature = "native-workers"))]
     wait_on_queue(timeout, 0)
@@ -382,7 +388,7 @@ pub unsafe extern "C" fn knytos_clock_sample_project_ns(
 #[unsafe(no_mangle)]
 pub extern "C" fn knytos_c_abort() -> ! {
     knytos_console_flush();
-    knytos_rt::logln!("[c-runtime] abort");
+    knytos_rt::log_event!(knytos_rt::log::Level::Error, "c.runtime", "[c-runtime] abort");
     knytos_rt::domain_abort()
 }
 
@@ -419,6 +425,8 @@ fn terminate(status: i32, run_finalizers: bool, shutdown: Option<knytos_rt::Shut
         };
     }
     knytos_console_flush();
+    #[cfg(feature = "native-workers")]
+    crate::pollset::require_closed();
     let stats = ALLOCATIONS.stats();
     // The worker profile checks join receipts before reaching this boundary.
     // No asynchronous operation or external resource token exposes C bytes.
@@ -426,7 +434,9 @@ fn terminate(status: i32, run_finalizers: bool, shutdown: Option<knytos_rt::Shut
     let remaining = ALLOCATIONS.stats();
     assert_eq!(remaining.blocks, 0);
     let peak: u64 = unsafe { knytos_rt::config::read(knytos_launch::heap_status::PEAK_OFFSET) };
-    knytos_rt::logln!(
+    knytos_rt::log_event!(
+        knytos_rt::log::Level::Info,
+        "c.runtime",
         "[c-runtime] exit={} released_blocks={} remaining_blocks={} heap_peak={} sampled_stack={}",
         status,
         stats.blocks,

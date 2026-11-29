@@ -35,6 +35,7 @@ each operation's temporary owners promptly.
 | Received request | `IncomingMessage` | Releases every unconsumed attachment |
 | Reply authority | `ReplyToken` | Closes an unused reply token |
 | Completion | `Completion` | Cancels, waits for terminal state, then closes |
+| Bounded buffer-free timers | `TimerSet` | Cancels and closes each actual timer owner; domain-local never-reused source tokens carry no capability authority |
 | Asynchronous buffer read | `ReadOperation` | Cancels and waits before releasing the Rust borrow |
 | Reactor logical socket close | `socket::ClosingSocket` | Incomplete Drop aborts with the exact socket and any accepted pending call retained; confirmed logical reply disarms remote fallback |
 | Remote TCP/IP socket | `socket::OwnedSocket` | Consumes the same close owner once; unstarted admission error retains it without another Drop submission; accepted uncertainty aborts |

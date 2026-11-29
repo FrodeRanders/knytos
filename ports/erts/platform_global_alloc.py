@@ -13,7 +13,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def qualify_global_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, native_errno=False, native_safe_hash=False):
+def qualify_global_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, native_errno=False, native_safe_hash=False, native_pollset=False):
     from platform_afit_start import NAMES
     work = out / "global-alloc"
     work.mkdir()
@@ -37,6 +37,8 @@ def qualify_global_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, n
     if native_safe_hash:
         sources.extend((("safe-hash", tree / "erts/emulator/beam/safe_hash.c", []),
                         ("safe-hash-fixture", ROOT / "ports/erts/tests/safe-hash.c", ["-std=c11", "-Wextra"])))
+    if native_pollset:
+        sources.append(("pollset-fixture", ROOT / "ports/erts/tests/pollset.c", ["-std=c11", "-Wextra"]))
     for label, source, extra in sources:
         command = [*flags, *extra, "-c", source, "-o", work / (label + ".o")]
         commands[label + "-strict"] = [str(p) for p in command]
@@ -72,6 +74,16 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
             'static void *(*volatile find)(SafeHash*,void*) = safe_hash_get;\n'
             'static SafeHash *(*volatile registry)(ErtsAlcType_t,SafeHash*,char*,erts_lock_flags_t,int,SafeHashFunctions) = safe_hash_init;\nint main(void)').replace(
                 'return !cache', 'return !find || !registry || !cache'))
+    if native_pollset:
+        consumer.write_text(consumer.read_text().replace('#include "erl_driver.h"',
+            '#include "erl_driver.h"\n#include "knytos.h"').replace('int main(void)',
+            'static int32_t (*volatile poll_create)(struct knytos_pollset**) = knytos_pollset_create;\n'
+            'static int32_t (*volatile poll_timer)(struct knytos_pollset*,uint64_t,uint64_t*) = knytos_pollset_timer;\n'
+            'static int32_t (*volatile poll_wait)(struct knytos_pollset*,int64_t,struct knytos_poll_result*) = knytos_pollset_wait;\n'
+            'static int32_t (*volatile poll_cancel)(struct knytos_pollset*,uint64_t) = knytos_pollset_cancel;\n'
+            'static int32_t (*volatile poll_interrupt)(const struct knytos_pollset*,uint32_t) = knytos_pollset_interrupt;\n'
+            'static int32_t (*volatile poll_destroy)(struct knytos_pollset*) = knytos_pollset_destroy;\nint main(void)').replace(
+                'return !find', 'return !poll_create || !poll_timer || !poll_wait || !poll_cancel || !poll_interrupt || !poll_destroy || !find'))
     pre_init = out / "pre-init/libknytos_erts_pre_init.a"
     cpu = Path(platform["native_internal"]["cpu_archive"])
     libraries = [archive, *(Path(p) for p in platform["native_terminal_exit"]["dependencies_sha256"]), pre_init, cpu]
@@ -103,11 +115,19 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
         cases.append(("hash", [partial if p == common else p for p in libraries], "hash_get"))
     cases.append(("pre-init", [p for p in libraries if p != pre_init], "erts_sys_pre_init"))
     cases.append(("cpu", [p for p in libraries if p != cpu], "erts_pre_early_init_cpu_topology"))
+    if native_pollset:
+        cases.append(("pollset-cabi", libraries, "knytos_pollset_create"))
     controls = {}
     for label, selected, missing in cases:
         command = [*flags, consumer, "-Wl,--start-group", *selected, "-Wl,--end-group",
                    *shlex.split(toolchain["LDFLAGS"]), *shlex.split(toolchain["LIBS"]),
                    "-o", work / (label + ".elf")]
+        if label == "pollset-cabi":
+            command = [p for p in command if str(p) != str(sdk / "libknytos_cabi.a")]
+            # The C ABI also supplies _start. Without it, --gc-sections can
+            # discard the entire consumer and silently accept every import.
+            # Retain the real C entry independently for this omission control.
+            command.append("-Wl,--undefined=knytos_c_main")
         commands[label] = [str(p) for p in command]
         with (work / (label + ".txt")).open("w") as log:
             status = subprocess.run(command, cwd=out / "build", stdout=log, stderr=subprocess.STDOUT).returncode
@@ -151,7 +171,7 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
     result = dict(archive_path=str(archive), archive_sha256=digest(archive),
         dependencies_sha256={str(p):digest(p) for p in libraries}, negative_controls=controls,
         sdk_weak_imports=imports, consumer_elf_sha256=digest(work / "consumer.elf"),
-        source_provenance=provenance, native_errno=native_errno, native_safe_hash=native_safe_hash,
+        source_provenance=provenance, native_errno=native_errno, native_safe_hash=native_safe_hash, native_pollset=native_pollset,
         async_byte_identical=True, scheduler_threads_started=False, full_early_init=False,
         include_directories=platform["native_terminal_exit"]["include_directories"],
         inputs_sha256={str(p.relative_to(ROOT)):digest(p) for p in (Path(__file__).resolve(),
@@ -168,5 +188,7 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
     if native_safe_hash:
         result["inputs_sha256"].update({str(p.relative_to(ROOT)):digest(p) for p in (
             ROOT / "ports/erts/otp-29.1.2-safe-hash.patch", ROOT / "ports/erts/tests/safe-hash.c")})
+    if native_pollset:
+        result["inputs_sha256"]["ports/erts/tests/pollset.c"] = digest(ROOT / "ports/erts/tests/pollset.c")
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

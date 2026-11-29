@@ -10,6 +10,12 @@ mod clock;
 mod logging;
 #[cfg(target_os = "none")]
 mod native;
+#[cfg(all(target_os = "none", feature = "native-workers"))]
+mod pollset;
+#[cfg(any(all(target_os = "none", feature = "native-workers"), test))]
+mod pollset_wait;
+#[cfg(any(all(target_os = "none", feature = "native-workers"), test))]
+mod reactor;
 #[cfg(any(all(feature = "service-worker", target_os = "none"), test))]
 mod realtime;
 #[cfg(all(target_os = "none", feature = "service-worker"))]

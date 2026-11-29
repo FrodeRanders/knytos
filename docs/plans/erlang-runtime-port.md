@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix executes guarded global allocator and errno initialization, with native signed-minimum formatting and concurrent error-name lookup qualified. The whole common I/O registry hash now executes with concurrent native workers and guarded growth; the C structured logger adds checked severity/log IDs and UTF-8 truncation. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption, bounded local allocator stop and common local block allocation/resize/free across adaptive-, best- and good-fit strategies advance the next integration prefix. Native terminal exit now closes the global allocator's legacy shutdown link boundary while retaining containing owners through domain abort. The real early prefix executes guarded global allocator and errno initialization, with native signed-minimum formatting and concurrent error-name lookup qualified. The whole common I/O registry hash now executes with concurrent native workers and guarded growth; the C structured logger adds checked severity/log IDs and UTF-8 truncation. An owning native CQ reactor now retains real timer completions through deadlines, interrupts and exact-token cancellation. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1846,6 +1846,27 @@ pass. The cohort explicitly selects the reviewed 256-slot deployment profile;
 three policy tests verify that it changes only name and slot count. All 160
 payloads and the exact bitmap verify on the selected 32 MiB disk, leaving
 1746 free blocks. Default capacities and observation deadlines remain unchanged.
+
+The [owning native pollset step](erlang-m5-pollset.md) adds `--native-pollset`
+after the registry prerequisite. Its first sources are real buffer-free kernel
+timers retained as Rust `Completion` owners in eight fixed slots. Never-reused
+domain-local tokens separate observation identity from capabilities. The native
+C object owns the sole CQ-zero reactor lease; deadline/interruption/rejected
+waits preserve accepted work, and exclusive close follows exact peer joins.
+Unclosed C exit fences plain heap disposal and aborts with the owner retained.
+The common `erts_poll_*` interface, source-specific IPC/socket and buffer owners,
+driver readiness, managed progress and full check-I/O remain open.
+
+The [pollset qualification](../reports/milestones/2026-11-29-erts-pollset.md)
+passes 135 signed fixtures and three controls, nine provider omissions, 18 C ABI
+and 77 runtime host tests, and four serial-observation tests. All 162 payloads
+and the exact bitmap verify on the explicit 48 MiB disk, leaving 32458 free
+blocks. Capacity was selected before the campaign from actual image headroom;
+defaults, clock policy and deadlines remain unchanged. Original omission-control,
+pre-boot sandbox and lease-rejection failures are preserved separately. The C
+runtime now emits structured exit/abort metadata under `c.runtime`, preserving
+its existing message bodies. Capture, independent log sinks and full check-I/O
+remain open.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
