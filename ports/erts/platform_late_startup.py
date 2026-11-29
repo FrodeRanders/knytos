@@ -34,7 +34,8 @@ def qualify_late_startup(out, tree, sdk, toolchain, platform, otp_source, pin):
     for name, source, extra in (
             *((name, tree / ("erts/emulator/beam/" + name + ".c"), [])
               for name in ("erl_init", "erl_cpu_topology", "erl_flxctr", "erl_msacc")),
-            ("fixture", ROOT / "ports/erts/tests/late-startup.c", ["-std=c11", "-Wextra"])):
+            ("fixture", ROOT / "ports/erts/tests/late-startup.c", ["-std=c11", "-Wextra"]),
+            ("capacity-fixture", ROOT / "ports/erts/tests/worker-capacity.c", ["-std=c11", "-Wextra"])):
         if run(name + "-strict", [*flags, *extra, "-c", source, "-o", work / (name + ".o")]):
             raise SystemExit("Late startup strict compilation failed: " + name)
     consumer = work / "consumer.c"
@@ -57,8 +58,9 @@ static void (*volatile topology)(int,int*,int,int*,int,int*,int) = erts_early_in
 static void (*volatile counters)(int) = erts_flxctr_setup;
 static void (*volatile microstates)(void) = erts_msacc_early_init;
 static int (*volatile late_thread)(ethr_late_init_data*) = ethr_late_init;
+static uint32_t (*volatile slot_capacity)(void) = knytos_thread_slot_capacity;
 static int (*volatile snapshot)(struct erts_knytos_late_snapshot*) = erts_knytos_late_snapshot;
-int main(void) { return !bootstrap || !progress || !initialize || !topology || !counters || !microstates || !late_thread || !snapshot; }
+int main(void) { return !bootstrap || !progress || !initialize || !topology || !counters || !microstates || !late_thread || !snapshot || !slot_capacity; }
 ''')
     previous = [Path(p) for p in platform["native_progress_init"]["dependencies_sha256"]]
     libraries = [archive, *previous]
@@ -124,6 +126,6 @@ int main(void) { return !bootstrap || !progress || !initialize || !topology || !
         include_directories=platform["native_progress_init"]["include_directories"],
         inputs_sha256={str(p.relative_to(ROOT)): digest(p) for p in (
             Path(__file__).resolve(), ROOT / "ports/erts/erts_late_startup.h",
-            ROOT / "ports/erts/otp-29.1.2-late-startup.patch", ROOT / "ports/erts/tests/late-startup.c")})
+            ROOT / "ports/erts/otp-29.1.2-late-startup.patch", ROOT / "ports/erts/tests/late-startup.c", ROOT / "ports/erts/tests/worker-capacity.c")})
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

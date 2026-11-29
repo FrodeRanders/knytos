@@ -224,11 +224,15 @@ fn test_validation() {
     image[80..88].copy_from_slice(&0x0002_0000u64.to_le_bytes());
     image[104..112].copy_from_slice(&(PAGE_SIZE as u64).to_le_bytes());
     assert!(validate_user_elf(&image));
-    assert_eq!(image_backing_pages(&image), 9);
+    assert_eq!(image_backing_pages(&image), (5 + SHARD_CQ_COUNT) as u64);
     let mut many_headers = [0u8; 64 + 56 * (MAX_ELF_PROGRAM_HEADERS + 1)];
     many_headers[..image.len()].copy_from_slice(&image);
     many_headers[56..58].copy_from_slice(&((MAX_ELF_PROGRAM_HEADERS + 1) as u16).to_le_bytes());
     assert!(!validate_user_elf(&many_headers));
+    let last_queue = (SHARD_CQ_VADDR_BASE + (SHARD_CQ_COUNT - 1) * PAGE_SIZE) as u64;
+    image[24..32].copy_from_slice(&last_queue.to_le_bytes());
+    image[80..88].copy_from_slice(&last_queue.to_le_bytes());
+    assert!(!validate_user_elf(&image), "ELF cannot occupy the last private CQ");
     let gap = (HEAP_VADDR + knytos_launch::HEAP_SIZE) as u64;
     image[24..32].copy_from_slice(&gap.to_le_bytes());
     image[80..88].copy_from_slice(&gap.to_le_bytes());

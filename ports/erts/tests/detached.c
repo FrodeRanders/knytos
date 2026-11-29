@@ -35,9 +35,9 @@ int main(void)
 {
     uint64_t key;
     assert(knytos_tsd_key_create_with_destructor(&key, cleanup_detached) == KNYTOS_OK);
-    struct input inputs[3] = {0};
+    struct input inputs[KNYTOS_THREAD_SLOT_LIMIT] = {0};
     ethr_thr_opts options = ETHR_THR_OPTS_DEFAULT_INITER;
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i) {
         inputs[i].cleanup_key = key;
         assert(ethr_event_init(&inputs[i].gate) == 0);
         assert(ethr_event_init(&inputs[i].cleanup_done) == 0);
@@ -45,7 +45,7 @@ int main(void)
         assert(ethr_thr_create(&inputs[i].tid, detached_entry, &inputs[i], &options) == 0);
     }
     assert(ethr_thr_detach(inputs[1].tid) == 0);
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i) {
         void *unchanged = &key;
         assert(ethr_thr_join(inputs[i].tid, &unchanged) == EINVAL && unchanged == &key);
         assert(ethr_thr_detach(inputs[i].tid) == EINVAL);
@@ -54,13 +54,13 @@ int main(void)
     ethr_tid rejected = {99, 99};
     assert(ethr_thr_create(&rejected, detached_entry, NULL, NULL) == EAGAIN);
     puts("ERTS DETACHED retained admission and join rejection");
-    for (unsigned i = 0; i < 3; ++i)
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i)
         ethr_event_set(&inputs[i].gate);
-    for (unsigned i = 0; i < 3; ++i)
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i)
         assert(ethr_event_wait(&inputs[i].cleanup_done) == 0);
     assert(ethr_thr_create(&rejected, detached_entry, NULL, NULL) == EAGAIN);
     assert(knytos_ethr_threads_shutdown() == 0);
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i) {
         assert(inputs[i].cleaned == 1);
         assert(ethr_thr_detach(inputs[i].tid) == EINVAL);
         assert(ethr_event_destroy(&inputs[i].gate) == 0);

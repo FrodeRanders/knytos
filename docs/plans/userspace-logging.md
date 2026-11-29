@@ -109,6 +109,11 @@ checked C front end, while terminal preparation failures retain their bounded
 emergency report. Separate capture, log-ID/domain routing and independent sinks
 remain the following logging stages.
 
+The [worker capacity prerequisite](erlang-m5-worker-capacity.md) adds checked
+INFO `erts.startup.workers` after the complete native worker cohort joins and
+its event borrows end. This remains console producer metadata; capture,
+per-source files and network export are still unimplemented.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

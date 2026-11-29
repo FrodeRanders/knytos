@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native ERTS worker capacity](milestones/2026-11-29-erts-worker-capacity.md)
 - [Common ERTS CPU fallback and late thread startup](milestones/2026-11-29-erts-late-startup.md)
 - [Common ERTS thread-progress and queue startup](milestones/2026-11-29-erts-progress-init.md)
 - [Common ERTS check-I/O initialization and native poll API](milestones/2026-11-29-erts-check-io.md)

@@ -48,15 +48,15 @@ int main(void)
     assert(ethr_thr_create(NULL, child, NULL, NULL) == EINVAL);
     assert(ethr_thr_detach(main_id) == EINVAL);
 
-    struct input inputs[3] = {0};
-    for (unsigned i = 0; i < 3; ++i)
+    struct input inputs[KNYTOS_THREAD_SLOT_LIMIT] = {0};
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i)
         assert(ethr_event_init(&inputs[i].gate) == 0);
     /* Allocate the ordinary identity key before the destructor key. Exit
      * cleanup must keep earlier ordinary keys available to later callbacks. */
     assert(ethr_thr_create(&inputs[0].expected, child, &inputs[0], NULL) == 0);
     uint64_t key;
     assert(knytos_tsd_key_create_with_destructor(&key, cleanup_identity) == KNYTOS_OK);
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i) {
         inputs[i].cleanup_key = key;
         if (i != 0)
             assert(ethr_thr_create(&inputs[i].expected, child, &inputs[i], NULL) == 0);
@@ -64,7 +64,7 @@ int main(void)
     }
     assert(ethr_thr_create(&unchanged, child, NULL, NULL) == EAGAIN);
     assert(unchanged.slot == 99 && unchanged.generation == 99);
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i) {
         ethr_event_set(&inputs[i].gate);
         void *result = NULL;
         assert(ethr_thr_join(inputs[i].expected, &result) == 0);
@@ -80,7 +80,7 @@ int main(void)
     ethr_event_set(&inputs[0].gate);
     assert(ethr_thr_join(inputs[0].expected, NULL) == 0);
     assert(inputs[0].cleaned == 2);
-    for (unsigned i = 0; i < 3; ++i)
+    for (unsigned i = 0; i < KNYTOS_THREAD_SLOT_LIMIT; ++i)
         assert(ethr_event_destroy(&inputs[i].gate) == 0);
     assert(knytos_tsd_key_delete(key) == KNYTOS_OK);
     struct knytos_allocation_stats stats;

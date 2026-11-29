@@ -2337,7 +2337,7 @@ Current status:
     `ShardExecutor` (Sitas repo) now performs task wakeup from the
     drained events: a KV shard blocks in its reactor's single wait and
     is     re-polled by waker-integrated channel sends (`el0_sitas`). Per-shard
-    CQ ring mapping is in place: the loader maps `SHARD_CQ_COUNT` (4)
+    CQ ring mapping is in place: the loader maps `SHARD_CQ_COUNT` (8)
     additional CQ ring pages per domain and opens a kernel queue per shard
     (CqId `i + 1`), and the Sitas reactor/waker target the shard's own
     queue so a wake never steals another shard's slot. Criterion 5 is

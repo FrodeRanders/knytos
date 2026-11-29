@@ -27,7 +27,7 @@ struct ethr_ts_event_ {
 #define ETHR_TS_EV_BUSY (1u << 4)
 #define ETHR_TS_EV_PEEK (1u << 5)
 #define KNYTOS_ETHR_TS_EVENT_LIMIT 16
-#define KNYTOS_ETHR_MAIN_THREAD_LIMIT 4
+#define KNYTOS_ETHR_MAIN_THREAD_LIMIT (KNYTOS_THREAD_SLOT_LIMIT + 1)
 
 typedef struct {
     void *(*alloc)(size_t);

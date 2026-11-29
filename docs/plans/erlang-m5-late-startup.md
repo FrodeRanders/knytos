@@ -41,9 +41,8 @@ does not add a CPU-runtime accounting provider.
 
 The startup snapshot is a diagnostic of phases, actual captured limits,
 selected hints, unsupported CPU results and microstate preparation. It grants
-no release, retry, placement or physical-retirement authority. The existing
-startup-plus-three-worker capacity still needs expansion for the six-slot
-ERTS profile. No managed participant or scheduler record is synthesized.
+no release, retry, placement or physical-retirement authority. The [capacity prerequisite](erlang-m5-worker-capacity.md)
+supplies eight native slots for the six-slot ERTS profile. No managed participant or scheduler record is synthesized.
 
 ## Acceptance
 
@@ -77,7 +76,7 @@ ERTS profile. No managed participant or scheduler record is synthesized.
 Normal C shutdown follows exact worker joins, ended TSE borrows, thread-event
 cleanup and explicit I/O close before plain heap disposal. No active queue,
 managed grace period, CPU binding or physical-domain cleanup is qualified.
-Remaining platform startup, thread capacity/participants, initialized time
+Remaining platform startup, managed participants, initialized time
 supervision/refresh, managed I/O and full VM/BEAM boot stay separate gates.
 
 The success probe uses INFO `erts.startup.late` through the existing checked C

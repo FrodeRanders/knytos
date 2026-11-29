@@ -10,7 +10,11 @@ enum { KNYTOS_OK = 0, KNYTOS_INVALID = 1, KNYTOS_UNAVAILABLE = 2, KNYTOS_OVERFLO
 enum { KNYTOS_DEADLINE = 4, KNYTOS_WAIT_REJECTED = 5, KNYTOS_SHUTDOWN = 6 };
 #ifdef KNYTOS_NATIVE_WORKERS
 enum { KNYTOS_BUSY = 7 };
-/* Worker slots are 1 through 3. Slot 0 denotes the startup thread. */
+enum { KNYTOS_THREAD_SLOT_LIMIT = 7 };
+/* Worker slots are 1 through slot_capacity(), bounded by SLOT_LIMIT. Slot 0
+ * denotes startup. Capacity follows the trusted launch's private CQ grant;
+ * it does not reserve kernel thread or stack admission. */
+uint32_t knytos_thread_slot_capacity(void);
 typedef void (*knytos_thread_entry)(void *);
 int32_t knytos_thread_start(uint32_t slot, uint32_t lp, knytos_thread_entry entry, void *argument);
 int32_t knytos_thread_join(uint32_t slot);

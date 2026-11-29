@@ -235,8 +235,11 @@ the startup thread. Worker callbacks may use C atomics, their own memory and
 the documented Rust-backed clock, console and private wait operations. The
 single-scheduler AtomVM build uses the default profile.
 
-Only startup can start or join workers. It supplies a slot from 1 through 3,
-a logical processor, a callback and an argument. The Rust roster prepares
+Only startup can start or join workers. It supplies a slot from 1 through 7,
+a logical processor, a callback and an argument. `knytos_thread_slot_capacity()`
+reports the trusted launch's queue-backed worker bound (at most seven); it
+reserves no kernel thread or stack admission. Eight private queues cover startup
+and seven workers, while CQ zero remains the application reactor. The Rust roster prepares
 the callback before submission and keeps the generation-bound thread handle
 until successful join. C retains the argument and referenced data until
 that join. Join confirms execution has ended. The kernel can still hold a

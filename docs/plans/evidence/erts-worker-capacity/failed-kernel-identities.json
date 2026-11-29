@@ -1,0 +1,22 @@
+{
+  "command": [
+    "scripts/run-aarch64.sh",
+    "release",
+    "--tests",
+    "--smp",
+    "2",
+    "--timeout",
+    "180",
+    "--instance",
+    "erts-capacity",
+    "--fresh-storage"
+  ],
+  "status": 1,
+  "kernel_sha256": "567fe0d2a634631c991100e475559d26191d3fe706c164905e3844c7ee32a211",
+  "inputs_sha256": {
+    "crates/catten/src/service/loader.rs": "99a0cb504bad4dd38428ad8eb8586239ad2972adaee3def98e366bff15b1df17",
+    "crates/catten/src/service/loader/admission_tests.rs": "879b053ed57a060f25d299c140529c8d8b92b04519af1e159b00b0c154e0aba4",
+    "crates/catten/src/self_test/completion.rs": "ecf03e3988653b8cadc1091ad4934d6cebc41d5b94b1bda4a63c5dd291f749c7"
+  },
+  "observation": "Loader admission passed. Completion-budget fixture expected five queues, observed nine: total 1561 versus 1557. No passing whole-kernel result."
+}

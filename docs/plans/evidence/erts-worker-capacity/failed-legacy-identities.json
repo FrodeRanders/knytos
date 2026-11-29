@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "ports/libc/run-tests.py",
+    "--worker-libc",
+    "--smp",
+    "2",
+    "--picolibc-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-worker-capacity-legacy"
+  ],
+  "status": 1,
+  "observation": "No guest launched. Legacy embedded thread backend retained ethr_make_ts_event__ without linking its actual native provider archive.",
+  "inputs_sha256": {
+    "ports/libc/run-tests.py": "065cca11b72e5900a7076410687db7088806e0632acae233abcf1e10d033d357",
+    "ports/erts/ethr_thread.c": "f427338d8638921349d1efab69e390a989db4b84551ffcb3625f62cdc97fbe12",
+    "ports/erts/tests/thread.c": "efe472c217ed76fb913bd8413d6768a59f364bb76a2625ea114585de1896aa8d"
+  },
+  "application_object_sha256": "98b6ca99900b4d75fe3cfa23a63125a6de3679ffc1d3a220f11a2dd4a7610a3b"
+}

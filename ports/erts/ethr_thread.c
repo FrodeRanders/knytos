@@ -9,7 +9,7 @@
 #include "ethr_bootstrap.h"
 #include "ethr_mutex.h"
 
-enum { THREAD_SLOTS = 3, EXIT_HANDLER_LIMIT = 16 };
+enum { THREAD_SLOTS = KNYTOS_THREAD_SLOT_LIMIT, EXIT_HANDLER_LIMIT = 16 };
 static struct thread_record {
     int live;
     int detached;

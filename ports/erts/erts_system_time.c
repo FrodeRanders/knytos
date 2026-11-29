@@ -24,7 +24,7 @@ static atomic_bool publishing;
  * slot. Readers arriving after that check can only see the old active slot
  * or the completely published new one. A prior reader's release precedes
  * reuse through the acquired zero count. No slot is overwritten while read.
- * The native roster has startup plus at most three workers, no reentrant
+ * The native roster has startup plus at most seven workers, no reentrant
  * reads/callbacks here, so the unsigned reader count cannot approach wrap. */
 int knytos_erts_clock_read(ErtsSystemTime *output)
 {

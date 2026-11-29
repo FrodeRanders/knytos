@@ -1,0 +1,344 @@
+>>> Limine 12.9.6: checked-in files verified
+exported public development fixture policy; not production enrollment
+wrote private management profile: private-profile.bin (mode 0600)
+sealed management resource resource.bin policy=583617b13b9ee7927776df6f1970d9b1592dd198ed4dac783ef89ecbcb7c57ef sha256=6510c40818ab5b6d5c93ad61840e37a190c171ecce0975f6d6b10bd38d22ee6b
+management signature/context verified against supplied public policy; no installation or custody proof
+>>> Rebuilding embedded EL0 service bundle...
+   Compiling knytos-services v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-services)
+    Finished `release` profile [optimized] target(s) in 10.30s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Blessed raft.elf as raft (service, release 1, flags 0x0).
+>>> Blessed servicemgr.elf as servicemgr (admin, release 1, flags 0x0).
+>>> Blessed echo.elf as echo (service, release 1, flags 0x0).
+>>> Blessed client.elf as client (service, release 1, flags 0x0).
+>>> Blessed nvme_client.elf as nvme_client (service, release 1, flags 0x0).
+>>> Blessed objstore_client.elf as objstore_client (service, release 1, flags 0x0).
+>>> Blessed nclient.elf as nclient (service, release 1, flags 0x0).
+>>> Blessed rclient.elf as rclient (service, release 1, flags 0x0).
+>>> Blessed tcpclient.elf as tcpclient (service, release 1, flags 0x0).
+>>> Blessed greet.elf as greet (service, release 1, flags 0x7).
+>>> Blessed shutdown_probe.elf as shutdown_probe (service, release 1, flags 0x0).
+>>> Blessed security_probe.elf as security_probe (service, release 1, flags 0x1).
+>>> Blessed s3_smoke.elf as s3_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_smoke.elf as kafka_smoke (service, release 1, flags 0x0).
+>>> Blessed cclient.elf as cclient (service, release 1, flags 0x0).
+>>> Blessed kafka_fence_smoke.elf as kafka_fence_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_step_proc.elf as kafka_step_proc (service, release 1, flags 0x0).
+>>> Blessed kafka_step_input.elf as kafka_step_input (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none.
+>>> Building knytos-user ...
+   Compiling knytos-app-sitas v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-app-sitas)
+   Compiling knytos-user v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-user)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 2.22s
+>>> Stripping ELF for embedding ...
+>>> Embedded ELF size:   172520 bytes
+>>> Validating ELF LOAD segments ...
+>>> LOAD segments verified (3 segments, no W+X or page overlap).
+>>> Copied ELF to /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none/sitas-user.elf
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed sitas-user.elf as sitas-user (service, release 1, flags 0x0).
+>>> ELF entry verified (0x20000).
+
+>>> Done. ELF at /tmp/knytos-user.elf (  172520 bytes).
+>>> Building Knytos kernel (aarch64, release, headless)...
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+    Finished `release` profile [optimized] target(s) in 49.39s
+>>> Kernel boot profile verified: test.
+>>> Boot payload architecture: aarch64 (EFI 0xaa64, ELF 183)
+>>> Kernel assembly permissions: 1 native entries verified
+>>> Kernel payload: ./target/aarch64-unknown-none-knytos/release/knytos
+>>> Kernel SHA-256: 567fe0d2a634631c991100e475559d26191d3fe706c164905e3844c7ee32a211
+>>> Kernel symbols: ./target/aarch64-unknown-none-knytos/release/knytos.symbols
+>>> Archived symbols: /Users/froran/Projects/private/knytos/target/kernel-symbols/567fe0d2a634631c991100e475559d26191d3fe706c164905e3844c7ee32a211.symbols
+>>> Creating boot image ./os-images/knytos-aarch64-release-erts-capacity.img...
+>>> Development HTTPS clients (certificates expire after two days): ./os-images/knytos-aarch64-release-erts-capacity.img.management
+>>> Dashboard: https://localhost:8080/ (QEMU user network)
+>>> curl --cacert ./os-images/knytos-aarch64-release-erts-capacity.img.management/ca.pem --cert ./os-images/knytos-aarch64-release-erts-capacity.img.management/reader.pem --key ./os-images/knytos-aarch64-release-erts-capacity.img.management/reader.key https://localhost:8080/
+>>> Producing initial NVMe disk image ./os-images/nvme-disk-erts-capacity.img from the signed bundle...
+staged agent.elf (328376 bytes) at object 0xfffe8a15c0f8e1e6
+staged cclient.elf (84936 bytes) at object 0xfffeed3eb94289a1
+staged client.elf (84856 bytes) at object 0xfffea73e7986f3de
+staged clusterctl.elf (307104 bytes) at object 0xfffe67a1ac4d26a2
+staged deployd.elf (843376 bytes) at object 0xfffed3aee13decce
+staged disco.elf (149248 bytes) at object 0xfffe9399c8d09299
+staged dns.elf (967880 bytes) at object 0xfffe2f18f4769a5c
+staged echo.elf (97920 bytes) at object 0xfffee56026044164
+staged frouter.elf (153792 bytes) at object 0xfffecf00fa6360a8
+staged fs.elf (114920 bytes) at object 0xfffe4d07b541bede
+staged grantctl.elf (113896 bytes) at object 0xfffef46ec91a2e02
+staged greet.elf (104304 bytes) at object 0xfffeea29637fe28a
+staged httpd.elf (849912 bytes) at object 0xfffe34c925b26453
+staged kafka.elf (586232 bytes) at object 0xfffe59cf60b4b461
+staged kafka_fence_smoke.elf (89544 bytes) at object 0xfffefc7f0685dc65
+staged kafka_smoke.elf (108752 bytes) at object 0xfffe12ccda23dc93
+staged kafka_step.elf (134032 bytes) at object 0xfffe59979b58ebb8
+staged kafka_step_input.elf (92000 bytes) at object 0xfffec08d98bc733b
+staged kafka_step_proc.elf (98008 bytes) at object 0xfffef71fdbeb8ec1
+staged nclient.elf (85144 bytes) at object 0xfffe4a09a9a1565a
+staged net.elf (109416 bytes) at object 0xfffed2192571b218
+staged ns.elf (180232 bytes) at object 0xfffe3d07b5586b66
+staged nvme.elf (97256 bytes) at object 0xfffe68ba60acc467
+staged nvme_client.elf (90024 bytes) at object 0xfffedc9f9371ac67
+staged objstore.elf (157040 bytes) at object 0xfffe98e3598db0fb
+staged objstore_client.elf (100936 bytes) at object 0xfffee9965587870b
+staged observe.elf (118832 bytes) at object 0xfffe0e5c71e67b3f
+staged otlp.elf (166704 bytes) at object 0xfffedfb44eabb292
+staged raft.elf (403424 bytes) at object 0xfffe151fd203a04e
+staged rclient.elf (95848 bytes) at object 0xfffe876bf35f47ee
+staged relmsg.elf (123432 bytes) at object 0xfffe294d9ab4828d
+staged rng.elf (107496 bytes) at object 0xfffea1196113ad12
+staged s3.elf (539384 bytes) at object 0xfffefd07b578cde3
+staged s3_smoke.elf (113264 bytes) at object 0xfffe80deb7398bed
+staged security_probe.elf (442208 bytes) at object 0xfffe9cee7bbe9cce
+staged servicemgr.elf (90448 bytes) at object 0xfffe4ae5b3fe2ee2
+staged shutdown_probe.elf (91784 bytes) at object 0xfffe093230f92d1e
+staged sitas-user.elf (173256 bytes) at object 0xfffe0ed4dca3d175
+staged tcpclient.elf (121568 bytes) at object 0xfffef45cc5052dbf
+staged tcpip.elf (283824 bytes) at object 0xfffe4e18259857d1
+staged time.elf (135784 bytes) at object 0xfffe85ef2e9f9384
+staged uart.elf (90448 bytes) at object 0xfffebee445cffa95
+wrote ./os-images/nvme-disk-erts-capacity.img (16777216 bytes, 42 objects)
+>>> Per-run diagnostics: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-x1vkx_0i
+>>> Booting under QEMU (180s timeout, serial to /tmp/knytos-erts-capacity-serial.log)...
+>>> Diagnostic outcome: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-x1vkx_0i/result.json
+qemu-system-aarch64: terminating on signal 15 from pid 60423 (<unknown process>)
+>>> Serial log (/tmp/knytos-erts-capacity-serial.log):
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004335] Knytos Kernel Version 0.8.1
+[+     0.004625] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.004968] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005376] Resource policy: development-default (compile-time)
+[+     0.005724] Kernel heap: usable=460 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.015774] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.016194] KNYTOS_BOOT_MODE=tests
+[+     0.016781] [boot validation] memory passed: usable=460 MiB, free=99350 frames, heap reserve=64 MiB
+[+     0.018345] [boot trust] artifact authority selected before platform services
+[+     0.020466] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.021425] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.021718] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.027002] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.081713] [node] name service started (asid=1, tid=2)
+[+     0.088633] [node] capability grant controller started (asid=2, tid=3)
+[+     0.093880] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.094842] [node] observability service started (asid=3, tid=4)
+[+     0.105575] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.106149] [IOMMU unit initialization] 3 allocated region prefixes plus complete private preparation refunded; 5 real waits and publication outside backend/lifecycle/device/table guards; installed once, caller IRQ policy preserved
+[+     0.106909] Running self tests...
+[+     0.112917] [device] stale address-space teardown rejected after ASID reuse
+[+     0.115816] [table lifetime] sparse aliases, 16 unmap/remap rounds, private-tree isolation, retained high-water and teardown refunds passed
+[+     0.116513] [vmem] kernel map/write/read/unmap passed
+[+     0.124955] [kernel physical release] 35-page/2 MiB batches, post-guard completion, terminal partial failure, successor preservation and interrupted owner passed (two additional retained base frames)
+[+     0.126107] [kernel preparation] unpublished/published abandonment retains backing under allocator/table guards (two additional reserved pages)
+[+     0.126526] [kernel retirement] detach-before-release, failed barrier/retry, allocation/map rollback, foreign-leaf preservation, bounded metadata and Drop quarantine under allocator/table guards (one reserved test page) and preparation abandonment passed
+[+     0.127268] Testing first-class memory objects...
+[+     0.141585] [memory budget] limits, failed copy, move/rollback, lend, retirement and late-unpin accounting passed
+[+     0.416891] [memory admission] quota, atomic move batches, cancellation, retirement and ASID reuse passed
+[+     0.814546] [memory staging] hidden copy/loans, mixed retirement, refunds and exact ASID/cap reuse passed
+[+     0.815665] [memory budget] ordinary pool exhaustion preserved platform admission and reconciled all reservations
+[+     0.819649] [memory mapping retained] object=49 asid=6 phase=map-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Ok(()) pages=1 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 6, generation: 4 }, base: VAddr(0x1a0000), installed_pages: 1, writable: true, scratch: false })
+[+     0.822018] [memory mapping retained] object=50 asid=4 phase=map-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Ok(()) pages=1 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 4, generation: 25 }, base: VAddr(0x40000000), installed_pages: 1, writable: true, scratch: true })
+[+     0.823357] [memory mapping retained] object=51 asid=5 phase=unmap-invalidation error=InvalidationFailed(AddressSpaceMissing) prior=Ok(()) pages=1 mapping=Some(MemoryMappingState { address_space: AddressSpaceHandle { id: 5, generation: 24 }, base: VAddr(0x40000000), installed_pages: 1, writable: true, scratch: true })
+[+     0.824346] [object mapping admission] 256 pin-free denials skipped maintenance and recovered scratch; admitted success/rolled-back prefix still invalidate; per-call causes retain exact mapping/backing pin and original charge without replay; rollback/unmap failures capture the original mapping identity and cause
+[+     0.826241] [DMA CPU remap fence] existing shared mapping, read/write remap rejection, three directions, two coherent pins, last-unpin reuse and original charge cleanup passed
+[+     0.830238] [loan revocation] read/write DMA pins reject revocation until explicit unpin
+[+     0.833708] [loan revocation] both roots leased; lifecycle/registry/table-free detach and barrier, reader preservation, preparation rollback, staged close and four failure/Drop quarantines passed (four reserved data pages)
+[+     0.840486] [memory object] quarantined object=68 pages=1 scratch release failed
+[+     0.843971] [memory object] quarantined object=72 pages=2 detached=false quiescent=true
+[+     0.845004] [memory object] quarantined object=73 pages=1 detached=true quiescent=false
+[+     0.847724] [object retirement] bounded lock-separated batches, last-unpin fence, borrower authority, scratch rejection, partial detach, failed barrier, Drop quarantine and foreign-leaf preservation passed (twelve reserved data pages including loan revocation and detached backing)
+[+     0.852997] First-class memory object tests passed.
+[+     0.855649] [heap admission] pool reserve/refund, zero backing, quota, repeated touch, retirement and exact ASID reuse passed
+[+     0.865419] [root metadata phases] 2 mailbox, 2 authority and 2 policy/usage/signed-authority and 2 scratch namespace release entries outside local lifecycle/mailbox/queue/table/physical/heap/capability/policy/usage/signed-authority guards; entry IRQ state preserved
+[+     0.867964] [mailbox node retirement] two nodes 192 bytes retained across rejected invalidation; confirmed retry refunds before root backing, exact ASID reuse and stale extraction preserve replacement, existing guarded complete-root abandonment retains original byte/count charges
+[+     0.868563] [scratch principal recovery] 152 bytes retained through final invalidation rejection and guarded root-attempt abandonment; confirmed release and successor isolation passed
+[+     0.868962] [root container principal recovery] 1680 bytes retained through rejected invalidation, confirmed release zeroed original principal and preserved funded successor; 1680 bytes retained by guarded complete-root abandonment
+[+     0.869450] [root metadata ownership] rejected barrier retains mailbox words and original charges; confirmed custody retry releases metadata post-guard before root backing; stale extraction preserves reused generation; guarded attempt abandonment retains one complete root/slot, two mailbox charges, three shared authority charges, one heap page and queue backing plus its scratch namespace/extent nodes
+[+     0.875931] [root release] rejected frame=0x4010c000: CannotDeallocateUnallocatedFrame
+[+     0.876244] [root release] quarantined failures=1 heap_pages=1 image_pages=0
+[+     0.876446] [root metadata phases] 1 mailbox, 1 authority and 1 policy/usage/signed-authority and 0 scratch namespace release entries outside local lifecycle/mailbox/queue/table/physical/heap/capability/policy/usage/signed-authority guards; entry IRQ state preserved
+[+     0.877930] [root recovery] retained invalidation receipt slot=0 serial=1
+[+     0.878548] [root recovery registry] bounded custody, exact tickets, unlocked retry, attempt/slot limits, abandonment and terminal physical rejection passed
+[+     0.882137] [live operations] explicit completion, busy-close rollback, stale/detached rejection and abandonment passed; retained_frames=5 heap_pages=1
+[+     0.884450] [staged close] lease admission fence, pending owner return, old-operation completion, post-guard release and bounded timeout passed; retained_frames=5 heap_pages=1
+[+     0.886583] [root recovery] retained invalidation receipt slot=0 serial=2
+[+     0.887001] [root retirement] quarantine abandon=false retained_frames=5 heap_pages=1
+[+     0.887608] [root retirement] quarantine abandon=true retained_frames=5 heap_pages=1
+[+     0.887808] [root retirement] preflight rollback, post-guard invalidation, retained backing/charges, leased slot and hardware tag, exact reuse, failed barrier and Drop quarantine passed (two retired roots, one retained live root and one retained closing root)
+[+     0.892958] [shutdown] status pages rejected: Root(StaleHandle)
+[+     0.893480] [shutdown] device status pages rejected: Root(StaleHandle)
+[+     0.894735] [service page ownership] exact backing, close fencing, reuse rejection, cached shutdown failures and abandoned image charges passed
+[+     0.895672] [deployment registry] reserved capacity/identity, Pending retirement, unlocked one-shot launch, rejection and publication passed
+[+     0.897356] [domain retirement] root=18:7 error=AddressSpace(OperationDrainTimedOut) pending=Some(InitialOperations { leases: 1 })
+[+     0.897850] [supervisor] retaining failed deployment reclamation asid=18 generation=7 error=AddressSpace(OperationDrainTimedOut)
+[+     0.899321] [shutdown storage] full 12-phase/3-device plan, one-time transfer and inert parent abandonment passed beneath lifecycle/root/thread/heap guards; node_bytes=6280 device_bytes=1168
+[+     0.899753] [shutdown] status pages rejected: Root(Closing)
+[+     0.899928] [shutdown] device status pages rejected: Root(Closing)
+[+     0.900245] [domain retirement] root=18:7 error=AddressSpace(CloseInProgress) pending=None
+[+     0.900631] [domain retirement] root=18:7 error=AddressSpace(CloseInProgress) pending=None
+[+     0.901195] [shutdown reclamation] terminal error retains phase/device gating and counters; coordinator poll releases registry and rejects competing claim
+[+     0.901538] [supervisor retirement] timeout retains deployment entry/root retained_frames=5 heap_pages=1
+[+     0.902086] [domain retirement] root=24:3 error=AddressSpace(StaleHandle) pending=None
+[+     0.902421] [supervisor retirement] pending ownership, close fencing, exact reuse, cached terminal error and deployment claim/counter retention passed
+[+     0.904834] [root release test] injecting rejection at release 1 (all=false)
+[+     0.905023] [root release] rejected frame=0x4012d000: CannotDeallocateUnallocatedFrame
+[+     0.905223] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.905572] [root release test] injecting rejection at release 2 (all=false)
+[+     0.905755] [root release] rejected frame=0x4012c000: CannotDeallocateUnallocatedFrame
+[+     0.905949] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.906191] [root release test] injecting rejection at release 3 (all=false)
+[+     0.906365] [root release] rejected frame=0x4012b000: CannotDeallocateUnallocatedFrame
+[+     0.906555] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.906809] [root release test] injecting rejection at release 4 (all=false)
+[+     0.907007] [root release] rejected frame=0x4012a000: CannotDeallocateUnallocatedFrame
+[+     0.907208] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.907448] [root release test] injecting rejection at release 5 (all=false)
+[+     0.907647] [root release] rejected frame=0x40129000: CannotDeallocateUnallocatedFrame
+[+     0.907844] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.908077] [root release test] injecting rejection at release 6 (all=false)
+[+     0.908250] [root release] rejected frame=0x40133000: CannotDeallocateUnallocatedFrame
+[+     0.908438] [root release] quarantined failures=1 heap_pages=1 image_pages=1
+[+     0.908682] [root release test] injecting rejection at release 1 (all=true)
+[+     0.908856] [root release] rejected frame=0x40132000: CannotDeallocateUnallocatedFrame
+[+     0.909045] [root release test] injecting rejection at release 2 (all=true)
+[+     0.909212] [root release] rejected frame=0x40131000: CannotDeallocateUnallocatedFrame
+[+     0.909400] [root release test] injecting rejection at release 3 (all=true)
+[+     0.909565] [root release] rejected frame=0x40130000: CannotDeallocateUnallocatedFrame
+[+     0.909754] [root release test] injecting rejection at release 4 (all=true)
+[+     0.909918] [root release] rejected frame=0x4012f000: CannotDeallocateUnallocatedFrame
+[+     0.910105] [root release test] injecting rejection at release 5 (all=true)
+[+     0.910270] [root release] rejected frame=0x4012e000: CannotDeallocateUnallocatedFrame
+[+     0.910455] [root release test] injecting rejection at release 6 (all=true)
+[+     0.910619] [root release] rejected frame=0x40134000: CannotDeallocateUnallocatedFrame
+[+     0.910805] [root release] quarantined failures=6 heap_pages=1 image_pages=1
+[+     0.911005] [root release] success, each table/root/heap/image failure, all-release failure, no retry, borrowed root and foreign leaf passed (12 retained frames; 7 heap and 7 image charges; 28 table charges)
+[+     0.914240] [backing preparation test] injecting Heap release rejection platform=false
+[+     0.914490] [backing preparation] release rejected frame=0x40135000: CannotDeallocateUnallocatedFrame
+[+     0.914756] [backing preparation] quarantined kind=Heap pages=1 (domain charge retained)
+[+     0.916813] [backing preparation test] injecting Heap release rejection platform=true
+[+     0.917010] [backing preparation] release rejected frame=0x40136000: CannotDeallocateUnallocatedFrame
+[+     0.917228] [backing preparation] quarantined kind=Heap pages=1 (domain charge retained)
+[+     0.922243] [backing preparation test] injecting Image release rejection platform=false
+[+     0.922443] [backing preparation] release rejected frame=0x4013c000: CannotDeallocateUnallocatedFrame
+[+     0.922660] [backing preparation] quarantined kind=Image pages=1 (domain charge retained)
+[+     0.923151] [backing preparation test] injecting Image release rejection platform=true
+[+     0.923346] [backing preparation] release rejected frame=0x4013d000: CannotDeallocateUnallocatedFrame
+[+     0.923563] [backing preparation] quarantined kind=Image pages=1 (domain charge retained)
+[+     0.925031] [backing preparation test] admission/tracking/allocation rejection, explicit cancellation and mapping rollback, fill/success, failed release/domain ceiling, pool identity, mixed teardown/reuse, unconfirmed publication and abandonment under table/allocator/pool guards passed (14 retained frames; 8 heap and 8 image charges)
+[+     0.929554] [root frame tracking] signed unpublished capacity, shared diagnostic/root principal growth, 256 pre-frame denials, original ordinary class, healthy root, close/reuse, late-binding atomicity and guarded retention passed
+[+     0.930543] [table preparation] Arm tag rejection explicitly cancels unpublished root backing and original table charge
+[+     0.933693] [table preparation] scope/floor policy, zeroed-owner cancellation, every construction prefix, retry/cached reuse, sparse partial tree and exact teardown passed (no retained frames)
+[+     0.934410] [raw frame preparation] Drop under allocator/table/pool guards and terminal release rejection passed (two retained frames)
+[+     0.939619] [table admission] sparse domain ceiling, public object map rejection/cleanup, partial-tree charge/retry, cached reuse, independent roots, ordinary-pressure platform root/mapping and exact teardown passed; rejected/abandoned preparation retains three frames/four charges under allocator/table/pool guards
+[+     0.943316] [shared table admission] rejection before backing allocation, unused/zeroed-owner refund, sparse partial-tree retention/retry, cached reuse at the ceiling and shared-root counting passed; rejected/abandoned preparation retains three frames/four charges under allocator/table/pool guards
+[+     0.944224] [namespace node allocation] family=ipc bytes=144; 64 allocator rejections passed
+[+     0.946684] [IPC namespace preparation] missing namespace rejects, 64 heap-held publications/detaches, account disposal and guarded partial/retired retention passed; four standalone nodes and five budget accounts deliberately retained
+[+     0.964351] [IPC root publication] 256 phase rejections release the complete unpublished root; 64 publication leases prevent early close and missing/retired namespaces never recreate
+[+     0.977198] [root metadata pressure] 12194 ordinary + 4087 reserved actual nodes; 12288/16384 ceilings, one/two/three-node partial rollback, trusted root publication and close at total exhaustion passed
+[+     0.977656] [root metadata layouts] three policy nodes 440 bytes; memory account 192 bytes; complete root 632 bytes
+[+     0.977917] [root metadata admission] 192 allocator rejections, partial-quota rollback, ordinary/total real-node exhaustion, trusted reserve, immutable classification and exact-root close/recovery passed
+[+     0.981393] [namespace node principal] completion/mailbox/word namespace additions=504 bytes; separate authority=96 endpoint=96 CQ node=240 buffers=4288 bytes; exact composition passed
+[+     0.982263] [root container principal] root construction layouts=[152, 192, 88, 208, 144, 144], mandatory=928 bytes; sibling sharing, twelve exact quota prefixes, 128 heap-held denials, healthy principal and full five-namespace accounting/release passed
+[+     0.990698] [root authority slot] empty grants no authority; heap-held signed-identity/descriptor installation, duplicate/zero/stale rejection and exact generation reuse passed
+[+     0.996050] [principal history pressure] 3038 ordinary + 1020 reserved real candidate nodes; ordinary registration rejected before publication, trusted root admitted, total exhaustion and existing-root close/recovery passed
+[+     0.996822] [principal history admission] charged candidates/publications, allocation rejection, full ordinary/total pools, trusted-constructor reserve, close progress/recovery and guarded abandonment passed
+[+     1.009017] [principal backing admission] shared heap/image/object ceiling, copy sponsorship, promotion rejection, 256 denied requests with unrelated progress, retained transfer across exit/reuse, and atomic pre-launch binding passed
+[+     1.035763] [principal structural admission] sparse roots share table ceiling; rejected prefixes stay charged and cached branches reuse; full user/kernel stack capacity shares quota before allocation, growth pays once, unrelated principal progresses, confirmed cancellation/refund and root teardown passed
+[+     1.050674] [thread metadata node pressure] 3072 real prepared nodes exhausted ordinary admission; kernel thread reserve and post-deallocation recovery passed
+[+     1.051764] [thread metadata admission] bytes=720 per bundle; shared-root pressure, 256 pre-allocation denials, independent byte/count limits, promotion, retired sponsor/ASID reuse, late release and healthy progress passed
+[+     1.054971] [thread table reserve] counter-only ordinary byte/slot saturation rejects; platform headroom and exact refunds passed
+[+     1.055287] [thread table admission] real backing and guarded publication, shared principal rejection, sticky promotion, independent bytes/slots, retired root and ASID reuse passed
+[+     1.058607] [root table retention] four-slot candidate and original signed charge retained under lifecycle/root/history/heap/pool guards after original root disposal; no cleanup/retry authority
+[+     1.059284] [root table reserve] counter-only ordinary bytes/slots exhausted; platform headroom and exact original refunds passed
+[+     1.059585] [root table admission] real signed backing, 64 pre-allocation denials, guarded scalar publication, exact lease, sticky promotion, independent bytes/slots and late refund after ASID reuse passed
+[+     1.060033] [principal history preparation] 64 heap-held first/duplicate publications; allocation-free monotonic stack/heap updates, root retirement/restart and unrelated-principal ASID reuse passed
+[+     1.060914] [root policy preparation] 320 phase rejections, 64 heap-held publications, exact generation reuse and guarded partial retention passed; ten standalone empty nodes retained
+[+     1.061999] [memory sponsor registration] 64 preparation rejections precede root publication and release original roots outside local guards
+[+     1.063568] [root table conflict] unstarted rejection preserves root/namespaces through one retry; eight-attempt exhaustion releases original ownership after guards with exact frame/backing recovery
+[+     1.066214] [memory sponsor preparation] 64 allocator rejections, four rejection phases, 64 heap/pool-held publications and four guarded abandonments passed; retains three charged 192-byte nodes, two waiter sponsors and one timer sponsor, no root or object/event/entry charge
+[+     1.070115] [memory sponsor metadata] heap-held first lookup/reservation, exact generation reuse, retired memory/node admission and independent waiter/timer lifetimes passed
+[+     1.072154] [memory sponsor registration retention] guarded abandonment retains one unpublished root, capability/IPC namespaces, complete sponsors and policy/usage/authority metadata; no ASID published; 256 namespace + 144 reactor account + 928 metadata original principal bytes retained
+[+     1.077337] [slot publication] repeated rejection releases unpublished roots outside guards, preserves existing namespaces and recovers the exact slot generation
+[+     1.078073] [root preparation] constructor failure returned before namespace publication; ASID capacity preserved
+[+     1.105220] [principal signed launch] two verified instances share image/object ceiling; rejected oversized backing allocates no frames; confirmed teardown refunds both
+[+     1.109007] [principal launch rejection] verified sponsor bound before preparation; moved backing remains charged after unstarted root closes and refunds only at receiver release
+[+     1.109397] [loader admission] bounded validation, fill/zero, quota, mapping rollback, retirement/reuse and signed partial/successful launch cleanup passed
+[+     1.128643] [launch transaction profile] real signed ELF, bootstrap rejection and post-profile-transfer limits rejection recover exact memory/IPC metadata; stale source generation and one-shot busy-root termination passed
+[+     1.129127] [launch transaction] 16 explicit profile/domain/source rollbacks; complete unguarded/guarded abandonment retains roots, profile, backing and charges; busy-profile failure stops without domain cleanup or retry
+[+     1.133937] [upgrade preparation] full arrays max=31 entry=384 bytes=12152; original ordinary/trusted class, pre-transfer quota rejection, prefix cancellation and complete guarded abandonment passed
+[+     1.135597] [service image cache abandonment] four count reservations and two 37-byte private images retained before/after copy; heap/cache/pool guards and IRQ preservation passed
+[+     1.136009] [service image cache] reserved publication, private cancellation and absent/error/attachment response discrimination passed
+[+     1.147184] [waiter account pressure] 6101 ordinary + 2045 reserved actual accounts; 6144/8192 ceilings and exact recovery passed
+[+     1.148697] [waiter account admission] real-account ordinary/total exhaustion, pre-allocation denial, trusted root reserve, immutable classification, root rollback and final-weak release across exact ASID reuse passed
+[+     1.158626] [waiters] SUCCESS: source/domain/node bounds, owning cancellation, detached charges, promotion and ASID reuse
+[+     1.165317] [lock waiters] SUCCESS: bounds/rollback, ready fast path, cancel/rearm, broadcast reentrancy, expired writer, final reader and source destruction
+[+     1.170480] [timer waiters] SUCCESS: bounds/rollback, cancellation, callback reentrancy, expired callback and source destruction
+[+     1.172437] [timer account lifetime] actual event/node/cancellation retention across root close and exact ASID reuse; final-weak backing refund and successor independence passed
+[+     1.176895] [timer cancellation identity] exact live removal, 64 stale predecessor requests, weak-only original charges, fired successor notification and busy-queue identity passed
+[+     1.191617] [timer disposal retention] guarded complete receipt abandonment retained one original event/node/cancellation charge and source; independent waiter cancellation preserved
+[+     1.192180] [timer queue disposal] 64 heap-held exact removals, purge/rejected enqueue, expiry and keyed handback, post-queue guard checks, weak-only original-account retention and IRQ preservation passed
+[+     1.199722] [timer delivery retention] guarded complete selected/purged owner abandonment retained two original event charges and sources; private claim fenced and independent waiter cancellation preserved
+[+     1.200282] [timer callback delivery] 64 ordered heap-held selections, post-queue callback/waiter and final observer destruction, selected/queued cancellation, nested drain fencing, next-pass enqueue, original charges and IRQ policy passed
+[+     1.203483] [timer preparation retention] guarded unpublished owner abandonment retained one original node/event/cancellation charge, callback and source; independent waiter cancellation preserved
+[+     1.204024] [timer preparation disposal] 64 complete unused watchdog nodes, source cleanup, pre-publication cancellation, weak-only original charges, sleep preparation and caller IRQ preservation passed
+[+     1.207825] [timer cancellation retention] guarded final-handle and complete removed-node handback abandonment retained two original event charges and one source; no fabricated flag or notification, independent waiter cancellation preserved
+[+     1.208467] [timer cancellation handback] 64 heap-held complete removals, post-queue node and final-reference disposal, stale final reference under busy queue, remote flag-only cancellation, weak-only original charges and IRQ policy passed
+[+     1.213252] [timer node preparation retention] guarded pre-allocation and empty-backing abandonment retained two original event charges, callback/source fields and one uninitialized Box; independent waiter cancellation preserved
+[+     1.213856] [timer node preparation] 64 heap/queue-held allocation-free initializations, retained allocation rejection, post-callback rollback, unused empty backing, weak-only original charges and IRQ preservation passed
+[+     1.219203] [timer event construction retention] guarded source-only, reservation, holder and cancellation phases retained three original event charges and four source/callback fields; independent waiter cancellation preserved
+[+     1.219806] [timer event construction] 64 guarded allocation-free completions, original source/deadline/admission retention, full sponsor and cancellation rejection, public sleep cleanup, weak-only original charges and IRQ preservation passed
+[+     1.220326] [timer events] SUCCESS: scheduler/domain/node admission, shared reserve, prepared-node rollback, sorted/iterative reclamation, inline quantum, retained cancellation backing and retirement
+[+     1.221087] Testing completion-capability subsystem...
+[+     1.235179] [completion timer observers] allocation rejection, rollback and recovery passed
+[+     1.243061] [completion timers] quota, reserved progress, cancellation churn, rollback and namespace replacement passed
+[+     1.251913] [completion records] quotas, retained strong/weak objects/results, rollback, retirement and exact ASID reuse passed
+***
+Kernel panic:
+panicked at crates/catten/src/self_test/completion.rs:646:13:
+assertion `left == right` failed
+  left: 1561
+ right: 1557
+Kernel backtrace (raw return addresses; text=0xffffffff80000000..0xffffffff805fd630, sp=0xffff00005fa68d00, fp=0xffff00005fa68d80):
+  #00 0xffffffff80368850
+  #01 0xffffffff8004fe30
+  #02 0xffffffff8004ff08
+  #03 0xffffffff8004ff24
+  #04 0xffffffff8022fd08
+***
+error: guest failure/deadline captured; see /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-x1vkx_0i

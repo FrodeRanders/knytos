@@ -1,0 +1,320 @@
+{
+  "schema": "knytos.c-runtime-m1.v1",
+  "cases": [
+    {
+      "name": "c-hello",
+      "case": 0,
+      "passed": true,
+      "observation": "[+     9.493486] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981363\n[+     9.494392] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981363\n[+     9.945376] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+     9.955142] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+     9.969864] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos\n[+     9.970622] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.hello] CABI structured ordinary profile\n[+     9.971112] [EL0 LOG] lp=0 asid=18 CABI PASS case=0\n[+     9.971360] [EL0 LOG] lp=0 asid=18 CABI FINI\n[+     9.971656] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672\n[+     9.972828] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-hello\" generation=1 asid=18 principal=0x9fa51c8c1729c981\n"
+    },
+    {
+      "name": "c-memory",
+      "case": 1,
+      "passed": true,
+      "observation": "[+    10.109770] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981364\n[+    10.110422] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981364\n[+    10.495672] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    10.515664] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    10.535924] [EL0 LOG] lp=0 asid=19 CABI PASS case=1\n[+    10.536306] [EL0 LOG] lp=0 asid=19 CABI FINI\n[+    10.537126] [EL0 LOG] lp=0 asid=19 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=4133241 sampled_stack=1456\n[+    10.538216] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-memory\" generation=1 asid=19 principal=0xdb10e383201b2fdd\n"
+    },
+    {
+      "name": "c-format",
+      "case": 2,
+      "passed": true,
+      "observation": "[+    10.665960] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981364\n[+    10.666668] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981364\n[+    11.060722] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    11.079462] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    11.096900] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-format\" generation=1 asid=20 principal=0xf7f4c69301d2d5f1\n[+    11.099574] [EL0 LOG] lp=0 asid=20 CABI formatting: value -42 123456789abcdef0 2.50\n[+    11.099868] [EL0 LOG] lp=0 asid=20 CABI PASS case=2\n[+    11.100218] [EL0 LOG] lp=0 asid=20 CABI FINI\n[+    11.101116] [EL0 LOG] lp=0 asid=20 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=768\n"
+    },
+    {
+      "name": "c-clock",
+      "case": 3,
+      "passed": true,
+      "observation": "[+    11.213688] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981365\n[+    11.214414] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981365\n[+    11.617880] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    11.636104] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    11.651784] [EL0 LOG] lp=0 asid=21 CABI PASS case=3\n[+    11.652162] [EL0 LOG] lp=0 asid=21 CABI FINI\n[+    11.652964] [EL0 LOG] lp=0 asid=21 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=736\n[+    11.653872] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-clock\" generation=1 asid=21 principal=0xaf4f6db8e06497de\n"
+    },
+    {
+      "name": "c-startup",
+      "case": 4,
+      "passed": true,
+      "observation": "[+    11.801624] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981365\n[+    11.802314] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981365\n[+    12.179862] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    12.193980] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    12.210732] [EL0 LOG] lp=0 asid=22 CABI PASS case=4\n[+    12.211190] [EL0 LOG] lp=0 asid=22 CABI ATEXIT\n[+    12.211376] [EL0 LOG] lp=0 asid=22 CABI FINI\n[+    12.212260] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-startup\" generation=1 asid=22 principal=0xe7ee06b52ba3c6f0\n[+    12.213922] [EL0 LOG] lp=0 asid=22 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=624\n"
+    },
+    {
+      "name": "c-exit",
+      "case": 5,
+      "passed": true,
+      "observation": "[+    12.360516] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981366\n[+    12.361234] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981366\n[+    12.743532] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    12.768312] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    12.784700] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-exit\" generation=1 asid=23 principal=0xe2a0103d8db38dad\n[+    12.785508] [EL0 LOG] lp=0 asid=23 CABI explicit exit\n[+    12.785876] [EL0 LOG] lp=0 asid=23 CABI ATEXIT\n[+    12.786048] [EL0 LOG] lp=0 asid=23 CABI FINI\n[+    12.787492] [EL0 LOG] lp=0 asid=23 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=528\n"
+    },
+    {
+      "name": "c-error",
+      "case": 6,
+      "passed": true,
+      "observation": "[+    12.910172] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981366\n[+    12.910888] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981366\n[+    13.317986] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    13.335176] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    13.350938] [EL0 LOG] lp=0 asid=24 CABI expected nonzero\n[+    13.351278] [EL0 LOG] lp=0 asid=24 CABI FINI\n[+    13.352222] [EL0 LOG] lp=0 asid=24 [log level=INFO id=c.runtime] [c-runtime] exit=17 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=432\n[+    13.352718] Aborting user address space 24\n[+    13.354230] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-error\" generation=1 asid=24 principal=0xfc308c0aaf227d00\n"
+    },
+    {
+      "name": "c-abort",
+      "case": 7,
+      "passed": true,
+      "observation": "[+    13.450052] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981367\n[+    13.450712] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981367\n[+    13.893610] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    13.907102] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    13.921384] [EL0 LOG] lp=0 asid=25 CABI expected abort\n[+    13.922064] [EL0 LOG] lp=0 asid=25 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    13.922332] Aborting user address space 25\n[+    13.923118] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-abort\" generation=1 asid=25 principal=0xcd9ce8ba4aa82ab6\n"
+    },
+    {
+      "name": "c-empty",
+      "case": 8,
+      "passed": true,
+      "observation": "[+    13.986478] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981367\n[+    13.987090] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981367\n[+    14.462628] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    14.477708] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    14.491582] [EL0 LOG] lp=0 asid=26 CABI PASS case=8\n[+    14.492626] [EL0 LOG] lp=0 asid=26 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=320\n[+    14.493736] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-empty\" generation=1 asid=26 principal=0xb1cf7a43eb83ed84\n"
+    },
+    {
+      "name": "c-shutdown-without-request",
+      "case": 9,
+      "passed": true,
+      "observation": "[+    14.660006] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981368\n[+    14.660718] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981368\n[+    15.033048] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    15.045100] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    15.058986] [EL0 LOG] lp=0 asid=27 CABI shutdown without request\n[+    15.059428] [EL0 LOG] lp=0 asid=27 [c-runtime] shutdown completion without a request\n[+    15.059964] [EL0 LOG] lp=0 asid=27 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    15.060202] Aborting user address space 27\n[+    15.060754] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-shutdown-without-request\" generation=1 asid=27 principal=0xff796389ca63da99\n"
+    },
+    {
+      "name": "c-workers",
+      "case": 14,
+      "passed": true,
+      "observation": "[+    15.154194] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981369\n[+    15.154868] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981369\n[+    15.598006] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    15.608704] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    15.624770] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-workers\" generation=1 asid=28 principal=0xae941eca20f0a13d\n[+    15.629668] [EL0 LOG] lp=0 asid=28 WORKER wake-before-wait and deadline\n[+    15.630570] [EL0 LOG] lp=1 asid=28 WORKER private queue entry\n[+    15.632910] [EL0 LOG] lp=0 asid=28 WORKER cross-CPU handshake and admission\n[+    15.633156] [EL0 LOG] lp=0 asid=28 WORKER PASS\n[+    15.634040] [EL0 LOG] lp=0 asid=28 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=256\n"
+    },
+    {
+      "name": "c-unjoined",
+      "case": 15,
+      "passed": true,
+      "observation": "[+    15.790998] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981369\n[+    15.791660] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981369\n[+    16.168608] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    16.183096] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    16.197800] [EL0 LOG] lp=1 asid=29 WORKER private queue entry\n[+    16.198472] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-unjoined\" generation=1 asid=29 principal=0xb64b4758fb616923\n[+    16.199550] [EL0 LOG] lp=0 asid=29 WORKER expected unjoined exit\n[+    16.200022] [EL0 LOG] lp=0 asid=29 [c-runtime] exit with an unjoined worker\n[+    16.200228] Aborting user address space 29\n"
+    },
+    {
+      "name": "c-worker-reuse",
+      "case": 16,
+      "passed": true,
+      "observation": "[+    16.362958] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981370\n[+    16.363668] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981370\n[+    16.735496] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    16.751338] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    16.767468] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-worker-reuse\" generation=1 asid=30 principal=0x86792345ec499b1b\n[+    16.772530] [EL0 LOG] lp=0 asid=30 WORKER exact join and slot reuse\n[+    16.773096] [EL0 LOG] lp=0 asid=30 WORKER finalizer admission fenced\n[+    16.773874] [EL0 LOG] lp=0 asid=30 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=432\n"
+    },
+    {
+      "name": "c-sync",
+      "case": 17,
+      "passed": true,
+      "observation": "[+    16.908500] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981370\n[+    16.909166] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981370\n[+    17.313322] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    17.330798] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    17.348590] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-sync\" generation=1 asid=31 principal=0xa96118460b7ceb03\n[+    17.373392] [EL0 LOG] lp=0 asid=31 SYNC mutex contention and timeout\n[+    17.377392] [EL0 LOG] lp=0 asid=31 SYNC condition signal and broadcast\n[+    17.835682] [EL0 LOG] lp=0 asid=31 SYNC one deadline through reacquisition\n[+    17.847342] [EL0 LOG] lp=0 asid=31 SYNC previous slot owner fenced\n[+    17.847878] [EL0 LOG] lp=0 asid=31 SYNC PASS\n[+    17.851944] [EL0 LOG] lp=0 asid=31 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=169 sampled_stack=256\n"
+    },
+    {
+      "name": "c-rwlock",
+      "case": 18,
+      "passed": true,
+      "observation": "[+    17.984266] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981371\n[+    17.984932] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981371\n[+    18.445116] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    18.457058] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    18.474026] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-rwlock\" generation=1 asid=32 principal=0xa983dc6177b50110\n[+    18.475144] [EL0 LOG] lp=0 asid=32 RWLOCK shared and nested readers\n[+    18.929370] [EL0 LOG] lp=0 asid=32 RWLOCK writer timeout wakes readers\n[+    18.934086] [EL0 LOG] lp=0 asid=32 RWLOCK last reader releases writer\n[+    18.934652] [EL0 LOG] lp=0 asid=32 RWLOCK PASS\n[+    18.936962] [EL0 LOG] lp=0 asid=32 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=359 sampled_stack=256\n"
+    },
+    {
+      "name": "c-events",
+      "case": 37,
+      "passed": true,
+      "observation": "[+    19.060358] [EL0 LOG] lp=0 asid=17 [management] connection=16 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981372\n[+    19.060930] [EL0 LOG] lp=0 asid=17 [management] connection=16 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981372\n[+    19.579522] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    19.589632] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    19.605234] [EL0 LOG] lp=0 asid=33 EVENT retained set reset and wake-before-wait\n[+    19.606596] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-events\" generation=1 asid=33 principal=0xd63ac3f765c407de\n[+    19.931104] [EL0 LOG] lp=0 asid=33 EVENT unrelated wakes preserve deadline elapsed_ns=102644000\n[+    19.939236] [EL0 LOG] lp=0 asid=33 EVENT cross-CPU publication and event-only wait\n[+    19.940044] [EL0 LOG] lp=0 asid=33 EVENT PASS\n[+    19.942294] [EL0 LOG] lp=0 asid=33 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=103 sampled_stack=640\n"
+    },
+    {
+      "name": "c-worker-libc",
+      "case": 19,
+      "passed": true,
+      "observation": "[+    20.104044] [EL0 LOG] lp=0 asid=17 [management] connection=17 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981374\n[+    20.104788] [EL0 LOG] lp=0 asid=17 [management] connection=17 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981374\n[+    20.177820] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    20.195252] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    20.210364] [EL0 LOG] lp=0 asid=34 WORKER LIBC held record\n[+    20.210842] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker acquired stream\n[+    20.211722] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=0 text=clear\n[+    20.212168] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=0 text=clear\n[+    20.212512] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-worker-libc\" generation=1 asid=34 principal=0xc3ab20ffe1f7f400\n[+    20.213074] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=1 text=clear\n[+    20.213600] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=2 text=clear\n[+    20.214074] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=3 text=clear\n[+    20.214582] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=4 text=clear\n[+    20.215098] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=5 text=clear\n[+    20.215480] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=6 text=clear\n[+    20.216012] [EL0 LOG] lp=1 asid=34 WORKER LIBC worker row=7 text=clear\n[+    20.216398] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=1 text=clear\n[+    20.216718] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=2 text=clear\n[+    20.217160] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=3 text=clear\n[+    20.217410] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=4 text=clear\n[+    20.217658] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=5 text=clear\n[+    20.217904] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=6 text=clear\n[+    20.218150] [EL0 LOG] lp=0 asid=34 WORKER LIBC startup row=7 text=clear\n[+    20.219770] [EL0 LOG] lp=0 asid=34 WORKER LIBC TSD isolation deletion reuse and admission\n[+    20.220058] [EL0 LOG] lp=0 asid=34 WORKER LIBC PASS\n[+    20.221350] [EL0 LOG] lp=0 asid=34 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=254 sampled_stack=896\n"
+    },
+    {
+      "name": "c-worker-libc-close",
+      "case": 20,
+      "passed": true,
+      "observation": "[+    20.369760] [EL0 LOG] lp=0 asid=17 [management] connection=18 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981374\n[+    20.370386] [EL0 LOG] lp=0 asid=17 [management] connection=18 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981374\n[+    20.770752] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    20.784518] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    20.798326] [EL0 LOG] lp=0 asid=35 WORKER LIBC expected fixed-stream close rejection\n[+    20.799094] [EL0 LOG] lp=0 asid=35 [worker-libc] libc lock close is unsupported\n[+    20.799314] Aborting user address space 35\n[+    20.799714] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-worker-libc-close\" generation=1 asid=35 principal=0x812a32edfaacdc70\n"
+    },
+    {
+      "name": "c-tsd-cleanup",
+      "case": 38,
+      "passed": true,
+      "observation": "[+    20.930826] [EL0 LOG] lp=0 asid=17 [management] connection=19 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981374\n[+    20.931524] [EL0 LOG] lp=0 asid=17 [management] connection=19 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981374\n[+    21.357638] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    21.371046] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    21.386970] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-tsd-cleanup\" generation=1 asid=36 principal=0xec8bd183d691e433\n[+    21.390064] [EL0 LOG] lp=0 asid=36 TSD CLEANUP cleared values rearmed callbacks and event disposal\n[+    21.390508] [EL0 LOG] lp=0 asid=36 TSD CLEANUP exact join and fresh generation\n[+    21.390774] [EL0 LOG] lp=0 asid=36 TSD CLEANUP PASS\n[+    21.391572] [EL0 LOG] lp=0 asid=36 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=103 sampled_stack=240\n"
+    },
+    {
+      "name": "c-tsd-cleanup-bound",
+      "case": 39,
+      "passed": true,
+      "observation": "[+    21.505338] [EL0 LOG] lp=0 asid=17 [management] connection=20 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981375\n[+    21.506014] [EL0 LOG] lp=0 asid=17 [management] connection=20 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981375\n[+    21.946306] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    21.957216] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    21.972634] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-tsd-cleanup-bound\" generation=1 asid=37 principal=0x9c42c117d728b2e5\n[+    21.973532] [EL0 LOG] lp=1 asid=37 [c-runtime] TSD destructor iteration limit\n[+    21.973722] Aborting user address space 37\n"
+    },
+    {
+      "name": "c-erts-event",
+      "case": 40,
+      "passed": true,
+      "observation": "[+    22.058682] [EL0 LOG] lp=0 asid=17 [management] connection=21 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981375\n[+    22.059296] [EL0 LOG] lp=0 asid=17 [management] connection=21 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981375\n[+    22.542280] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    22.553570] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    22.569102] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-event\" generation=1 asid=38 principal=0x8f5431a9c01df32d\n[+    22.571346] [EL0 LOG] lp=0 asid=38 ERTS EVENT nanosecond timeout rounds up\n[+    22.571908] [EL0 LOG] lp=0 asid=38 ERTS EVENT retained state and signed timeout bounds\n[+    22.676072] [EL0 LOG] lp=0 asid=38 ERTS EVENT cross-CPU wait and destruction\n[+    22.676436] [EL0 LOG] lp=0 asid=38 ERTS EVENT PASS\n[+    22.677794] [EL0 LOG] lp=0 asid=38 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=103 sampled_stack=240\n"
+    },
+    {
+      "name": "c-erts-event-invalid",
+      "case": 41,
+      "passed": true,
+      "observation": "[+    22.837380] [EL0 LOG] lp=0 asid=17 [management] connection=22 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981376\n[+    22.838124] [EL0 LOG] lp=0 asid=17 [management] connection=22 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981376\n[+    23.125162] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    23.135282] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    23.148210] [EL0 LOG] lp=0 asid=39 [erts] event operation failed\n[+    23.148762] [EL0 LOG] lp=0 asid=39 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    23.148970] Aborting user address space 39\n[+    23.149344] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-event-invalid\" generation=1 asid=39 principal=0xf62a80a62a51a259\n"
+    },
+    {
+      "name": "c-erts-tsd",
+      "case": 42,
+      "passed": true,
+      "observation": "[+    23.209196] [EL0 LOG] lp=0 asid=17 [management] connection=23 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981377\n[+    23.209806] [EL0 LOG] lp=0 asid=17 [management] connection=23 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981377\n[+    23.714390] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    23.725890] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    23.740760] [EL0 LOG] lp=0 asid=40 ERTS TSD key exhaustion and stale errno results\n[+    23.741754] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-tsd\" generation=1 asid=40 principal=0xb9b160e6872086f8\n[+    23.745326] [EL0 LOG] lp=0 asid=40 ERTS TSD isolated values and event destruction before join\n[+    23.745590] [EL0 LOG] lp=0 asid=40 ERTS TSD PASS\n[+    23.746358] [EL0 LOG] lp=0 asid=40 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=190 sampled_stack=352\n"
+    },
+    {
+      "name": "c-erts-thread",
+      "case": 43,
+      "passed": true,
+      "observation": "[+    23.866778] [EL0 LOG] lp=0 asid=17 [management] connection=24 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981377\n[+    23.867414] [EL0 LOG] lp=0 asid=17 [management] connection=24 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981377\n[+    24.313312] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    24.330880] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    24.347282] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-thread\" generation=1 asid=41 principal=0x8532e7d95cd91fad\n[+    24.354188] [EL0 LOG] lp=0 asid=41 ERTS THREAD bounded roster results and destructor identity\n[+    24.356042] [EL0 LOG] lp=0 asid=41 ERTS THREAD stale identity and slot reuse\n[+    24.356278] [EL0 LOG] lp=0 asid=41 ERTS THREAD PASS\n[+    24.357044] [EL0 LOG] lp=0 asid=41 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=721 sampled_stack=560\n"
+    },
+    {
+      "name": "c-erts-detached",
+      "case": 44,
+      "passed": true,
+      "observation": "[+    24.425616] [EL0 LOG] lp=0 asid=17 [management] connection=25 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981378\n[+    24.426224] [EL0 LOG] lp=0 asid=17 [management] connection=25 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981378\n[+    24.918704] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    24.931708] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    24.947852] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-detached\" generation=1 asid=42 principal=0xa2673d8791b1cdc3\n[+    24.951604] [EL0 LOG] lp=0 asid=42 ERTS DETACHED retained admission and join rejection\n[+    24.955140] [EL0 LOG] lp=0 asid=42 ERTS DETACHED shutdown joined destructors and fenced creation\n[+    24.955412] [EL0 LOG] lp=0 asid=42 ERTS DETACHED PASS\n[+    24.956192] [EL0 LOG] lp=0 asid=42 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=1442 sampled_stack=576\n"
+    },
+    {
+      "name": "c-erts-names",
+      "case": 45,
+      "passed": true,
+      "observation": "[+    25.074830] [EL0 LOG] lp=0 asid=17 [management] connection=26 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981378\n[+    25.075466] [EL0 LOG] lp=0 asid=17 [management] connection=26 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981378\n[+    25.518578] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    25.530064] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    25.546100] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-names\" generation=1 asid=43 principal=0x8c21f6c881b61dcd\n[+    25.559688] [EL0 LOG] lp=0 asid=43 ERTS NAMES copied names coherent snapshots and buffer bounds\n[+    25.560122] [EL0 LOG] lp=0 asid=43 ERTS NAMES destructor lookup and stale generations\n[+    25.560442] [EL0 LOG] lp=0 asid=43 ERTS NAMES PASS\n[+    25.561196] [EL0 LOG] lp=0 asid=43 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=309 sampled_stack=352\n"
+    },
+    {
+      "name": "c-erts-exit",
+      "case": 46,
+      "passed": true,
+      "observation": "[+    25.630496] [EL0 LOG] lp=0 asid=17 [management] connection=27 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981379\n[+    25.631050] [EL0 LOG] lp=0 asid=17 [management] connection=27 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981379\n[+    26.097794] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    26.110730] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    26.126128] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-exit\" generation=1 asid=44 principal=0xd3bcf3e8d6a4ffb8\n[+    26.129422] [EL0 LOG] lp=0 asid=44 ERTS EXIT nested exit results cleanup and slot reuse\n[+    26.130804] [EL0 LOG] lp=0 asid=44 ERTS EXIT detached exit settled by shutdown drain\n[+    26.131038] [EL0 LOG] lp=0 asid=44 ERTS EXIT PASS\n[+    26.131758] [EL0 LOG] lp=0 asid=44 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=206 sampled_stack=288\n"
+    },
+    {
+      "name": "c-erts-exit-recursive",
+      "case": 47,
+      "passed": true,
+      "observation": "[+    26.284992] [EL0 LOG] lp=0 asid=17 [management] connection=28 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981380\n[+    26.285620] [EL0 LOG] lp=0 asid=17 [management] connection=28 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981380\n[+    26.693672] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    26.703864] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    26.719940] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-exit-recursive\" generation=1 asid=45 principal=0xe44b85aee8abe214\n[+    26.722382] [EL0 LOG] lp=1 asid=45 [c-runtime] recursive worker exit\n[+    26.722738] Aborting user address space 45\n"
+    },
+    {
+      "name": "c-erts-exit-handlers",
+      "case": 48,
+      "passed": true,
+      "observation": "[+    26.826574] [EL0 LOG] lp=0 asid=17 [management] connection=29 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981380\n[+    26.827264] [EL0 LOG] lp=0 asid=17 [management] connection=29 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981380\n[+    27.289380] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    27.303494] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    27.319162] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-exit-handlers\" generation=1 asid=46 principal=0xd7b70abfbea2f23e\n[+    27.323536] [EL0 LOG] lp=0 asid=46 ERTS HANDLERS reverse order before TSD and exact joins\n[+    27.323930] [EL0 LOG] lp=0 asid=46 ERTS HANDLERS normal explicit and detached exits\n[+    27.324184] [EL0 LOG] lp=0 asid=46 ERTS HANDLERS PASS\n[+    27.324934] [EL0 LOG] lp=0 asid=46 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=206 sampled_stack=256\n"
+    },
+    {
+      "name": "c-erts-handler-recursive",
+      "case": 49,
+      "passed": true,
+      "observation": "[+    27.489924] [EL0 LOG] lp=0 asid=17 [management] connection=30 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981381\n[+    27.490586] [EL0 LOG] lp=0 asid=17 [management] connection=30 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981381\n[+    27.896120] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    27.907584] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    27.923408] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-handler-recursive\" generation=1 asid=47 principal=0xffe78093db8a0454\n[+    27.924332] [EL0 LOG] lp=1 asid=47 [erts] recursive exit handler\n[+    27.924910] [EL0 LOG] lp=1 asid=47 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    27.925106] Aborting user address space 47\n"
+    },
+    {
+      "name": "c-erts-handler-limit",
+      "case": 50,
+      "passed": true,
+      "observation": "[+    28.000998] [EL0 LOG] lp=0 asid=17 [management] connection=31 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981381\n[+    28.001610] [EL0 LOG] lp=0 asid=17 [management] connection=31 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981381\n[+    28.498034] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    28.507906] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    28.519956] [EL0 LOG] lp=0 asid=48 ERTS HANDLERS bounded registration PASS\n[+    28.520896] [EL0 LOG] lp=0 asid=48 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=240\n[+    28.521926] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-erts-handler-limit\" generation=1 asid=48 principal=0xba12036178258721\n"
+    },
+    {
+      "name": "c-survivor",
+      "case": 0,
+      "passed": true,
+      "observation": "[+    28.643558] [EL0 LOG] lp=0 asid=17 [management] connection=32 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981382\n[+    28.644202] [EL0 LOG] lp=0 asid=17 [management] connection=32 certificate=c511f5d7af4f30635c8fee27a0f6237ca03fdcb88067e7aa011e9305ac5257d1 role=Administrator permission=Mutate allowed=true credential_utc=1795981382\n[+    29.106964] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    29.128052] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    29.140184] [EL0 LOG] lp=0 asid=49 CABI hello: C on Knytos\n[+    29.141032] [EL0 LOG] lp=0 asid=49 [log level=INFO id=c.hello] CABI structured ordinary profile\n[+    29.141616] [EL0 LOG] lp=0 asid=49 CABI PASS case=0\n[+    29.141908] [EL0 LOG] lp=0 asid=49 CABI FINI\n[+    29.142258] [EL0 LOG] lp=0 asid=49 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672\n[+    29.143366] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-survivor\" generation=1 asid=49 principal=0xd9b34b84697e2d4d\n"
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "tls-rejected",
+      "expected_diagnostic": "TLS is unsupported",
+      "passed": true
+    },
+    {
+      "name": "unsupported-rejected",
+      "expected_diagnostic": "undefined symbol: open",
+      "passed": true
+    },
+    {
+      "name": "signature-rejected",
+      "passed": true
+    }
+  ],
+  "outcome": "passed",
+  "selected_profile_cases": null,
+  "disk_size_mib": 16,
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/defaults.rs",
+    "sha256": "b7849bd0afd352b8f940560aa8fb0b01fb712d37918611864cdedad3888e2c34"
+  },
+  "kernel_sha256": "99974de8543a7f0609ac368fcb5e0b30c6ca4ec9dbaf75c532180b2a1a304a0e",
+  "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+  "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+  "initial_disk_sha256": "d7b99a50718ce4e8859bdbb7f0f844a57c5e2a4a172fc938134464d9fff04ced",
+  "boot_image_sha256": "f728fb58d9cceaa855a710123884046aa4899eb4c5f349fa081971b4eb3a8cd5",
+  "images_sha256": {
+    "agent.elf": "8469d17ff0ec82d203e4ef215d88d077bd6ef56201d5bd9aa414602056561b28",
+    "c-abort.elf": "b5e505f521d56924daa2613b47a6213e8161d4c0aec2fee4aa43ae545ae97329",
+    "c-clock.elf": "0d6edbf21beebc891f82d6190441f3c1858738ba7e7dfa77df0ebe82a3ef5437",
+    "c-empty.elf": "342dc4c35029655cd53b0f56941c4b2c00cfb024517bbeee09a7173d111cac78",
+    "c-error.elf": "e1cc35889d46c17f6fdc9cc1793aeb6e125a0f67975a0208d0f91f88666f0875",
+    "c-erts-detached.elf": "c44a47bd0296e08b4c0bf7324a27ffbef23e7441071cd56ead7ae4796397d86c",
+    "c-erts-event-invalid.elf": "8f026e3f1883f11b989569c1d05eec487e73f7a8138f02fd22f7036437c8a0c7",
+    "c-erts-event.elf": "3b07b3084b01ac7511c392712646d9cdf9d930062280ddd6ddbafa959fe30217",
+    "c-erts-exit-handlers.elf": "48249e1a424aa7198abd048725355ffeddeda74fd6be8ebe9a1ceec82aada8c5",
+    "c-erts-exit-recursive.elf": "12454a9360b5a43478f6cfce35cc9275dec6a1572f8b634c9238a3d07aa825f4",
+    "c-erts-exit.elf": "497d5d8765d9121fa2f7b6806b1b724b5d3b45e81d85784e1898b3af6048059b",
+    "c-erts-handler-limit.elf": "f5e78caa0ae8192bbaea2995db97112f09b589f6922286d7c09114b6ed08011e",
+    "c-erts-handler-recursive.elf": "2de49b01edb822f34bad16b8537d0d123e8f0ed064ad604a6378fbfa3fe00da8",
+    "c-erts-names.elf": "de6b13f6c1f7d68f71d8cfa5916e25e3de56816befd140b8d4173f328a1571a3",
+    "c-erts-thread.elf": "b4adefb2ecd862c5f60116e8544a6b709a09da20e2248d4023487244b58c8e17",
+    "c-erts-tsd.elf": "437220932efa240737c4c8759e78af329c14f13f2277661d662c4ddb744eb4c6",
+    "c-events.elf": "38d7e9aec3dbf920197c6f703afea43e57c5dbfaf992c501c75c3c1593efcc80",
+    "c-exit.elf": "46f255b039037126393c3e895dd1e825d3223faa9b61b4b12c4ce52c552ff99d",
+    "c-format.elf": "48b25bb24945c49fc978eecd5658cf5548763743beb348f2f3959dd9a97b3d35",
+    "c-hello.elf": "3ddf1c295c7f863b801967021bf5527148284f758d7cfd30b0ef9c3edc5b2531",
+    "c-memory.elf": "7b871f0383d1f188aa88d26b07be36b1dd0bb0e89bec596e879eb5d8cfcbc24c",
+    "c-rwlock.elf": "73c835bf0196c84a4c3fdf2c27d1efe7c745ab1f073d777c7749d890c2c48b74",
+    "c-shutdown-without-request.elf": "27c7d15e6350768475f95d92368aa576e5213758ed9d7590a86699d2a094e7eb",
+    "c-startup.elf": "1bc55f175d95aecb7f449eeb67e783d632692f653f120203e69bd9fd7d33dd21",
+    "c-survivor.elf": "b64d220afe89354a4f4374fd40b86ee2f7e1cf8debb0dc26aa88153d50f8db42",
+    "c-sync.elf": "c75f77d0cd6ed80e66d57d7665292766941af105a7b2726d500e1f0fb7a6b601",
+    "c-tsd-cleanup-bound.elf": "c6ea9709908adfdf3d06bbc19ebb0efc43d15b7c0f1285744f9c8ae0d2ed50bb",
+    "c-tsd-cleanup.elf": "0d4211bac6b4062e913a5aed57b4915ec12b08487e4dae3e20a578b9a97bdc16",
+    "c-unjoined.elf": "29a80da1060343083cb0d26ed027ba5ffed9a4940c1f2bf390a66d1e1331c387",
+    "c-worker-libc-close.elf": "cc7b6834577fe6d34a4442729e8465169b6e974b61ca87a0d8af918f1aa605e8",
+    "c-worker-libc.elf": "3f1ea80555c540dd52007751665cd6da97758cf36e1049f38c0c3c7b8a9fce9a",
+    "c-worker-reuse.elf": "7c7435d871d33a52902e0cdbb9b761c8f11d6f7c3b4f191ddb5e67c3707fe135",
+    "c-workers.elf": "2860aebeab9de6684be36f014f0a862ab34d3cb2b2042103a8fbc882c4b254d4",
+    "clusterctl.elf": "bf121521880fb83e90ce4971fbed2b427686cf0ec48fafc7de53be6f3b08e3a3",
+    "deployd.elf": "2752d70714ed705a57c5da4dc6f5900b77148d9c973b238ac23ccf6ffc1d1e07",
+    "disco.elf": "ab0b290a547185e719b9d424b0c8496145321d33eaa45ae1edb1615f7d1e01eb",
+    "dns.elf": "876aa70fbb24f945e10390093c785ae1670c23a664106d423c8e3436152a6204",
+    "frouter.elf": "ba1e0c3fb08a6ddcfd7e357120d3e1313225bd07cee012da967f2042a1d46286",
+    "fs.elf": "fc51886ba7cb25f8f36e17720cc608e03720dfbd53b3f4165ffca238b9a45556",
+    "grantctl.elf": "adcf8054b4c40847e73c22ede47a80e9e497bf15c989948562f7fd46e88590f2",
+    "httpd.elf": "03e92d827bccb793d8627fd7ba8cdbabcb62a0a7541ebbbd5c2cbce22ac8bc1a",
+    "kafka.elf": "906aee6e878cfbd391eb07bcc5a61bce36faa5b10dde030f908289de3ce1a49c",
+    "kafka_step.elf": "e3c9dd90bab43df8d470128b7a98bc1598cdb3f72e04ad452bc534d2134aff0b",
+    "net.elf": "319ecc1e702c4bcf994707cca116bcd94c3248dbbae38a54209b8eddfc93e966",
+    "ns.elf": "b75c2126d29f19051d6e3d1c3557f224ff49687446155dacf12402503c9f11f9",
+    "nvme.elf": "4f69707d6b7b117363d66997c7dc1e8e9c62b6c762f8cd8c8f3596ca9dd6a04e",
+    "objstore.elf": "82599becfc61e7cde610622a922f1a34cbceb2949d205575ab46df0acdbd495e",
+    "observe.elf": "12407c72b6bbd36e1947e991f21781ed6142953a8b989b98c8acccb52a99e383",
+    "otlp.elf": "b14487249d0c87355d6f429b54a0d661cf8ac2fb5e41dfd960d4b1c684eabb39",
+    "relmsg.elf": "b33d9fbadb7163ec4ef9651b54b311b6b34197cb30dba710501f9a8977ad418a",
+    "rng.elf": "bf1bb8e54a95814253fe2392bb7b6910f482cead7eb3a8b5b11563a503f4a732",
+    "s3.elf": "169d07c45e36e76284d2ce3bbd101afc9b194815125f9ff0ab08ae8a3b5619f7",
+    "tcpip.elf": "941825f6207d19e65f7c23a8ac375f3d75ffcad0edfa45034f1b09c873360346",
+    "time.elf": "95371a2afc7bf675678887f048483b23416e454250088784680ce7a9a868d33a",
+    "uart.elf": "6ffdb79cdc98e2d6acea17b041b77655d3051203849b7a345b082c5d2590c735"
+  },
+  "qemu_arguments": [
+    "-M",
+    "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+    "-m",
+    "512M",
+    "-bios",
+    "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+    "-cpu",
+    "cortex-a710",
+    "-smp",
+    "2",
+    "-drive",
+    "file=/private/tmp/knytos-erts-worker-capacity-legacy-final/boot.img,format=raw,if=none,id=boot0",
+    "-device",
+    "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+    "-object",
+    "rng-random,filename=/dev/urandom,id=knytos-rng",
+    "-device",
+    "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+    "-drive",
+    "if=none,file=/private/tmp/knytos-erts-worker-capacity-legacy-final/disk.img,format=raw,id=nvme0",
+    "-device",
+    "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+    "-nic",
+    "none",
+    "-netdev",
+    "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+    "-device",
+    "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+    "-display",
+    "none",
+    "-serial",
+    "file:/private/tmp/knytos-erts-worker-capacity-legacy-final/serial.txt",
+    "-qmp",
+    "unix:/tmp/cabi-qmp-yyd5ot_l/qmp.sock,server=on,wait=off",
+    "-gdb",
+    "unix:/tmp/cabi-qmp-yyd5ot_l/gdb.sock,server=on,wait=off"
+  ]
+}

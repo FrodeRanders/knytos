@@ -24,8 +24,10 @@ use crate::{
     native::wait_on_queue,
 };
 
-const MAX_WORKERS: usize = 3;
+const MAX_WORKERS: usize = 7;
 pub(crate) const PARTICIPANT_COUNT: usize = MAX_WORKERS + 1;
+// Every native synchronization waiter bitmap uses one bit per participant.
+const _: () = assert!(PARTICIPANT_COUNT <= u8::BITS as usize);
 static MAIN_TID: AtomicU64 = AtomicU64::new(u64::MAX);
 static WORKER_LIMIT: AtomicUsize = AtomicUsize::new(0);
 static STARTS_CLOSED: AtomicBool = AtomicBool::new(false);
@@ -96,6 +98,13 @@ pub(crate) fn initialize(context: &knytos_rt::Context) {
 
 pub(crate) fn is_main() -> bool {
     knytos_rt::abi::get_tid() == MAIN_TID.load(Ordering::Relaxed)
+}
+
+/// Queue-backed worker slots, excluding startup. This is not a reservation of
+/// kernel threads or stacks: submission still performs fallible admission.
+#[unsafe(no_mangle)]
+pub extern "C" fn knytos_thread_slot_capacity() -> u32 {
+    WORKER_LIMIT.load(Ordering::Relaxed) as u32
 }
 
 pub(crate) fn participant() -> Option<Participant> {
@@ -212,8 +221,15 @@ pub unsafe extern "C" fn knytos_thread_start(
             exiting: false,
         });
     }
-    const TRAMPOLINES: [extern "C" fn(); MAX_WORKERS] =
-        [worker_entry::<0>, worker_entry::<1>, worker_entry::<2>];
+    const TRAMPOLINES: [extern "C" fn(); MAX_WORKERS] = [
+        worker_entry::<0>,
+        worker_entry::<1>,
+        worker_entry::<2>,
+        worker_entry::<3>,
+        worker_entry::<4>,
+        worker_entry::<5>,
+        worker_entry::<6>,
+    ];
     // The fixed trampoline can enter immediately on the target LP. It takes
     // the prepared Start from the matching slot after our guard has left.
     let submitted = unsafe { ThreadHandle::spawn(TRAMPOLINES[index] as usize, lp) };

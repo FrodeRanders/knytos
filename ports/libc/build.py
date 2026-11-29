@@ -43,7 +43,7 @@ def check_elf(path, *, relocatable=False):
     executable_entry = False
     # Canonical loader-reserved launch/heap/shard pages. This build does not
     # redefine them; admission remains enforced independently by the kernel.
-    reserved = [(0x10000, 0x13000), (0x300000, 0x7f1000), (0x800000, 0x804000)]
+    reserved = [(0x10000, 0x13000), (0x300000, 0x7f1000), (0x800000, 0x808000)]
     for index in range(phnum):
         typ, flags, offset, address, _, filesz, memsz, _ = struct.unpack_from("<IIQQQQQQ", data, phoff + index * phsize)
         if typ in (2, 3, 7):

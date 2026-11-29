@@ -1,0 +1,18 @@
+ld.lld: error: undefined symbol: erts_knytos_topology_phase
+>>> referenced by erl_flxctr.c
+>>>               erl_flxctr.o:(erts_flxctr_setup) in archive /private/tmp/knytos-erts-worker-capacity-final/late-startup/libknytos_erts_late_startup.a
+
+ld.lld: error: undefined symbol: erts_early_init_cpu_topology
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-4443b7.o:(topology)
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_late_startup) in archive /private/tmp/knytos-erts-worker-capacity-final/afit-start/libknytos_erts_afit_start.a
+
+ld.lld: error: undefined symbol: erts_pre_early_init_cpu_topology
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_early_allocator_prefix) in archive /private/tmp/knytos-erts-worker-capacity-final/afit-start/libknytos_erts_afit_start.a
+
+ld.lld: error: undefined symbol: erts_knytos_topology_snapshot
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_late_snapshot) in archive /private/tmp/knytos-erts-worker-capacity-final/afit-start/libknytos_erts_afit_start.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

@@ -340,8 +340,8 @@ def main():
         40: ("c-erts-event", 2, "ERTS EVENT PASS"),
         41: ("c-erts-event-invalid", 1, "[erts] event operation failed"),
         42: ("c-erts-tsd", 3, "ERTS TSD PASS"),
-        43: ("c-erts-thread", 5, "ERTS THREAD PASS"),
-        44: ("c-erts-detached", 4, "ERTS DETACHED PASS"),
+        43: ("c-erts-thread", 9, "ERTS THREAD PASS"),
+        44: ("c-erts-detached", 8, "ERTS DETACHED PASS"),
         45: ("c-erts-names", 3, "ERTS NAMES PASS"),
         46: ("c-erts-exit", 4, "ERTS EXIT PASS"),
         47: ("c-erts-exit-recursive", 2, "[c-runtime] recursive worker exit"),
@@ -603,6 +603,13 @@ def main():
             marker = ("ERTS LATE STARTUP actual CPU fallback global allocator callbacks thread events errno and microstate early setup PASS" if number == 227 else
                       "ERTS LATE STARTUP terminal rejection retains complete topology thread event lock and key prefix PASS")
             late_cases[number] = ("c-erts-late-startup-"+suffix, 2 if number in (227,229) else 1, marker)
+    capacity_cases = {}
+    if args.erts_time_init and late_startup:
+        for number, suffix in ((237,"regular"),(238,"submission-failed"),(239,"join-rejected"),(240,"event-failed")):
+            marker = ("ERTS WORKER CAPACITY accepted high-slot failure retains complete cohort PASS" if number == 240 else
+                      "ERTS WORKER CAPACITY eight participants broadcast high-slot events errno TSD exact joins and reuse PASS")
+            capacity_cases[number] = ("c-erts-worker-capacity-"+suffix, 9, marker)
+    worker_cases.update(capacity_cases)
     worker_cases.update(late_cases)
     worker_cases.update(progress_cases)
     worker_cases.update(check_io_cases)
@@ -668,6 +675,7 @@ def main():
     abort_cases += tuple(n for n in pollset_cases if n == 209)
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
+    abort_cases += (240,) if capacity_cases else ()
     abort_cases += tuple(n for n in late_cases if n != 227)
     cases += CASES[-1:]
     retirement_cases = {}
@@ -730,7 +738,7 @@ def main():
                      "--system-clock" if args.erts_system_clock else "--monotonic-clock",
                      "--picolibc-source", args.picolibc_source,
                      "--output", clock_library], "erts-clock-build")
-        if args.erts_mutex or args.erts_tse:
+        if args.worker_libc or args.erts_mutex or args.erts_tse:
             command(["python3", ROOT / "ports/erts/build.py",
                      "--picolibc-source", args.picolibc_source,
                      "--output", erts_library], "erts-library-build")
@@ -743,6 +751,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in capacity_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in late_startup["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Worker capacity dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in late_startup["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("knytos_thread_start", "knytos_thread_join", "knytos_event_create", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/worker-capacity.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in late_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1069,7 +1092,7 @@ def main():
                           107: ROOT / "ports/erts/tests/console.c",
                           108: ROOT / "ports/erts/tests/internal-cpu.c"}.get(number, ROOT / "ports/libc/tests" / source)
                 libraries = (["--library", erts_library, "--include", ROOT / "ports/erts"]
-                             if number in (57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83) else [])
+                             if number in (43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83) else [])
                 if number in (86, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108):
                     libraries = ["--library", clock_library, "--include", ROOT / "ports/erts"]
                 if number in (92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108):
@@ -1197,7 +1220,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases:
                 grants.append("time=call")
             if number == active_cancel_case:
                 grants.append("m4.hold=call")
@@ -1394,7 +1417,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1412,6 +1435,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in capacity_cases:
+                            assert "ERTS WORKER CAPACITY unexpected finalizer" not in text, name
+                            if number != 240:
+                                assert "[log level=INFO id=erts.startup.workers] ERTS WORKER CAPACITY" in text, name
                         if number in late_cases:
                             assert "ERTS LATE STARTUP unexpected finalizer" not in text, name
                             if number == 227:

@@ -1,0 +1,205 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004152] Knytos Kernel Version 0.8.1
+[+     0.004409] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.004752] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005163] Resource policy: deployment-campaign-256 (compile-time)
+[+     0.005469] Kernel heap: usable=471 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.014343] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.014737] KNYTOS_BOOT_MODE=minimal
+[+     0.015296] [boot validation] memory passed: usable=471 MiB, free=102310 frames, heap reserve=64 MiB
+[+     0.016764] [boot trust] artifact authority selected before platform services
+[+     0.018796] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.019735] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.020031] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.025209] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.078121] [node] name service started (asid=1, tid=2)
+[+     0.084773] [node] capability grant controller started (asid=2, tid=3)
+[+     0.090021] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.090911] [node] observability service started (asid=3, tid=4)
+[+     0.094217] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.103673] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.113364] CPU Vendor: ARM
+[+     0.113511] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.113851] Physical Address bits implemented: 40
+[+     0.114015] Virtual Address bits implemented: 48
+[+     0.114173] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.114378] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.115595] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.116990] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.142169] [boot trust] admission policy published: revision=1
+[+     0.143273] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.143512] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     0.153664] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     0.158899] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     0.159150] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     0.159345] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     0.159536] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     0.159729] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     0.160381] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     0.160607] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     0.164987] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     0.187114] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     0.516721] [store] bootstrap seed complete: retained=8 written=0
+[+     0.645253] [launch] cluster services spawned: disco=9 relmsg=10 dns=11 (single Raft owner)
+[+     0.676160] [EL0 LOG] lp=0 asid=12 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     0.806291] [EL0 LOG] lp=0 asid=14 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     0.891355] [launch] deployment plane spawned: clusterctl=15 agent=16 ingress=17 port=7444
+[+     0.899567] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     0.899930] [launch] steady-state service set published.
+[+     0.900665] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     3.903790] [node] boot-done marker registered (generation 1).
+[+     3.904149] BOOT COMPLETE: validation passed; local storage ready; services submitted
+[+     3.915372] [EL0 LOG] lp=0 asid=12 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+     3.932145] [EL0 LOG] lp=0 asid=13 [http] listening port=443; bounded client reactor
+[+     3.940284] [EL0 LOG] lp=0 asid=17 [deployd] listening port=7444
+[+     3.950241] [EL0 LOG] lp=0 asid=12 [tcpip] DHCP assigned 10.0.2.15/24
+[+     4.546063] [EL0 LOG] lp=0 asid=11 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+     4.551175] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Follower term=0 leader=None millis=417 pending=0 queued=0
+[+     4.933966] [EL0 LOG] lp=0 asid=14 [time] requesting NTP sample
+[+     5.961350] [EL0 LOG] lp=0 asid=14 [time] synchronized unix_s=1795980634 utc=2026-11-29T19:30:34.321970965Z stratum=3 uncertainty_ms=511 drift_ppb=0
+[+     7.126952] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2825 pending=0 queued=0
+[+     9.152246] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 0000000042e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
+[+     9.206478] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 0000000042e21edb
+[+     9.342958] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980638
+[+     9.343962] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980638
+[+     9.773867] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+     9.790612] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+     9.805630] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos
+[+     9.807354] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.hello] CABI structured ordinary profile
+[+     9.807947] [EL0 LOG] lp=0 asid=18 CABI PASS case=0
+[+     9.808230] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+     9.808569] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672
+[+     9.809767] [EL0 LOG] lp=0 asid=16 [agent] launched "c-hello" generation=1 asid=18 principal=0x9fa51c8c1729c981
+[+     9.956830] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980638
+[+     9.957663] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980638
+[+    10.330026] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.350727] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.371671] [EL0 LOG] lp=0 asid=19 CABI PASS case=1
+[+    10.372099] [EL0 LOG] lp=0 asid=19 CABI FINI
+[+    10.372934] [EL0 LOG] lp=0 asid=19 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=4133241 sampled_stack=1456
+[+    10.374065] [EL0 LOG] lp=0 asid=16 [agent] launched "c-memory" generation=1 asid=19 principal=0xdb10e383201b2fdd
+[+    10.505330] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980639
+[+    10.506026] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980639
+[+    10.891442] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.917008] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.934426] [EL0 LOG] lp=0 asid=20 CABI formatting: value -42 123456789abcdef0 2.50
+[+    10.934724] [EL0 LOG] lp=0 asid=20 CABI PASS case=2
+[+    10.935361] [EL0 LOG] lp=0 asid=16 [agent] launched "c-format" generation=1 asid=20 principal=0xf7f4c69301d2d5f1
+[+    10.936207] [EL0 LOG] lp=0 asid=20 CABI FINI
+[+    10.937048] [EL0 LOG] lp=0 asid=20 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=768
+[+    11.063523] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980639
+[+    11.064168] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980639
+[+    11.463232] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    11.484151] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    11.499789] [EL0 LOG] lp=0 asid=21 CABI PASS case=3
+[+    11.500186] [EL0 LOG] lp=0 asid=21 CABI FINI
+[+    11.501001] [EL0 LOG] lp=0 asid=21 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=736
+[+    11.502292] [EL0 LOG] lp=0 asid=16 [agent] launched "c-clock" generation=1 asid=21 principal=0xaf4f6db8e06497de
+[+    11.623562] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980640
+[+    11.624270] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980640
+[+    12.031201] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.051464] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.067701] [EL0 LOG] lp=0 asid=22 CABI PASS case=4
+[+    12.068126] [EL0 LOG] lp=0 asid=22 CABI ATEXIT
+[+    12.068316] [EL0 LOG] lp=0 asid=22 CABI FINI
+[+    12.069276] [EL0 LOG] lp=0 asid=22 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=624
+[+    12.070710] [EL0 LOG] lp=0 asid=16 [agent] launched "c-startup" generation=1 asid=22 principal=0xe7ee06b52ba3c6f0
+[+    12.225892] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980641
+[+    12.226579] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980641
+[+    12.601011] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.613676] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.629177] [EL0 LOG] lp=0 asid=23 CABI explicit exit
+[+    12.629572] [EL0 LOG] lp=0 asid=23 CABI ATEXIT
+[+    12.629747] [EL0 LOG] lp=0 asid=23 CABI FINI
+[+    12.630710] [EL0 LOG] lp=0 asid=23 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=528
+[+    12.631765] [EL0 LOG] lp=0 asid=16 [agent] launched "c-exit" generation=1 asid=23 principal=0xe2a0103d8db38dad
+[+    12.774677] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980641
+[+    12.775343] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980641
+[+    13.165943] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    13.179881] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    13.195295] [EL0 LOG] lp=0 asid=24 CABI expected nonzero
+[+    13.195646] [EL0 LOG] lp=0 asid=24 CABI FINI
+[+    13.196615] [EL0 LOG] lp=0 asid=24 [log level=INFO id=c.runtime] [c-runtime] exit=17 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=432
+[+    13.197102] Aborting user address space 24
+[+    13.198706] [EL0 LOG] lp=0 asid=16 [agent] launched "c-error" generation=1 asid=24 principal=0xfc308c0aaf227d00
+[+    13.327633] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980642
+[+    13.328331] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980642
+[+    13.738170] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    13.755442] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    13.770361] [EL0 LOG] lp=0 asid=25 CABI expected abort
+[+    13.771082] [EL0 LOG] lp=0 asid=25 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    13.771338] Aborting user address space 25
+[+    13.772226] [EL0 LOG] lp=0 asid=16 [agent] launched "c-abort" generation=1 asid=25 principal=0xcd9ce8ba4aa82ab6
+[+    13.875589] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980642
+[+    13.876234] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980642
+[+    14.310008] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.326663] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.340361] [EL0 LOG] lp=0 asid=26 CABI PASS case=8
+[+    14.341413] [EL0 LOG] lp=0 asid=26 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=320
+[+    14.342334] [EL0 LOG] lp=0 asid=16 [agent] launched "c-empty" generation=1 asid=26 principal=0xb1cf7a43eb83ed84
+[+    14.433674] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980643
+[+    14.434325] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980643
+[+    14.885068] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.899104] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.913350] [EL0 LOG] lp=0 asid=27 CABI shutdown without request
+[+    14.913792] [EL0 LOG] lp=0 asid=27 [c-runtime] shutdown completion without a request
+[+    14.914327] [EL0 LOG] lp=0 asid=27 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    14.914569] Aborting user address space 27
+[+    14.915193] [EL0 LOG] lp=0 asid=16 [agent] launched "c-shutdown-without-request" generation=1 asid=27 principal=0xff796389ca63da99
+[+    15.096313] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980643
+[+    15.097070] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980643
+[+    15.459910] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    15.484192] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    15.523178] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-worker-capacity-regular" generation=1 asid=28 principal=0xb6324c1012def62d
+[+    15.553260] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.startup.workers] ERTS WORKER CAPACITY eight participants broadcast high-slot events errno TSD exact joins and reuse PASS
+[+    15.554079] [EL0 LOG] lp=0 asid=28 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=168 remaining_blocks=0 heap_peak=674951 sampled_stack=928
+[+    15.696617] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980644
+[+    15.697302] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980644
+[+    16.065929] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    16.088090] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    16.125255] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-worker-capacity-submission-failed" generation=1 asid=29 principal=0xd1c8e005cfd67417
+[+    16.149175] [EL0 LOG] lp=0 asid=29 [log level=INFO id=erts.startup.workers] ERTS WORKER CAPACITY eight participants broadcast high-slot events errno TSD exact joins and reuse PASS
+[+    16.149954] [EL0 LOG] lp=0 asid=29 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=168 remaining_blocks=0 heap_peak=674951 sampled_stack=928
+[+    16.254234] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980645
+[+    16.254869] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980645
+[+    16.677857] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    16.699466] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    16.736423] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-worker-capacity-join-rejected" generation=1 asid=30 principal=0xb44aee68aa9ab8ea
+[+    16.760622] [EL0 LOG] lp=0 asid=30 [log level=INFO id=erts.startup.workers] ERTS WORKER CAPACITY eight participants broadcast high-slot events errno TSD exact joins and reuse PASS
+[+    16.761418] [EL0 LOG] lp=0 asid=30 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=168 remaining_blocks=0 heap_peak=674951 sampled_stack=944
+[+    16.891501] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980645
+[+    16.892162] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980645
+[+    17.284682] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    17.310199] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    17.349419] [EL0 LOG] lp=0 asid=16 [agent] launched "c-erts-worker-capacity-event-failed" generation=1 asid=31 principal=0xe233380a5ae2052b
+[+    17.369776] [EL0 LOG] lp=1 asid=31 [erts] worker thread event initialization failed
+[+    17.370079] [EL0 LOG] lp=1 asid=31 ERTS WORKER CAPACITY accepted high-slot failure retains complete cohort PASS
+[+    17.370529] [EL0 LOG] lp=1 asid=31 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    17.370716] Aborting user address space 31
+[+    17.461589] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980646
+[+    17.462196] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=e3d9a1fa931742fe86d8bcae6d9e105e10d078bc60000686b9dfdaf3cca80ebc role=Administrator permission=Mutate allowed=true credential_utc=1795980646
+[+    17.900920] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    17.912335] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    17.925275] [EL0 LOG] lp=0 asid=32 CABI hello: C on Knytos
+[+    17.926137] [EL0 LOG] lp=0 asid=32 [log level=INFO id=c.hello] CABI structured ordinary profile
+[+    17.926689] [EL0 LOG] lp=0 asid=32 CABI PASS case=0
+[+    17.926957] [EL0 LOG] lp=0 asid=32 CABI FINI
+[+    17.927295] [EL0 LOG] lp=0 asid=32 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672
+[+    17.928290] [EL0 LOG] lp=0 asid=16 [agent] launched "c-survivor" generation=1 asid=32 principal=0xd9b34b84697e2d4d

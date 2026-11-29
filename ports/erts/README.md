@@ -869,8 +869,9 @@ Native worker/startup borrows exercise balanced unmanaged delay references,
 including nesting, without advancing global progress. Participant registration
 rejects before TSD, callbacks or counters change. No managed cohort, queue
 operation or reclamation contract is qualified by these constructors. The
-current startup-plus-three-worker capacity also needs expansion before running
-the six-slot ERTS profile. Finite supervisor deadlines, CPU topology setup,
+[worker capacity prerequisite](../../docs/plans/erlang-m5-worker-capacity.md)
+supplies eight native participant slots for the selected six-slot ERTS profile.
+Finite supervisor deadlines, CPU topology setup,
 managed pollers and full VM startup remain open.
 
 The [qualification](../../docs/reports/milestones/2026-11-29-erts-progress-init.md)
@@ -893,8 +894,9 @@ through terminal rejection and keeps real allocator tuples behind worker/TSE
 borrows through exact joins. Event preparation releases only unaccepted
 temporary context/node storage; key failure retains its prepared accounting
 mutex. Microstate atoms, per-thread accounting, CPU binding, managed
-participants and full `erl_start` remain open. The existing native thread
-capacity still needs expansion before the complete ERTS cohort can run.
+participants and full `erl_start` remain open. The
+[capacity prerequisite](../../docs/plans/erlang-m5-worker-capacity.md) now supplies
+eight native participant slots; managed cohort publication remains open.
 
 The [qualification](../../docs/reports/milestones/2026-11-29-erts-late-startup.md)
 passes 162 signed fixtures and three controls, twenty-one provider omissions,
@@ -902,6 +904,39 @@ passes 162 signed fixtures and three controls, twenty-one provider omissions,
 stored payloads and the exact bitmap verify on the existing explicit 48 MiB
 disk, leaving 11536 free blocks. Original failed fixture captures remain
 separate; defaults, clock policy and deadlines are unchanged.
+
+### Native capacity for the selected cohort
+
+The [capacity prerequisite](../../docs/plans/erlang-m5-worker-capacity.md)
+expands the C runtime and ethread adapter to startup plus seven workers. Eight
+private completion queues cover those participants, while CQ zero remains the
+reactor. The loader admits the additional four ring pages and queue bundles
+through the existing image and queue accounts. No quota is raised.
+`knytos_thread_slot_capacity()` reports the trusted queue-backed bound; it
+reserves no kernel thread or stack admission. Synchronization byte bitmaps have
+an explicit compile-time bound of eight participants.
+
+Seven simultaneous workers execute after the real common late-startup graph.
+The fixture observes all eight TSEs, broadcasts through waiter bit seven,
+separate errno/TSD cells, a high-slot event wake and exact joins before reuse.
+Real submission rejection and injected C-boundary join observation rejection
+preserve existing owners. Accepted worker event failure rolls back unaccepted
+event storage and retains the entire cohort through terminal domain abort.
+Standalone thread/detached fixtures fill all seven slots as well.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-worker-capacity.md)
+keeps actual managed participant publication, initialized time supervision,
+platform hooks, managed I/O, full VM/BEAM boot and coordinated halt open.
+Its success record uses checked INFO `erts.startup.workers`; independent log
+capture and sinks remain planned.
+The unfiltered 166-fixture M5 campaign and 32-fixture worker-libc campaign each
+pass three controls. Kernel regression completes all 17 registered deferred
+tests; 95 runtime/C ABI host tests pass. All 193 persisted payloads and the
+exact bitmap verify, leaving 8170 free blocks on the existing 48 MiB disk.
+The unfiltered 166-fixture M5 campaign and 32-fixture worker-libc campaign each
+pass three controls. Kernel regression completes all 17 registered deferred
+tests; 95 runtime/C ABI host tests pass. All 193 persisted payloads and the
+exact bitmap verify, leaving 8170 free blocks on the existing 48 MiB disk.
 
 ### Terminal allocator failures
 
@@ -1072,7 +1107,7 @@ the pin before local projection. A publisher takes one admission flag and
 requires zero pins before reusing the inactive slot. New readers can use the
 prior active slot while preparation proceeds, then the completed replacement.
 Sequentially consistent count/index operations order retirement and publication.
-The bounded roster has startup plus at most three workers, with no reentrant
+The bounded roster has startup plus at most seven workers, with no reentrant
 read callbacks, so the count cannot wrap. There is no allocation, RPC, native
 mutex acquisition or explicit wait/retry on the read path. Native atomic
 operations are lock-free; this is not a wait-free latency guarantee.
@@ -1596,7 +1631,7 @@ cross-CPU delivery, destructor rearming and the fatal live-borrow control.
 
 `knytos_ethr_ts_events_init_opt` accepts the pinned `ethr_late_init_data`
 layout. It copies and validates options before publishing the reserved
-key. Negative counts return `EINVAL`, and more than four logical main
+key. Negative counts return `EINVAL`, and more than eight logical main
 thread slots return `ENOTSUP` in this bounded profile. The ordinary
 initializer supplies default options. Reconfiguration returns `EBUSY`.
 Reader groups remain advisory for the current native read/write backend.
@@ -1671,8 +1706,8 @@ current profile, not a recoverable per-thread admission error.
 Normal return, explicit worker exit and detached drain use the existing
 handler/TSD cleanup and exact joins. Startup explicitly clears its own event
 after excluding producers and draining workers. Logical event release and
-join do not establish physical root retirement. The profile still supports
-three workers with default stacks; full ERTS thread capacity, actual stack
+join do not establish physical root retirement. The profile supports
+seven workers with default stacks; managed ERTS participant publication, actual stack
 bounds, CPU/runtime data, thread progress and build integration remain open.
 
 ```sh
@@ -1694,13 +1729,15 @@ or ordinary return. The existing header fixtures and four barrier/double-word
 instruction checks also passed. The
 [evidence manifest](../../docs/plans/evidence/erts-native-bootstrap/summary.json)
 and [serial excerpts](../../docs/plans/evidence/erts-native-bootstrap/serial-excerpts.txt)
-retain identities and observations, including the still-open store limitation.
+retain identities and observations, including the store limitation observed in that historical run; the subsequent
+[extent correction](../../docs/reports/investigations/2026-11-28-object-store-extent-selection.md)
+removes its false exhaustion.
 
 ## Bounded thread adapter
 
 `ethr_thread.h` and `ethr_thread.c` provide startup-only create, join and
 detach, self identity and identity comparison.
-Three static start records retain each callback, borrowed argument and
+Seven static start records retain each callback, borrowed argument and
 returned pointer until exact native join succeeds. The adapter assigns
 generation-qualified identities and rejects stale joins after slot reuse.
 Join rejection retains the same record and native owner for observation.
@@ -1713,9 +1750,9 @@ and adapter-created workers retain their identities throughout TSD
 destructor callbacks.
 The adapter reserves one native TSD key for its domain lifetime.
 
-This adapter uses native worker slots 1 through 3 on LP 1 and requires a
+This adapter uses native worker slots 1 through 7 on LP 1 and requires a
 guest with at least two CPUs. Signed thread and stack admission remains
-authoritative. Expanding the roster, background detached-thread reaping,
+authoritative. Background detached-thread reaping,
 stack limits and thread-progress integration remain
 backend work. The enclosing backend must also arrange terminal wakes and
 join every worker during cooperative shutdown.

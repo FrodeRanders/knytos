@@ -616,7 +616,7 @@ fn test_completion_queue_admission() {
         let mut charges = alloc::vec::Vec::new();
         let mut remaining = budget::ORDINARY_LIMIT[dimension] - before.1[dimension];
         // Leave two count slots to force failure after partially installing
-        // the five queues of a real signed domain below.
+        // the queues of a real signed domain below.
         if dimension == 0 {
             remaining -= 2;
         }
@@ -643,7 +643,10 @@ fn test_completion_queue_admission() {
             assert_eq!(replacement.id(), handle.id(), "failed loader must free its ASID");
             crate::memory::close_user_address_space_handle(replacement).unwrap();
             let loaded = crate::service::loader::try_load_platform_domain(image).unwrap();
-            assert_eq!(budget::node_used().0[0], full.0[0] + 5);
+            assert_eq!(
+                budget::node_used().0[0],
+                full.0[0] + 1 + crate::service::loader::SHARD_CQ_COUNT as u64
+            );
             assert_eq!(budget::node_used().1, full.1);
             crate::memory::close_user_address_space_handle(loaded.address_space).unwrap();
             assert_eq!(budget::node_used(), full);

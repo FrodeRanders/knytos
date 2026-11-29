@@ -541,7 +541,8 @@ def main():
     if args.native_late_startup:
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in (ROOT / "ports/erts/erts_late_startup.h", ROOT / "ports/erts/otp-29.1.2-late-startup.patch",
-                         ROOT / "ports/erts/platform_late_startup.py", ROOT / "ports/erts/tests/late-startup.c")})
+                         ROOT / "ports/erts/platform_late_startup.py", ROOT / "ports/erts/tests/late-startup.c",
+                         ROOT / "ports/erts/tests/worker-capacity.c")})
     (out / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     print(f"ERTS configure exited {result.returncode}. See {log}")
     return result.returncode

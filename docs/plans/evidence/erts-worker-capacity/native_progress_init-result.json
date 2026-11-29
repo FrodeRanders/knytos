@@ -1,0 +1,92 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-worker-capacity-final/progress-init/libknytos_erts_progress_init.a",
+  "archive_sha256": "b7957c5099f4da6fc1904050c34eed69b09a283cf14e0a35252f2ead25a6362a",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-worker-capacity-final/progress-init/libknytos_erts_progress_init.a": "b7957c5099f4da6fc1904050c34eed69b09a283cf14e0a35252f2ead25a6362a",
+    "/private/tmp/knytos-erts-worker-capacity-final/check-io/libknytos_erts_check_io.a": "0ab81da2d01a161704ef012066a32001a812ecd1de2311241987e89fbad8f279",
+    "/private/tmp/knytos-erts-worker-capacity-final/global-alloc/libknytos_erts_alloc_bootstrap.a": "ffbd7e9634481b08d7db777af3b22d80dc12bb860bc088d43fa85e0292da0879",
+    "/private/tmp/knytos-erts-worker-capacity-final/alloc-prereqs/libknytos_erts_alloc_prereqs.a": "0640704745881a22ac19063596175e9a67fc5ea59bdf21c5cdda2e2369b66c56",
+    "/private/tmp/knytos-erts-worker-capacity-final/block-alloc/libknytos_erts_block_alloc.a": "75fedf26b441775889e5d0033206f6c2a443f288f9bbfbf11fffa3deed80ff16",
+    "/private/tmp/knytos-erts-worker-capacity-final/poll-wake/libknytos_erts_poll_wake.a": "13aaa87770a7b881543b319332c30a418261fc6aaf9a1039e9a22fbe04b87633",
+    "/private/tmp/knytos-erts-worker-capacity-final/afit-start/libknytos_erts_afit_start.a": "00b16ed08f4175dea160f5809ae958d4e14cab7685a321b09e9aa5b45c251268",
+    "/private/tmp/knytos-erts-worker-capacity-final/common-utils/libknytos_erts_common_utils.a": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+    "/private/tmp/knytos-erts-worker-capacity-final/unicode/libknytos_erts_unicode.a": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+    "/private/tmp/knytos-erts-worker-capacity-final/early-state/libknytos_erts_early_state.a": "ddffebbb2be41623781f335e438914e02592409aa203d0b01a07ef72ffef0025",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/lib/internal/aarch64-unknown-knytos/liberts_internal_r.a": "a126f834d13462dad8f419e2e8d875346ddd4e6ed48396c4b3def1fde656a707",
+    "/private/tmp/knytos-erts-worker-capacity-final/platform/libknytos_erts_clock.a": "83edbd7b538840c40eeb7c6c41ca5b30d75bf3d5e89766631611ed9618bf6232",
+    "/private/tmp/knytos-erts-worker-capacity-final/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "/private/tmp/knytos-erts-worker-capacity-final/sdk/libknytos_ethread.a": "c159a00eba12801013cb6ca36a05b103aa635a705db16e41d047861b2ad9b46f",
+    "/private/tmp/knytos-erts-worker-capacity-final/pre-init/libknytos_erts_pre_init.a": "c2dee9f2ff18f5961a5a584570e4e720f4d8a3b70d44a416f3d0c852476538ff",
+    "/private/tmp/knytos-erts-worker-capacity-final/internal/libknytos_erts_cpu_prefix.a": "92a39d4dedd7c5397690f049062fd21c1ad9281b5a674974e9f8a24a081bca78"
+  },
+  "negative_controls": {
+    "queue": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_thr_q_init"
+    },
+    "progress": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_thr_progress_init"
+    },
+    "bootstrap": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_knytos_bootstrap_allocators"
+    },
+    "check-io": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_knytos_init_check_io"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "f6980371c3f209869db5bb0e82ce517f450f7947b33fb57b2f62b0c3ad6a3954",
+  "source_provenance": {
+    "erts/emulator/beam/erl_thr_progress.c": {
+      "base_sha256": "3881d6d461bfbd89922070303ee7486d3c0480ae6baa822b99e766f2d69920b6",
+      "sha256": "70cf27490103e24da357e387fdff3e37f53390f9f3066f2fd3f09914427d9c56",
+      "nonnative_preserved": true,
+      "object_sha256": "7a72d6b0642346e3be396dfc5e3c27a214a0c047428961a3384a43bb228d9bef"
+    },
+    "erts/emulator/beam/erl_thr_queue.c": {
+      "base_sha256": "f32ca35fb3d1127c1392327362b8a4eeda946ba3384fb74b46d403de508809c6",
+      "sha256": "833c8ad21a5930e5723323c01b03ff78aee60a17776228726ae2484bf4010890",
+      "nonnative_preserved": true,
+      "object_sha256": "536f4d2b5906afdf175861120c20308df7c3b25287a98722d0a97b5dd08cf016"
+    }
+  },
+  "common_init_linked": true,
+  "common_init_executed": false,
+  "managed_participants_registered": false,
+  "managed_progress_executed": false,
+  "queue_operations_qualified": false,
+  "reclamation_qualified": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/include",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-worker-capacity-final/sdk/clock",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-worker-capacity-final/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_progress_init.py": "5ec867a872a3f961d19a04678052aacdbd46bcec166cf86bafbebcd26624082a",
+    "ports/erts/erts_progress_native.h": "5fb2c0545a15c65ebb3e6f2f7551d4fb7d2af536731189a0dad94e8cbb175882",
+    "ports/erts/otp-29.1.2-progress-init.patch": "f4b32f40f751f4c8fe7feef28109e233f3f1e3a8d0ceb2c1c33afd1b758410cc",
+    "ports/erts/tests/progress-init.c": "8c77144ed05fd5fbcdf4df5f967398e4268c90c8b21bb49094c4f5ea3d72d953"
+  }
+}

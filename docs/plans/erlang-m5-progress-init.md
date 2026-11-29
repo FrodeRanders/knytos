@@ -12,8 +12,8 @@ configuration: one scheduler, one auxiliary thread, one message dispatcher and
 one poller occupy four managed slots. The two dirty schedulers occupy two
 unmanaged slots, with the async pool disabled. These are reserved slots, not
 registered participants or spawned threads.
-The C runtime currently supports startup plus three workers. Running this full
-ERTS cohort requires a separately qualified thread-capacity change; reserving
+The [capacity prerequisite](erlang-m5-worker-capacity.md) supplies startup plus
+seven workers. Publishing the actual ERTS participant cohort remains open; reserving
 six common slots does not close that gate.
 
 Before size calculations or allocation, require startup identity, completed

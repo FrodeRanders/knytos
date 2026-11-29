@@ -13,7 +13,7 @@
 #endif
 
 #define KNYTOS_ETHR_TS_EVENT_LIMIT 16
-#define KNYTOS_ETHR_MAIN_THREAD_LIMIT 4
+#define KNYTOS_ETHR_MAIN_THREAD_LIMIT (KNYTOS_THREAD_SLOT_LIMIT + 1)
 
 int knytos_ethr_threads_init(const ethr_init_data *data);
 int knytos_ethr_threads_shutdown(void);

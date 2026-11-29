@@ -50,7 +50,10 @@ pub const SHARD_CQ_VADDR_BASE: usize = 0x0000_0000_0080_0000;
 /// Number of per-shard completion-queue rings mapped into each domain (queue
 /// ids `1..=SHARD_CQ_COUNT`). Bounds the shard count a service can place on
 /// dedicated rings before falling back to the shared default queue.
-pub const SHARD_CQ_COUNT: usize = 4;
+// Eight private participants (startup plus seven workers). The loop below
+// admits each queue's metadata and image frame against the captured domain;
+// image_backing_pages and ELF layout validation use this same bound.
+pub const SHARD_CQ_COUNT: usize = 8;
 
 pub const PAGE_SIZE: usize = 4096;
 const MAX_ELF_PROGRAM_HEADERS: usize = 64;
