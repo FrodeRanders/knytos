@@ -75,6 +75,7 @@ fn default_selected_and_larger_profiles_preserve_counter_admission() {
     exercise(POLICY);
     exercise(larger::POLICY);
     exercise(deployment_campaign::POLICY);
+    exercise(deployment_campaign_256::POLICY);
     assert!(larger::POLICY.mapping_nodes.total[1] > DEFAULT.mapping_nodes.total[1]);
 }
 
@@ -83,6 +84,11 @@ fn deployment_registry_capacity_is_bounded_and_independent_of_image_cache() {
     assert_eq!(DEFAULT.local.deployed_domains, 64);
     assert_eq!(deployment_campaign::POLICY.local.deployed_domains, 128);
     assert_eq!(deployment_campaign::POLICY.service_images, DEFAULT.service_images);
+    assert_eq!(deployment_campaign_256::POLICY.local.deployed_domains, 256);
+    let mut expected = DEFAULT;
+    expected.name = "deployment-campaign-256";
+    expected.local.deployed_domains = 256;
+    assert_eq!(deployment_campaign_256::POLICY, expected);
     let mut policy = DEFAULT;
     for capacity in [0, 1025, usize::MAX] {
         policy.local.deployed_domains = capacity;

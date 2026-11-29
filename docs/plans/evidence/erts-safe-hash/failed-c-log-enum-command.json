@@ -1,0 +1,19 @@
+[
+  "clang",
+  "--target=aarch64-none-elf",
+  "-std=c11",
+  "-ffreestanding",
+  "-fno-builtin",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "-isystem",
+  "/Users/froran/Projects/private/knytos/target/c-runtime/picolibc-aarch64-workers-v1/picolibc/include",
+  "-I",
+  "/Users/froran/Projects/private/knytos/ports/libc/include",
+  "-DKNYTOS_NATIVE_WORKERS",
+  "-DKNYTOS_WORKER_LIBC",
+  "-DKNYTOS_SERVICE_WORKER",
+  "-fsyntax-only",
+  "/Users/froran/Projects/private/knytos/ports/libc/bridge.c"
+]

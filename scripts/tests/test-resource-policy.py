@@ -13,6 +13,7 @@ POLICY = ROOT / "crates/catten/src/resource_policy.rs"
 DEFAULT = POLICY.parent / "resource_policy/defaults.rs"
 LARGER = POLICY.parent / "resource_policy/larger.rs"
 DEPLOYMENT_CAMPAIGN = POLICY.parent / "resource_policy/deployment_campaign.rs"
+EXTENDED_CAMPAIGN = POLICY.parent / "resource_policy/deployment_campaign_256.rs"
 
 
 class ResourcePolicy(unittest.TestCase):
@@ -47,7 +48,7 @@ class ResourcePolicy(unittest.TestCase):
                               cwd=ROOT, env=env, capture_output=True, text=True)
 
     def test_default_and_larger_profiles_execute_actual_policy_and_counter_tests(self):
-        profiles = [DEFAULT, LARGER, DEPLOYMENT_CAMPAIGN]
+        profiles = [DEFAULT, LARGER, DEPLOYMENT_CAMPAIGN, EXTENDED_CAMPAIGN]
         if selected := os.environ.get("KNYTOS_RESOURCE_POLICY"):
             selection = self.selector(selected)
             self.assertEqual(selection.returncode, 0, selection.stderr)

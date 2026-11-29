@@ -380,3 +380,7 @@ mod larger;
 #[cfg(test)]
 #[path = "resource_policy/deployment_campaign.rs"]
 mod deployment_campaign;
+
+#[cfg(test)]
+#[path = "resource_policy/deployment_campaign_256.rs"]
+mod deployment_campaign_256;

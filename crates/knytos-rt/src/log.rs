@@ -142,8 +142,11 @@ fn event_buffer(level: Level, id: LogId<'_>, arguments: core::fmt::Arguments<'_>
 /// Emit one bounded, allocation-free record through the existing console ABI.
 /// The level/log ID are application metadata; no routing or persistence is
 /// implied. A truncated record remains valid UTF-8 and carries an explicit mark.
-pub fn event(level: Level, id: LogId<'_>, arguments: core::fmt::Arguments<'_>) {
-    flush(&event_buffer(level, id, arguments));
+/// Returns whether the emitted text was truncated; this is no delivery receipt.
+pub fn event(level: Level, id: LogId<'_>, arguments: core::fmt::Arguments<'_>) -> bool {
+    let buffer = event_buffer(level, id, arguments);
+    flush(&buffer);
+    buffer.is_truncated()
 }
 
 /// Emit a record with a compile-time-validated literal log ID.

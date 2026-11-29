@@ -110,7 +110,11 @@ cache's byte/count pool. The reviewed
 [deployment campaign profile](../../crates/catten/src/resource_policy/deployment_campaign.rs)
 selects 128 slots and inherits every other default. On the qualified AArch64
 layout, the table occupies `400 * slots + 16` static bytes: 25616 at 64 and
-51216 at 128. It remains fixed inline storage with no publication allocation,
+51216 at 128. The separate
+[extended campaign profile](../../crates/catten/src/resource_policy/deployment_campaign_256.rs)
+selects 256 slots (102416 static bytes on that layout) for the 133-deployment
+ERTS registry cohort. Tests compare its complete policy with the default plus
+only the name and deployment-slot change. It remains fixed inline storage with no publication allocation,
 eviction or live resizing. Other root/backing budgets still apply; this bound
 does not establish fairness, aggregate RAM fit or arbitrary IRQ hold-time safety.
 

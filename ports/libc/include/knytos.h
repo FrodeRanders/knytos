@@ -158,6 +158,17 @@ int32_t knytos_clock_realtime_sample(struct knytos_realtime_sample *result);
 int32_t knytos_clock_sample_project_ns(const struct knytos_realtime_sample *sample,
                                      uint64_t max_elapsed_ns, uint64_t *result);
 int32_t knytos_console_write(const void *buffer, size_t length);
+enum { KNYTOS_LOG_EVENT_TRACE = 1, KNYTOS_LOG_EVENT_DEBUG = 2, KNYTOS_LOG_EVENT_INFO = 3,
+       KNYTOS_LOG_EVENT_WARN = 4, KNYTOS_LOG_EVENT_ERROR = 5, KNYTOS_LOG_EVENT_FATAL = 6 };
+/* One synchronous structured console record, all C profiles. The ID is
+ * 1..48 ASCII bytes, same grammar as Rust LogId; body is at most 4096 UTF-8
+ * bytes with no control/line-separator characters (NULL permits empty body).
+ * No terminating NUL is required. Rejection emits nothing and preserves flag.
+ * OK commits flag=0 or 1 (marked truncation within the 256-byte payload), not
+ * a delivery/durability acknowledgement. Inputs remain borrowed throughout;
+ * the aligned writable flag is disjoint from them. No allocation or RPC. */
+int32_t knytos_log_event(uint32_t level, const void *id, size_t id_length,
+                        const void *body, size_t body_length, uint32_t *truncated);
 void knytos_console_flush(void);
 /* Sole reactor of launch CQ zero. -1 waits indefinitely; >=0 is milliseconds.
  * Readiness is a hint, not completion or ownership transfer. */

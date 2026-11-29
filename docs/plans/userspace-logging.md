@@ -58,6 +58,20 @@ configuration is not applied. The initial in-repository attempt failed with
 The generation-qualified capture/read API, routing, live subscriptions, local
 storage and OTLP Logs export remain the following implementation stages.
 
+The C ABI now offers `knytos_log_event` in all profiles, with separate
+`KNYTOS_LOG_EVENT_*` severity constants. The existing AtomVM constants retain
+their values. It borrows an explicit-length ID and UTF-8 body synchronously,
+rejects control/line-separator characters and bodies over 4096 bytes, and keeps
+the caller's truncation flag unchanged on rejection. Success returns a 0/1
+truncation flag after emitting through the existing 256-byte console boundary;
+that flag is no delivery or durability receipt. Ordinary C and native ERTS
+registry probes exercise the front end without allocating or calling a service.
+ERTS's independent terminal diagnostic path is unchanged. All 14 C ABI host
+unit tests pass, including borrowed input/severity validation. The
+[registry qualification](../reports/milestones/2026-11-29-erts-safe-hash.md)
+observes ordinary C records, two worker DEBUG records and marked UTF-8
+truncation in the full 133-case guest campaign.
+
 The C/ERTS campaign's console reader now waits for complete newline-terminated
 records before checking source identity or exit evidence. Four host tests
 cover chunked exit statistics, an unsafe prefix-only control, a split ASID and

@@ -23,6 +23,11 @@ int main(int argc, char **argv) {
         puts("CABI hello: C on Knytos");
         struct knytos_abi_pair p = knytos_abi_transform((struct knytos_abi_pair){123, -17, 1.25}, 9);
         assert(p.unsigned_value == 132 && p.signed_value == -26 && p.floating_value == 2.5);
+        static const char id[] = "c.hello", message[] = "CABI structured ordinary profile";
+        uint32_t truncated = 77;
+        assert(knytos_log_event(KNYTOS_LOG_EVENT_INFO, id, sizeof(id)-1,
+                               message, sizeof(message)-1, &truncated) == KNYTOS_OK);
+        assert(truncated == 0);
     } else if (CASE == 1) {
         unsigned char *p = aligned_alloc(4096, 4096);
         assert(p && (uintptr_t)p % 4096 == 0);

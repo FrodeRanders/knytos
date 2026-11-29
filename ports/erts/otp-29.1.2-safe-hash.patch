@@ -1,0 +1,83 @@
+--- a/erts/emulator/beam/safe_hash.h
++++ b/erts/emulator/beam/safe_hash.h
+@@ -69,6 +69,10 @@
+ #define SAFE_HASH_LOCK_CNT 16
+ typedef struct
+ {
++#ifdef ERTS_KNYTOS
++    /* Zeroed caller-owned storage; one terminal initialization attempt. */
++    unsigned native_phase;
++#endif
+     SafeHashFunctions fun;    /* (C) Function block */
+     ErtsAlcType_t type;       /* (C) */
+     char* name;               /* (C) Table name (static, for debugging) */
+--- a/erts/emulator/beam/safe_hash.c
++++ b/erts/emulator/beam/safe_hash.c
+@@ -30,6 +30,11 @@
+ #endif
+ 
+ #include "safe_hash.h"
++#ifdef ERTS_KNYTOS
++#include "erts_alloc_bootstrap.h"
++#include "knytos.h"
++#define NATIVE_HASH_MAX_SLOTS 1024
++#endif
+ 
+ /* Currently only used by erl_check_io on Windows */
+ #ifndef ERTS_SYS_CONTINOUS_FD_NUMBERS
+@@ -73,6 +78,11 @@
+ 	SafeHashBucket** old_tab = h->tab;
+ 	int old_size = h->size_mask + 1;
+ 
++#ifdef ERTS_KNYTOS
++        /* The accepted insertion and rehash lease remain owned on rejection. */
++        if (old_size >= NATIVE_HASH_MAX_SLOTS)
++            erts_thr_fatal_error(EOVERFLOW, "grow native I/O registry");
++#endif
+ 	size = old_size * 2; /* double table size */
+ 	bytes = size * sizeof(SafeHashBucket*);
+ 	new_tab = (SafeHashBucket **) erts_alloc(h->type, bytes);
+@@ -161,6 +171,21 @@
+     int size, SafeHashFunctions fun)
+ {
+     int i, bytes;
++#ifdef ERTS_KNYTOS
++    size_t name_length = 0;
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native I/O registry");
++    if (!h || !erts_knytos_allocator_prefix_ready())
++        erts_thr_fatal_error(EINVAL, "initialize native I/O registry");
++    if (h->native_phase || h->tab || !name || type != ERTS_ALC_T_DRV_EV_STATE
++        || size < SAFE_HASH_LOCK_CNT || size > NATIVE_HASH_MAX_SLOTS
++        || !fun.hash || !fun.cmp || !fun.alloc || !fun.free)
++        erts_thr_fatal_error(EINVAL, "initialize native I/O registry");
++    while (name_length <= 48 && name[name_length]) ++name_length;
++    if (!name_length || name_length > 48)
++        erts_thr_fatal_error(EINVAL, "initialize native I/O registry");
++    h->native_phase = 1;
++#endif
+ 
+     size = align_up_pow2(size);
+     bytes = size * sizeof(SafeHashBucket*);
+@@ -176,6 +201,9 @@
+         erts_mtx_init(&h->lock_vec[i].mtx, "safe_hash", NIL,
+             flags);
+     }
++#ifdef ERTS_KNYTOS
++    h->native_phase = 2;
++#endif
+     return h;
+ }
+ 
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-safe-hash-object
++knytos-safe-hash-object: $(OBJDIR)/safe_hash.o
++$(OBJDIR)/safe_hash.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-errno-object
+ knytos-errno-object: $(OBJDIR)/erl_errno_str.o
+ $(OBJDIR)/erl_errno_str.o: CFLAGS += -ffunction-sections -fdata-sections

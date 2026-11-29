@@ -145,6 +145,42 @@ fn flush(console: &mut Console) {
 }
 
 /// # Safety
+/// For accepted lengths, retain readable inputs and a writable aligned flag
+/// through this synchronous call. The flag must be disjoint from both inputs.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn knytos_log_event(
+    level: u32,
+    id: *const u8,
+    id_length: usize,
+    body: *const u8,
+    body_length: usize,
+    truncated: *mut u32,
+) -> i32 {
+    sample_stack();
+    if id.is_null()
+        || id_length == 0
+        || id_length > 48
+        || truncated.is_null()
+        || body_length > crate::logging::MAX_MESSAGE
+        || (body.is_null() && body_length != 0)
+    {
+        return INVALID;
+    }
+    let id = unsafe { core::slice::from_raw_parts(id, id_length) };
+    let body = if body_length == 0 {
+        &[]
+    } else {
+        unsafe { core::slice::from_raw_parts(body, body_length) }
+    };
+    let Some((level, id, body)) = crate::logging::parse(level, id, body) else {
+        return INVALID;
+    };
+    let lost = knytos_rt::log::event(level, id, format_args!("{body}"));
+    unsafe { truncated.write(u32::from(lost)) };
+    OK
+}
+
+/// # Safety
 /// `bytes` must be readable for `length` bytes throughout this call.
 #[cfg(feature = "service-worker")]
 #[unsafe(no_mangle)]

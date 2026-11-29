@@ -1,0 +1,26 @@
+In file included from /Users/froran/Projects/private/knytos/ports/libc/bridge.c:4:
+/Users/froran/Projects/private/knytos/ports/libc/include/knytos.h:161:30: error: redefinition of enumerator 'KNYTOS_LOG_DEBUG'
+  161 | enum { KNYTOS_LOG_TRACE = 1, KNYTOS_LOG_DEBUG = 2, KNYTOS_LOG_INFO = 3,
+      |                              ^
+/Users/froran/Projects/private/knytos/ports/libc/include/knytos.h:104:8: note: previous definition is here
+  104 | enum { KNYTOS_LOG_DEBUG, KNYTOS_LOG_INFO, KNYTOS_LOG_WARNING, KNYTOS_LOG_ERROR };
+      |        ^
+/Users/froran/Projects/private/knytos/ports/libc/include/knytos.h:161:52: error: redefinition of enumerator 'KNYTOS_LOG_INFO'
+  161 | enum { KNYTOS_LOG_TRACE = 1, KNYTOS_LOG_DEBUG = 2, KNYTOS_LOG_INFO = 3,
+      |                                                    ^
+/Users/froran/Projects/private/knytos/ports/libc/include/knytos.h:104:26: note: previous definition is here
+  104 | enum { KNYTOS_LOG_DEBUG, KNYTOS_LOG_INFO, KNYTOS_LOG_WARNING, KNYTOS_LOG_ERROR };
+      |                          ^
+/Users/froran/Projects/private/knytos/ports/libc/include/knytos.h:162:29: error: redefinition of enumerator 'KNYTOS_LOG_ERROR'
+  162 |        KNYTOS_LOG_WARN = 4, KNYTOS_LOG_ERROR = 5, KNYTOS_LOG_FATAL = 6 };
+      |                             ^
+/Users/froran/Projects/private/knytos/ports/libc/include/knytos.h:104:63: note: previous definition is here
+  104 | enum { KNYTOS_LOG_DEBUG, KNYTOS_LOG_INFO, KNYTOS_LOG_WARNING, KNYTOS_LOG_ERROR };
+      |                                                               ^
+/Users/froran/Projects/private/knytos/ports/libc/bridge.c:38:6: error: field designator 'lock' does not refer to any field in type 'FILE' (aka 'struct __file')
+   38 |     .lock = &knytos_stdio_output_lock,
+      |     ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/libc/bridge.c:43:6: error: field designator 'lock' does not refer to any field in type 'FILE' (aka 'struct __file')
+   43 |     .lock = &knytos_stdio_input_lock,
+      |     ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+5 errors generated.

@@ -564,6 +564,14 @@ def main():
             marker = ("ERTS ERRNO real cache full-width names concurrent hash growth stable pointers exact joins PASS" if number == 198 else
                       "ERTS ERRNO rejected lookup or lock preparation retains complete cache tables and backing PASS")
             errno_cases[number] = ("c-erts-errno-" + suffix, 3 if number == 198 else 2 if number == 199 else 1, marker)
+    safe_hash_cases = {}
+    if args.erts_time_init and global_alloc and global_alloc.get("native_safe_hash"):
+        for number, suffix in ((202,"concurrent"),(203,"repeat"),(204,"worker"),
+                               (205,"size"),(206,"mutex-failed"),(207,"growth-limit")):
+            marker = ("ERTS SAFE HASH real registry concurrent growth exact joins erased entries retained runtime graph PASS" if number == 202 else
+                      "ERTS SAFE HASH terminal rejection retains complete table locks entries and backing PASS")
+            safe_hash_cases[number] = ("c-erts-safe-hash-"+suffix, 3 if number == 202 else 2 if number == 204 else 1, marker)
+    worker_cases.update(safe_hash_cases)
     worker_cases.update(errno_cases)
     worker_cases.update(global_cases)
     worker_cases.update(exit_cases)
@@ -620,6 +628,7 @@ def main():
     if global_alloc:
         abort_cases += tuple(n for n in global_cases if n != 193)
     abort_cases += tuple(n for n in errno_cases if n != 198)
+    abort_cases += tuple(n for n in safe_hash_cases if n != 202)
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -694,7 +703,7 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
-                if number in global_cases or number in errno_cases:
+                if number in global_cases or number in errno_cases or number in safe_hash_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
                     for path, expected in global_alloc["dependencies_sha256"].items():
@@ -703,13 +712,15 @@ def main():
                         libraries.extend(("--library", path))
                     for include in global_alloc["include_directories"]:
                         libraries.extend(("--include", include))
-                    symbols = (("ethr_rwmutex_init_opt", "ethr_rwmutex_destroy", "knytos_console_write", "abort")
+                    symbols = (("ethr_mutex_init", "ethr_mutex_destroy", "knytos_console_write", "abort")
+                               if number in safe_hash_cases else
+                               ("ethr_rwmutex_init_opt", "ethr_rwmutex_destroy", "knytos_console_write", "abort")
                                if number in errno_cases else
                                ("ethr_tsd_key_create", "erts_alcu_start", "erts_sspa_create", "erts_sys_aligned_alloc",
                                 "erts_sys_aligned_free", "erts_sys_realloc", "knytos_console_write", "abort"))
                     for symbol in symbols:
                         libraries.append("--linker-argument=--wrap=" + symbol)
-                    source = "errno.c" if number in errno_cases else "global-alloc.c"
+                    source = "safe-hash.c" if number in safe_hash_cases else "errno.c" if number in errno_cases else "global-alloc.c"
                     command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests" / source,
                              "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
                              "--output", images / (name + ".elf"), *libraries], name + "-build")
@@ -1096,7 +1107,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases:
                 grants.append("time=call")
             if number == active_cancel_case:
                 grants.append("m4.hold=call")
@@ -1293,7 +1304,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1306,8 +1317,17 @@ def main():
                             assert "CABI FINI" not in text, name
                         if number not in abort_cases:
                             assert "remaining_blocks=0" in text, name
+                        if number == 0:
+                            assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in safe_hash_cases:
+                            assert "ERTS SAFE HASH unexpected finalizer" not in text, name
+                            if number == 202:
+                                assert "[log level=INFO id=erts.io.registry] ERTS SAFE HASH real registry" in text, name
+                                assert text.count("[log level=DEBUG id=erts.io.registry] ERTS SAFE HASH worker entries ready") == 2, name
+                                assert " [truncated]" in text and "non-UTF8 bytes" not in text, name
+                                assert "must-not-emit" not in text, name
                         if number in errno_cases:
                             assert "ERTS ERRNO unexpected finalizer" not in text, name
                         if number in global_cases:

@@ -451,3 +451,21 @@ outside the qualified set still need their own concurrency audit.
 python3 ports/libc/run-tests.py --picolibc-source /path/to/picolibc \
   --worker-libc --smp 4 --output target/c-runtime/worker-libc-validation
 ```
+
+## Structured C console records
+
+`knytos_log_event(level, id, id_length, body, body_length, &truncated)` is
+available in all C profiles. Use `KNYTOS_LOG_EVENT_TRACE`, `DEBUG`, `INFO`,
+`WARN`, `ERROR` or `FATAL` (with that common prefix). The existing AtomVM
+`KNYTOS_LOG_*` values belong to its separate interface and remain unchanged.
+IDs use the Rust runtime's 1–48-byte ASCII logger grammar. Bodies contain at
+most 4096 UTF-8 bytes without control characters or Unicode line separators;
+NULL permits an empty body. No trailing NUL is required.
+
+The call borrows both inputs until synchronous return and allocates nothing.
+The writable aligned `uint32_t` flag must be disjoint from both inputs. Invalid
+input emits nothing and preserves the flag. `KNYTOS_OK` commits flag 0 or 1;
+1 means the emitted 256-byte record carries a valid-UTF-8 truncation marker.
+It does not acknowledge delivery or persistence. Log ID/severity are application
+metadata; the kernel still supplies its source prefix. See the
+[logging plan](../../docs/plans/userspace-logging.md) for capture and sink work.

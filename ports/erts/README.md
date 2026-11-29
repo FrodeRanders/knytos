@@ -770,6 +770,38 @@ payloads and the exact bitmap verify on the explicit 32 MiB disk, leaving 6301
 free blocks. The signed-minimum failures and the first full run's incomplete
 exit-record observation remain separate from the passing fresh repeat.
 
+### Native I/O registry hash
+
+Add `--native-safe-hash` after errno. Whole real `safe_hash.c` supplies the
+16-lock registry primitive required by check-I/O's non-contiguous event path.
+The [step](../../docs/plans/erlang-m5-safe-hash.md) qualifies caller-owned zeroed
+table storage on the real global allocator. Native startup checks precede
+mutable phase reads; callbacks, allocation type, retained name and initial size
+validate before a terminal attempt fence. Initial sizes are 16..1024; common
+rounding and rehash run normally up to 1024 bucket slots. Growth rejection
+retains the accepted insertion, original graph and rehash lease through abort.
+
+Two workers insert distinct/shared keys, trigger real rehash and preserve entry
+borrows through exact joins. Statistics/enumeration and erase then run under
+external quiescence. Plain-byte callbacks do not qualify resource-bearing driver
+callbacks or lifetime safety of concurrent erase after lookup. Prepared locks
+and the table/vector graph have runtime lifetime; C exit disposes plain backing
+after worker drain. There is no generic table-stop or physical-retirement proof.
+The real `erts_init_check_io` provider and native pollset/source contract remain
+open. No Unix/Win32 backend or fabricated descriptor provider is selected.
+
+The registry probe emits normal C logs with `knytos_log_event` and the
+`erts.io.registry` log ID. The front end rejects malformed IDs, severity, UTF-8,
+control characters and overlong input without committing its output flag.
+Valid emission reports truncation while retaining the same console syscall;
+file routing, log capture and network log export remain separate work.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-safe-hash.md)
+passes 133 signed fixtures and three controls with the explicit 256-slot
+campaign profile, eight omission controls and strict whole-source/fixture
+compilation. All 160 payloads and the exact bitmap verify on the selected
+32 MiB disk, leaving 1746 free blocks. Defaults remain unchanged.
+
 ### Terminal allocator failures
 
 Add `--native-alloc-fatal` after common utilities. Actual common

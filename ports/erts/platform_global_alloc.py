@@ -13,15 +13,16 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def qualify_global_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, native_errno=False):
+def qualify_global_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, native_errno=False, native_safe_hash=False):
     from platform_afit_start import NAMES
     work = out / "global-alloc"
     work.mkdir()
     objects = tree / "erts/emulator/obj/aarch64-unknown-knytos/opt/emu"
     archive = work / "libknytos_erts_alloc_bootstrap.a"
     errno_objects = [objects / "erl_errno_str.o"] if native_errno else []
+    hash_objects = [objects / "safe_hash.o"] if native_safe_hash else []
     subprocess.run([sdk / "llvm-ar", "rcs", archive, objects / "erl_async.o",
-                    objects / "erts_alloc_bootstrap.o", *errno_objects], check=True)
+                    objects / "erts_alloc_bootstrap.o", *errno_objects, *hash_objects], check=True)
     original = platform["common_preflight"]["erl_init.c"]["command"]
     flags = original[:original.index("-c")]
     commands = {}
@@ -33,6 +34,9 @@ def qualify_global_alloc(out, tree, sdk, toolchain, platform, otp_source, pin, n
         sources.extend((("errno", tree / "erts/emulator/beam/erl_errno_str.c", []),
                         ("signed-format", tree / "erts/lib_src/common/erl_printf_format.c", []),
                         ("errno-fixture", ROOT / "ports/erts/tests/errno.c", ["-std=c11", "-Wextra"])))
+    if native_safe_hash:
+        sources.extend((("safe-hash", tree / "erts/emulator/beam/safe_hash.c", []),
+                        ("safe-hash-fixture", ROOT / "ports/erts/tests/safe-hash.c", ["-std=c11", "-Wextra"])))
     for label, source, extra in sources:
         command = [*flags, *extra, "-c", source, "-o", work / (label + ".o")]
         commands[label + "-strict"] = [str(p) for p in command]
@@ -62,6 +66,12 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
             'static void (*volatile lock)(void) = erts_errno_late_init;\n'
             'static char *(*volatile lookup)(int) = erl_errno_id;\nint main(void)').replace(
                 'return !bootstrap', 'return !cache || !lock || !lookup || !bootstrap'))
+    if native_safe_hash:
+        consumer.write_text(consumer.read_text().replace('#include "erl_driver.h"',
+            '#include "erl_driver.h"\n#include "safe_hash.h"').replace('int main(void)',
+            'static void *(*volatile find)(SafeHash*,void*) = safe_hash_get;\n'
+            'static SafeHash *(*volatile registry)(ErtsAlcType_t,SafeHash*,char*,erts_lock_flags_t,int,SafeHashFunctions) = safe_hash_init;\nint main(void)').replace(
+                'return !cache', 'return !find || !registry || !cache'))
     pre_init = out / "pre-init/libknytos_erts_pre_init.a"
     cpu = Path(platform["native_internal"]["cpu_archive"])
     libraries = [archive, *(Path(p) for p in platform["native_terminal_exit"]["dependencies_sha256"]), pre_init, cpu]
@@ -69,13 +79,18 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
     for name, member, symbol in (("native", "erl_async", "erts_knytos_bootstrap_allocators"),
                                   ("async", "erts_alloc_bootstrap", "erts_async_max_threads")):
         partial = work / ("without-" + name + ".a")
-        subprocess.run([sdk / "llvm-ar", "rcs", partial, objects / (member + ".o"), *errno_objects], check=True)
+        subprocess.run([sdk / "llvm-ar", "rcs", partial, objects / (member + ".o"), *errno_objects, *hash_objects], check=True)
         cases.append((name, [partial, *libraries[1:]], symbol))
     if native_errno:
         partial = work / "without-errno.a"
         subprocess.run([sdk / "llvm-ar", "rcs", partial, objects / "erl_async.o",
-                        objects / "erts_alloc_bootstrap.o"], check=True)
+                        objects / "erts_alloc_bootstrap.o", *hash_objects], check=True)
         cases.append(("errno", [partial, *libraries[1:]], "erts_errno_init"))
+    if native_safe_hash:
+        partial = work / "without-safe-hash.a"
+        subprocess.run([sdk / "llvm-ar", "rcs", partial, objects / "erl_async.o",
+                        objects / "erts_alloc_bootstrap.o", *errno_objects], check=True)
+        cases.append(("safe-hash", [partial, *libraries[1:]], "safe_hash_init"))
     common = Path(platform["native_afit_start"]["archive_path"])
     partial = work / "without-init.a"
     subprocess.run([sdk / "llvm-ar", "rcs", partial,
@@ -116,8 +131,10 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
     (work / "undefined.txt").write_text(undefined)
     provenance = {p: platform["native_afit_start"]["source_provenance"][p]
                   for p in ("erts/emulator/beam/erl_init.c", "erts/emulator/beam/erl_alloc.c")}
-    if native_errno:
-        relative = "erts/emulator/beam/erl_errno_str.c"
+    checked_sources = ["erts/emulator/beam/erl_errno_str.c"] if native_errno else []
+    if native_safe_hash:
+        checked_sources.extend(("erts/emulator/beam/safe_hash.c", "erts/emulator/beam/safe_hash.h"))
+    for relative in checked_sources:
         base = subprocess.check_output(["git", "-C", otp_source, "show", pin + ":" + relative])
         current = (tree / relative).read_bytes()
         normalized = []
@@ -130,11 +147,11 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
             raise SystemExit("Native patch changed nonnative errno source")
         provenance[relative] = dict(base_sha256=hashlib.sha256(base).hexdigest(),
             sha256=digest(tree / relative), nonnative_preserved=True, byte_identical=False,
-            object_sha256=digest(objects / "erl_errno_str.o"))
+            object_sha256=digest(objects / (Path(relative).stem + ".o")) if relative.endswith(".c") else None)
     result = dict(archive_path=str(archive), archive_sha256=digest(archive),
         dependencies_sha256={str(p):digest(p) for p in libraries}, negative_controls=controls,
         sdk_weak_imports=imports, consumer_elf_sha256=digest(work / "consumer.elf"),
-        source_provenance=provenance, native_errno=native_errno,
+        source_provenance=provenance, native_errno=native_errno, native_safe_hash=native_safe_hash,
         async_byte_identical=True, scheduler_threads_started=False, full_early_init=False,
         include_directories=platform["native_terminal_exit"]["include_directories"],
         inputs_sha256={str(p.relative_to(ROOT)):digest(p) for p in (Path(__file__).resolve(),
@@ -148,5 +165,8 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
                         "--otp-source", otp_source, "--otp-revision", pin,
                         "--output", work / "format-limits"], check=True)
         result["format_limits"] = json.loads((work / "format-limits/result.json").read_text())
+    if native_safe_hash:
+        result["inputs_sha256"].update({str(p.relative_to(ROOT)):digest(p) for p in (
+            ROOT / "ports/erts/otp-29.1.2-safe-hash.patch", ROOT / "ports/erts/tests/safe-hash.c")})
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

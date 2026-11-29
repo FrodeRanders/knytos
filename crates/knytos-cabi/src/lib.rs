@@ -6,6 +6,8 @@ extern crate alloc;
 
 mod allocation;
 mod clock;
+#[cfg(any(target_os = "none", test))]
+mod logging;
 #[cfg(target_os = "none")]
 mod native;
 #[cfg(any(all(feature = "service-worker", target_os = "none"), test))]
