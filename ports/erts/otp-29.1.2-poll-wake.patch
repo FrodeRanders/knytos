@@ -1,0 +1,89 @@
+--- a/erts/emulator/beam/erl_alloc_util.c
++++ b/erts/emulator/beam/erl_alloc_util.c
+@@ -7041,6 +7041,25 @@
+ void
+ erts_alcu_stop(Allctr_t *allctr)
+ {
++#ifdef ERTS_KNYTOS
++    /* Only a quiescent, local system-backed instance is qualified here.
++     * External synchronization must end all block/metadata borrows first.
++     * Reject deferred/pool/custom-backend owners before any release. */
++    if (!allctr || allctr->stopped || !initialized
++        || allctr->alloc_no < ERTS_ALC_A_MIN || allctr->alloc_no > ERTS_ALC_A_MAX
++        || allctr->alloc_strat != ERTS_ALC_S_AFIT || allctr->remove_mbc || allctr->destroying_mbc
++        || ERTS_ALC_IS_CPOOL_ENABLED(allctr) || allctr->dd.use || allctr->t || allctr->fix
++        || allctr->cpool.dc_list.first || allctr->cpool.dc_list.last || allctr->cpool.pooled_tree
++        || allctr->sys_alloc != erts_alcu_sys_alloc
++        || allctr->sys_realloc != erts_alcu_sys_realloc
++        || allctr->sys_dealloc != erts_alcu_sys_dealloc)
++        erts_thr_fatal_error(EINVAL, "stop local allocator");
++    erts_alcu_verify_unused(allctr);
++    /* Destruction can reject a held mutex. Do it while every carrier is
++     * still owned, before the infallible local carrier-release suffix. */
++    if (allctr->thread_safe)
++        erts_mtx_destroy(&allctr->mutex);
++#endif
+     allctr->stopped = 1;
+ 
+     while (allctr->sbc_list.first)
+@@ -7048,8 +7067,12 @@
+     while (allctr->mbc_list.first)
+ 	destroy_carrier(allctr, MBC_TO_FIRST_BLK(allctr, allctr->mbc_list.first), NULL);
+ 
++#ifdef ERTS_KNYTOS
++    allctr->main_carrier = NULL;
++#else
+     if (allctr->thread_safe)
+ 	erts_mtx_destroy(&allctr->mutex);
++#endif
+ 
+ }
+ 
+@@ -8489,6 +8512,19 @@
+ void
+ erts_alcu_verify_unused(Allctr_t *allctr)
+ {
++#ifdef ERTS_KNYTOS
++    int i;
++    if (!allctr || allctr->alloc_no < ERTS_ALC_A_MIN || allctr->alloc_no > ERTS_ALC_A_MAX)
++        erts_thr_fatal_error(EINVAL, "verify unused allocator");
++    for (i = 0; i < ERTS_ALC_A_COUNT; ++i) {
++        if (allctr->mbcs.blocks[i].curr.no || allctr->sbcs.blocks[i].curr.no)
++            erts_thr_fatal_error(EBUSY, "verify unused allocator");
++    }
++    for (i = ERTS_CRR_ALLOC_MIN; i <= ERTS_CRR_ALLOC_MAX; ++i) {
++        if (allctr->sbcs.carriers[i].no)
++            erts_thr_fatal_error(EBUSY, "verify unused allocator");
++    }
++#else
+     UWord no;
+     int ix;
+ 
+@@ -8512,6 +8548,7 @@
+ 		 "Total amount of bytes allocated: %bpu\n",
+ 		 allctr->name_prefix, no, sz);
+     }
++#endif
+ }
+ 
+ void
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-poll-wake-object
++knytos-poll-wake-object: $(OBJDIR)/erts_poll_wake.o
++$(OBJDIR)/erts_poll_wake.o: sys/knytos/erts_poll_wake.h
+ .PHONY: knytos-clock-objects
+ knytos-clock-objects: $(KNYTOS_CLOCK_OBJS)
+ .PHONY: knytos-pre-init-object
+@@ -1294,6 +1297,7 @@
+ ifdef KNYTOS_SYS_ALLOC
+ OS_OBJS += $(OBJDIR)/erts_sys_alloc.o
+ endif
++OS_OBJS += $(OBJDIR)/erts_poll_wake.o
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)

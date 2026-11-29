@@ -1,0 +1,39 @@
+ld.lld: error: undefined symbol: ethr_mutex_destroy
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(erts_alcu_stop) in archive /private/tmp/knytos-erts-poll-wake-final/afit-start/libknytos_erts_afit_start.a
+
+ld.lld: error: undefined symbol: ethr_event_init
+>>> referenced by erts_poll_wake.c
+>>>               erts_poll_wake.o:(erts_knytos_poll_wake_init) in archive /private/tmp/knytos-erts-poll-wake-final/poll-wake/libknytos_erts_poll_wake.a
+
+ld.lld: error: undefined symbol: ethr_tsd_get
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(enqueue_homecoming) in archive /private/tmp/knytos-erts-poll-wake-final/afit-start/libknytos_erts_afit_start.a
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(dealloc_my_carrier) in archive /private/tmp/knytos-erts-poll-wake-final/afit-start/libknytos_erts_afit_start.a
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(check_pending_dealloc_carrier) in archive /private/tmp/knytos-erts-poll-wake-final/afit-start/libknytos_erts_afit_start.a
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: ethr_event_set
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_sched_finish_poke) in archive /private/tmp/knytos-erts-poll-wake-final/early-state/libknytos_erts_early_state.a
+>>> referenced by erts_poll_wake.c
+>>>               erts_poll_wake.o:(erts_check_io_interrupt) in archive /private/tmp/knytos-erts-poll-wake-final/poll-wake/libknytos_erts_poll_wake.a
+
+ld.lld: error: undefined symbol: ethr_event_destroy
+>>> referenced by erts_poll_wake.c
+>>>               erts_poll_wake.o:(erts_knytos_poll_wake_close) in archive /private/tmp/knytos-erts-poll-wake-final/poll-wake/libknytos_erts_poll_wake.a
+
+ld.lld: error: undefined symbol: ethr_event_twait
+>>> referenced by erts_poll_wake.c
+>>>               erts_poll_wake.o:(erts_knytos_poll_wake_wait) in archive /private/tmp/knytos-erts-poll-wake-final/poll-wake/libknytos_erts_poll_wake.a
+
+ld.lld: error: undefined symbol: ethr_event_reset
+>>> referenced by erts_poll_wake.c
+>>>               erts_poll_wake.o:(erts_check_io_interrupt) in archive /private/tmp/knytos-erts-poll-wake-final/poll-wake/libknytos_erts_poll_wake.a
+
+ld.lld: error: undefined symbol: ethr_fatal_error__
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_thr_fatal_error) in archive /private/tmp/knytos-erts-poll-wake-final/afit-start/libknytos_erts_afit_start.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

@@ -1,0 +1,20 @@
+ld.lld: error: undefined symbol: erts_check_io_interrupt
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-81ab4b.o:(interrupt)
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_sched_finish_poke) in archive /private/tmp/knytos-erts-poll-wake-final/early-state/libknytos_erts_early_state.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_sched_finish_poke) in archive /private/tmp/knytos-erts-poll-wake-final/early-state/libknytos_erts_early_state.a
+
+ld.lld: error: undefined symbol: erts_knytos_poll_wake_init
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-81ab4b.o:(init)
+
+ld.lld: error: undefined symbol: erts_knytos_poll_wake_close
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-81ab4b.o:(close_owner)
+
+ld.lld: error: undefined symbol: erts_knytos_poll_wake_wait
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-81ab4b.o:(wait_owner)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

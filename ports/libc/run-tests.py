@@ -504,6 +504,19 @@ def main():
                 "ERTS AFIT START common constructors exact-fit names first carriers worker exact join retained owners PASS"
                 if number == 145 else
                 "ERTS AFIT START rejected preparation retains prior carrier input and mutex one report terminal abort PASS")
+    poll_wake = platform_build.get("native_poll_wake") if platform_build else None
+    poll_cases = {}
+    if args.erts_time_init and poll_wake:
+        for number, suffix in ((156, "handoff"), (157, "preparation"), (158, "invalid-interrupt"),
+                               (159, "worker-wait-rejected"), (160, "signal-failed"), (161, "reset-failed"),
+                               (162, "busy-stop"), (163, "live-counter"), (164, "repeat-stop"),
+                               (165, "pooled-stop"), (166, "deferred-stop"), (167, "backend-stop"),
+                               (168, "diagnostic-failed")):
+            marker = ("ERTS POLL WAKE registered event deadlines common poke exact join and local stop PASS" if number == 156 else
+                      "ERTS POLL WAKE preparation and busy close preserve owner PASS" if number == 157 else
+                      "ERTS POLL WAKE terminal failure retains wake carrier mutex and input PASS")
+            poll_cases[number] = ("c-erts-poll-" + suffix, 2 if number in (156, 157, 159) else 1, marker)
+    worker_cases.update(poll_cases)
     worker_cases.update(afit_cases)
     worker_cases.update(unicode_cases)
     worker_cases.update(early_state_cases)
@@ -543,6 +556,8 @@ def main():
         abort_cases += tuple(number for number in early_state_cases if number != 136)
     if afit_start:
         abort_cases += tuple(n for n in afit_cases if n != 145)
+    if poll_wake:
+        abort_cases += tuple(n for n in poll_cases if n not in (156, 157))
     cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
@@ -617,6 +632,23 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in poll_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in poll_wake["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Native poll-wake dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in poll_wake["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("knytos_event_create", "knytos_event_destroy", "knytos_event_set",
+                                   "knytos_event_reset", "knytos_event_wait_on", "ethr_mutex_destroy",
+                                   "erts_sys_aligned_free", "knytos_console_write", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/poll-wake.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in afit_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1131,7 +1163,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', text[before:]) is not None
                             return True
@@ -1146,6 +1178,10 @@ def main():
                             assert "remaining_blocks=0" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in poll_cases:
+                            assert "ERTS POLL WAKE unexpected finalizer" not in text, name
+                            if number in (156, 157):
+                                assert "released_blocks=1 " in text, name
                         if number in afit_cases:
                             assert "ERTS AFIT START unexpected finalizer" not in text, name
                             if number == 145:

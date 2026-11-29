@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Complete ERTS startup and refresh ownership remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 builds internal libraries/metadata, implements native console, timer and system allocation boundaries, and executes selected CPU, thread, clock and allocator startup prefixes with terminal preparation guards. Common formatting and caller-owned primitive term construction also execute on startup and native workers. Fatal allocator helpers retain their owners through bounded native diagnostics and domain abort. Common term, thread-progress and process early state now executes with guarded TSD publication. The unchanged common UTF-8 analyzer and caller-owned Unicode lists provide an atom-table prerequisite. Adaptive-fit constructor startup now validates bounded names and creates first carriers on the native system allocator. Native event-owned I/O interruption and bounded local allocator stop advance the next integration prefix. Complete ERTS startup and refresh ownership remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1705,8 +1705,8 @@ same bounded check. This corrects the pinned native path's addition-based bound;
 nonnative source remains preserved. Native constructor failures retain prepared
 owners through bounded fatal reporting and domain abort. Actual first carriers
 remain owned through worker join and normal C-runtime exit. General allocator
-allocation/resize/free, common stop, atom-table initialization and complete
-startup remain separate gates.
+allocation/resize/free, pooled/deferred stop, atom-table initialization and
+complete startup remain separate gates; local stop is qualified below.
 The [Unicode qualification](../reports/milestones/2026-11-29-erts-unicode.md)
 passes 70 signed fixtures and three controls with the reviewed 128-slot campaign
 profile. All 97 payloads and the exact bitmap verify on the unchanged 16 MiB
@@ -1719,6 +1719,23 @@ bitmap verify on the explicit 32 MiB campaign disk, leaving 28775 free blocks.
 The expanded signed fixtures exceed the previous 16 MiB disk's finite capacity;
 its default remains unchanged. Source-preservation and fixture-build failures
 remain separate from the passing repeat.
+
+The [native poll-wake and local-stop step](erlang-m5-poll-wake.md) adds
+`--native-poll-wake`. A real event holder implements the upstream I/O interrupt
+interface with registered private-CQ waiting and one monotonic deadline. Actual
+common scheduler poke reaches that owner, and common adaptive-fit stop releases
+unused local carriers after external quiescence. Native stop rejects unsupported
+pooled/deferred/fixed/custom state and live-block counters, then destroys the
+mutex before carrier release so busy rejection retains the complete prefix.
+This closes the selected stop-link gate; full check-I/O, poll-thread association,
+actual block allocation, pooled cleanup and emulator startup remain open.
+
+The [poll-wake qualification](../reports/milestones/2026-11-29-erts-poll-wake.md)
+passes 94 signed fixtures and three controls. All 121 payloads and the exact
+bitmap verify on the existing explicit 32 MiB disk, leaving 23611 free blocks.
+The retained full-I/O consumer still rejects missing `erts_check_io` and
+`erts_create_pollset_thread`; no descriptor backend or scheduler association is
+implied by the interrupt owner.
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload

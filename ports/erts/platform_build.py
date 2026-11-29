@@ -19,7 +19,7 @@ def digest(path):
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
             native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
-            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False):
+            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -72,12 +72,17 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
     if native_afit_start:
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-afit-start.patch"], cwd=tree, check=True)
+    if native_poll_wake:
+        for name in ("erts_poll_wake.c", "erts_poll_wake.h"):
+            shutil.copy2(ROOT / "ports/erts" / name, platform)
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-poll-wake.patch"], cwd=tree, check=True)
 
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
             native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False,
-            native_early_state=False, native_unicode=False, native_afit_start=False):
+            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -131,6 +136,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         command.append("knytos-unicode-object")
     if native_afit_start:
         command.append("knytos-afit-start-objects")
+    if native_poll_wake:
+        command.append("knytos-poll-wake-object")
     with (work / "make.txt").open("w") as log:
         result = subprocess.run(command, cwd=tree / "erts/emulator",
                                 stdout=log, stderr=subprocess.STDOUT)
@@ -150,7 +157,7 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
                           "\t@echo $(ERLANG_OSTYPE)\n\t@echo $(OPSYS)\n"
                           "\t@echo $(OS_OBJS)\n\t@echo drivers=$(DRV_OBJS)\n")
     target_count = (1 + int(native_pre_init) + int(native_internal) + int(native_sys_alloc)
-                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start))
+                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake))
     inspect = command[:-target_count] + ["-f", inspection, "knytos-inspect"]
     selection = subprocess.check_output(inspect, cwd=tree / "erts/emulator", text=True)
     (work / "selection.txt").write_text(selection)
@@ -160,6 +167,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         expected.append(f"obj/{TARGET}/opt/emu/erts_pre_init.o")
     if native_sys_alloc:
         expected.append(f"obj/{TARGET}/opt/emu/erts_sys_alloc.o")
+    if native_poll_wake:
+        expected.append(f"obj/{TARGET}/opt/emu/erts_poll_wake.o")
     if rows[:2] != ["knytos", "knytos"] or rows[2].split() != expected or rows[3] != "drivers=":
         raise SystemExit("Generated Make did not select exactly the implemented native platform sources")
     includes = [tree / "erts" / TARGET, tree / "erts/emulator/beam", tree / "erts/emulator/sys/knytos",
@@ -277,5 +286,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     if native_afit_start:
         from platform_afit_start import qualify_afit_start
         result["native_afit_start"] = qualify_afit_start(out, tree, sdk, toolchain, result, otp_source, otp_pin)
+    if native_poll_wake:
+        from platform_poll_wake import qualify_poll_wake
+        result["native_poll_wake"] = qualify_poll_wake(out, tree, sdk, toolchain, result)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result

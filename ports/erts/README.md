@@ -498,13 +498,57 @@ all desired fixtures. Whole allocator initialization, allocation/resize/free,
 common stop, pooling/migration, atom/global-literal initialization and full
 emulator boot remain open. First-fit construction and index-capacity rejection
 are linked dependencies outside this step's runtime execution coverage.
-Common stop currently links through `erts_sched_finish_poke` to the remaining
-`erts_check_io_interrupt` I/O dependency, retained as a negative link control.
+The constructor-only mode retains that stop-link gate. Native poll-wake mode
+below supplies interrupt ownership and qualifies the bounded local stop path.
 
 The [qualification](../../docs/reports/milestones/2026-11-29-erts-afit-start.md)
 passes all 81 signed fixtures and three controls. All 108 payloads and the exact
 bitmap verify on the explicit 32 MiB disk, leaving 28775 free blocks. The earlier
 source-preservation and fixture-build failures remain separate.
+
+### Native poll wake and local stop
+
+Add `--native-poll-wake` after adaptive-fit startup. Generated upstream Make
+selects `erts_poll_wake.o` as a native platform object. It implements the
+upstream `erts_check_io_interrupt` interface with one real native event holder,
+including the upstream NULL-thread behavior. The header's caller-owned holder
+owns its event, with Rust retaining C backing and the waiter's private CQ.
+Initialize zeroed storage once, never copy a live holder, retain it through every
+producer/waiter call and close with exclusive lifetime access after joins.
+Rejected preparation leaves it empty; `EBUSY` from close preserves it.
+
+The native wait uses the existing registered event source and one monotonic
+deadline. Interrupts latch until reset and are hints, rather than driver I/O
+completion. Reset and recheck the actual resource before waiting. Indefinite
+waits require an arranged producer and terminal path. `WANT_NONBLOCKING` still
+rejects: descriptor/driver readiness, poll-thread association and the complete
+common check-I/O loop are separate work.
+
+The [step](../../docs/plans/erlang-m5-poll-wake.md) retains actual common
+scheduler-poke and allocator-stop consumers. Runtime coverage calls the common
+poke helper with a caller-owned sleep-info argument carrying the real native
+wake holder; it does not register a scheduler or progress participant. It checks
+latching, clear, timeout rounding, one budget across unrelated CQ hints,
+cross-worker publication, exact join and local stop on startup and a worker.
+Preparation, close, signal/reset and wait faults retain the owner through their
+explicit error or terminal path.
+
+Native common stop is qualified for unused, externally quiescent, local
+adaptive-fit instances with default system callbacks. It rejects stopped,
+pooled/deferred/fixed/thread-specific/custom-callback state before release and
+checks every allocator's live-block counters. The mutex is destroyed while all
+carriers remain owned: busy rejection preserves the complete prefix. The
+following known local release suffix retires the carriers, clears the main
+carrier pointer and keeps the stopped fence. Callers must end all block and
+metadata borrows first; these guards do not provide concurrency exclusion.
+Normal C-runtime exit retains the global utility mutex until worker drain.
+Pooled/deferred cleanup, actual block allocation, full I/O and emulator boot
+remain open.
+
+The [qualification](../../docs/reports/milestones/2026-11-29-erts-poll-wake.md)
+passes all 94 signed fixtures and three controls. All 121 payloads and the exact
+bitmap verify on the explicit 32 MiB disk, leaving 23611 free blocks. The full
+check-I/O and standard poll-thread association link gates remain explicit.
 
 ### Terminal allocator failures
 

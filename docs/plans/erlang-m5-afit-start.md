@@ -60,8 +60,8 @@ not this step's executed constructor/rejection coverage. Fault injection at the
 mutex/carrier preparation boundary does not simulate a real kernel mapping
 failure. No capability owner, cleanup family or runtime ABI is added.
 
-The next teardown dependency is actual `erts_check_io_interrupt` through
-`erts_sched_finish_poke`; the retained stop consumer in the qualification
-report records that link gate. Native I/O integration needs a real poll-thread
-owner, readiness registration and producer notification before enabling this
-path. A no-op interrupt provider would not establish completion or teardown.
+The constructor-only mode retains its original `erts_check_io_interrupt` link
+gate. The [native poll-wake step](erlang-m5-poll-wake.md) supplies a real event
+owner and qualifies common stop for quiescent local adaptive-fit carriers.
+Full check-I/O, poll-thread association and pooled/deferred cleanup still need
+their complete readiness and progress owners.
