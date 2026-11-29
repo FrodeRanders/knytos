@@ -11,6 +11,14 @@ statistics. It is intentionally split into three layers:
 
 This is a foundation, not yet a complete machine-wide monitoring system.
 
+Userspace text logging still goes directly to the common console. The
+[structured logging proposal](../plans/userspace-logging.md) reviews independent
+per-domain/log-ID views, local storage and OTLP Logs export alongside console
+aggregation. Its first producer increment adds Rust `log_event!` with bounded
+level/log-ID fields and UTF-8-safe marked truncation. The `observe` startup
+announcement uses it. Log capture, subscriptions, routing and log export remain
+proposed; the metric-export service described here supplies no log stream.
+
 Kernel capture now uses [bounded, fallible snapshot scratch](telemetry-snapshots.md)
 outside source registry guards and generation-qualified status-page reads.
 The per-request 1 MiB scratch limit is separate from output memory-object

@@ -505,9 +505,18 @@ fn main(ctx: Context) -> ! {
             _ => knytos_rt::domain_abort(),
         };
     if archive_interval_ms == 0 {
-        knytos_rt::logln!("[observe] history=memory archive=disabled");
+        knytos_rt::log_event!(
+            knytos_rt::log::Level::Info,
+            "observe.history",
+            "[observe] history=memory archive=disabled"
+        );
     } else {
-        knytos_rt::logln!("[observe] history=memory archive_interval_ms={}", archive_interval_ms);
+        knytos_rt::log_event!(
+            knytos_rt::log::Level::Info,
+            "observe.history",
+            "[observe] history=memory archive_interval_ms={}",
+            archive_interval_ms
+        );
     }
     let ns_connection = ctx.bootstrap_connection().unwrap_or_else(|| unsafe { thread_exit() });
     let system_observer = ctx.system_observer_cap().unwrap_or_else(|| unsafe { thread_exit() });
