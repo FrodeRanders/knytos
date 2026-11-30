@@ -1,0 +1,59 @@
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-sys-init-objects
++knytos-sys-init-objects: $(OBJDIR)/erts_sys_init.o $(OBJDIR)/sys_float.o
++$(OBJDIR)/erts_sys_init.o $(OBJDIR)/sys_float.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-sys-env-objects
+ knytos-sys-env-objects: $(OBJDIR)/erl_osenv.o $(OBJDIR)/erts_sys_env.o
+ $(OBJDIR)/erl_osenv.o $(OBJDIR)/erts_sys_env.o: CFLAGS += -ffunction-sections -fdata-sections
+@@ -1326,6 +1329,7 @@
+ endif
+ OS_OBJS += $(OBJDIR)/erl_check_io.o $(OBJDIR)/erts_poll_native.o $(OBJDIR)/erts_assert.o $(OBJDIR)/erts_alloc_bootstrap.o
+ OS_OBJS += $(OBJDIR)/erts_sys_env.o
++OS_OBJS += $(OBJDIR)/erts_sys_init.o $(OBJDIR)/sys_float.o
+ DRV_OBJS =
+ else
+ ifeq ($(TARGET),win32)
+--- a/erts/emulator/sys/knytos/sys_float.c
++++ b/erts/emulator/sys/knytos/sys_float.c
+@@ -27,13 +27,20 @@
+ #include "sys.h"
+ #include "global.h"
+ #include "erl_process.h"
++#ifdef ERTS_KNYTOS
++#include "erts_sys_init.h"
++#endif
+ 
+ void
+ erts_sys_init_float(void)
+ {
++#ifdef ERTS_KNYTOS
++    erts_knytos_init_float();
++#else
+ # ifdef SIGFPE
+     sys_signal(SIGFPE, SIG_IGN); /* Ignore so we can test for NaN and Inf */
+ # endif
++#endif
+ }
+ 
+ /* The following check is incorporated from the Vee machine */
+@@ -56,7 +63,15 @@
+ {
+     char *s = buffer;
+ 
++#ifdef ERTS_KNYTOS
++    /* Precision consumes an int in the real formatter. Reject impossible
++     * output before scanning precision digits or narrowing the size_t input. */
++    if (!buffer || decimals > INT_MAX || decimals >= buffer_size)
++        return -1;
++    if (erts_snprintf(buffer, buffer_size, "%.*e", (int)decimals, fp) >= buffer_size)
++#else
+     if (erts_snprintf(buffer, buffer_size, "%.*e", decimals, fp) >= buffer_size)
++#endif
+         return -1;
+     /* Search up to decimal point */
+     if (*s == '+' || *s == '-') s++;

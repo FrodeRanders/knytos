@@ -120,6 +120,11 @@ local/global clear. Its CRT rejects invalid startup configuration before C
 constructors with ERROR `c.runtime`. These remain producer records through the
 console, with independent capture and sinks still open.
 
+The [platform startup step](erlang-m5-sys-init.md) emits INFO
+`erts.startup.platform` after native stream/float initialization, numeric
+conversion checks and exact worker joins. Capture, per-source files and network
+export remain unimplemented.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

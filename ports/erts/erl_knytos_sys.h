@@ -53,9 +53,17 @@
 #endif
 
 #ifdef ERTS_KNYTOS_UTILS
-/* The C SDK provides actual IEEE classification; no CPU accounting or
- * floating-point exception/rounding-mode interface is implied. */
+/* Follow upstream's value-based IEEE error policy. The exception-context
+ * argument is intentionally unused: errors come from the actual nonfinite
+ * result, rather than a Unix signal or process exception flag. Native system
+ * initialization separately establishes masked IEEE controls. */
 #define erts_isfinite isfinite
+#define __ERTS_FP_CHECK_INIT(fpexnp) do {} while (0)
+#define __ERTS_FP_ERROR(fpexnp, f, Action) if (!erts_isfinite(f)) { Action; } else {}
+#define __ERTS_FP_ERROR_THOROUGH(fpexnp, f, Action) __ERTS_FP_ERROR(fpexnp, f, Action)
+#define ERTS_FP_CHECK_INIT(p) __ERTS_FP_CHECK_INIT(&(p)->fp_exception)
+#define ERTS_FP_ERROR(p, f, Action) __ERTS_FP_ERROR(&(p)->fp_exception, f, Action)
+#define ERTS_FP_ERROR_THOROUGH(p, f, Action) __ERTS_FP_ERROR_THOROUGH(&(p)->fp_exception, f, Action)
 #endif
 
 /* Only the common timer's remaining-duration record. This grants no POSIX

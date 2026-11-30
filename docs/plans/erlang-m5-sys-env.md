@@ -47,5 +47,6 @@ per-domain queue limits and the object-store extent format are unchanged.
 
 Success uses INFO `erts.startup.environment`. Independent log capture and
 sinks remain in [the logging plan](userspace-logging.md). Actual managed
-participants, platform finalization/floating-point setup, initialized time
-supervision, managed I/O and full VM/BEAM startup remain open.
+participants, initialized time supervision, managed I/O and full VM/BEAM startup
+remain open. The [platform step](erlang-m5-sys-init.md) separately qualifies
+headless stream completion and floating-point initialization.

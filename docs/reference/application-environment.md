@@ -99,5 +99,7 @@ Local trees need exclusive caller ownership. The global tree is borrowed only
 through its real read/write lock. Callers exclude writers and end all borrows
 before clear; callbacks must not mutate the tree being traversed. Native
 explicit-8bit get rejects invalid/undersized requests without changing output;
-success copies and NUL-terminates. Term/filename conversions, port environments,
-`erl_sys_init`, full VM boot and coordinated halt remain separate gates.
+success copies and NUL-terminates. Native `erl_sys_init` and floating-point setup
+are qualified in the separate [platform contract](erts-platform-startup.md).
+Term/filename conversions, port environments, full VM boot and coordinated halt
+remain separate gates.

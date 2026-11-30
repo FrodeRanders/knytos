@@ -1,0 +1,14 @@
+ld.lld: error: undefined symbol: erts_sys_init_float
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-04c2b2.o:(floating)
+>>> referenced by erts_sys_init.c
+>>>               erts_sys_init.o:(erl_sys_init) in archive /private/tmp/knytos-erts-sys-init-final/sys-init/without-float.a
+
+ld.lld: error: undefined symbol: sys_chars_to_double
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-04c2b2.o:(parse)
+
+ld.lld: error: undefined symbol: sys_double_to_chars_ext
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-04c2b2.o:(format)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

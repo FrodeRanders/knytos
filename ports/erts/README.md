@@ -920,8 +920,8 @@ Native node preparation validates entry/byte limits and allocates fallibly
 before replacing an old node. Partial import/merge failures retain the complete
 accepted graph through terminal abort. Workers use the real rwmutex; local and
 global trees clear only after their borrows end. Traversal is unordered.
-Native term conversions, `erl_sys_init`, managed participants and full VM boot
-remain open. Success uses checked INFO `erts.startup.environment`.
+Native environment term conversions, managed participants and full VM boot
+remain open. Platform completion is qualified separately below. Success uses checked INFO `erts.startup.environment`.
 
 The [qualification](../../docs/reports/milestones/2026-11-30-erts-sys-env.md)
 passes the unfiltered 174-fixture M5 campaign and three controls. All 201 stored
@@ -930,6 +930,28 @@ payloads and the exact bitmap verify on the preselected 64 MiB disk, leaving
 total CQs with 6/8 MiB backing after its original queue admission rejection;
 production defaults remain unchanged. The original failure, diagnostic replay
 and passing fresh build are retained separately.
+
+### Native platform completion and floating point
+
+Add `--native-sys-init` after the environment step. The
+[contract](../../docs/reference/erts-platform-startup.md) supplies actual
+`erl_sys_init`, fixed-stream configuration and checked AArch64 IEEE FP state.
+The native build stages pinned `sys_float.c`, changes its platform initializer
+and checks scientific precision before passing an `int` to the real formatter.
+The nonnative source branch remains preserved.
+
+Startup requires completed system arguments/environment and enters once.
+Readiness follows actual locked setvbuf and zero FPCR/FPSR readback. Rejection
+retains the earlier graph through abort. Two workers retain distinct rounding
+and status across real event waits, while startup keeps its own state. Exact
+joins end payload/event borrows before clear and normal C exit. Success uses
+INFO `erts.startup.platform`; independent logging sinks remain planned.
+The [step](../../docs/plans/erlang-m5-sys-init.md) retains acceptance scope.
+Its [qualification](../../docs/reports/milestones/2026-11-30-erts-sys-init.md)
+passes 181 unfiltered fixtures and three controls, with all 208 stored payloads
+and the exact bitmap verified on the existing explicit 64 MiB disk.
+Complete common early startup, managed scheduling, time supervision, driver
+integration and full VM/BEAM boot remain open.
 
 ### Native capacity for the selected cohort
 

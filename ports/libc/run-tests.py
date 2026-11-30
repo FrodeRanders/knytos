@@ -617,6 +617,15 @@ def main():
             marker = ("ERTS SYS ENV actual common tree bounded admission copied replacement merge worker locking and exact cleanup PASS" if number == 241 else
                       "ERTS SYS ENV terminal rejection retains complete environment and startup owners PASS")
             env_cases[number] = ("c-erts-sys-env-"+suffix, 3 if number == 241 else 2 if number == 243 else 1, marker)
+    sys_init = platform_build.get("native_sys_init") if platform_build else None
+    sys_init_cases = {}
+    if args.erts_time_init and sys_init:
+        for number, suffix in ((249,"regular"),(250,"repeat"),(251,"worker"),(252,"stream-failed"),
+                               (253,"float-failed"),(254,"prerequisite"),(255,"float-phase")):
+            marker = ("ERTS SYS INIT real float conversion isolated FP controls and status across worker waits exact joins PASS" if number == 249 else
+                      "ERTS SYS INIT terminal rejection retains complete startup owners and FP state PASS")
+            sys_init_cases[number] = ("c-erts-sys-init-"+suffix, 3 if number == 249 else 2 if number == 251 else 1, marker)
+    worker_cases.update(sys_init_cases)
     worker_cases.update(env_cases)
     worker_cases.update(capacity_cases)
     worker_cases.update(late_cases)
@@ -685,6 +694,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in sys_init_cases if n != 249)
     abort_cases += (240,) if capacity_cases else ()
     abort_cases += tuple(n for n in late_cases if n != 227)
     cases += CASES[-1:]
@@ -761,6 +771,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in sys_init_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in sys_init["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("System initialization dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in sys_init["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("setvbuf", "erts_knytos_init_float", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/sys-init.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in env_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1245,8 +1270,10 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases:
                 grants.append("time=call")
+            if number == 249:
+                grants.append("--env=FLOAT_LABEL=native-platform")
             if number in (241,248):
                 grants.extend(("--env=LAUNCH_GREETING=native-\u03bb", "--env=EMPTY="))
             if number == active_cancel_case:
@@ -1444,7 +1471,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1462,6 +1489,11 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in sys_init_cases:
+                            assert "ERTS SYS INIT unexpected finalizer" not in text, name
+                            if number == 249:
+                                assert "[log level=INFO id=erts.startup.platform] ERTS SYS INIT" in text, name
+                                assert "ERTS SYS INIT fixed headless streams and IEEE controls PASS" in text, name
                         if number in env_cases:
                             assert "ERTS SYS ENV unexpected finalizer" not in text, name
                             if number == 241:
