@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. Complete emulator initialization, managed scheduling and driver dispatch, time supervision/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The common time constructor and initial correction mapping now execute, enabling finite native poll deadlines. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -1978,6 +1978,22 @@ without managed registration or invented progress. See
 [the contract](../reference/erts-early-startup.md) and
 [qualification](../reports/milestones/2026-11-30-erts-early-init.md).
 
+The [common time-core step](erlang-m5-time-core.md) executes the actual common
+time constructor, two timer preallocation pools, time mutex and correction
+rwmutex after native early startup. Actual common worker clock reads and finite
+poll deadlines now use the initialized ERTS axis, retaining one absolute
+deadline through unselected source wakes, interruption and admission rejection.
+Time-offset monitors explicitly reject before mutation; no subscriber is
+accepted and no empty notification work is queued to an unstarted aux
+scheduler. Periodic correction/UTC refresh, managed timer wheels and VM startup
+remain open. See [the contract](../reference/erts-time-core.md).
+
+Ordered Knytos shutdown must feed the OTP orderly stop sequence through a safe
+VM control message, preserving the authenticated request's original deadline.
+Unix signal emulation is unnecessary. The C ABI still needs a retained request
+or copied reason/deadline view for internal drain budgeting; the bridge is an
+open [lifecycle gate](../reference/erts-lifecycle.md).
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2437,10 +2453,11 @@ upstream components; they are not the complete official VM executable.
 | Native platform completion and IEEE floating point | Actual `erl_sys_init`, fixed streams, FPCR/FPSR readback and worker isolation execute; managed scheduling remains open; see [platform startup](erlang-m5-sys-init.md) |
 | Integrated native early startup | Fixed guarded constructor sequence returns with one compacted argument vector, actual tail defaults and original CPU status; managed publication remains open; see [early startup](erlang-m5-early-init.md) |
 | Native thread capacity for the complete cohort | Eight native participant slots cover the six-slot profile; real managed participant registration remains open; see [capacity](erlang-m5-worker-capacity.md) |
-| Finite ERTS-clock deadlines and managed driver dispatch | Open; unsupported paths reject before accessing uninitialized state |
+| Common time initialization and finite ERTS poll deadlines | Actual constructor/pools/locks and initial mapping execute; finite startup poll waits retain the original deadline. Periodic correction/refresh and scheduler timer wheels remain open; see [time core](erlang-m5-time-core.md) |
+| Managed driver dispatch and time-offset monitor delivery | Open; unsupported paths reject before accessing uninitialized state |
 | Whole emulator build, remaining platform modules and complete startup | Open |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
-| Reproducible coordinated runtime shutdown | Open; terminal domain abort is qualified separately |
+| Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.
 - The executable is authenticated and launches natively.

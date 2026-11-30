@@ -63,7 +63,9 @@ prefixes. Those injections are not heap/mapping-exhaustion tests. The runtime
 pollset owner retains its source; numeric observation tokens are not capability
 owners. Readiness and snapshots supply no physical-retirement authority.
 
-Managed cohort publication, active queues, initialized time supervision/refresh,
-finite ERTS deadlines, managed driver dispatch, remaining emulator initialization,
+The [common time core](erts-time-core.md) now initializes the actual supervisor
+and finite startup poll deadlines after this entry returns. Managed cohort
+publication, active queues, periodic correction/refresh, scheduler timer wheels,
+managed driver dispatch, remaining emulator initialization,
 authenticated preloaded modules, first official BEAM execution and coordinated
 runtime halt remain separate gates.

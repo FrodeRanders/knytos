@@ -77,7 +77,7 @@ int main(void) { return !bootstrap || !initialize || !poll_init || !create || !c
         command = [*flags, consumer, "-Wl,--start-group", *selected_libraries, "-Wl,--end-group",
                    *shlex.split(toolchain["LDFLAGS"]), *sdk_libs, "-o", work / (name + ".elf")]
         if name == "cabi":
-            command.append("-Wl,--undefined=knytos_c_main")
+            command.extend(("-Wl,--undefined=knytos_c_main", "-Wl,--error-limit=0"))
         commands[name] = [str(p) for p in command]
         # Keep the failed command as well as its diagnostics on qualification rejection.
         (work / "commands.json").write_text(json.dumps(commands, indent=2) + "\n")

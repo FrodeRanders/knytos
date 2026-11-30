@@ -1,0 +1,317 @@
+--- a/erts/emulator/beam/time.c
++++ b/erts/emulator/beam/time.c
+@@ -177,6 +177,12 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include <stdatomic.h>
++#include "knytos.h"
++#include "erts_early_init.h"
++#include "erts_time_core.h"
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #define ERTS_WANT_TIMER_WHEEL_API
+@@ -1235,10 +1241,29 @@
+ 
+ /* this routine links the time cells into a free list at the start
+    and sets the time queue as empty */
++#ifdef ERTS_KNYTOS
++static atomic_uint native_time_phase;
++int erts_knytos_time_core_ready(void)
++{ return atomic_load_explicit(&native_time_phase, memory_order_acquire) == 2; }
++unsigned erts_knytos_time_core_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_time_phase, memory_order_acquire) : UINT_MAX; }
++void erts_knytos_init_time_core(void)
++{ erts_init_time(1, ERTS_MULTI_TIME_WARP_MODE); }
++#endif
++
+ void
+ erts_init_time(int time_correction, ErtsTimeWarpMode time_warp_mode)
+ {
+     int itime;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native time core");
++    if (atomic_load_explicit(&native_time_phase, memory_order_acquire)
++        || !erts_knytos_early_ready() || time_correction != 1
++        || time_warp_mode != ERTS_MULTI_TIME_WARP_MODE)
++        erts_thr_fatal_error(EINVAL, "initialize native time core");
++    atomic_store_explicit(&native_time_phase, 1, memory_order_release);
++#endif
+ 
+     /* system dependent init; must be done before do_time_init()
+        if timer thread is enabled */
+@@ -1249,6 +1274,9 @@
+     }
+ #else
+     tiw_itime = itime;
++#endif
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_time_phase, 2, memory_order_release);
+ #endif
+ }
+ 
+--- a/erts/emulator/beam/erl_time_sup.c
++++ b/erts/emulator/beam/erl_time_sup.c
+@@ -33,6 +33,8 @@
+ #include "sys.h"
+ #ifdef ERTS_KNYTOS
+ #include "erts_calendar.h"
++#include "erts_time_core.h"
++#include <stdatomic.h>
+ #include "knytos/ethr_diagnostics.h"
+ #endif
+ #include "erl_vm.h"
+@@ -68,6 +70,17 @@
+     erts_atomic64_t time;
+     char align__[ERTS_ALC_CACHE_LINE_ALIGN_SIZE(sizeof(erts_atomic64_t))];
+ } now_prev erts_align_attribute(ERTS_CACHE_LINE_SIZE);
++
++#ifdef ERTS_KNYTOS
++static atomic_uint native_system_phase, native_supervisor_phase;
++unsigned erts_knytos_time_supervisor_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_supervisor_phase, memory_order_acquire) : UINT_MAX; }
++static void require_native_time(void)
++{
++    if (!erts_knytos_time_core_ready())
++        erts_thr_fatal_error(EINVAL, "read native time core");
++}
++#endif
+ 
+ static ErtsMonitor *time_offset_monitors = NULL;
+ static Uint no_time_offset_monitors = 0;
+@@ -1023,6 +1036,13 @@
+     ErtsSysInitTimeResult sys_init_time_res
+ 	= ERTS_SYS_INIT_TIME_RESULT_INITER;
+ 
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        ETHR_FATAL_ERROR__(EINVAL);
++    if (atomic_load_explicit(&native_system_phase, memory_order_acquire))
++        ETHR_FATAL_ERROR__(EINVAL);
++    atomic_store_explicit(&native_system_phase, 1, memory_order_release);
++#endif
+     sys_init_time(&sys_init_time_res);
+ 
+     erts_time_sup__.r.o.monotonic_time_unit
+@@ -1062,6 +1082,9 @@
+ 	= sys_init_time_res.os_system_time_info.locked_use;
+     time_sup.r.o.os_system_time_resolution
+ 	= sys_init_time_res.os_system_time_info.resolution;
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_system_phase, 2, memory_order_release);
++#endif
+ }
+ 
+ int 
+@@ -1072,6 +1095,16 @@
+     ErtsMonotonicTime abs_native_offset, native_offset;
+ #endif
+ 
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native time supervisor");
++    if (atomic_load_explicit(&native_system_phase, memory_order_acquire) != 2
++        || atomic_load_explicit(&native_supervisor_phase, memory_order_acquire)
++        || erts_knytos_time_core_phase() != 1 || time_correction != 1
++        || time_warp_mode != ERTS_MULTI_TIME_WARP_MODE)
++        erts_thr_fatal_error(EINVAL, "initialize native time supervisor");
++    atomic_store_explicit(&native_supervisor_phase, 1, memory_order_release);
++#endif
+     init_time_napi();
+ 
+     erts_hl_timer_init();
+@@ -1314,6 +1347,9 @@
+     time_sup_initialized = 1;
+ #endif
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_supervisor_phase, 2, memory_order_release);
++#endif
+     return ERTS_CLKTCK_RESOLUTION/1000;
+ }    
+ 
+@@ -1509,6 +1545,9 @@
+ void 
+ erts_wall_clock_elapsed_both(ErtsMonotonicTime *ms_total, ErtsMonotonicTime *ms_diff)
+ {
++#ifdef ERTS_KNYTOS
++    require_native_time();
++#endif
+     ErtsMonotonicTime now, elapsed;
+     ErtsSchedulerData *esdp = erts_get_scheduler_data();
+ 
+@@ -1923,6 +1962,9 @@
+ void
+ get_now(Uint* megasec, Uint* sec, Uint* microsec)
+ {
++#ifdef ERTS_KNYTOS
++    require_native_time();
++#endif
+     ErtsMonotonicTime now_megasec, now_sec, now, prev, mtime, time_offset;
+     ErtsSchedulerData *esdp = erts_get_scheduler_data();
+ 
+@@ -1960,6 +2002,9 @@
+ ErtsMonotonicTime
+ erts_get_monotonic_time(ErtsSchedulerData *esdp)
+ {
++#ifdef ERTS_KNYTOS
++    require_native_time();
++#endif
+     ErtsMonotonicTime mtime;
+     if (!esdp)
+         esdp = erts_get_scheduler_data();
+@@ -1971,6 +2016,9 @@
+ ErtsMonotonicTime
+ erts_get_time_offset(void)
+ {
++#ifdef ERTS_KNYTOS
++    require_native_time();
++#endif
+     return get_time_offset();
+ }
+ 
+@@ -2034,15 +2082,24 @@
+ void
+ erts_monitor_time_offset(ErtsMonitor *mon)
+ {
++#ifdef ERTS_KNYTOS
++    (void)mon;
++    erts_thr_fatal_error(ENOTSUP, "native time offset monitors");
++#else
+     erts_mtx_lock(&erts_get_time_mtx);
+     erts_monitor_list_insert(&time_offset_monitors, mon);
+     no_time_offset_monitors++;
+     erts_mtx_unlock(&erts_get_time_mtx);
++#endif
+ }
+ 
+ void
+ erts_demonitor_time_offset(ErtsMonitor *mon)
+ {
++#ifdef ERTS_KNYTOS
++    (void)mon;
++    erts_thr_fatal_error(ENOTSUP, "native time offset monitors");
++#else
+     ErtsMonitorData *mdp = erts_monitor_to_data(mon);
+     ASSERT(erts_monitor_is_origin(mon));
+     ASSERT(ERTS_ML_GET_TYPE(mon) == ERTS_MON_TYPE_TIME_OFFSET);
+@@ -2059,8 +2116,10 @@
+     erts_mtx_unlock(&erts_get_time_mtx);
+ 
+     erts_monitor_release_both(mdp);
+-}
+-
++#endif
++}
++
++#ifndef ERTS_KNYTOS
+ typedef struct {
+     Eterm pid;
+     Eterm ref;
+@@ -2185,9 +2244,19 @@
+     }
+ }
+ 
++#endif
++
+ static void
+ schedule_send_time_offset_changed_notifications(ErtsMonotonicTime new_offset)
+ {
++#ifdef ERTS_KNYTOS
++    /* No monitor publication is accepted in this profile. There is no work
++     * for an empty observer set, and no permission to enqueue to an unstarted
++     * aux scheduler. Reject an inconsistent graph rather than fabricate delivery. */
++    (void)new_offset;
++    if (time_offset_monitors || no_time_offset_monitors)
++        erts_thr_fatal_error(ENOTSUP, "native time offset notification graph");
++#else
+ #ifdef ARCH_64
+     void *new_offsetp = (void *) new_offset;
+     ASSERT(sizeof(void *) == sizeof(ErtsMonotonicTime));
+@@ -2199,6 +2268,7 @@
+     erts_schedule_misc_aux_work(1,
+ 				send_time_offset_changed_notifications,
+ 				new_offsetp);
++#endif
+ }
+ 
+ static ERTS_INLINE Eterm
+@@ -2679,3 +2749,30 @@
+ {
+     BIF_RET(make_time_val(BIF_P, erts_sys_perf_counter_unit()));
+ }
++
++#ifdef ERTS_KNYTOS
++int erts_knytos_time_snapshot(struct erts_knytos_time_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_time_snapshot value = {0};
++    value.core_phase = erts_knytos_time_core_phase();
++    value.system_phase = atomic_load_explicit(&native_system_phase, memory_order_acquire);
++    value.supervisor_phase = atomic_load_explicit(&native_supervisor_phase, memory_order_acquire);
++    value.timer_phase = erts_knytos_hl_timer_phase();
++    if (value.supervisor_phase == 2) {
++        value.correction = time_sup.r.o.correction;
++        value.warp_mode = time_sup.r.o.warp_mode;
++        value.monotonic_unit = ERTS_MONOTONIC_TIME_UNIT;
++        value.clock_tick_resolution = ERTS_CLKTCK_RESOLUTION;
++        value.initial_monotonic = time_sup.inf.c.minit;
++        value.initial_system = time_sup.inf.c.sinit;
++        value.monotonic_offset = time_sup.r.o.moffset;
++        value.time_offset = get_time_offset();
++        value.monotonic_resolution = time_sup.r.o.os_monotonic_time_resolution;
++        value.system_resolution = time_sup.r.o.os_system_time_resolution;
++        value.monitors = no_time_offset_monitors;
++    }
++    *output = value;
++    return 0;
++}
++#endif
+--- a/erts/emulator/beam/erl_hl_timer.c
++++ b/erts/emulator/beam/erl_hl_timer.c
+@@ -32,6 +32,11 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_time_core.h"
++#include "knytos/ethr_diagnostics.h"
++#endif
+ #include "global.h"
+ #include "bif.h"
+ #include "erl_bif_unique.h"
+@@ -628,11 +633,30 @@
+ 
+ static void init_canceled_queue(ErtsHLTCncldTmrQ *cq);
+ 
++#ifdef ERTS_KNYTOS
++static unsigned native_timer_phase;
++unsigned erts_knytos_hl_timer_phase(void)
++{ return knytos_thread_is_startup() ? native_timer_phase : UINT_MAX; }
++#endif
++
+ void
+ erts_hl_timer_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native high level timer pools");
++    if (native_timer_phase || erts_knytos_time_supervisor_phase() != 1)
++        erts_thr_fatal_error(EINVAL, "initialize native high level timer pools");
++    native_timer_phase = 1;
++#endif
+     init_tw_timer_alloc();
++#ifdef ERTS_KNYTOS
++    native_timer_phase = 2;
++#endif
+     init_bif_timer_pre_alloc();
++#ifdef ERTS_KNYTOS
++    native_timer_phase = 3;
++#endif
+ }
+ 
+ ErtsHLTimerService *

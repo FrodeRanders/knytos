@@ -844,8 +844,9 @@ the poller; peers only interrupt the actual common thread record and end their
 borrows through exact joins. Terminal backend stop leaves the closed outer
 wrapper alive for those common records until C exit.
 
-Only no-timeout and infinite-timeout sentinels are supported. Finite ERTS
-deadlines require its real time-supervisor mapping and reject before mutation.
+Without `--native-time-core`, only no-timeout and infinite-timeout sentinels
+are supported. Finite deadlines require the initialized common ERTS clock and
+otherwise reject before mutation; the time-core step is described below.
 Managed driver dispatch rejects before uninitialized participant/driver access.
 Actual socket/IPC sources, borrowed buffers and full ERTS startup remain open.
 No foreign polling backend or fabricated runtime provider is selected.
@@ -2105,3 +2106,27 @@ passes 191 unfiltered fixtures and three controls after a focused 21-fixture
 prototype. Ten new provider omissions reject as expected. All 218 stored
 payloads and the exact bitmap verify, leaving 18429 free 512-byte blocks on the
 existing explicit 64 MiB disk. No resource limits or deadlines changed.
+
+### Common time initialization and finite deadlines
+
+Add `--native-time-core` after integrated early startup. The actual common
+`erts_init_time` initializes timer pools, mutex/rwmutex and initial correction
+data, then publishes readiness after its timer-resolution check. Whole upstream
+modules and the [native poll backend](erts_poll_native.c) retain the original
+absolute ERTS deadline through unrelated source wakes. Timeout, interruption,
+wait rejection and source cancellation remain distinct.
+
+The [contract](../../docs/reference/erts-time-core.md) defines constructor phases,
+accepted backing and unsupported time-offset monitors. The
+[acceptance step](../../docs/plans/erlang-m5-time-core.md) covers actual worker
+clocks, finite waits and terminal preparation controls. Success emits INFO
+`erts.startup.time`. Periodic correction/UTC refresh, managed participants and
+timer wheels, driver dispatch and full VM/BEAM boot remain open. Ordered stop
+will use the [native lifecycle contract](../../docs/reference/erts-lifecycle.md)
+instead of Unix signal emulation; that bridge is not implemented yet.
+
+The [qualification](../../docs/reports/milestones/2026-11-30-erts-time-core.md)
+passes 202 unfiltered fixtures and three controls after the corrected 22-fixture
+prototype. All 229 payloads and the exact bitmap verify, leaving 9699 free
+512-byte blocks. Earlier failed captures remain separate. Resource policy,
+disk capacity, sample age and deadlines are unchanged.

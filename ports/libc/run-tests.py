@@ -634,6 +634,16 @@ def main():
             marker = ("ERTS EARLY INIT integrated native startup shared arguments canonical lifetime real timer environment worker exact join PASS" if number == 256 else
                       "ERTS EARLY INIT terminal rejection retains same arguments complete accepted prefix and original backing PASS")
             early_cases[number] = ("c-erts-early-init-"+suffix, 2 if number in (256,258) else 1, marker)
+    time_core = platform_build.get("native_time_core") if platform_build else None
+    time_cases = {}
+    if args.erts_time_init and time_core:
+        for number, suffix in ((266,"regular"),(267,"repeat"),(268,"worker"),(269,"prerequisite"),
+                               (270,"first-pool"),(271,"second-pool"),(272,"mutex"),(273,"rwlock"),
+                               (274,"supervisor-order"),(275,"monitor"),(276,"demonitor")):
+            marker = ("ERTS TIME CORE actual supervisor timer pools worker clocks finite deadlines retained sources and exact join PASS" if number == 266 else
+                      "ERTS TIME CORE terminal rejection retains accepted pools locks clock graph sources and original backing PASS")
+            time_cases[number] = ("c-erts-time-core-"+suffix, 2 if number in (266,268) else 1, marker)
+    worker_cases.update(time_cases)
     worker_cases.update(early_cases)
     worker_cases.update(sys_init_cases)
     worker_cases.update(env_cases)
@@ -704,6 +714,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in time_cases if n != 266)
     abort_cases += tuple(n for n in early_cases if n != 256)
     abort_cases += tuple(n for n in sys_init_cases if n != 249)
     abort_cases += (240,) if capacity_cases else ()
@@ -782,6 +793,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in time_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in time_core["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Common time core dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in time_core["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sspa_create", "ethr_mutex_init", "ethr_rwmutex_init_opt", "knytos_pollset_wait", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/time-core.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in early_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1296,7 +1322,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1499,7 +1525,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1517,6 +1543,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in time_cases:
+                            assert "ERTS TIME CORE unexpected finalizer" not in text, name
+                            if number == 266:
+                                assert "[log level=INFO id=erts.startup.time] ERTS TIME CORE" in text, name
                         if number in early_cases:
                             assert "ERTS EARLY INIT unexpected finalizer" not in text, name
                             if number == 256:

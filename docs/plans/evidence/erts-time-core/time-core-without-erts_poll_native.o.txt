@@ -1,0 +1,16 @@
+ld.lld: error: undefined symbol: erts_poll_wait
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-76da13.o:(poll)
+
+ld.lld: error: undefined symbol: erts_poll_interrupt
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(erts_check_io_interrupt) in archive /private/tmp/knytos-erts-time-core-qualified/time-core/without-erts_poll_native.o-6.a
+
+ld.lld: error: undefined symbol: erts_poll_init
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(erts_init_check_io) in archive /private/tmp/knytos-erts-time-core-qualified/time-core/without-erts_poll_native.o-6.a
+
+ld.lld: error: undefined symbol: erts_poll_create_pollset
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(erts_init_check_io) in archive /private/tmp/knytos-erts-time-core-qualified/time-core/without-erts_poll_native.o-6.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

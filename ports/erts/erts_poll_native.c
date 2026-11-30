@@ -12,6 +12,12 @@
 #include "erl_check_io.h"
 #include "erts_poll_native.h"
 #include "erts_alloc_bootstrap.h"
+#ifdef ERTS_KNYTOS_TIME_CORE
+#include "erts_time_core.h"
+#include "erl_time.h"
+_Static_assert(ERTS_COMPILE_TIME_MONOTONIC_TIME_UNIT == 1000000000,
+               "Native deadline conversion requires nanosecond ERTS units");
+#endif
 #pragma GCC diagnostic pop
 
 struct source {
@@ -93,14 +99,30 @@ int erts_poll_wait(ErtsPollSet *set, ErtsPollResFd results[], int *length,
                    ErtsThrPrgrData *tpd, ErtsMonotonicTime timeout_time)
 {
     if (!startup(set) || !results || !length || *length<=0) return EINVAL;
-    /* ERTS absolute time includes its supervisor mapping. Do not substitute
-     * OS-counter time or invent a managed-progress participant before init. */
-    if (tpd || (timeout_time!=ERTS_POLL_NO_TIMEOUT && timeout_time!=ERTS_POLL_INF_TIMEOUT)) return ENOTSUP;
+    /* Managed participation still needs its real scheduler publication. Finite
+     * times use the initialized common clock, never an OS-counter substitute. */
+    if (tpd) return ENOTSUP;
+    int finite = timeout_time!=ERTS_POLL_NO_TIMEOUT && timeout_time!=ERTS_POLL_INF_TIMEOUT;
+#ifdef ERTS_KNYTOS_TIME_CORE
+    if (finite && !erts_knytos_time_core_ready()) return ENOTSUP;
+#else
+    if (finite) return ENOTSUP;
+#endif
     for (;;) {
         int ready=collect(set,results,*length);
         if (ready) { *length=ready; return 0; }
         struct knytos_poll_result result;
-        int status=knytos_pollset_wait(set->backend,timeout_time==ERTS_POLL_NO_TIMEOUT ? 0 : -1,&result);
+        int64_t milliseconds = timeout_time==ERTS_POLL_NO_TIMEOUT ? 0 : -1;
+#ifdef ERTS_KNYTOS_TIME_CORE
+        if (finite) {
+            ErtsMonotonicTime now = erts_get_monotonic_time(NULL);
+            __int128 remaining = (__int128)timeout_time - now;
+            /* Round up only the remaining interval. Every unrelated source
+             * wake reuses the original absolute ERTS deadline. */
+            milliseconds = remaining <= 0 ? 0 : (int64_t)((remaining + 999999) / 1000000);
+        }
+#endif
+        int status=knytos_pollset_wait(set->backend,milliseconds,&result);
         if (status==KNYTOS_OK) {
             struct source *source=find(set,result.token);
             if (!source || source->ready) erts_thr_fatal_error(EINVAL,"observe native poll source");
@@ -108,6 +130,10 @@ int erts_poll_wait(ErtsPollSet *set, ErtsPollResFd results[], int *length,
             continue;
         }
         if (status==KNYTOS_DEADLINE || status==KNYTOS_POLLSET_INTERRUPTED) {
+#ifdef ERTS_KNYTOS_TIME_CORE
+            if (finite && status==KNYTOS_DEADLINE && erts_get_monotonic_time(NULL) < timeout_time)
+                continue;
+#endif
             *length=0;
             return status==KNYTOS_DEADLINE ? ETIMEDOUT : EINTR;
         }

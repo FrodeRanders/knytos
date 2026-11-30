@@ -43,5 +43,6 @@ conversions remain in common code.
 
 Common calendar execution in C fixtures is not an Erlang BIF/runtime boot test.
 `statistics(runtime)` remains unsupported until a native accounting contract
-exists. Full time correction, timer-wheel and native startup execution remain
-unqualified.
+exists. The [time-core step](erlang-m5-time-core.md) separately executes common time
+initialization and enables finite native poll deadlines. Periodic correction,
+UTC refresh, managed timer wheels and full VM startup remain unqualified.

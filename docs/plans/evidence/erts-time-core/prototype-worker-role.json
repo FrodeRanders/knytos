@@ -1,0 +1,8 @@
+{
+  "outcome": "worker rejection fixture failed",
+  "fixture_sha256": "6e9941d6a455ab0c56f6c09cfe485372663e34de21ad5137310378f2bc0927b5",
+  "export": "/private/tmp/knytos-erts-time-core-v2",
+  "diagnostic": "assertion erts_knytos_poll_result(... ) == EAGAIN failed on the worker",
+  "cause": "The fixture attempted a startup-only pollset observation from a worker; the production boundary correctly returned EINVAL.",
+  "correction": "Require worker-role rejection with unchanged result output; only startup may inspect the retained source."
+}

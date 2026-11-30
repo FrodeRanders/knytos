@@ -9,8 +9,9 @@ in its separately qualified fixture archive.
 
 The actual common initializer now has a restricted native implementation of
 the eight `erl_poll_api.h` functions to call. This stage executes
-`erts_init_check_io` after the real allocator/errno prefix. Full managed driver
-dispatch, finite ERTS-clock deadlines and complete emulator startup remain open.
+`erts_init_check_io` after the real allocator/errno prefix. The [time-core step](erlang-m5-time-core.md) adds finite ERTS deadlines after
+actual clock initialization. Full managed driver dispatch and complete emulator
+startup remain open.
 
 ## Ownership and execution contract
 
@@ -41,9 +42,11 @@ dispatch, finite ERTS-clock deadlines and complete emulator startup remain open.
   Peers borrow the actual common poll-thread record for interruption through
   exact joins. Reject unsupported caller mutation. The C ABI retains CQ-zero
   exclusivity, including its original lifecycle/rejected-wait policy.
-- Support `ERTS_POLL_NO_TIMEOUT` and `ERTS_POLL_INF_TIMEOUT`. Other deadlines
-  belong to ERTS's time-supervisor axis; reject with `ENOTSUP` before outputs or
-  sources change. Never alias them to raw OS counter timestamps. Rejected CQ
+- Support `ERTS_POLL_NO_TIMEOUT` and `ERTS_POLL_INF_TIMEOUT`. Finite deadlines
+  require the actual common time core; otherwise reject with `ENOTSUP` before
+  outputs or sources change. Once initialized, carry the original absolute
+  ERTS deadline through wakes and recheck backend timeout on that same axis.
+  Never alias it to raw OS counter timestamps. Rejected CQ
   wait admission returns `ENOMEM`, outside upstream's immediate `EAGAIN` retry
   path. Readiness, timeout, interrupt and lifecycle retain distinct outcomes.
 - Explicit terminal stop follows peer quiescence, cancels the Rust backend,

@@ -130,6 +130,10 @@ The [integrated early-startup step](erlang-m5-early-init.md) emits INFO
 It uses the same checked producer metadata and common console; independent
 capture and sinks remain open.
 
+The [common time-core step](erlang-m5-time-core.md) emits INFO
+`erts.startup.time` after finite poll checks and exact worker join. Independent
+capture, per-source files and network export remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

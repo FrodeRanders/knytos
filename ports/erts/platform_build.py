@@ -19,7 +19,7 @@ def digest(path):
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
             native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
-            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False):
+            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False, native_time_core=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -135,11 +135,16 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-early-init.patch"], cwd=tree, check=True)
 
+    if native_time_core:
+        shutil.copy2(ROOT / "ports/erts/erts_time_core.h", platform)
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-time-core.patch"], cwd=tree, check=True)
+
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
             native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False,
-            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False):
+            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False, native_time_core=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -420,5 +425,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     if native_early_init:
         from platform_early_init import qualify_early_init
         result["native_early_init"] = qualify_early_init(out, tree, sdk, toolchain, result, otp_source, otp_pin)
+    if native_time_core:
+        from platform_time_core import qualify_time_core
+        result["native_time_core"] = qualify_time_core(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
