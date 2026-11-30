@@ -127,7 +127,7 @@ int main(void) { return !bootstrap || !prefix || !initialize || !preallocate; }
             # The C ABI also supplies _start. Without it, --gc-sections can
             # discard the entire consumer and silently accept every import.
             # Retain the real C entry independently for this omission control.
-            command.append("-Wl,--undefined=knytos_c_main")
+            command.extend(("-Wl,--undefined=knytos_c_main", "-Wl,--error-limit=0"))
         commands[label] = [str(p) for p in command]
         with (work / (label + ".txt")).open("w") as log:
             status = subprocess.run(command, cwd=out / "build", stdout=log, stderr=subprocess.STDOUT).returncode

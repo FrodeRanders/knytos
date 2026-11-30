@@ -950,8 +950,9 @@ The [step](../../docs/plans/erlang-m5-sys-init.md) retains acceptance scope.
 Its [qualification](../../docs/reports/milestones/2026-11-30-erts-sys-init.md)
 passes 181 unfiltered fixtures and three controls, with all 208 stored payloads
 and the exact bitmap verified on the existing explicit 64 MiB disk.
-Complete common early startup, managed scheduling, time supervision, driver
-integration and full VM/BEAM boot remain open.
+The fixed native early-startup integration is described below. Managed
+scheduling, time supervision, driver integration and full VM/BEAM boot remain
+open.
 
 ### Native capacity for the selected cohort
 
@@ -2082,3 +2083,25 @@ shared readers, blocked readers and writers, busy destruction and fatal
 foreign release through these entry points.
 The [archive qualification](../../docs/reports/milestones/2026-11-26-erts-lock-archive.md)
 records the signed fixtures, archive members and separate-object link map.
+
+### Integrated native early initialization
+
+Add `--native-early-init` after `--native-sys-init`. The native `early_init`
+shared by `erl_start` and `erts_knytos_early_init` now runs the reviewed fixed
+constructor graph through actual platform completion and ETS/distribution tail
+defaults, then returns the original unavailable CPU-discovery result. One caller
+vector passes through both common parsers; full validation, canonical static
+strings and cleared tails preserve argument lifetimes through return.
+
+The [contract](../../docs/reference/erts-early-startup.md) defines phases,
+containing-owner retention and the 29 → 11 → 5 argument flow. The
+[step](../../docs/plans/erlang-m5-early-init.md) covers actual timer polling,
+a signed-environment worker, exact join and terminal boundary controls. Success
+uses INFO `erts.startup.early`. Managed registration, time supervision/refresh,
+remaining emulator initialization and official VM/BEAM boot remain open.
+
+The [qualification](../../docs/reports/milestones/2026-11-30-erts-early-init.md)
+passes 191 unfiltered fixtures and three controls after a focused 21-fixture
+prototype. Ten new provider omissions reject as expected. All 218 stored
+payloads and the exact bitmap verify, leaving 18429 free 512-byte blocks on the
+existing explicit 64 MiB disk. No resource limits or deadlines changed.

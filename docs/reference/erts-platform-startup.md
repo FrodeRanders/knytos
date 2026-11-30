@@ -47,7 +47,7 @@ syntax errors and output truncation; it does not establish complete Erlang BIF
 compatibility.
 
 These hooks qualify platform completion in the selected component graph.
-Complete common `early_init`, managed participant publication, initialized time
-supervision, drivers, full VM/BEAM boot and coordinated halt remain open. The
+The [fixed native `early_init`](erts-early-startup.md) integrates these hooks.
+Managed participant publication, initialized time supervision, drivers, full VM/BEAM boot and coordinated halt remain open. The
 [M5 step](../plans/erlang-m5-sys-init.md) records acceptance, and the existing C18
 row retains the containing-owner scope.

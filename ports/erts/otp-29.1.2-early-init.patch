@@ -1,0 +1,175 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -31,6 +31,9 @@
+ #include <stdatomic.h>
+ #include "erts_progress_native.h"
+ #include "erts_late_startup.h"
++#include "erts_early_init.h"
++#include "erts_sys_env.h"
++#include "erts_sys_init.h"
+ #if !defined(ERTS_ENABLE_MSACC) || ERTS_ENABLE_MSACC != 1 || defined(ERTS_MSACC_ALWAYS_ON)
+ #error "Native late startup requires disabled-by-default microstate accounting"
+ #endif
+@@ -62,6 +65,9 @@
+ #define ERTS_WANT_TIMER_WHEEL_API
+ #include "erl_time.h"
+ #include "erl_check_io.h"
++#ifdef ERTS_KNYTOS
++#include "erts_poll_native.h"
++#endif
+ #include "erl_osenv.h"
+ #include "erl_proc_sig_queue.h"
+ #include "beam_load.h"
+@@ -1433,11 +1439,108 @@
+ #endif
+ 
+ #ifdef ERTS_KNYTOS
++static struct {
++    atomic_uint phase;
++    int cpu_discovery, after_allocator, after_io;
++} native_early;
++
++int erts_knytos_early_ready(void)
++{ return atomic_load_explicit(&native_early.phase, memory_order_acquire) == 7; }
++unsigned erts_knytos_early_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_early.phase, memory_order_acquire) : UINT_MAX; }
++
++static int early_profile_matches(int *argc, char **argv, const char *const *profile, unsigned count)
++{
++    if (!argc || !argv || count > ERTS_KNYTOS_ARGUMENT_CAPACITY || *argc != (int)count || argv[count])
++        return 0;
++    for (unsigned i = 0; i < count; ++i)
++        if (!argv[i] || strnlen(argv[i], 128) == 128 || strcmp(argv[i], profile[i])) return 0;
++    return 1;
++}
++
++int erts_knytos_early_io_arguments(int argc, char **argv)
++{
++    unsigned count;
++    const char *const *profile = erts_knytos_early_profile(&count);
++    if (erts_knytos_early_phase() != 2 || count < 6 || argc != 11 || !argv || argv[11]) return 0;
++    for (unsigned i = 0; i < 11; ++i) {
++        const char *expected = profile[i < 5 ? i : count - 6 + i - 5];
++        if (!argv[i] || strnlen(argv[i], 128) == 128 || strcmp(argv[i], expected)) return 0;
++    }
++    return 1;
++}
++
++int erts_knytos_early_snapshot(struct erts_knytos_early_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_early_snapshot result = {0};
++    result.phase = atomic_load_explicit(&native_early.phase, memory_order_acquire);
++    result.cpu_discovery = native_early.cpu_discovery;
++    result.after_allocator = native_early.after_allocator;
++    result.after_io = native_early.after_io;
++    result.ets_moves = erts_ets_realloc_always_moves;
++    result.ets_compressed = erts_ets_always_compress;
++    result.dist_busy_limit = erts_dist_buf_busy_limit;
++    result.program_name = result.phase >= 2 ? program : NULL;
++    *output = result;
++    return 0;
++}
++
++static void clear_argument_tail(int argc, char **argv, unsigned original)
++{
++    if (argc < 1 || (unsigned)argc > original)
++        erts_thr_fatal_error(EINVAL, "compact native early arguments");
++    for (unsigned i = (unsigned)argc; i <= original; ++i) argv[i] = NULL;
++}
++
+ static int early_init(int *argc, char **argv)
+ {
+-    (void)erts_knytos_early_allocator_prefix(argc, argv);
+-    erts_thr_fatal_error(ENOTSUP, "continue early runtime startup");
+-}
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "start integrated native early initialization");
++    unsigned count;
++    const char *const *profile = erts_knytos_early_profile(&count);
++    if (atomic_load_explicit(&native_early.phase, memory_order_acquire)
++        || erts_knytos_allocator_prefix_active() || erts_knytos_allocator_prefix_ready()
++        || erts_knytos_check_io_ready() || erts_knytos_progress_ready()
++        || erts_knytos_late_startup_phase() || erts_knytos_sys_args_ready()
++        || erts_knytos_sys_init_ready() || !early_profile_matches(argc, argv, profile, count))
++        erts_thr_fatal_error(EINVAL, "start integrated native early initialization");
++    /* The caller's pointer storage stays borrowed through this call. Runtime
++     * globals may retain strings, so canonicalize only after full validation
++     * to the immutable reviewed bytes, never the caller's mutable storage. */
++    atomic_store_explicit(&native_early.phase, 1, memory_order_release);
++    for (unsigned i = 0; i < count; ++i) argv[i] = (char *)profile[i];
++    native_early.cpu_discovery = erts_knytos_early_allocator_prefix(argc, argv);
++    clear_argument_tail(*argc, argv, count);
++    native_early.after_allocator = *argc;
++    atomic_store_explicit(&native_early.phase, 2, memory_order_release);
++    erts_init_check_io(argc, argv);
++    clear_argument_tail(*argc, argv, count);
++    native_early.after_io = *argc;
++    atomic_store_explicit(&native_early.phase, 3, memory_order_release);
++    /* Same reviewed common counts: scheduler + aux + dispatcher + poller,
++     * and the two dirty schedulers. These reserve storage, not participants. */
++    erts_thr_progress_init(erts_no_schedulers, erts_no_schedulers + 2 + erts_no_poll_threads,
++        erts_async_max_threads + erts_no_dirty_cpu_schedulers + erts_no_dirty_io_schedulers);
++    erts_thr_q_init();
++    erts_init_utils();
++    atomic_store_explicit(&native_early.phase, 4, memory_order_release);
++    erts_knytos_late_startup();
++    atomic_store_explicit(&native_early.phase, 5, memory_order_release);
++    erl_sys_args(argc, argv);
++    atomic_store_explicit(&native_early.phase, 6, memory_order_release);
++    erl_sys_init();
++    /* Actual upstream tail defaults, with storage supplied by the real ETS
++     * and distribution objects. Their subsystem constructors remain separate. */
++    erts_ets_realloc_always_moves = false;
++    erts_ets_always_compress = false;
++    erts_dist_buf_busy_limit = ERTS_DE_BUSY_LIMIT;
++    atomic_store_explicit(&native_early.phase, 7, memory_order_release);
++    return native_early.cpu_discovery;
++}
++
++int erts_knytos_early_init(int *argc, char **argv)
++{ return early_init(argc, argv); }
+ #endif
+ 
+ void
+--- a/erts/emulator/sys/common/erl_check_io.c
++++ b/erts/emulator/sys/common/erl_check_io.c
+@@ -48,6 +48,7 @@
+ #include "erl_time.h"
+ #if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
+ #include "erts_alloc_bootstrap.h"
++#include "erts_early_init.h"
+ #include "erts_poll_native.h"
+ static unsigned native_io_phase, native_driver_locks;
+ int erts_knytos_check_io_ready(void)
+@@ -2557,12 +2558,13 @@
+      * One terminal attempt retains the whole partially prepared graph. */
+     if (!knytos_thread_is_startup())
+         erts_thr_fatal_error(EINVAL, "initialize native check I/O");
++    int private_profile = argc && argv && *argc == 7
++        && argv[0] && argv[1] && argv[2] && argv[3] && argv[4] && argv[5] && argv[6] && !argv[7]
++        && !strcmp(argv[0],"beam.knytos") && !strcmp(argv[1],"-IOt") && !strcmp(argv[2],"1")
++        && !strcmp(argv[3],"-IOp") && !strcmp(argv[4],"1")
++        && !strcmp(argv[5],"-IOs") && !strcmp(argv[6],"false");
+     if (!erts_knytos_allocator_prefix_ready() || native_io_phase || !argc || !argv
+-        || *argc != 7 || !argv[0] || !argv[1] || !argv[2] || !argv[3]
+-        || !argv[4] || !argv[5] || !argv[6] || argv[7]
+-        || strcmp(argv[0],"beam.knytos") || strcmp(argv[1],"-IOt") || strcmp(argv[2],"1")
+-        || strcmp(argv[3],"-IOp") || strcmp(argv[4],"1")
+-        || strcmp(argv[5],"-IOs") || strcmp(argv[6],"false"))
++        || (!private_profile && !erts_knytos_early_io_arguments(*argc, argv)))
+         erts_thr_fatal_error(EINVAL, "initialize native check I/O");
+     native_io_phase=1;
+ #endif
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-early-init-objects
++knytos-early-init-objects: $(OBJDIR)/erl_db.o $(OBJDIR)/dist.o
++$(OBJDIR)/erl_db.o $(OBJDIR)/dist.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-sys-init-objects
+ knytos-sys-init-objects: $(OBJDIR)/erts_sys_init.o $(OBJDIR)/sys_float.o
+ $(OBJDIR)/erts_sys_init.o $(OBJDIR)/sys_float.o: CFLAGS += -ffunction-sections -fdata-sections

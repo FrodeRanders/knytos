@@ -34,15 +34,29 @@ int erts_sys_explicit_host_getenv(const char *key, char *value, size_t *size)
     return 0;
 }
 
+static const char *const native_arguments[] = {
+    "beam.knytos", "-S1:1", "-SDcpu1:1", "-SDio1", "-A0",
+    "-Mutfalse", "-Muacul0", "-Muacful0", "-Muatagsfalse", "-Muasbf", "-Muramvfalse", "-MFefalse",
+    "-Mummbcs64", "-Musmbcs64", "-Mulmbcs64", "-Muycs4",
+    "-MTtfalse", "-MTmmbcs64", "-MTsmbcs64", "-MTlmbcs64",
+    "-MImmbcs64", "-MIsmbcs64", "-MIlmbcs64",
+    "-IOt", "1", "-IOp", "1", "-IOs", "false", NULL
+};
+_Static_assert(sizeof(native_arguments)/sizeof(native_arguments[0]) - 1 <= ERTS_KNYTOS_ARGUMENT_CAPACITY,
+               "Reviewed native argument profile exceeds common prefix capacity");
+
+const char *const *erts_knytos_early_profile(unsigned *count)
+{
+    if (count) *count = sizeof(native_arguments)/sizeof(native_arguments[0]) - 1;
+    return native_arguments;
+}
+
 void erts_knytos_bootstrap_allocators(void)
 {
     /* Real upstream parsers consume these private pointer slots. All strings
      * have static lifetime; no scheduler/allocator table is synthesized. */
-    char *arguments[] = {"beam.knytos", "-S1:1", "-SDcpu1:1", "-SDio1", "-A0",
-        "-Mutfalse", "-Muacul0", "-Muacful0", "-Muatagsfalse", "-Muasbf", "-Muramvfalse", "-MFefalse",
-        "-Mummbcs64", "-Musmbcs64", "-Mulmbcs64", "-Muycs4",
-        "-MTtfalse", "-MTmmbcs64", "-MTsmbcs64", "-MTlmbcs64",
-        "-MImmbcs64", "-MIsmbcs64", "-MIlmbcs64", NULL};
-    int count = sizeof(arguments)/sizeof(arguments[0]) - 1;
+    char *arguments[ERTS_KNYTOS_ARGUMENT_CAPACITY + 1] = {NULL};
+    int count = sizeof(native_arguments)/sizeof(native_arguments[0]) - 1 - 6;
+    for (int i = 0; i < count; ++i) arguments[i] = (char *)native_arguments[i];
     (void)erts_knytos_early_allocator_prefix(&count, arguments);
 }

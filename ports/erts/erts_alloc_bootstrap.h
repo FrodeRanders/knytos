@@ -6,6 +6,11 @@
  * It creates configuration and allocator state, not scheduler threads. */
 void erts_knytos_bootstrap_allocators(void);
 
+enum { ERTS_KNYTOS_ARGUMENT_CAPACITY = 32 };
+/* Immutable reviewed profile, including six I/O tokens. All strings have
+ * runtime lifetime; parsers borrow them and mutate only the caller's slots. */
+const char *const *erts_knytos_early_profile(unsigned *count);
+
 /* Internal common/native boundary; argv is private mutable pointer storage
  * containing the adapter's reviewed strings, retained through this call. */
 int erts_knytos_early_allocator_prefix(int *argc, char **argv);

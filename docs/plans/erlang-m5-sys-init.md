@@ -37,6 +37,7 @@ open.
   60 seconds; verify the persisted payload hashes and exact bitmap.
 
 Success uses INFO `erts.startup.platform`. Independent capture and file/network
-sinks remain in [the logging plan](userspace-logging.md). Actual managed
-participants, complete early startup, initialized time supervision, managed I/O,
-whole emulator link/boot and first BEAM execution remain open.
+sinks remain in [the logging plan](userspace-logging.md). The [fixed native early-startup integration](erlang-m5-early-init.md) qualifies
+these hooks in one constructor path. Actual managed participants, initialized
+time supervision, managed I/O, whole emulator link/boot and first BEAM execution
+remain open.

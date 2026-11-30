@@ -625,6 +625,16 @@ def main():
             marker = ("ERTS SYS INIT real float conversion isolated FP controls and status across worker waits exact joins PASS" if number == 249 else
                       "ERTS SYS INIT terminal rejection retains complete startup owners and FP state PASS")
             sys_init_cases[number] = ("c-erts-sys-init-"+suffix, 3 if number == 249 else 2 if number == 251 else 1, marker)
+    early_init = platform_build.get("native_early_init") if platform_build else None
+    early_cases = {}
+    if args.erts_time_init and early_init:
+        for number, suffix in ((256,"regular"),(257,"repeat"),(258,"worker"),(259,"profile"),
+                               (260,"count"),(261,"io-boundary"),(262,"progress-boundary"),
+                               (263,"late-boundary"),(264,"platform-boundary"),(265,"prefix-order")):
+            marker = ("ERTS EARLY INIT integrated native startup shared arguments canonical lifetime real timer environment worker exact join PASS" if number == 256 else
+                      "ERTS EARLY INIT terminal rejection retains same arguments complete accepted prefix and original backing PASS")
+            early_cases[number] = ("c-erts-early-init-"+suffix, 2 if number in (256,258) else 1, marker)
+    worker_cases.update(early_cases)
     worker_cases.update(sys_init_cases)
     worker_cases.update(env_cases)
     worker_cases.update(capacity_cases)
@@ -694,6 +704,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in early_cases if n != 256)
     abort_cases += tuple(n for n in sys_init_cases if n != 249)
     abort_cases += (240,) if capacity_cases else ()
     abort_cases += tuple(n for n in late_cases if n != 227)
@@ -771,6 +782,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in early_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in early_init["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Integrated early initialization dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in early_init["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_init_check_io", "erts_thr_progress_init", "ethr_late_init", "erl_sys_args", "erl_sys_init", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/early-init.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in sys_init_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1270,8 +1296,10 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases:
                 grants.append("time=call")
+            if number in (256,264):
+                grants.append("--env=EARLY_LABEL=integrated")
             if number == 249:
                 grants.append("--env=FLOAT_LABEL=native-platform")
             if number in (241,248):
@@ -1471,7 +1499,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1489,6 +1517,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in early_cases:
+                            assert "ERTS EARLY INIT unexpected finalizer" not in text, name
+                            if number == 256:
+                                assert "[log level=INFO id=erts.startup.early] ERTS EARLY INIT" in text, name
                         if number in sys_init_cases:
                             assert "ERTS SYS INIT unexpected finalizer" not in text, name
                             if number == 249:

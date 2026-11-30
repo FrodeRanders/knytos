@@ -125,6 +125,11 @@ The [platform startup step](erlang-m5-sys-init.md) emits INFO
 conversion checks and exact worker joins. Capture, per-source files and network
 export remain unimplemented.
 
+The [integrated early-startup step](erlang-m5-early-init.md) emits INFO
+`erts.startup.early` after the real timer observation and exact worker join.
+It uses the same checked producer metadata and common console; independent
+capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to
