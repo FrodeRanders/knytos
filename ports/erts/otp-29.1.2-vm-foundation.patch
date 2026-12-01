@@ -1,0 +1,439 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -25,6 +25,13 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_vm_foundation.h"
++#include "erts_time_core.h"
++#include "erts_early_init.h"
++#include <stdatomic.h>
++#endif
+ #ifdef ERTS_KNYTOS
+ #include "knytos/ethr_diagnostics.h"
+ #include "erts_alloc_bootstrap.h"
+@@ -264,6 +271,54 @@
+ 
+ static int early_init(int *argc, char **argv);
+ 
++#ifdef ERTS_KNYTOS
++/* Separate object from the literal allocator caller: a real allocation
++ * boundary that retains its common allocator semantics and can reject before
++ * admission in qualification controls. */
++void *erts_knytos_literal_chunk_alloc(size_t size)
++{ return erts_alloc(ERTS_ALC_T_LITERAL, size); }
++static atomic_uint native_foundation_phase;
++int erts_knytos_vm_foundation_ready(void)
++{ return atomic_load_explicit(&native_foundation_phase, memory_order_acquire) == 6; }
++unsigned erts_knytos_vm_foundation_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_foundation_phase, memory_order_acquire) : UINT_MAX; }
++int erts_knytos_foundation_snapshot(struct erts_knytos_foundation_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_foundation_snapshot value = {0};
++    value.phase = erts_knytos_vm_foundation_phase();
++    value.literals = erts_knytos_literal_phase();
++    value.monitors = erts_knytos_monitor_phase();
++    value.unique = erts_knytos_unique_phase();
++    value.signals = erts_knytos_signal_phase();
++    erts_knytos_literal_snapshot(&value);
++    erts_knytos_unique_snapshot(&value);
++    *output = value;
++    return 0;
++}
++void erts_knytos_init_vm_foundation(void)
++{
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native VM foundation");
++    if (!erts_knytos_early_ready() || erts_knytos_vm_foundation_phase()
++        || erts_knytos_literal_phase() || erts_knytos_monitor_phase()
++        || erts_knytos_unique_phase() || erts_knytos_signal_phase()
++        || erts_knytos_time_core_phase())
++        erts_thr_fatal_error(EINVAL, "initialize native VM foundation");
++    atomic_store_explicit(&native_foundation_phase, 1, memory_order_release);
++    init_global_literals();
++    atomic_store_explicit(&native_foundation_phase, 2, memory_order_release);
++    erts_monitor_link_init();
++    atomic_store_explicit(&native_foundation_phase, 3, memory_order_release);
++    erts_bif_unique_init();
++    atomic_store_explicit(&native_foundation_phase, 4, memory_order_release);
++    erts_proc_sig_queue_init();
++    atomic_store_explicit(&native_foundation_phase, 5, memory_order_release);
++    erts_init_time(1, ERTS_MULTI_TIME_WARP_MODE);
++    atomic_store_explicit(&native_foundation_phase, 6, memory_order_release);
++}
++#endif
++
+ static void
+ erl_init(int ncpu,
+ 	 int proc_tab_sz,
+@@ -277,11 +332,17 @@
+ 	 int node_tab_delete_delay,
+ 	 ErtsDbSpinCount db_spin_count)
+ {
++#ifdef ERTS_KNYTOS
++    if (time_correction != 1 || time_warp_mode != ERTS_MULTI_TIME_WARP_MODE)
++        erts_thr_fatal_error(EINVAL, "configure native VM foundation");
++    erts_knytos_init_vm_foundation();
++#else
+     init_global_literals();
+     erts_monitor_link_init();
+     erts_bif_unique_init();
+     erts_proc_sig_queue_init(); /* Must be after erts_bif_unique_init(); */
+     erts_init_time(time_correction, time_warp_mode);
++#endif
+     erts_init_sys_common_misc();
+     erts_init_process(ncpu, proc_tab_sz, legacy_proc_tab);
+     erts_init_scheduling(no_schedulers,
+--- a/erts/emulator/beam/erl_global_literals.c
++++ b/erts/emulator/beam/erl_global_literals.c
+@@ -25,6 +25,12 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_vm_foundation.h"
++#include "erts_early_init.h"
++#include <stdatomic.h>
++#endif
+ #include "global.h"
+ #include "erl_global_literals.h"
+ #include "erl_mmap.h"
+@@ -33,6 +39,12 @@
+ #define GLOBAL_LITERAL_INITIAL_SIZE (1<<16)
+ #define GLOBAL_LITERAL_EXPAND_SIZE 512
+ 
++
++#ifdef ERTS_KNYTOS
++static atomic_uint native_literal_phase;
++unsigned erts_knytos_literal_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_literal_phase, memory_order_acquire) : UINT_MAX; }
++#endif
+ 
+ /*
+  * Global Constant Literals
+@@ -95,7 +107,11 @@
+     struct global_literal_chunk *chunk;
+                         
+ #ifndef DEBUG 
+-    chunk = (struct global_literal_chunk *) erts_alloc(ERTS_ALC_T_LITERAL, size); 
++    #ifdef ERTS_KNYTOS
++    chunk = erts_knytos_literal_chunk_alloc(size);
++#else
++    chunk = (struct global_literal_chunk *) erts_alloc(ERTS_ALC_T_LITERAL, size);
++#endif 
+ #else
+     /* erts_mem_guard requires the memory area to be page aligned. Overallocate
+      * and align the address to ensure that is the case. */
+@@ -119,6 +135,10 @@
+ 
+ Eterm *erts_global_literal_allocate(Uint heap_size, struct erl_off_heap_header ***ohp)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_literal_phase() < 3)
++        erts_thr_fatal_error(EINVAL, "allocate native global literal");
++#endif
+     erts_mtx_lock(&global_literal_lock);
+ 
+     ASSERT(global_literal_chunk->area.end <= global_literal_chunk->chunk_end &&
+@@ -185,9 +205,36 @@
+ void
+ init_global_literals(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native global literals");
++    if (!erts_knytos_early_ready() || erts_knytos_literal_phase())
++        erts_thr_fatal_error(EINVAL, "initialize native global literals");
++    atomic_store_explicit(&native_literal_phase, 1, memory_order_release);
++#endif
+     erts_mtx_init(&global_literal_lock, "global_literals", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+     
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_literal_phase, 2, memory_order_release);
++#endif
+     expand_shared_global_literal_area(GLOBAL_LITERAL_INITIAL_SIZE);
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_literal_phase, 3, memory_order_release);
++#endif
+     init_empty_tuple();
+-}
+\ No newline at end of file
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_literal_phase, 4, memory_order_release);
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_literal_snapshot(struct erts_knytos_foundation_snapshot *value)
++{
++    if (!knytos_thread_is_startup() || !value) return;
++    for (struct global_literal_chunk *chunk = global_literal_chunk; chunk; chunk = chunk->next) {
++        ++value->literal_chunks;
++        value->literal_words_used += chunk->area.end - chunk->area.start;
++        value->literal_words_reserved += chunk->chunk_end - chunk->area.start;
++    }
++}
++#endif
+--- a/erts/emulator/beam/erl_monitor_link.c
++++ b/erts/emulator/beam/erl_monitor_link.c
+@@ -31,6 +31,12 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_vm_foundation.h"
++#include "erts_early_init.h"
++#include <stdatomic.h>
++#endif
+ #include <stddef.h>
+ #include "global.h"
+ #include "erl_node_tables.h"
+@@ -1616,9 +1622,23 @@
+  * Misc                                                                      *
+ \*                                                                           */
+ 
++#ifdef ERTS_KNYTOS
++static unsigned native_monitor_phase;
++unsigned erts_knytos_monitor_phase(void)
++{ return knytos_thread_is_startup() ? native_monitor_phase : UINT_MAX; }
++#endif
++
+ void
+ erts_monitor_link_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_monitor_phase || erts_knytos_literal_phase() != 4)
++        erts_thr_fatal_error(EINVAL, "initialize native monitor link layout");
++    native_monitor_phase = 1;
++#endif
+     monitor_init();
+     link_init();
+-}
++#ifdef ERTS_KNYTOS
++    native_monitor_phase = 2;
++#endif
++}
+--- a/erts/emulator/beam/erl_proc_sig_queue.c
++++ b/erts/emulator/beam/erl_proc_sig_queue.c
+@@ -32,6 +32,12 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_vm_foundation.h"
++#include "erts_early_init.h"
++#include <stdatomic.h>
++#endif
+ #include "global.h"
+ #include "dist.h"
+ #include "erl_process.h"
+@@ -85,11 +91,25 @@
+ Process *ERTS_WRITE_UNLIKELY(erts_dirty_process_signal_handler_high);
+ Process *ERTS_WRITE_UNLIKELY(erts_dirty_process_signal_handler_max);
+ 
++#ifdef ERTS_KNYTOS
++static unsigned native_signal_phase;
++unsigned erts_knytos_signal_phase(void)
++{ return knytos_thread_is_startup() ? native_signal_phase : UINT_MAX; }
++#endif
++
+ void
+ erts_proc_sig_queue_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_signal_phase || erts_knytos_unique_phase() != 4)
++        erts_thr_fatal_error(EINVAL, "initialize native process signal constants");
++    native_signal_phase = 1;
++#endif
+     ERTS_CT_ASSERT(ERTS_SIG_Q_OP_MASK > ERTS_SIG_Q_OP_MAX);
+     ERTS_CT_ASSERT(ERTS_SIG_Q_TYPE_MASK >= ERTS_SIG_Q_TYPE_MAX);
++#ifdef ERTS_KNYTOS
++    native_signal_phase = 2;
++#endif
+ }
+ 
+ typedef struct {
+--- a/erts/emulator/beam/erl_bif_unique.c
++++ b/erts/emulator/beam/erl_bif_unique.c
+@@ -26,6 +26,12 @@
+ 
+ #define ERL_BIF_UNIQUE_C__
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_vm_foundation.h"
++#include "erts_early_init.h"
++#include <stdatomic.h>
++#endif
+ #include "erl_vm.h"
+ #include "erl_alloc.h"
+ #include "export.h"
+@@ -63,6 +69,18 @@
+ static Uint32 max_thr_id;
+ #endif
+ 
++#ifdef ERTS_KNYTOS
++static atomic_uint native_unique_phase;
++static unsigned native_reference_owner, native_reference_hashes, native_reference_locks;
++unsigned erts_knytos_unique_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_unique_phase, memory_order_acquire) : UINT_MAX; }
++static void require_native_unique(void)
++{
++    if (atomic_load_explicit(&native_unique_phase, memory_order_acquire) != 4)
++        erts_thr_fatal_error(EINVAL, "read native unique counters");
++}
++#endif
++
+ static void init_magic_ref_tables(void);
+ 
+ static Uint64 ref_init_value;
+@@ -71,7 +89,15 @@
+ init_reference(void)
+ {
+     SysTimeval tv;
++#ifdef ERTS_KNYTOS
++    /* Preserve upstream seed arithmetic using the actual published UTC clock,
++     * without providing a Unix gettimeofday API or claiming random entropy. */
++    ErtsSystemTime now = erts_os_system_time();
++    tv.tv_sec = now / 1000000000;
++    tv.tv_usec = (now / 1000) % 1000000;
++#else
+     sys_gettimeofday(&tv);
++#endif
+     ref_init_value = 0;
+     ref_init_value |= (Uint64) tv.tv_sec;
+     ref_init_value |= ((Uint64) tv.tv_usec) << 32;
+@@ -110,6 +136,9 @@
+ void
+ erts_make_ref_in_array(Uint32 ref[ERTS_REF_NUMBERS])
+ {
++#ifdef ERTS_KNYTOS
++    require_native_unique();
++#endif
+     make_ref_in_array(ref);
+ }
+ 
+@@ -401,6 +430,9 @@
+ 							 (sizeof(ErtsAlignedMagicRefTable)
+ 							  * (erts_no_schedulers + 1)));
+ 
++#ifdef ERTS_KNYTOS
++    native_reference_owner = 1;
++#endif
+     hash_funcs.hash = non_nsched_mreft_hash;
+     hash_funcs.cmp = non_nsched_mreft_cmp;
+ 
+@@ -414,9 +446,15 @@
+     erts_snprintf(&tblp->name[0], sizeof(tblp->name),
+ 		  "magic_ref_table_0");
+     hash_init(0, &tblp->hash, &tblp->name[0], 1, hash_funcs);
++#ifdef ERTS_KNYTOS
++    ++native_reference_hashes;
++#endif
+     erts_rwmtx_init(&tblp->rwmtx, "magic_ref_table", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+ 
++#ifdef ERTS_KNYTOS
++    ++native_reference_locks;
++#endif
+     hash_funcs.hash = nsched_mreft_hash;
+     hash_funcs.cmp = nsched_mreft_cmp;
+ 
+@@ -425,8 +463,14 @@
+ 	erts_snprintf(&tblp->name[0], sizeof(tblp->name),
+ 		      "magic_ref_table_%d", i);
+ 	hash_init(0, &tblp->hash, &tblp->name[0], 1, hash_funcs);
++#ifdef ERTS_KNYTOS
++        ++native_reference_hashes;
++#endif
+ 	erts_rwmtx_init(&tblp->rwmtx, "magic_ref_table", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++#ifdef ERTS_KNYTOS
++        ++native_reference_locks;
++#endif
+     }
+ }
+ 
+@@ -596,6 +640,9 @@
+ void
+ erts_raw_get_unique_integer(Uint64 val[ERTS_UNIQUE_INT_RAW_VALUES])
+ {
++#ifdef ERTS_KNYTOS
++    require_native_unique();
++#endif
+     ErtsSchedulerData *esdp = erts_get_scheduler_data();
+     if (esdp) {
+ 	val[0] = (Uint64) esdp->thr_id;
+@@ -736,6 +783,9 @@
+ Sint64
+ erts_raw_get_unique_monotonic_integer(void)
+ {
++#ifdef ERTS_KNYTOS
++    require_native_unique();
++#endif
+     return get_raw_unique_monotonic_integer();
+ }
+ 
+@@ -801,9 +851,25 @@
+ void
+ erts_bif_unique_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native unique counters");
++    if (erts_knytos_unique_phase() || erts_knytos_literal_phase() != 4 || erts_knytos_monitor_phase() != 2)
++        erts_thr_fatal_error(EINVAL, "initialize native unique counters");
++    atomic_store_explicit(&native_unique_phase, 1, memory_order_release);
++#endif
+     init_reference();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_unique_phase, 2, memory_order_release);
++#endif
+     init_unique_monotonic_integer();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_unique_phase, 3, memory_order_release);
++#endif
+     init_unique_integer();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_unique_phase, 4, memory_order_release);
++#endif
+ }
+ 
+ void
+@@ -869,3 +935,18 @@
+ 
+     BIF_RET(res);
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_unique_snapshot(struct erts_knytos_foundation_snapshot *value)
++{
++    if (!knytos_thread_is_startup() || !value) return;
++    value->reference_owner = native_reference_owner;
++    value->hashes = native_reference_hashes;
++    value->locks = native_reference_locks;
++    if (native_reference_owner) {
++        for (unsigned i = 0; i < native_reference_hashes; ++i)
++            value->hash_objects += magic_ref_table[i].u.table.hash.nobjs;
++        value->reference_seed = ref_init_value;
++    }
++}
++#endif
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-vm-foundation-objects
++knytos-vm-foundation-objects: $(OBJDIR)/erl_monitor_link.o $(OBJDIR)/erl_bif_unique.o $(OBJDIR)/erl_proc_sig_queue.o
++$(OBJDIR)/erl_monitor_link.o $(OBJDIR)/erl_bif_unique.o $(OBJDIR)/erl_proc_sig_queue.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-early-init-objects
+ knytos-early-init-objects: $(OBJDIR)/erl_db.o $(OBJDIR)/dist.o
+ $(OBJDIR)/erl_db.o $(OBJDIR)/dist.o: CFLAGS += -ffunction-sections -fdata-sections

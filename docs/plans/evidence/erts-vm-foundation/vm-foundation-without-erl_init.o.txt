@@ -1,0 +1,14 @@
+ld.lld: error: undefined symbol: erts_thr_fatal_error
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_make_ref_in_array) in archive /private/tmp/knytos-erts-foundation-final-v2/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_raw_get_unique_monotonic_integer) in archive /private/tmp/knytos-erts-foundation-final-v2/vm-foundation/libknytos_erts_vm_foundation.a
+
+ld.lld: error: undefined symbol: erts_knytos_early_init
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-ba2580.o:(early)
+
+ld.lld: error: undefined symbol: erts_knytos_init_vm_foundation
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-ba2580.o:(foundation)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

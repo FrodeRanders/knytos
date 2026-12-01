@@ -2130,3 +2130,22 @@ passes 202 unfiltered fixtures and three controls after the corrected 22-fixture
 prototype. All 229 payloads and the exact bitmap verify, leaving 9699 free
 512-byte blocks. Earlier failed captures remain separate. Resource policy,
 disk capacity, sample age and deadlines are unchanged.
+
+### Pre-scheduler VM foundation
+
+Add `--native-vm-foundation` after `--native-time-core`. The native `erl_init`
+shares its first actual literal, monitor/link layout, unique/reference,
+process-signal constant and time constructors with the guarded qualification
+entry. See the [contract](../../docs/reference/erts-vm-foundation.md) and
+[acceptance](../../docs/plans/erlang-m5-vm-foundation.md). Tests exercise tagged
+literal growth and two workers generating raw identifiers, then exact joins.
+Success uses INFO `erts.startup.foundation`. Process/atom tables, schedulers,
+active monitor/message operations, VM/BEAM boot and orderly shutdown remain open.
+
+The [qualification](../../docs/reports/milestones/2026-12-01-erts-vm-foundation.md)
+passes 212 unfiltered fixtures and three controls after a corrected 21-fixture
+focused run. All 239 stored payloads and the exact bitmap verify, leaving 34203
+free 512-byte blocks on the preselected 80 MiB campaign disk. The earlier failed
+shared-event fixture remains separately recorded; private per-worker gates
+preserve the existing one-waiter event contract. Resource limits and deadlines
+are unchanged.

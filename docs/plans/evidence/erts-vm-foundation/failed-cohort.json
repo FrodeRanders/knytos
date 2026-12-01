@@ -1,0 +1,8 @@
+{
+  "outcome": "failed",
+  "fixture_sha256": "6c7074eec832e6d29ae9e5852b3c0268b4b5915feaf27a2169de1876f4dc1b30",
+  "case": 277,
+  "observed": "ERTS event operation failed, c.runtime abort, exact address space 34 aborted; runner reached original 60-second observation deadline.",
+  "cause": "The added cohort gates shared one go event and one finish event across two workers. Native manual-reset events admit one waiter; competing waits reject BUSY and the ERTS adapter aborts.",
+  "correction": "Give each worker its own go and finish event. Preserve admission, all four gates, and exact joins with one waiter per event. No event adapter, runtime semantics or quota changes."
+}

@@ -134,6 +134,10 @@ The [common time-core step](erlang-m5-time-core.md) emits INFO
 `erts.startup.time` after finite poll checks and exact worker join. Independent
 capture, per-source files and network export remain open.
 
+The [VM foundation step](erlang-m5-vm-foundation.md) emits INFO
+`erts.startup.foundation` after literal/identifier checks and exact worker joins.
+Independent capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

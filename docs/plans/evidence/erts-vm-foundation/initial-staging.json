@@ -1,0 +1,8 @@
+{
+  "outcome": "staging rejected before compilation",
+  "diagnostic": "malformed patch at transition after erl_global_literals.c",
+  "cause": "Pinned erl_global_literals.c ends without a newline; raw difflib output joined the last hunk line to the next file header.",
+  "correction": "Emit the standard no-newline marker and require zero-fuzz patch application before exporting.",
+  "original_malformed_patch_retained": false,
+  "limitation": "Original malformed patch bytes are unavailable; original staging diagnostics are retained. Final patch and nonnative-preservation checks identify accepted sources."
+}

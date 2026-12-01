@@ -1,0 +1,9 @@
+{
+  "prototype_sha256": "4165190b0097bbd0cfd119d677758b02535f7708810f7532f28545a204ec5477",
+  "prototype_source": "prototype-fixture.c",
+  "change": "Added ready/go/done/finish gates keep both workers admitted and alive through one generation cohort. The first shared-gate version violated the one-waiter event contract and aborted; the corrected final version has private per-worker gates. Native runtime source is unchanged.",
+  "final_acceptance": "Fresh final export compiles and executes the gated fixture in the unfiltered campaign.",
+  "failed_shared_gate_sha256": "6c7074eec832e6d29ae9e5852b3c0268b4b5915feaf27a2169de1876f4dc1b30",
+  "failed_shared_gate_source": "failed-cohort-fixture.c",
+  "final_sha256": "957b179ade5dade13acb86b1d7ae6245a227ec7ee879e828f8620651dbc7ea43"
+}
