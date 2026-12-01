@@ -1,0 +1,381 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -28,6 +28,7 @@
+ #ifdef ERTS_KNYTOS
+ #include "knytos.h"
+ #include "erts_vm_foundation.h"
++#include "erts_process_core.h"
+ #include "erts_time_core.h"
+ #include "erts_early_init.h"
+ #include <stdatomic.h>
+@@ -277,6 +278,42 @@
+  * admission in qualification controls. */
+ void *erts_knytos_literal_chunk_alloc(size_t size)
+ { return erts_alloc(ERTS_ALC_T_LITERAL, size); }
++static atomic_uint native_process_core_phase;
++int erts_knytos_process_core_ready(void)
++{ return atomic_load_explicit(&native_process_core_phase, memory_order_acquire) == 3; }
++unsigned erts_knytos_process_core_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_process_core_phase, memory_order_acquire) : UINT_MAX; }
++int erts_knytos_process_core_snapshot(struct erts_knytos_process_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_process_snapshot value = {0};
++    value.phase = erts_knytos_process_core_phase();
++    value.misc = erts_knytos_misc_phase();
++    value.process = erts_knytos_process_phase();
++    erts_knytos_process_lock_snapshot(&value);
++    erts_knytos_process_snapshot(&value);
++    erts_knytos_process_table_snapshot(&value);
++    value.filename_encoding = erts_get_native_filename_encoding();
++    value.user_filename_encoding = erts_get_user_requested_filename_encoding();
++    value.filename_warning = erts_get_filename_warning_type();
++    value.printable_characters = erts_get_printable_characters();
++    *output = value;
++    return 0;
++}
++void erts_knytos_init_process_core(int ncpu, int size, int legacy)
++{
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native process core");
++    if (!erts_knytos_vm_foundation_ready() || erts_knytos_process_core_phase()
++        || erts_knytos_misc_phase() || erts_knytos_process_phase()
++        || size < ERTS_MIN_PROCESSES || (Uint) size > ERTS_PTAB_MAX_SIZE || legacy)
++        erts_thr_fatal_error(EINVAL, "initialize native process core");
++    atomic_store_explicit(&native_process_core_phase, 1, memory_order_release);
++    erts_init_sys_common_misc();
++    atomic_store_explicit(&native_process_core_phase, 2, memory_order_release);
++    erts_init_process(ncpu, size, legacy);
++    atomic_store_explicit(&native_process_core_phase, 3, memory_order_release);
++}
+ static atomic_uint native_foundation_phase;
+ int erts_knytos_vm_foundation_ready(void)
+ { return atomic_load_explicit(&native_foundation_phase, memory_order_acquire) == 6; }
+@@ -343,8 +380,12 @@
+     erts_proc_sig_queue_init(); /* Must be after erts_bif_unique_init(); */
+     erts_init_time(time_correction, time_warp_mode);
+ #endif
++#ifdef ERTS_KNYTOS
++    erts_knytos_init_process_core(ncpu, proc_tab_sz, legacy_proc_tab);
++#else
+     erts_init_sys_common_misc();
+     erts_init_process(ncpu, proc_tab_sz, legacy_proc_tab);
++#endif
+     erts_init_scheduling(no_schedulers,
+ 			 no_schedulers_online,
+                          erts_no_poll_threads,
+--- a/erts/emulator/sys/common/erl_sys_common_misc.c
++++ b/erts/emulator/sys/common/erl_sys_common_misc.c
+@@ -33,6 +33,15 @@
+ 
+ #include "sys.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_vm_foundation.h"
++#include "erts_process_core.h"
++#include <stdatomic.h>
++static atomic_uint native_misc_phase;
++unsigned erts_knytos_misc_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_misc_phase, memory_order_acquire) : UINT_MAX; }
++#endif
+ 
+ #if defined(__APPLE__) && defined(__MACH__) && !defined(__DARWIN__)
+ #define __DARWIN__ 1
+@@ -51,18 +60,29 @@
+ 
+ static int filename_encoding = ERL_FILENAME_UNKNOWN;
+ static int filename_warning = ERL_FILENAME_WARNING_WARNING;
++#ifdef ERTS_KNYTOS
++/* Native default is explicit; no Unix locale inference. */
++static int user_filename_encoding = ERL_FILENAME_UTF8;
++#else
+ #if defined(__WIN32__) || defined(__DARWIN__) || defined(__ANDROID__)
+ /* Default to Unicode on Windows, MacOS X and Android */
+ static int user_filename_encoding = ERL_FILENAME_UTF8;
+ #else
+ static int user_filename_encoding = ERL_FILENAME_UNKNOWN;
+ #endif
++#endif
+ /* This controls the heuristic in printing characters in shell and w/ 
+    io:format("~tp", ...) etc. */
+ static int printable_character_set = ERL_PRINTABLE_CHARACTERS_LATIN1;
+ 
+ void erts_set_user_requested_filename_encoding(int encoding, int warning)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_misc_phase()
++        || (encoding != ERL_FILENAME_UTF8 && encoding != ERL_FILENAME_LATIN1)
++        || warning < ERL_FILENAME_WARNING_WARNING || warning > ERL_FILENAME_WARNING_ERROR)
++        erts_thr_fatal_error(EINVAL, "configure native filename policy");
++#endif
+     user_filename_encoding = encoding;
+     filename_warning = warning;
+ }
+@@ -79,6 +99,11 @@
+ 
+ void erts_set_printable_characters(int range) {
+     /* Not an atomic */
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_misc_phase()
++        || (range != ERL_PRINTABLE_CHARACTERS_LATIN1 && range != ERL_PRINTABLE_CHARACTERS_UNICODE))
++        erts_thr_fatal_error(EINVAL, "configure native printable policy");
++#endif
+     printable_character_set = range;
+ }
+ 
+@@ -88,6 +113,15 @@
+ 
+ void erts_init_sys_common_misc(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || !erts_knytos_vm_foundation_ready()
++        || erts_knytos_misc_phase())
++        erts_thr_fatal_error(EINVAL, "initialize native filename policy");
++    atomic_store_explicit(&native_misc_phase, 1, memory_order_release);
++    /* Native names have an explicit UTF-8 default (or reviewed Latin-1 override).
++     * Do not infer this immutable VM policy from Unix locale variables. */
++    filename_encoding = user_filename_encoding;
++#else
+ #if defined(__WIN32__)
+     /* win_efile will totally fail if this is not set. */
+     filename_encoding = ERL_FILENAME_WIN_WCHAR;
+@@ -123,6 +157,10 @@
+     }
+ #  endif
+ #endif
++#endif
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_misc_phase, 2, memory_order_release);
++#endif
+ }
+ 
+ int erts_get_native_filename_encoding(void)
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -32,6 +32,14 @@
+ #include "sys.h"
+ #include "erl_vm.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_process_core.h"
++#include <stdatomic.h>
++static atomic_uint native_process_phase;
++unsigned erts_knytos_process_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_process_phase, memory_order_acquire) : UINT_MAX; }
++#endif
+ #include "erl_process.h"
+ #include "error.h"
+ #include "bif.h"
+@@ -771,10 +779,21 @@
+ void
+ erts_init_process(int ncpu, int proc_tab_size, int legacy_proc_tab)
+ {
+-
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_process_core_phase() != 2
++        || erts_knytos_process_phase() || erts_knytos_misc_phase() != 2
++        || proc_tab_size < ERTS_MIN_PROCESSES || (Uint) proc_tab_size > ERTS_PTAB_MAX_SIZE || legacy_proc_tab)
++        erts_thr_fatal_error(EINVAL, "initialize native process table");
++    atomic_store_explicit(&native_process_phase, 1, memory_order_release);
++#endif
+     erts_init_proc_lock(ncpu);
+-
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_process_phase, 2, memory_order_release);
++#endif
+     init_proclist_alloc();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_process_phase, 3, memory_order_release);
++#endif
+ 
+     erts_ptab_init_table(&erts_proc,
+ 			 ERTS_ALC_T_PROC_TABLE,
+@@ -789,7 +808,29 @@
+ 
+     last_reductions = 0;
+     last_exact_reductions = 0;
+-}
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_process_phase, 4, memory_order_release);
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_process_snapshot(struct erts_knytos_process_snapshot *value)
++{
++    if (!knytos_thread_is_startup() || !value) return;
++#if !defined(VALGRIND) && !defined(ADDRESS_SANITIZER)
++    erts_sspa_data_t *pool = sspa_data_proclist_pre__;
++    if (pool) {
++        value->proclist_pool = 1;
++        value->proclist_threads = pool->nthreads;
++        value->proclist_bytes = pool->end - pool->start;
++        value->proclist_free_blocks = erts_sspa_cix2chunk(pool, 0)->aligned.header.local.cnt;
++    }
++#endif
++    if (erts_knytos_process_phase() == 4) {
++        value->last_reductions = last_reductions;
++        value->last_exact_reductions = last_exact_reductions;
++    }
++}
++#endif
+ 
+ void
+ erts_late_init_process(void)
+--- a/erts/emulator/beam/erl_process_lock.c
++++ b/erts/emulator/beam/erl_process_lock.c
+@@ -70,6 +70,13 @@
+ 
+ #include "erl_process.h"
+ #include "erl_thr_progress.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_process_core.h"
++static unsigned native_pix_phase, native_pix_prepared, native_pix_exit_handler;
++#include <stdatomic.h>
++static atomic_uint native_process_exit_callbacks;
++#endif
+ 
+ 
+ #if ERTS_PROC_LOCK_OWN_IMPL
+@@ -116,12 +123,23 @@
+ erts_init_proc_lock(int cpus)
+ {
+     int i;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_process_phase() != 1 || native_pix_phase)
++        erts_thr_fatal_error(EINVAL, "initialize native process locks");
++    native_pix_phase = 1;
++#endif
+     for (i = 0; i < ERTS_NO_OF_PIX_LOCKS; i++) {
+         erts_mtx_init(&erts_pix_locks[i].u.mtx, "pix_lock", make_small(i),
+             ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_PROCESS);
++#ifdef ERTS_KNYTOS
++        ++native_pix_prepared;
++#endif
+     }
+ #if ERTS_PROC_LOCK_OWN_IMPL
+     erts_thr_install_exit_handler(cleanup_tse);
++#ifdef ERTS_KNYTOS
++    native_pix_exit_handler = 1;
++#endif
+     if (cpus > 1) {
+ 	proc_lock_spin_count = ERTS_PROC_LOCK_SPIN_COUNT_BASE;
+ 	proc_lock_spin_count += (ERTS_PROC_LOCK_SPIN_COUNT_SCHED_INC
+@@ -146,7 +164,20 @@
+     lc_id.proc_lock_status	= erts_lc_get_lock_order_id("proc_status");
+     lc_id.proc_lock_trace	= erts_lc_get_lock_order_id("proc_trace");
+ #endif
+-}
++#ifdef ERTS_KNYTOS
++    native_pix_phase = 2;
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_process_lock_snapshot(struct erts_knytos_process_snapshot *value)
++{
++    if (!knytos_thread_is_startup() || !value) return;
++    value->pix = native_pix_phase;
++    value->pix_locks = native_pix_prepared;
++    value->exit_handler = native_pix_exit_handler;
++    value->exit_callbacks = atomic_load_explicit(&native_process_exit_callbacks, memory_order_acquire);
++}
++#endif
+ 
+ #if ERTS_PROC_LOCK_OWN_IMPL
+ 
+@@ -177,6 +208,9 @@
+     erts_tse_t *tse = erts_tse_fetch();
+     if (tse)
+ 	erts_tse_return(tse);
++#ifdef ERTS_KNYTOS
++    atomic_fetch_add_explicit(&native_process_exit_callbacks, 1, memory_order_release);
++#endif
+ }
+ 
+ 
+--- a/erts/emulator/beam/erl_ptab.c
++++ b/erts/emulator/beam/erl_ptab.c
+@@ -30,6 +30,11 @@
+ #  include "config.h"
+ #endif
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_process_core.h"
++static unsigned native_proc_table_phase;
++#endif
+ #define ERTS_PTAB_WANT_BIF_IMPL__
+ #define ERTS_PTAB_WANT_DEBUG_FUNCS__
+ #include "erl_ptab.h"
+@@ -371,11 +376,21 @@
+     char *tab_end;
+     erts_atomic_t *tab_entry;
+     erts_rwmtx_opt_t rwmtx_opts = ERTS_RWMTX_OPT_DEFAULT_INITER;
++#ifdef ERTS_KNYTOS
++    if (ptab == &erts_proc) {
++        if (!knytos_thread_is_startup() || erts_knytos_process_phase() != 3 || native_proc_table_phase)
++            erts_thr_fatal_error(EINVAL, "initialize native process index");
++        native_proc_table_phase = 1;
++    }
++#endif
+     rwmtx_opts.type = ERTS_RWMTX_TYPE_EXTREMELY_FREQUENT_READ;
+     rwmtx_opts.lived = ERTS_RWMTX_LONG_LIVED;
+ 
+     erts_rwmtx_init_opt(&ptab->list.data.rwmtx, &rwmtx_opts, name, NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++#ifdef ERTS_KNYTOS
++    if (ptab == &erts_proc) native_proc_table_phase = 2;
++#endif
+     erts_atomic32_init_nob(&ptab->vola.tile.count, 0);
+     last_data_init_nob(ptab, ~((Uint64) 0));
+ 
+@@ -395,6 +410,9 @@
+     if (!legacy)
+ 	alloc_sz += ERTS_ALC_CACHE_LINE_ALIGN_SIZE(size*sizeof(erts_atomic_t));
+     ptab->r.o.tab = erts_alloc_permanent_cache_aligned(atype, alloc_sz);
++#ifdef ERTS_KNYTOS
++    if (ptab == &erts_proc) native_proc_table_phase = 3;
++#endif
+     tab_end = ((char *) ptab->r.o.tab) + tab_sz;
+     tab_entry = ptab->r.o.tab;
+     while (tab_end > ((char *) tab_entry)) {
+@@ -488,7 +506,24 @@
+ 				 (erts_aint_t) ptab->r.o.invalid_element);
+     }
+ 
+-}
++#ifdef ERTS_KNYTOS
++    if (ptab == &erts_proc) native_proc_table_phase = 4;
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_process_table_snapshot(struct erts_knytos_process_snapshot *value)
++{
++    if (!knytos_thread_is_startup() || !value) return;
++    value->table = native_proc_table_phase;
++    value->table_lock = native_proc_table_phase >= 2;
++    value->table_owner = erts_proc.r.o.tab != NULL;
++    if (native_proc_table_phase == 4) {
++        value->table_capacity = erts_ptab_max(&erts_proc);
++        value->table_count = erts_ptab_count(&erts_proc);
++        value->table_bytes = erts_ptab_mem_size(&erts_proc);
++    }
++}
++#endif
+ 
+ int
+ erts_ptab_initialized(ErtsPTab *ptab)
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-process-core-objects
++knytos-process-core-objects: $(OBJDIR)/erl_process.o $(OBJDIR)/erl_process_lock.o $(OBJDIR)/erl_ptab.o $(OBJDIR)/erl_sys_common_misc.o
++$(OBJDIR)/erl_process.o $(OBJDIR)/erl_process_lock.o $(OBJDIR)/erl_ptab.o $(OBJDIR)/erl_sys_common_misc.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-vm-foundation-objects
+ knytos-vm-foundation-objects: $(OBJDIR)/erl_monitor_link.o $(OBJDIR)/erl_bif_unique.o $(OBJDIR)/erl_proc_sig_queue.o
+ $(OBJDIR)/erl_monitor_link.o $(OBJDIR)/erl_bif_unique.o $(OBJDIR)/erl_proc_sig_queue.o: CFLAGS += -ffunction-sections -fdata-sections

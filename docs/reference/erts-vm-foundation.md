@@ -53,6 +53,8 @@ global literals.
 In this opt build, the actual monitor/link constructors validate layout and the
 process-signal constructor checks constants. Successful execution does not
 publish monitor objects, deliver process signals or supply Unix signal handlers.
-Actual process/atom tables, schedulers, monitor and message operations, correction
-producers, authenticated modules and VM/BEAM boot remain open. The
+The later [process-index step](erts-process-core.md) constructs the empty process
+table and its prerequisites. Live processes/table mutation, atom tables,
+schedulers, monitor and message operations, correction producers, authenticated
+modules and VM/BEAM boot remain open. The
 [lifecycle bridge](erts-lifecycle.md) likewise remains unimplemented.

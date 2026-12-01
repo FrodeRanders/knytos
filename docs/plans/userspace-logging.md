@@ -138,6 +138,10 @@ The [VM foundation step](erlang-m5-vm-foundation.md) emits INFO
 `erts.startup.foundation` after literal/identifier checks and exact worker joins.
 Independent capture and sinks remain open.
 
+The [process-index startup step](erlang-m5-process-core.md) emits INFO
+`erts.startup.process` after actual empty-table checks, process TSE callback and
+exact worker join. Independent capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

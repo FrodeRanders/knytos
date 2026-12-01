@@ -233,11 +233,15 @@ def main():
                         help="also link the guarded integrated native early_init sequence")
     parser.add_argument("--native-time-core", action="store_true",
                         help="also initialize common ERTS time and support finite native poll deadlines")
+    parser.add_argument("--native-process-core", action="store_true",
+                        help="also initialize native filename policy and the empty process table")
     parser.add_argument("--native-vm-foundation", action="store_true",
                         help="also initialize the real pre-scheduler VM foundation")
     parser.add_argument("--clock-sample-age-ms", type=int,
                         help="explicit finite clock sample-age policy for --native-clock")
     args = parser.parse_args()
+    if args.native_process_core and not args.native_vm_foundation:
+        parser.error("--native-process-core requires --native-vm-foundation")
     if args.native_vm_foundation and not args.native_time_core:
         parser.error("--native-vm-foundation requires --native-time-core")
     if args.native_time_core and not args.native_early_init:
@@ -329,7 +333,7 @@ def main():
                 native_console=args.native_console, native_sleep=args.native_sleep,
                 native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
                 native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal,
-                native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit, native_global_alloc=args.native_global_alloc, native_errno=args.native_errno, native_safe_hash=args.native_safe_hash, native_check_io=args.native_check_io, native_progress_init=args.native_progress_init, native_late_startup=args.native_late_startup, native_sys_env=args.native_sys_env, native_sys_init=args.native_sys_init, native_early_init=args.native_early_init, native_time_core=args.native_time_core, native_vm_foundation=args.native_vm_foundation)
+                native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit, native_global_alloc=args.native_global_alloc, native_errno=args.native_errno, native_safe_hash=args.native_safe_hash, native_check_io=args.native_check_io, native_progress_init=args.native_progress_init, native_late_startup=args.native_late_startup, native_sys_env=args.native_sys_env, native_sys_init=args.native_sys_init, native_early_init=args.native_early_init, native_time_core=args.native_time_core, native_vm_foundation=args.native_vm_foundation, native_process_core=args.native_process_core)
     if args.native_ethread:
         with (out / "autoconf.txt").open("w") as log:
             subprocess.run(["autoconf", "-I", "../make/autoconf", "-o", "configure", "configure.ac"],
@@ -436,7 +440,7 @@ def main():
                                               native_console=args.native_console, native_sleep=args.native_sleep,
                                               native_sys_alloc=args.native_sys_alloc, native_alcu_init=args.native_alcu_init,
                                               native_utils=args.native_utils, native_alloc_fatal=args.native_alloc_fatal,
-                                              native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit, native_global_alloc=args.native_global_alloc, native_errno=args.native_errno, native_safe_hash=args.native_safe_hash, native_pollset=args.native_pollset, native_check_io=args.native_check_io, native_progress_init=args.native_progress_init, native_late_startup=args.native_late_startup, native_sys_env=args.native_sys_env, native_sys_init=args.native_sys_init, native_early_init=args.native_early_init, native_time_core=args.native_time_core, native_vm_foundation=args.native_vm_foundation)
+                                              native_early_state=args.native_early_state, native_unicode=args.native_unicode, native_afit_start=args.native_afit_start, native_poll_wake=args.native_poll_wake, native_block_alloc=args.native_block_alloc, native_alloc_prereqs=args.native_alloc_prereqs, native_terminal_exit=args.native_terminal_exit, native_global_alloc=args.native_global_alloc, native_errno=args.native_errno, native_safe_hash=args.native_safe_hash, native_pollset=args.native_pollset, native_check_io=args.native_check_io, native_progress_init=args.native_progress_init, native_late_startup=args.native_late_startup, native_sys_env=args.native_sys_env, native_sys_init=args.native_sys_init, native_early_init=args.native_early_init, native_time_core=args.native_time_core, native_vm_foundation=args.native_vm_foundation, native_process_core=args.native_process_core)
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in (ROOT / "ports/erts/platform_build.py",
                                                       ROOT / "ports/erts/otp-29.1.2-platform.patch",
@@ -589,6 +593,10 @@ def main():
         evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in (ROOT / "ports/erts/erts_vm_foundation.h", ROOT / "ports/erts/otp-29.1.2-vm-foundation.patch",
                          ROOT / "ports/erts/platform_vm_foundation.py", ROOT / "ports/erts/tests/vm-foundation.c")})
+    if args.native_process_core:
+        evidence["inputs_sha256"].update({str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (ROOT / "ports/erts/erts_process_core.h", ROOT / "ports/erts/otp-29.1.2-process-core.patch",
+                         ROOT / "ports/erts/platform_process_core.py", ROOT / "ports/erts/tests/process-core.c")})
     (out / "result.json").write_text(json.dumps(evidence, indent=2) + "\n")
     print(f"ERTS configure exited {result.returncode}. See {log}")
     return result.returncode

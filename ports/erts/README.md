@@ -2139,7 +2139,8 @@ process-signal constant and time constructors with the guarded qualification
 entry. See the [contract](../../docs/reference/erts-vm-foundation.md) and
 [acceptance](../../docs/plans/erlang-m5-vm-foundation.md). Tests exercise tagged
 literal growth and two workers generating raw identifiers, then exact joins.
-Success uses INFO `erts.startup.foundation`. Process/atom tables, schedulers,
+Success uses INFO `erts.startup.foundation`. The following process-core step
+constructs the empty process index. Live processes, atom tables, schedulers,
 active monitor/message operations, VM/BEAM boot and orderly shutdown remain open.
 
 The [qualification](../../docs/reports/milestones/2026-12-01-erts-vm-foundation.md)
@@ -2149,3 +2150,26 @@ free 512-byte blocks on the preselected 80 MiB campaign disk. The earlier failed
 shared-event fixture remains separately recorded; private per-worker gates
 preserve the existing one-waiter event contract. Resource limits and deadlines
 are unchanged.
+
+### Filename policy and process-index startup
+
+Add `--native-process-core` after `--native-vm-foundation`. The shared native
+`erl_init` continuation runs actual common filename policy and process
+construction: 1024 index mutexes, process TSE exit handler, the 200-block
+process-list pool and an empty nonlegacy process table. Native UTF-8 is the
+explicit default; startup may select Latin-1. Invalid or late policy mutation
+rejects before changing fields.
+
+The [contract](../../docs/reference/erts-process-core.md) defines phases and
+runtime ownership through terminal rejection. The
+[acceptance step](../../docs/plans/erlang-m5-process-core.md) checks complete
+empty tables, size rounding and the real worker callback through exact join.
+Success emits INFO `erts.startup.process`. Live process/table operations, atom
+tables, scheduler initialization/managed publication, VM/BEAM boot and the
+native orderly shutdown bridge remain open.
+
+The [qualification](../../docs/reports/milestones/2026-12-01-erts-process-core.md)
+passes 225 unfiltered fixtures and three controls after the 24-fixture focused
+run. All 252 payloads and the exact bitmap verify, leaving 21397 free 512-byte
+blocks. The explicit 80 MiB disk, resource policy, sample age and deadlines are
+unchanged.

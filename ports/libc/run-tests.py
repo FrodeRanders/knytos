@@ -652,6 +652,17 @@ def main():
             marker = ("ERTS VM FOUNDATION actual literals growth counters concurrent raw identifiers shared time prefix and exact joins PASS" if number==277 else
                       "ERTS VM FOUNDATION terminal rejection retains accepted literals reference tables locks prefix and original backing PASS")
             foundation_cases[number] = ("c-erts-vm-foundation-"+suffix, 3 if number==277 else 2 if number==279 else 1, marker)
+    process = platform_build.get("native_process_core") if platform_build else None
+    process_cases = {}
+    if args.erts_time_init and process:
+        for number, suffix in ((287,"utf8"),(288,"latin1"),(289,"repeat"),(290,"worker"),
+                               (291,"last-mutex"),(292,"exit-handler"),(293,"proclist"),
+                               (294,"table-lock"),(295,"table-allocation"),(296,"prerequisite"),
+                               (297,"parameters"),(298,"late-policy"),(299,"invalid-policy")):
+            marker = ("ERTS PROCESS CORE actual filename policy process locks exit callback pool empty table free identifiers and exact join PASS" if number in (287,288) else
+                      "ERTS PROCESS CORE terminal rejection retains accepted index locks callback pool table policy and original backing PASS")
+            process_cases[number] = ("c-erts-process-core-"+suffix, 2 if number in (287,288,290) else 1, marker)
+    worker_cases.update(process_cases)
     worker_cases.update(foundation_cases)
     worker_cases.update(time_cases)
     worker_cases.update(early_cases)
@@ -724,6 +735,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in process_cases if n not in (287,288))
     abort_cases += tuple(n for n in foundation_cases if n != 277)
     abort_cases += tuple(n for n in time_cases if n != 266)
     abort_cases += tuple(n for n in early_cases if n != 256)
@@ -804,6 +816,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in process_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in process["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Process core dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in process["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_alloc_permanent_aligned", "ethr_mutex_init", "ethr_rwmutex_init_opt", "ethr_install_exit_handler", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/process-core.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in foundation_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1348,7 +1375,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1551,7 +1578,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1569,6 +1596,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in process_cases:
+                            assert "ERTS PROCESS CORE unexpected finalizer" not in text, name
+                            if number in (287,288):
+                                assert "[log level=INFO id=erts.startup.process] ERTS PROCESS CORE" in text, name
                         if number in foundation_cases:
                             assert "ERTS VM FOUNDATION unexpected finalizer" not in text, name
                             if number==277:
