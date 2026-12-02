@@ -1,0 +1,38 @@
+
+/private/tmp/knytos-erts-table-core-prototype/bundle/c-erts-table-core-regular.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000329e0 <hash_get_info>:
+   329e0: d503245f     	bti	c
+   329e4: b9404829     	ldr	w9, [x1, #0x48]
+   329e8: 52800028     	mov	w8, #0x1                // =1
+   329ec: 4b0903e9     	neg	w9, w9
+   329f0: 9ac9210c     	lsl	x12, x8, x9
+   329f4: 7100059f     	cmp	w12, #0x1
+   329f8: 540002eb     	b.lt	0x32a54 <hash_get_info+0x74>
+   329fc: f940302b     	ldr	x11, [x1, #0x60]
+   32a00: aa1f03ea     	mov	x10, xzr
+   32a04: 2a1f03e9     	mov	w9, wzr
+   32a08: 2a1f03e8     	mov	w8, wzr
+   32a0c: 9240798c     	and	x12, x12, #0x7fffffff
+   32a10: f86a796d     	ldr	x13, [x11, x10, lsl #3]
+   32a14: b40000cd     	cbz	x13, 0x32a2c <hash_get_info+0x4c>
+   32a18: 2a1f03ee     	mov	w14, wzr
+   32a1c: f94001ad     	ldr	x13, [x13]
+   32a20: 110005ce     	add	w14, w14, #0x1
+   32a24: b5ffffcd     	cbnz	x13, 0x32a1c <hash_get_info+0x3c>
+   32a28: 14000002     	b	0x32a30 <hash_get_info+0x50>
+   32a2c: 2a1f03ee     	mov	w14, wzr
+   32a30: 6b0801df     	cmp	w14, w8
+   32a34: 9100054a     	add	x10, x10, #0x1
+   32a38: 1a88c1cd     	csel	w13, w14, w8, gt
+   32a3c: 710001df     	cmp	w14, #0x0
+   32a40: 1a8811a8     	csel	w8, w13, w8, ne
+   32a44: 1a890529     	cinc	w9, w9, ne
+   32a48: eb0c015f     	cmp	x10, x12
+   32a4c: 54000080     	b.eq	0x32a5c <hash_get_info+0x7c>
+   32a50: 17fffff0     	b	0x32a10 <hash_get_info+0x30>
+   32a54: 2a1f03e8     	mov	w8, wzr
+   32a58: 2a1f03e9     	mov	w9, wzr
+   32a5c: f940202a     	ldr	x10, [x1, #0x40]

@@ -1,0 +1,6 @@
+{
+  "outcome": "failed",
+  "observation": "First table-core fixture faults in hash_get_info at ELR 0x32a10 with FAR 0. Ten preceding base fixtures pass; no table-core fixture passes.",
+  "cause": "The upstream fun staged-table macro uses ERTS_ALC_T_EXPORT_TABLE. The new observer classified by allocator type, counted earlier fun tables as exports and inspected uninitialized export hashes.",
+  "correction": "Select the family explicitly from actual constructor entry, retaining prefix observers inside index.c. A fresh v2 export passes strict source comparisons and eleven provider-omission controls; its focused 29-fixture/three-control and full 303-fixture/three-control guests pass."
+}

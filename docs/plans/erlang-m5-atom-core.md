@@ -31,5 +31,6 @@ binary/index/hash constructors. Qualify startup insertion and worker lookup.
   signed image and exact bitmap, and confirmed retirement between generations.
 
 Success emits INFO `erts.startup.atoms`. Managed atom creation, general factory
-growth/cleanup, export/record/module/registration initialization, message pools,
-interpreter/BEAM execution and orderly OTP shutdown remain open.
+growth/cleanup, interpreter/BEAM execution and orderly OTP shutdown remain open.
+The [empty VM table continuation](erlang-m5-table-core.md) initializes exports,
+records, modules, registration and the message-reference pool.

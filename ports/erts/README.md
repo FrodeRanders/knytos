@@ -2266,3 +2266,27 @@ passes 285 fixtures and three controls after the 26-fixture focused run. All
 309 persisted payloads and the exact bitmap verify; 284 confirmed preceding
 domain retirements qualify the sequential workload. The campaign preselects
 a 112 MiB disk while retaining the existing policy, sample age and deadlines.
+
+
+### Empty VM tables and message-reference pool
+
+Add `--native-table-core` after `--native-atom-core`. The actual export/record/
+module/registration constructors initialize their empty tables and locks, then
+the actual message constructor initializes its scheduler-preferred reference pool.
+Native workers use upstream empty-table lookups, retaining an unpublished fallback
+message reference through exact join and actual release. Scheduler TSD stays null;
+the scheduler pool remains idle.
+
+The [contract](../../docs/reference/erts-table-core.md) and
+[acceptance](../../docs/plans/erlang-m5-table-core.md) define retained accepted
+hash/directory/lock prefixes on rejection. Success emits INFO `erts.startup.tables`.
+Active table mutation, process/port registration, scheduler pool consumption,
+message delivery, later runtime constructors, interpreter/BEAM execution and
+orderly OTP shutdown remain open.
+
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-table-core.md)
+passes 303 fixtures and three controls after the corrected 29-fixture focused
+run. All 327 persisted payloads and the exact bitmap verify; 302 confirmed
+preceding domain retirements qualify the sequential workload. The campaign
+preselects a 128 MiB disk while retaining policy, sample age and deadlines.

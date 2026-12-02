@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native empty VM tables](milestones/2026-12-02-erts-table-core.md) — actual export/record/module/registration constructors and message-reference pool; active mutation and execution remain open.
 - [Native atom initialization](milestones/2026-12-02-erts-atom-core.md) — actual predefined atoms, startup insertion, worker lookup and fixed binary factories.
 - [Native code-table foundation](milestones/2026-12-02-erts-code-foundation.md) — actual debugger/code indices and empty fun tables; interpreter execution remains open.
 - [Native post-scheduler initialization](milestones/2026-12-02-erts-post-scheduler.md) — actual topology/GC startup and heap normalization; scheduler/managed execution remains open.

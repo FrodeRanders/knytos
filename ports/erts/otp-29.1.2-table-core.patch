@@ -1,0 +1,463 @@
+--- a/erts/emulator/beam/index.c
++++ b/erts/emulator/beam/index.c
+@@ -31,6 +31,61 @@
+ #ifdef ERTS_KNYTOS
+ #include "erts_code_foundation.h"
+ #include "erts_atom_core.h"
++#include "erts_table_core.h"
++#include "knytos.h"
++#endif
++
++
++#ifdef ERTS_KNYTOS
++static struct {
++    unsigned started, hashes, directories;
++    IndexTable *current;
++} native_table_indices[3];
++static unsigned native_table_index_family;
++void erts_knytos_table_index_begin(unsigned family)
++{
++    if (!knytos_thread_is_startup() || family>=3 || native_table_index_family
++        || native_table_indices[family].started)
++        erts_thr_fatal_error(EINVAL,"begin native table index family");
++    native_table_index_family=family+1;
++}
++void erts_knytos_table_index_end(unsigned family)
++{
++    if (!knytos_thread_is_startup() || family>=3 || native_table_index_family!=family+1
++        || native_table_indices[family].directories!=ERTS_NUM_CODE_IX)
++        erts_thr_fatal_error(EINVAL,"end native table index family");
++    native_table_index_family=0;
++}
++static void native_table_index_event(IndexTable *table, ErtsAlcType_t type, unsigned event)
++{
++    if (!native_table_index_family) return;
++    unsigned family=native_table_index_family-1;
++    ErtsAlcType_t expected=family==0 ? ERTS_ALC_T_EXPORT_TABLE : family==1 ? ERTS_ALC_T_RECORD_TABLE : ERTS_ALC_T_MODULE_TABLE;
++    if (type!=expected) erts_thr_fatal_error(EINVAL,"observe native table index family");
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL,"observe native table index owner");
++    if (event==0) {
++        if (native_table_indices[family].started!=native_table_indices[family].directories
++            || native_table_indices[family].started>=ERTS_NUM_CODE_IX)
++            erts_thr_fatal_error(EINVAL,"start native table index");
++        native_table_indices[family].current=table;
++        ++native_table_indices[family].started;
++    } else {
++        if (native_table_indices[family].current!=table)
++            erts_thr_fatal_error(EINVAL,"observe native table index identity");
++        if (event==1) ++native_table_indices[family].hashes;
++        else if (event==2) ++native_table_indices[family].directories;
++        else erts_thr_fatal_error(EINVAL,"observe native table index event");
++    }
++}
++void erts_knytos_table_index_prefix(unsigned family,struct erts_knytos_index_prefix *value)
++{
++    if (!knytos_thread_is_startup() || family>=3 || !value)
++        erts_thr_fatal_error(EINVAL,"inspect native table index prefix");
++    value->started=native_table_indices[family].started;
++    value->hashes=native_table_indices[family].hashes;
++    value->directories=native_table_indices[family].directories;
++}
+ #endif
+ 
+ void index_info(fmtfn_t to, void *arg, IndexTable *t)
+@@ -66,11 +121,13 @@
+ {
+     Uint base_size = (((Uint)limit+INDEX_PAGE_SIZE-1)/INDEX_PAGE_SIZE)*sizeof(IndexSlot*);
+ #ifdef ERTS_KNYTOS
++    native_table_index_event(t,type,0);
+     int native_fun = erts_knytos_code_foundation_phase() == 3;
+     if (native_fun) erts_knytos_fun_index_event(t, 0);
+ #endif
+     hash_init(type, &t->htable, name, 3*size/4, fun);
+ #ifdef ERTS_KNYTOS
++    native_table_index_event(t,type,1);
+     if (native_fun) erts_knytos_fun_index_event(t, 1);
+     if (erts_knytos_atom_core_phase()==2) erts_knytos_atom_index_event(t,1);
+ #endif
+@@ -81,6 +138,7 @@
+     t->type = type;
+     t->seg_table = (IndexSlot***) erts_alloc(type, base_size);
+ #ifdef ERTS_KNYTOS
++    native_table_index_event(t,type,2);
+     if (native_fun) erts_knytos_fun_index_event(t, 2);
+     if (erts_knytos_atom_core_phase()==2) erts_knytos_atom_index_event(t,2);
+ #endif
+--- a/erts/emulator/beam/export.c
++++ b/erts/emulator/beam/export.c
+@@ -25,6 +25,11 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_table_core.h"
++static unsigned native_export_phase;
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "export.h"
+@@ -130,7 +135,17 @@
+ void
+ init_export_table(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_export_phase || erts_knytos_table_core_phase()!=1)
++        erts_thr_fatal_error(EINVAL,"initialize native export tables");
++    native_export_phase=1;
++    erts_knytos_table_index_begin(0);
++#endif
+     export_staged_init();
++#ifdef ERTS_KNYTOS
++    erts_knytos_table_index_end(0);
++    native_export_phase=2;
++#endif
+ }
+ 
+ void
+@@ -283,3 +298,26 @@
+ {
+     export_staged_end_staging(commit);
+ }
++
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_export_snapshot(struct erts_knytos_table_snapshot *value)
++{
++    struct erts_knytos_index_prefix *v=&value->exports;
++    value->export_phase=native_export_phase;
++    erts_knytos_table_index_prefix(0,v);
++    value->export_lock=v->started!=0;
++    for (unsigned i=0;i<v->hashes;++i) {
++        IndexTable *t=&export_tables[i];HashInfo h;hash_get_info(&h,&t->htable);
++        if (!h.objs && !h.used && !h.depth) ++v->empty_hashes;
++        v->bucket_slots+=h.size;
++        if (t->htable.fun.hash==(H_FUN)export_staged_hash && t->htable.fun.cmp==(HCMP_FUN)export_staged_cmp
++            && t->htable.fun.alloc==(HALLOC_FUN)export_staged_alloc && t->htable.fun.free==(HFREE_FUN)export_staged_free) ++v->callbacks;
++    }
++    for (unsigned i=0;i<v->directories;++i) {
++        IndexTable *t=&export_tables[i];
++        if (!t->size && !t->entries && t->seg_table && t->limit==EXPORT_LIMIT) ++v->empty_tables;
++    }
++    if (value->export_lock) value->export_bytes=erts_atomic_read_nob(&export_total_entries_bytes);
++}
++#endif
+--- a/erts/emulator/beam/erl_record.c
++++ b/erts/emulator/beam/erl_record.c
+@@ -25,6 +25,11 @@
+ #endif
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_table_core.h"
++static unsigned native_record_phase;
++#endif
+ #include "erl_record.h"
+ #include "global.h"
+ #include "index.h"
+@@ -95,7 +100,17 @@
+ 
+ void erts_record_init_table(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_record_phase || erts_knytos_table_core_phase()!=2)
++        erts_thr_fatal_error(EINVAL,"initialize native record tables");
++    native_record_phase=1;
++    erts_knytos_table_index_begin(1);
++#endif
+     record_staged_init();
++#ifdef ERTS_KNYTOS
++    erts_knytos_table_index_end(1);
++    native_record_phase=2;
++#endif
+ }
+ 
+ /* Declared extern in header */
+@@ -1089,3 +1104,25 @@
+ 
+     BIF_ERROR(BIF_P, EXC_BADARG);
+ }
++
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_record_snapshot(struct erts_knytos_table_snapshot *value)
++{
++    struct erts_knytos_index_prefix *v=&value->records;
++    value->record_phase=native_record_phase;
++    erts_knytos_table_index_prefix(1,v);
++    value->record_lock=v->started!=0;
++    for (unsigned i=0;i<v->hashes;++i) {
++        IndexTable *t=&record_tables[i];HashInfo h;hash_get_info(&h,&t->htable);
++        if (!h.objs && !h.used && !h.depth) ++v->empty_hashes;
++        v->bucket_slots+=h.size;
++        if (t->htable.fun.hash==(H_FUN)record_staged_hash && t->htable.fun.cmp==(HCMP_FUN)record_staged_cmp
++            && t->htable.fun.alloc==(HALLOC_FUN)record_staged_alloc && t->htable.fun.free==(HFREE_FUN)record_staged_free) ++v->callbacks;
++    }
++    for (unsigned i=0;i<v->directories;++i) {
++        IndexTable *t=&record_tables[i];
++        if (!t->size && !t->entries && t->seg_table && t->limit==RECORD_LIMIT) ++v->empty_tables;
++    }
++}
++#endif
+--- a/erts/emulator/beam/module.c
++++ b/erts/emulator/beam/module.c
+@@ -28,6 +28,11 @@
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "module.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_table_core.h"
++static unsigned native_module_phase,native_module_locks;
++#endif
+ #include "beam_catches.h"
+ 
+ #ifdef BEAMASM
+@@ -107,6 +112,12 @@
+ {
+     HashFunctions f;
+     int i;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_module_phase || erts_knytos_table_core_phase()!=3)
++        erts_thr_fatal_error(EINVAL,"initialize native module tables");
++    native_module_phase=1;
++    erts_knytos_table_index_begin(2);
++#endif
+ 
+     f.hash = (H_FUN) module_hash;
+     f.cmp  = (HCMP_FUN) module_cmp;
+@@ -124,8 +135,15 @@
+     for (i=0; i<ERTS_NUM_CODE_IX; i++) {
+         erts_rwmtx_init(&the_old_code_rwlocks[i], "old_code", make_small(i),
+             ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++#ifdef ERTS_KNYTOS
++        ++native_module_locks;
++#endif
+     }
+     erts_atomic_init_nob(&tot_module_bytes, 0);
++#ifdef ERTS_KNYTOS
++    erts_knytos_table_index_end(2);
++    native_module_phase=2;
++#endif
+ }
+ 
+ 
+@@ -330,3 +348,24 @@
+ 
+     IF_DEBUG(dbg_load_code_ix = -1);
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_module_snapshot(struct erts_knytos_table_snapshot *value)
++{
++    struct erts_knytos_index_prefix *v=&value->modules;
++    value->module_phase=native_module_phase;value->module_locks=native_module_locks;
++    erts_knytos_table_index_prefix(2,v);
++    for (unsigned i=0;i<v->hashes;++i) {
++        IndexTable *t=&module_tables[i];HashInfo h;hash_get_info(&h,&t->htable);
++        if (!h.objs && !h.used && !h.depth) ++v->empty_hashes;
++        v->bucket_slots+=h.size;
++        if (t->htable.fun.hash==(H_FUN)module_hash && t->htable.fun.cmp==(HCMP_FUN)module_cmp
++            && t->htable.fun.alloc==(HALLOC_FUN)module_alloc && t->htable.fun.free==(HFREE_FUN)module_free) ++v->callbacks;
++    }
++    for (unsigned i=0;i<v->directories;++i) {
++        IndexTable *t=&module_tables[i];
++        if (!t->size && !t->entries && t->seg_table && t->limit==MODULE_LIMIT) ++v->empty_tables;
++    }
++    if (native_module_phase==2) value->module_bytes=erts_atomic_read_nob(&tot_module_bytes);
++}
++#endif
+--- a/erts/emulator/beam/register.c
++++ b/erts/emulator/beam/register.c
+@@ -33,6 +33,11 @@
+ #include "hash.h"
+ #include "atom.h"
+ #include "register.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_table_core.h"
++static unsigned native_register_phase;
++#endif
+ 
+ static Hash process_reg;
+ 
+@@ -140,6 +145,11 @@
+ 
+ void init_register_table(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_register_phase || erts_knytos_table_core_phase()!=4)
++        erts_thr_fatal_error(EINVAL,"initialize native registration table");
++    native_register_phase=1;
++#endif
+     HashFunctions f;
+     erts_rwmtx_opt_t rwmtx_opt = ERTS_RWMTX_OPT_DEFAULT_INITER;
+     rwmtx_opt.type = ERTS_RWMTX_TYPE_FREQUENT_READ;
+@@ -148,6 +158,9 @@
+     erts_rwmtx_init_opt(&regtab_rwmtx, &rwmtx_opt, "reg_tab", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+ 
++#ifdef ERTS_KNYTOS
++    native_register_phase=2;
++#endif
+     f.hash = (H_FUN) reg_hash;
+     f.cmp  = (HCMP_FUN) reg_cmp;
+     f.alloc = (HALLOC_FUN) reg_alloc;
+@@ -158,6 +171,9 @@
+ 
+     hash_init(ERTS_ALC_T_REG_TABLE, &process_reg, "process_reg",
+ 	      PREG_HASH_SIZE, f);
++#ifdef ERTS_KNYTOS
++    native_register_phase=3;
++#endif
+ }
+ 
+ /*
+@@ -602,3 +618,17 @@
+ 
+     BIF_RET(arg.res);
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_register_snapshot(struct erts_knytos_table_snapshot *value)
++{
++    value->register_phase=native_register_phase;
++    value->register_lock=native_register_phase>=2;
++    if (native_register_phase==3) {
++        HashInfo h;hash_get_info(&h,&process_reg);value->register_hash=1;
++        value->register_empty=!h.objs && !h.used && !h.depth;value->register_slots=h.size;
++        value->register_callbacks=process_reg.fun.hash==(H_FUN)reg_hash && process_reg.fun.cmp==(HCMP_FUN)reg_cmp
++            && process_reg.fun.alloc==(HALLOC_FUN)reg_alloc && process_reg.fun.free==(HFREE_FUN)reg_free;
++    }
++}
++#endif
+--- a/erts/emulator/beam/erl_message.c
++++ b/erts/emulator/beam/erl_message.c
+@@ -33,6 +33,11 @@
+ #include "erl_message.h"
+ #include "erl_process.h"
+ #include "erl_binary.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_table_core.h"
++static unsigned native_message_phase;
++#endif
+ #include "dtrace-wrapper.h"
+ #include "beam_bp.h"
+ #include "erl_proc_sig_queue.h"
+@@ -51,7 +56,15 @@
+ void
+ init_message(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_message_phase || erts_knytos_table_core_phase()!=5)
++        erts_thr_fatal_error(EINVAL,"initialize native message pool");
++    native_message_phase=1;
++#endif
+     init_message_ref_alloc();
++#ifdef ERTS_KNYTOS
++    native_message_phase=2;
++#endif
+ }
+ 
+ void *erts_alloc_message_ref(void)
+@@ -1663,3 +1676,22 @@
+ 
+     return sz;
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_message_snapshot(struct erts_knytos_table_snapshot *value)
++{
++    value->message_phase=native_message_phase;
++    if (native_message_phase==2) {
++        erts_sspa_data_t *pool=sspa_data_message_ref_pre__;
++        value->message_chunks=pool->nthreads;
++        value->message_bytes=pool->end-pool->start;
++        for (int i=0;i<pool->nthreads;++i) {
++            erts_sspa_chunk_header_t *c=&erts_sspa_cix2chunk(pool,i)->aligned.header;
++            value->message_blocks+=c->local.cnt;
++            if (c->local.first && c->local.last && c->local.cnt>0 && c->head.used_marker
++                && c->head.first==&c->tail.data.marker && c->head.unref_end==&c->tail.data.marker
++                && !erts_atomic_read_nob(&c->tail.data.um_refc[0]) && !erts_atomic_read_nob(&c->tail.data.um_refc[1])) ++value->message_idle;
++        }
++    }
++}
++#endif
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -32,6 +32,8 @@
+ #include "erts_scheduler_layout.h"
+ #include "erts_post_scheduler.h"
+ #include "erts_code_foundation.h"
++#include "erts_atom_core.h"
++#include "erts_table_core.h"
+ #include "erts_time_core.h"
+ #include "erts_early_init.h"
+ #include <stdatomic.h>
+@@ -390,6 +392,33 @@
+     erts_init_fun_table();
+     atomic_store_explicit(&native_code_foundation_phase, 4, memory_order_release);
+ }
++static atomic_uint native_table_phase;
++int erts_knytos_table_core_ready(void)
++{ return atomic_load_explicit(&native_table_phase,memory_order_acquire)==6; }
++unsigned erts_knytos_table_core_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_table_phase,memory_order_acquire) : UINT_MAX; }
++int erts_knytos_table_core_snapshot(struct erts_knytos_table_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_table_snapshot value={0};value.phase=erts_knytos_table_core_phase();
++    erts_knytos_export_snapshot(&value);erts_knytos_record_snapshot(&value);
++    erts_knytos_module_snapshot(&value);erts_knytos_register_snapshot(&value);erts_knytos_message_snapshot(&value);
++    *output=value;return 0;
++}
++void erts_knytos_init_table_core(void)
++{
++    if (!knytos_thread_is_startup()) erts_thr_fatal_error(EINVAL,"initialize native VM tables");
++    struct erts_knytos_progress_snapshot progress;
++    if (erts_knytos_table_core_phase() || !erts_knytos_atom_core_ready()
++        || erts_knytos_progress_snapshot(&progress) || progress.managed_registered || progress.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL,"initialize native VM tables");
++    atomic_store_explicit(&native_table_phase,1,memory_order_release);init_export_table();
++    atomic_store_explicit(&native_table_phase,2,memory_order_release);erts_record_init_table();
++    atomic_store_explicit(&native_table_phase,3,memory_order_release);init_module_table();
++    atomic_store_explicit(&native_table_phase,4,memory_order_release);init_register_table();
++    atomic_store_explicit(&native_table_phase,5,memory_order_release);init_message();
++    atomic_store_explicit(&native_table_phase,6,memory_order_release);
++}
+ static atomic_uint native_foundation_phase;
+ int erts_knytos_vm_foundation_ready(void)
+ { return atomic_load_explicit(&native_foundation_phase, memory_order_acquire) == 6; }
+@@ -489,11 +518,15 @@
+     erts_init_fun_table();
+ #endif
+     init_atom_table();
++#ifdef ERTS_KNYTOS
++    erts_knytos_init_table_core();
++#else
+     init_export_table();
+     erts_record_init_table();
+     init_module_table();
+     init_register_table();
+     init_message();
++#endif
+ #ifdef BEAMASM
+     beamasm_init();
+ #endif
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-table-core-objects
++KNYTOS_TABLE_CORE_OBJS = $(OBJDIR)/export.o $(OBJDIR)/erl_record.o $(OBJDIR)/module.o $(OBJDIR)/register.o
++knytos-table-core-objects: $(KNYTOS_TABLE_CORE_OBJS)
++$(KNYTOS_TABLE_CORE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-atom-core-objects
+ KNYTOS_ATOM_CORE_OBJS = $(OBJDIR)/atom.o $(OBJDIR)/erl_atom_table.o $(OBJDIR)/erl_bits.o $(OBJDIR)/erl_message.o
+ knytos-atom-core-objects: $(KNYTOS_ATOM_CORE_OBJS)

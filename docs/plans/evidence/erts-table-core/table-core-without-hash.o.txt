@@ -1,0 +1,20 @@
+ld.lld: error: undefined symbol: hash_get
+>>> referenced by export.c
+>>>               export.o:(erts_find_export_entry) in archive /private/tmp/knytos-erts-table-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by erl_record.c
+>>>               erl_record.o:(erts_record_find_entry) in archive /private/tmp/knytos-erts-table-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by index.c
+>>>               index.o:(index_get) in archive /private/tmp/knytos-erts-table-core-v2/code-foundation/libknytos_erts_code_foundation.a
+
+ld.lld: error: undefined symbol: hash_init
+>>> referenced by register.c
+>>>               register.o:(init_register_table) in archive /private/tmp/knytos-erts-table-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by index.c
+>>>               index.o:(erts_index_init) in archive /private/tmp/knytos-erts-table-core-v2/code-foundation/libknytos_erts_code_foundation.a
+>>> referenced by index.c
+>>>               index.o:(erts_index_init) in archive /private/tmp/knytos-erts-table-core-v2/code-foundation/libknytos_erts_code_foundation.a
+
+ld.lld: error: undefined symbol: hash_put
+>>> referenced by index.c
+>>>               index.o:(index_put_entry) in archive /private/tmp/knytos-erts-table-core-v2/code-foundation/libknytos_erts_code_foundation.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

@@ -30,5 +30,7 @@ table initialization. Atom initialization remains the following constructor.
   verify every staged image/persisted payload and check the exact bitmap.
 
 Success emits INFO `erts.startup.code`. Code loading/staging, active permission
-handoff, code barriers, fun objects/invocation, atom initialization, interpreter
+handoff, code barriers, fun objects/invocation, interpreter
 execution, managed scheduling and orderly OTP shutdown remain open.
+The [atom](erlang-m5-atom-core.md) and [empty VM table](erlang-m5-table-core.md)
+continuations initialize the subsequent tables and message-reference pool.

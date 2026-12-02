@@ -60,7 +60,7 @@ code-foundation archive retains the real atom phase observer needed by common
 index instrumentation; it does not initialize atoms during that earlier stage.
 
 Success emits INFO `erts.startup.atoms`. General factory growth/cleanup, managed
-atom creation, export/record/module/registration initialization, message pools,
-interpreter/BEAM execution, managed scheduling and orderly OTP shutdown remain
-open. Valid static-factory behavior is qualified; this boundary is not a general
+atom creation, interpreter/BEAM execution, managed scheduling and orderly OTP
+shutdown remain open. [Empty VM tables and the message-reference pool](erts-table-core.md)
+follow this constructor. Valid static-factory behavior is qualified; this boundary is not a general
 process/message factory implementation.

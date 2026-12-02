@@ -53,9 +53,10 @@ borrows remain in the containing runtime operation until confirmed close/join or
 terminal abort. Counters, empty structures, logs and timeouts provide no physical
 release or replay authority.
 
-Success emits INFO `erts.startup.code`. Export/record/module/registration
-initialization, message pools, code staging/loading, active permissions/barriers,
+Success emits INFO `erts.startup.code`. Code staging/loading, active permissions/barriers,
 fun objects/invocation, interpreter execution, managed scheduling and native
 orderly shutdown remain open. The [atom continuation](erts-atom-core.md) uses actual fixed-factory and binary
 constructors with native preflight rejection of general growth/cleanup paths.
 General process/message factories remain open.
+The [empty VM table continuation](erts-table-core.md) initializes exports,
+records, modules, registration and the message-reference pool.

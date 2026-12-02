@@ -1,0 +1,16 @@
+ld.lld: error: undefined symbol: erts_alloc_message_ref
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-bfb1fe.o:(msg)
+
+ld.lld: error: undefined symbol: erts_free_message_ref
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-bfb1fe.o:(freemsg)
+
+ld.lld: error: undefined symbol: erts_factory_static_init
+>>> referenced by atom.c
+>>>               atom.o:(atom_alloc) in archive /private/tmp/knytos-erts-table-core-v2/table-core/without-erl_message.o-1.a
+
+ld.lld: error: undefined symbol: init_message
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_table_core) in archive /private/tmp/knytos-erts-table-core-v2/afit-start/libknytos_erts_afit_start.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
