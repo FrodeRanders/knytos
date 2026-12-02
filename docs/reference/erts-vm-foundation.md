@@ -55,6 +55,9 @@ process-signal constructor checks constants. Successful execution does not
 publish monitor objects, deliver process signals or supply Unix signal handlers.
 The later [process-index step](erts-process-core.md) constructs the empty process
 table and its prerequisites. Live processes/table mutation, atom tables,
-schedulers, monitor and message operations, correction producers, authenticated
+scheduler thread entry, monitor and message operations, correction producers, authenticated
 modules and VM/BEAM boot remain open. The
 [lifecycle bridge](erts-lifecycle.md) likewise remains unimplemented.
+
+The [scheduler-layout step](erts-scheduler-layout.md) constructs the actual idle
+scheduler records and dependencies; active scheduling remains unqualified.

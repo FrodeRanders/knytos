@@ -1,0 +1,462 @@
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -35,7 +35,20 @@
+ #ifdef ERTS_KNYTOS
+ #include "knytos.h"
+ #include "erts_process_core.h"
++#include "erts_scheduler_layout.h"
++#include "erts_progress_native.h"
+ #include <stdatomic.h>
++static atomic_uint native_sched_phase;
++static struct {
++    unsigned runq_owner, runq_locks, dirty_sleep_locks, runq_initialized;
++    unsigned sleep_blocks, sleep_initialized, data_blocks, registers;
++    unsigned normal_records, dirty_records, shadow_blocks;
++    unsigned aux_queue_owner, aux_queues, balance_lock, migration_owner, migration_ready, suspend_lock;
++} native_sched;
++int erts_knytos_scheduler_layout_ready(void)
++{ return atomic_load_explicit(&native_sched_phase, memory_order_acquire) == 8; }
++unsigned erts_knytos_scheduler_layout_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_sched_phase, memory_order_acquire) : UINT_MAX; }
+ static atomic_uint native_process_phase;
+ unsigned erts_knytos_process_phase(void)
+ { return knytos_thread_is_startup() ? atomic_load_explicit(&native_process_phase, memory_order_acquire) : UINT_MAX; }
+@@ -1885,14 +1898,20 @@
+ 
+     init_misc_aux_work_alloc();
+ 
+-    misc_aux_work_queues = 
++    misc_aux_work_queues =
+ 	erts_alloc_permanent_cache_aligned(ERTS_ALC_T_MISC_AUX_WORK_Q,
+ 					   sizeof(erts_algnd_misc_aux_work_q_t)
+ 					   * erts_no_aux_work_threads);
++#ifdef ERTS_KNYTOS
++    native_sched.aux_queue_owner = 1;
++#endif
+ 
+     for (ix = 0; ix < erts_no_aux_work_threads; ix++) {
+ 	qinit.arg = (void *) ERTS_SCHED_SLEEP_INFO_IX(ix-1);
+ 	erts_thr_q_initialize(&misc_aux_work_queues[ix].q, &qinit);
++#ifdef ERTS_KNYTOS
++        ++native_sched.aux_queues;
++#endif
+     }
+ }
+ 
+@@ -4862,6 +4881,9 @@
+     p = erts_alloc_permanent_cache_aligned(ERTS_ALC_T_LL_MPATHS,
+ 					   (mpaths.size
+ 					    * ERTS_PRE_ALLOCED_MPATHS));
++#ifdef ERTS_KNYTOS
++    native_sched.migration_owner = 1;
++#endif
+     mpaths.freelist = NULL;
+     for (i = 0; i < ERTS_PRE_ALLOCED_MPATHS-1; i++) {
+ 	mps = (ErtsMigrationPaths *) p;
+@@ -6043,6 +6065,9 @@
+     }
+ 
+     esdp->registers = registers;
++#ifdef ERTS_KNYTOS
++    if (registers) ++native_sched.registers;
++#endif
+ }
+ 
+ static void
+@@ -6153,6 +6178,21 @@
+     size_t size_runqs;
+     erts_aint32_t set_schdlr_sspnd_change_flags;
+ 
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native scheduler layout");
++    struct erts_knytos_progress_snapshot progress;
++    if (!erts_knytos_process_core_ready() || erts_knytos_scheduler_layout_phase()
++        || no_schedulers != 1 || no_schedulers_online != 1 || no_poll_threads != 1
++        || no_dirty_cpu_schedulers != 1 || no_dirty_cpu_schedulers_online != 1
++        || no_dirty_io_schedulers != 1 || erts_no_schedulers != 1
++        || erts_no_dirty_cpu_schedulers != 1 || erts_no_dirty_io_schedulers != 1
++        || erts_no_poll_threads != 1 || erts_no_dirty_alloc_instances
++        || erts_knytos_progress_snapshot(&progress) || progress.phase != 2 || progress.queue_phase != 2
++        || progress.managed_registered || progress.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL, "initialize native scheduler layout");
++    atomic_store_explicit(&native_sched_phase, 1, memory_order_release);
++#endif
+     init_misc_op_list_alloc();
+     init_proc_sys_task_queues_alloc();
+ 
+@@ -6172,6 +6212,9 @@
+     ASSERT(no_dirty_cpu_schedulers_online >= 1);
+     ASSERT(erts_no_poll_threads == no_poll_threads);
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_sched_phase, 2, memory_order_release);
++#endif
+     /* Create and initialize run queues */
+ 
+     n = no_schedulers;
+@@ -6179,6 +6222,9 @@
+     size_runqs = sizeof(ErtsAlignedRunQueue) * tot_rqs;
+     erts_aligned_run_queues =
+ 	erts_alloc_permanent_cache_aligned(ERTS_ALC_T_RUNQS, size_runqs);
++#ifdef ERTS_KNYTOS
++    native_sched.runq_owner = 1;
++#endif
+ #if ERTS_POLL_USE_SCHEDULER_POLLING
+     erts_atomic32_init_nob(&doing_sys_schedule, 0);
+     erts_atomic32_init_nob(&function_calls, 0);
+@@ -6200,11 +6246,16 @@
+ 
+ 	erts_mtx_init(&rq->mtx, "run_queue", make_small(ix + 1),
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_SCHEDULER);
+-
++#ifdef ERTS_KNYTOS
++        ++native_sched.runq_locks;
++#endif
+         if (ERTS_RUNQ_IX_IS_DIRTY(ix)) {
+             erts_mtx_init(&rq->sleepers.lock, "dirty_run_queue_sleep_list",
+                 make_small(ix + 1),
+                 ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_SCHEDULER);
++#ifdef ERTS_KNYTOS
++            ++native_sched.dirty_sleep_locks;
++#endif
+         }
+ 	rq->sleepers.list = NULL;
+ 
+@@ -6248,7 +6299,9 @@
+ #if ERTS_HAVE_SCHED_UTIL_BALANCING_SUPPORT
+ 	init_runq_sched_util(&rq->sched_util, erts_sched_balance_util);
+ #endif
+-
++#ifdef ERTS_KNYTOS
++        ++native_sched.runq_initialized;
++#endif
+     }
+ 
+ 
+@@ -6277,11 +6330,17 @@
+     /* extra aux threads */
+     erts_no_aux_work_threads += erts_no_dirty_alloc_instances;
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_sched_phase, 3, memory_order_release);
++#endif
+     /* Create and initialize scheduler sleep info */
+     aligned_sched_sleep_info =
+ 	erts_alloc_permanent_cache_aligned(
+ 	    ERTS_ALC_T_SCHDLR_SLP_INFO,
+ 	    erts_no_aux_work_threads*sizeof(ErtsAlignedSchedulerSleepInfo));
++#ifdef ERTS_KNYTOS
++    ++native_sched.sleep_blocks;
++#endif
+     for (ix = 0; ix < erts_no_aux_work_threads; ix++) {
+ 	ErtsSchedulerSleepInfo *ssi = &aligned_sched_sleep_info[ix].ssi;
+ #if 0 /* no need to initialize these... */
+@@ -6292,6 +6351,9 @@
+ 	erts_atomic32_init_nob(&ssi->flags, 0);
+ 	ssi->event = NULL; /* initialized in sched_thread_func */
+ 	erts_atomic32_init_nob(&ssi->aux_work, 0);
++#ifdef ERTS_KNYTOS
++        ++native_sched.sleep_initialized;
++#endif
+     }
+ 
+     aligned_sched_sleep_info += 1 /* aux thread */;
+@@ -6300,6 +6362,9 @@
+ 	erts_alloc_permanent_cache_aligned(
+ 	    ERTS_ALC_T_SCHDLR_SLP_INFO,
+ 	    no_dirty_cpu_schedulers*sizeof(ErtsAlignedSchedulerSleepInfo));
++#ifdef ERTS_KNYTOS
++    ++native_sched.sleep_blocks;
++#endif
+     for (ix = 0; ix < no_dirty_cpu_schedulers; ix++) {
+ 	ErtsSchedulerSleepInfo *ssi = &aligned_dirty_cpu_sched_sleep_info[ix].ssi;
+ 	erts_atomic32_init_nob(&ssi->flags, 0);
+@@ -6307,11 +6372,17 @@
+         ssi->prev = NULL;
+ 	ssi->event = NULL; /* initialized in sched_dirty_cpu_thread_func */
+ 	erts_atomic32_init_nob(&ssi->aux_work, 0);
++#ifdef ERTS_KNYTOS
++        ++native_sched.sleep_initialized;
++#endif
+     }
+     aligned_dirty_io_sched_sleep_info =
+ 	erts_alloc_permanent_cache_aligned(
+ 	    ERTS_ALC_T_SCHDLR_SLP_INFO,
+ 	    no_dirty_io_schedulers*sizeof(ErtsAlignedSchedulerSleepInfo));
++#ifdef ERTS_KNYTOS
++    ++native_sched.sleep_blocks;
++#endif
+     for (ix = 0; ix < no_dirty_io_schedulers; ix++) {
+ 	ErtsSchedulerSleepInfo *ssi = &aligned_dirty_io_sched_sleep_info[ix].ssi;
+ 	erts_atomic32_init_nob(&ssi->flags, 0);
+@@ -6319,24 +6390,39 @@
+         ssi->prev = NULL;
+ 	ssi->event = NULL; /* initialized in sched_dirty_io_thread_func */
+ 	erts_atomic32_init_nob(&ssi->aux_work, 0);
+-    }
+-
++#ifdef ERTS_KNYTOS
++        ++native_sched.sleep_initialized;
++#endif
++    }
++
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_sched_phase, 4, memory_order_release);
++#endif
+     /* Create and initialize scheduler specific data */
+ 
+     daww_sz = ERTS_ALC_CACHE_LINE_ALIGN_SIZE((sizeof(ErtsDelayedAuxWorkWakeupJob)
+ 					      + sizeof(int))*erts_no_aux_work_threads);
+     daww_ptr = erts_alloc_permanent_cache_aligned(ERTS_ALC_T_SCHDLR_DATA,
+ 						  daww_sz*n);
++#ifdef ERTS_KNYTOS
++    ++native_sched.data_blocks;
++#endif
+ 
+     erts_aligned_scheduler_data = 
+ 	erts_alloc_permanent_cache_aligned(ERTS_ALC_T_SCHDLR_DATA,
+ 					   n*sizeof(ErtsAlignedSchedulerData));
++#ifdef ERTS_KNYTOS
++    ++native_sched.data_blocks;
++#endif
+ 
+     for (ix = 0; ix < n; ix++) {
+ 	ErtsSchedulerData *esdp = ERTS_SCHEDULER_IX(ix);
+ 	init_scheduler_data(esdp, ix+1, ERTS_SCHED_SLEEP_INFO_IX(ix),
+ 			    ERTS_RUNQ_IX(ix), &daww_ptr, daww_sz,
+                             NULL, 0);
++#ifdef ERTS_KNYTOS
++        ++native_sched.normal_records;
++#endif
+     }
+ 
+     {
+@@ -6347,11 +6433,18 @@
+ 	    erts_alloc_permanent_cache_aligned(
+ 		ERTS_ALC_T_SCHDLR_DATA,
+ 		dirty_scheds * sizeof(ErtsAlignedDirtyShadowProcess));
++#ifdef ERTS_KNYTOS
++        ++native_sched.data_blocks;
++        ++native_sched.shadow_blocks;
++#endif
+ 						   
+ 	erts_aligned_dirty_cpu_scheduler_data =
+ 	    erts_alloc_permanent_cache_aligned(
+ 		ERTS_ALC_T_SCHDLR_DATA,
+ 		dirty_scheds * sizeof(ErtsAlignedSchedulerData));
++#ifdef ERTS_KNYTOS
++        ++native_sched.data_blocks;
++#endif
+ 
+ 	erts_aligned_dirty_io_scheduler_data =
+ 	    &erts_aligned_dirty_cpu_scheduler_data[no_dirty_cpu_schedulers];
+@@ -6361,15 +6454,24 @@
+ 	    init_scheduler_data(esdp, ix+1, ERTS_DIRTY_CPU_SCHED_SLEEP_INFO_IX(ix),
+ 				ERTS_DIRTY_CPU_RUNQ, NULL, 0,
+ 				&adsp[adspix++].dsp, ts);
++#ifdef ERTS_KNYTOS
++            ++native_sched.dirty_records;
++#endif
+ 	}
+ 	for (ix = 0; ix < no_dirty_io_schedulers; ix++) {
+ 	    ErtsSchedulerData *esdp = ERTS_DIRTY_IO_SCHEDULER_IX(ix);
+ 	    init_scheduler_data(esdp, ix+1, ERTS_DIRTY_IO_SCHED_SLEEP_INFO_IX(ix),
+ 				ERTS_DIRTY_IO_RUNQ, NULL, 0,
+                                 &adsp[adspix++].dsp, ts);
+-	}
+-    }
+-
++#ifdef ERTS_KNYTOS
++            ++native_sched.dirty_records;
++#endif
++	}
++    }
++
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_sched_phase, 5, memory_order_release);
++#endif
+     init_misc_aux_work();
+     init_swtreq_alloc();
+     init_screq_alloc();
+@@ -6381,11 +6483,18 @@
+ 	erts_alloc_permanent_cache_aligned(ERTS_ALC_T_SCHDLR_DATA,
+ 					   sizeof(ErtsAlignedAuxWorkData)
+ 					   * (erts_no_dirty_alloc_instances + 1));
++#ifdef ERTS_KNYTOS
++    ++native_sched.data_blocks;
++    atomic_store_explicit(&native_sched_phase, 6, memory_order_release);
++#endif
+ 
+     init_no_runqs(no_schedulers_online, no_schedulers_online);
+     balance_info.last_active_runqs = no_schedulers;
+     erts_mtx_init(&balance_info.update_mtx, "migration_info_update", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_SCHEDULER);
++#ifdef ERTS_KNYTOS
++    native_sched.balance_lock = 1;
++#endif
+     balance_info.forced_check_balance = 0;
+     balance_info.halftime = 1;
+     balance_info.full_reds_history_index = 0;
+@@ -6396,8 +6505,13 @@
+     balance_info.n = 0;
+ 
+     init_migration_paths();
+-
++#ifdef ERTS_KNYTOS
++    native_sched.migration_ready = 1;
++#endif
+     init_scheduler_suspend();
++#ifdef ERTS_KNYTOS
++    native_sched.suspend_lock = 1;
++#endif
+ 
+     set_schdlr_sspnd_change_flags = 0;
+ 
+@@ -6460,6 +6574,9 @@
+ 	erts_atomic32_set_nob(&schdlr_sspnd.changing,
+ 				  set_schdlr_sspnd_change_flags);
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_sched_phase, 7, memory_order_release);
++#endif
+     /* init port tasks */
+     erts_port_task_init();
+ 
+@@ -6469,6 +6586,9 @@
+ 
+     erts_atomic_init_nob(&erts_sched_local_random_nosched_state,
+                          (erts_aint_t)&erts_sched_local_random_nosched_state >> 3);
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_sched_phase, 8, memory_order_release);
++#endif
+ }
+ 
+ ErtsRunQueue *
+@@ -15425,3 +15545,60 @@
+ 
+     }
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_init_scheduler_layout(void)
++{ erts_init_scheduling(1, 1, 1, 1, 1, 1); }
++int erts_knytos_scheduler_snapshot(struct erts_knytos_scheduler_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_scheduler_snapshot value = {0};
++    value.phase = erts_knytos_scheduler_layout_phase();
++    value.runq_owner = native_sched.runq_owner;
++    value.runq_locks = native_sched.runq_locks;
++    value.dirty_sleep_locks = native_sched.dirty_sleep_locks;
++    value.runq_initialized = native_sched.runq_initialized;
++    value.sleep_blocks = native_sched.sleep_blocks;
++    value.sleep_initialized = native_sched.sleep_initialized;
++    value.data_blocks = native_sched.data_blocks;
++    value.registers = native_sched.registers;
++    value.normal_records = native_sched.normal_records;
++    value.dirty_records = native_sched.dirty_records;
++    value.shadow_blocks = native_sched.shadow_blocks;
++    value.aux_queue_owner = native_sched.aux_queue_owner;
++    value.aux_queues = native_sched.aux_queues;
++    value.balance_lock = native_sched.balance_lock;
++    value.migration_owner = native_sched.migration_owner;
++    value.suspend_lock = native_sched.suspend_lock;
++    erts_sspa_data_t *pools[] = {sspa_data_misc_op_list_pre__, sspa_data_proc_sys_task_queues_pre__,
++        sspa_data_misc_aux_work_pre__, sspa_data_swtreq_pre__, sspa_data_screq_pre__};
++    for (unsigned i = 0; i < sizeof(pools)/sizeof(pools[0]); ++i)
++        if (pools[i]) {
++            ++value.local_pools;
++            value.pool_bytes += pools[i]->end - pools[i]->start;
++        }
++    if (native_sched.migration_ready) {
++        ErtsMigrationPaths *p = mpaths.freelist;
++        for (; p && value.migration_free < ERTS_PRE_ALLOCED_MPATHS; p = p->next) ++value.migration_free;
++        value.migration_published = erts_atomic_read_acqb(&erts_migration_paths) != ERTS_AINT_NULL;
++    }
++    for (unsigned i = 0; i < native_sched.aux_queues; ++i) {
++        ErtsThrQ_t *q = &misc_aux_work_queues[i].q;
++        value.empty_aux_queues += erts_thr_q_inspect(q, 0) == ERTS_THR_Q_CLEAN;
++        value.callback_matches += q->tail.data.notify == notify_aux_work && q->head.notify == notify_aux_work
++            && q->tail.data.arg == (void *) ERTS_SCHED_SLEEP_INFO_IX((int)i-1)
++            && q->head.arg == q->tail.data.arg;
++    }
++    if (value.phase == 8) {
++        value.normal_schedulers = erts_no_schedulers;
++        value.dirty_cpu_schedulers = erts_no_dirty_cpu_schedulers;
++        value.dirty_io_schedulers = erts_no_dirty_io_schedulers;
++        value.aux_threads = erts_no_aux_work_threads;
++        value.halt_progress = erts_atomic32_read_nob(&erts_halt_progress);
++        value.halt_code = erts_halt_code;
++    }
++    erts_knytos_port_task_snapshot(&value);
++    *output = value;
++    return 0;
++}
++#endif
+--- a/erts/emulator/beam/erl_port_task.c
++++ b/erts/emulator/beam/erl_port_task.c
+@@ -33,6 +33,11 @@
+ #endif
+ 
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_scheduler_layout.h"
++static unsigned native_port_task_phase;
++#endif
+ #include "erl_port_task.h"
+ #include "dist.h"
+ #include "erl_check_io.h"
+@@ -2158,11 +2163,38 @@
+ void
+ erts_port_task_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_scheduler_layout_phase() != 7 || native_port_task_phase)
++        erts_thr_fatal_error(EINVAL, "initialize native port task pools");
++    native_port_task_phase = 1;
++#endif
+ #if ERTS_POLL_USE_SCHEDULER_POLLING
+     erts_atomic_init_nob(&erts_port_task_outstanding_io_tasks,
+                          (erts_aint_t) 0);
+ #endif    
+     init_port_task_alloc(erts_no_schedulers + erts_no_poll_threads
+                          + 1); /* aux_thread */
++#ifdef ERTS_KNYTOS
++    native_port_task_phase = 2;
++#endif
+     init_busy_caller_table_alloc();
+-}
++#ifdef ERTS_KNYTOS
++    native_port_task_phase = 3;
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_port_task_snapshot(struct erts_knytos_scheduler_snapshot *value)
++{
++    if (!knytos_thread_is_startup() || !value) return;
++    value->port_phase = native_port_task_phase;
++    if (sspa_data_port_task_pre__) {
++        ++value->port_pools;
++        value->port_threads = sspa_data_port_task_pre__->nthreads;
++        value->pool_bytes += sspa_data_port_task_pre__->end - sspa_data_port_task_pre__->start;
++    }
++    if (sspa_data_busy_caller_table_pre__) {
++        ++value->port_pools;
++        value->pool_bytes += sspa_data_busy_caller_table_pre__->end - sspa_data_busy_caller_table_pre__->start;
++    }
++}
++#endif
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -997,6 +997,9 @@
+ $(KNYTOS_CLOCK_OBJS): sys/knytos/erl_knytos_sys.h sys/knytos/erts_clock_platform.h \
+                      sys/knytos/erts_monotonic.h sys/knytos/erts_system_time.h \
+                      sys/knytos/erts_time_init.h beam/sys.h ../$(TARGET)/config.h
++.PHONY: knytos-scheduler-layout-objects
++knytos-scheduler-layout-objects: $(OBJDIR)/erl_port_task.o $(OBJDIR)/external.o
++$(OBJDIR)/erl_port_task.o $(OBJDIR)/external.o: CFLAGS += -ffunction-sections -fdata-sections
+ .PHONY: knytos-process-core-objects
+ knytos-process-core-objects: $(OBJDIR)/erl_process.o $(OBJDIR)/erl_process_lock.o $(OBJDIR)/erl_ptab.o $(OBJDIR)/erl_sys_common_misc.o
+ $(OBJDIR)/erl_process.o $(OBJDIR)/erl_process_lock.o $(OBJDIR)/erl_ptab.o $(OBJDIR)/erl_sys_common_misc.o: CFLAGS += -ffunction-sections -fdata-sections

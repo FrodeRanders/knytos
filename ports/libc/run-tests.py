@@ -19,6 +19,7 @@ CASES = [("c-hello", 0), ("c-memory", 1), ("c-format", 2), ("c-clock", 3),
          ("c-startup", 4), ("c-exit", 5), ("c-error", 6), ("c-abort", 7), ("c-empty", 8),
          ("c-shutdown-without-request", 9), ("c-survivor", 0)]
 HOLD_SERVICE = "m4-hold-service"
+ROLLING_ARTIFACT = "c-runtime-campaign"
 
 
 def digest(path):
@@ -28,6 +29,32 @@ def digest(path):
 def complete_lines(text):
     """Serial reads may stop inside a record, including its exit statistics."""
     return text[:text.rfind("\n") + 1]
+
+
+def rolling_transition(text, identity, generation, previous=None):
+    tail = complete_lines(text)
+    launches = list(re.finditer(
+        rf'\[agent\] launched "{re.escape(identity)}" generation={generation} asid=(\d+) principal=(0x[0-9a-f]+)\b', tail))
+    if not launches:
+        return None
+    if len(launches) != 1:
+        raise AssertionError("duplicate rolling launch")
+    launch = launches[0]
+    result = {"asid": int(launch[1]), "principal": int(launch[2],16), "generation": generation}
+    if not result["principal"]:
+        raise AssertionError("zero rolling principal")
+    if previous is not None:
+        receipts = list(re.finditer(
+            rf'(?m)^\[\+\s*\d+\.\d+\] \[supervisor\] deployment retirement completed asid={previous["asid"]} generation=(\d+) '
+            rf'principal={previous["principal"]:#x} acknowledged=(true|false) forced=(true|false)\b', tail))
+        if len(receipts) != 1 or receipts[0].end() >= launch.start():
+            raise AssertionError("successor lacks one preceding exact retirement receipt")
+        receipt = receipts[0]
+        if int(receipt[1]) <= 0 or result["principal"] != previous["principal"]:
+            raise AssertionError("invalid retired generation or changed rolling principal")
+        result["previous_retirement"] = {"asid": previous["asid"], "root_generation": int(receipt[1]),
+            "principal": previous["principal"], "acknowledged": receipt[2]=="true", "forced": receipt[3]=="true"}
+    return result
 
 
 def domain_logs(text, asid):
@@ -193,6 +220,8 @@ def main():
                         help="trusted kernel resource-policy Rust file for the campaign")
     parser.add_argument("--disk-size-mib", type=int, default=16,
                         help="explicit test disk size, 16--1024 MiB (default: 16)")
+    parser.add_argument("--rolling-deployment", action="store_true",
+                        help="with --erts-time-init, replace one signed deployment after each fixture verdict")
     parser.add_argument("--atomvm-elf", type=Path)
     parser.add_argument("--atomvm-utc-elf", type=Path)
     parser.add_argument("--atomvm-semantics-elf", type=Path)
@@ -242,6 +271,8 @@ def main():
     parser.add_argument("--case", action="append", type=int, dest="selected_cases",
                         help="restrict worker-profile case IDs; base C controls and survivor always run")
     args = parser.parse_args()
+    if args.rolling_deployment and not args.erts_time_init:
+        parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
         parser.error("--disk-size-mib must be between 16 and 1024")
     if args.resource_policy is not None:
@@ -662,6 +693,18 @@ def main():
             marker = ("ERTS PROCESS CORE actual filename policy process locks exit callback pool empty table free identifiers and exact join PASS" if number in (287,288) else
                       "ERTS PROCESS CORE terminal rejection retains accepted index locks callback pool table policy and original backing PASS")
             process_cases[number] = ("c-erts-process-core-"+suffix, 2 if number in (287,288,290) else 1, marker)
+    layout = platform_build.get("native_scheduler_layout") if platform_build else None
+    layout_cases = {}
+    if args.erts_time_init and layout:
+        for number, suffix in ((300,"regular"),(301,"repeat"),(302,"worker"),(303,"prerequisite"),
+                               (304,"parameters"),(305,"first-pool"),(306,"last-runq-lock"),
+                               (307,"last-sleep-block"),(308,"second-register"),(309,"aux-queues"),
+                               (310,"migration"),(311,"suspend-lock"),(312,"port-key"),
+                               (313,"port-busy-pool"),(314,"managed-rejected")):
+            marker = ("ERTS SCHEDULER LAYOUT actual run queues sleep records registers shadow processes auxiliary queues pools and exact join PASS" if number==300 else
+                      "ERTS SCHEDULER LAYOUT terminal rejection retains accepted pools run queues records callback bindings keys and original backing PASS")
+            layout_cases[number] = ("c-erts-scheduler-layout-"+suffix, 2 if number in (300,302) else 1, marker)
+    worker_cases.update(layout_cases)
     worker_cases.update(process_cases)
     worker_cases.update(foundation_cases)
     worker_cases.update(time_cases)
@@ -735,6 +778,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in layout_cases if n != 300)
     abort_cases += tuple(n for n in process_cases if n not in (287,288))
     abort_cases += tuple(n for n in foundation_cases if n != 277)
     abort_cases += tuple(n for n in time_cases if n != 266)
@@ -773,8 +817,13 @@ def main():
     signal.signal(signal.SIGTERM, interrupted)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    if args.rolling_deployment and (retirement_cases or performance_cases or service_workers or any(spec[1] for spec in vm_cases.values())):
+        parser.error("--rolling-deployment supports sequential C/ERTS fixtures only")
+    deployments = {name: (ROLLING_ARTIFACT, index+1) if args.rolling_deployment else (name, 1)
+                   for index, (name, _) in enumerate(cases)}
     record = {"schema": "knytos.c-runtime-m1.v1", "cases": [], "negative_controls": [], "outcome": "running",
               "selected_profile_cases": args.selected_cases, "disk_size_mib": args.disk_size_mib}
+    record["rolling_deployment"] = {"enabled": args.rolling_deployment, "identity": ROLLING_ARTIFACT if args.rolling_deployment else None}
     def save():
         (output / "result.json").write_text(json.dumps(record, indent=2) + "\n")
     def command(arguments, name, env=None, timeout=900, expected_failure=False):
@@ -816,6 +865,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in layout_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in layout["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Scheduler layout dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in layout["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_alloc_permanent_aligned", "ethr_mutex_init", "ethr_tsd_key_create", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/scheduler-layout.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in process_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1366,8 +1430,9 @@ def main():
                      "fixture/" + HOLD_SERVICE, hold_image, "0", "2", "16", "1", "5000", key,
                      "m4.hold=publish"], HOLD_SERVICE + "-replacement-descriptor")
         for name, number in cases:
+            identity, generation = deployments[name]
             image = images / (name + ".elf")
-            command([signer, "elf-sign", image, name, key, "service", "1", "1", "0x7", "-"], name + "-sign")
+            command([signer, "elf-sign", image, identity, key, "service", "1", "1", "0x7", "-"], name + "-sign")
             thread_limit = (2 if number in service_workers else
                             worker_cases[number][1] if number in worker_cases else scheduler_cases.get(number, 1))
             grants = ["m4.missing=call"] if number in service_workers and number != active_cancel_case else []
@@ -1375,7 +1440,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1387,15 +1452,15 @@ def main():
                 grants.append("m4.hold=call")
             if number in retirement_cases and number in service_workers:
                 grants.append("time=call")
-            command([signer, "deployment-sign", output / (name + ".cdep"), name, "fixture/" + name,
-                     image, "0", "1", "64" if number in vm_cases else "16",
+            command([signer, "deployment-sign", output / (name + ".cdep"), identity, "fixture/" + name,
+                     image, "0", str(generation), "64" if number in vm_cases else "16",
                      thread_limit, "5000", key, *grants], name + "-descriptor")
             if number in retirement_cases and not args.atomvm_node_shutdown:
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
                         name + "-replacement-descriptor")
         tampered = bytearray((images / "c-hello.elf").read_bytes())
-        command([signer, "elf-verify", images / "c-hello.elf", "c-hello",
+        command([signer, "elf-verify", images / "c-hello.elf", deployments["c-hello"][0],
                  "3ddc95c26bd5f4022d95a4c6c8d074f577f11af7873e527b018b21be2c035463"], "signature-accepted")
         # Change a covered executable byte while keeping a well-formed ELF.
         import struct
@@ -1403,13 +1468,23 @@ def main():
         text_offset = struct.unpack_from("<Q", tampered, phoff + 8)[0]
         tampered[text_offset] ^= 1
         (output / "tampered.elf").write_bytes(tampered)
-        command([signer, "elf-verify", output / "tampered.elf", "c-hello",
+        command([signer, "elf-verify", output / "tampered.elf", deployments["c-hello"][0],
                  "3ddc95c26bd5f4022d95a4c6c8d074f577f11af7873e527b018b21be2c035463"],
                 "signature-rejected", expected_failure=True)
         record["negative_controls"].append({"name": "signature-rejected", "passed": True})
         for image in (ROOT / "target/embedded-services/aarch64-unknown-none-minimal").glob("*.elf"):
             shutil.copyfile(image, images / image.name)
-        command(["python3", ROOT / "scripts/make-nvme-image.py", output / "disk.img", images,
+        disk_bundle = images
+        if args.rolling_deployment:
+            # Keep immutable signed versions of one logical artifact available
+            # simultaneously. The agent independently verifies digest + name.
+            disk_bundle = output / "disk-bundle"
+            disk_bundle.mkdir()
+            fixture_names = {name + ".elf" for name, _ in cases}
+            for image in images.glob("*.elf"):
+                cache_name = "sha256-" + digest(image) + ".elf" if image.name in fixture_names else image.name
+                shutil.copyfile(image, disk_bundle / cache_name)
+        command(["python3", ROOT / "scripts/make-nvme-image.py", output / "disk.img", disk_bundle,
                  "--size-mib", args.disk_size_mib], "disk")
         boot = ROOT / "os-images/knytos-aarch64-release-cabi-m1-minimal.img"
         shutil.copyfile(boot, output / "boot.img")
@@ -1480,7 +1555,9 @@ def main():
                     wait_for(lambda s: "BOOT COMPLETE:" in s and "[deployd] listening" in s
                              and "[time] synchronized" in s and "[dns] proposed filtered capacity" in s, 180)
                     live = []
+                    previous_deployment = None
                     for name, number in cases:
+                        identity, generation = deployments[name]
                         if number == active_cancel_case:
                             command([signer, "deployment-notify", output / (HOLD_SERVICE + ".cdep"),
                                      "127.0.0.1:28081"], HOLD_SERVICE + "-admission", env=environment, timeout=40)
@@ -1488,6 +1565,14 @@ def main():
                             hold_asid = published_hold_service(started, 1)
                         before = len(serial.read_text(errors="replace"))
                         command([signer, "deployment-notify", output / (name + ".cdep"), "127.0.0.1:28081"], name + "-admission", env=environment, timeout=40)
+                        transition = None
+                        case_deadline = time.monotonic() + 60
+                        if args.rolling_deployment:
+                            admitted = json.loads((output / (name + "-admission.txt")).read_text())
+                            assert admitted["generation"] == generation, (name, admitted)
+                            started = wait_for(lambda s: rolling_transition(s[before:], identity, generation, previous_deployment), max(0, case_deadline-time.monotonic()))
+                            transition = rolling_transition(started[before:], identity, generation, previous_deployment)
+                            previous_deployment = transition
                         if number in performance_cases:
                             count = performance_cases[number]
                             launch = re.compile(rf'\[agent\] launched "{re.escape(name)}" generation=1 asid=(\d+)')
@@ -1547,7 +1632,7 @@ def main():
                             expected = worker_cases[number][2]
                         def observation(text):
                             tail = complete_lines(text[before:])
-                            launch = re.search(r'\[agent\] launched "' + re.escape(name) + r'" generation=\d+ asid=(\d+)', tail)
+                            launch = re.search(r'\[agent\] launched "' + re.escape(identity) + rf'" generation={generation} asid=(\d+)', tail)
                             if not launch:
                                 return ""
                             return domain_logs(tail, launch[1])
@@ -1578,11 +1663,11 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
-                        serial_text = wait_for(complete, 60)
+                        serial_text = wait_for(complete, max(0, case_deadline-time.monotonic()) if args.rolling_deployment else 60)
                         text = observation(serial_text)
                         if number not in (7, 8, 9) and number not in vm_cases and number not in worker_cases:
                             assert "CABI FINI" in text, name
@@ -1596,6 +1681,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in layout_cases:
+                            assert "ERTS SCHEDULER LAYOUT unexpected finalizer" not in text, name
+                            if number==300:
+                                assert "[log level=INFO id=erts.startup.schedulers] ERTS SCHEDULER LAYOUT" in text, name
                         if number in process_cases:
                             assert "ERTS PROCESS CORE unexpected finalizer" not in text, name
                             if number in (287,288):
@@ -1877,7 +1966,7 @@ def main():
                         if number == 68:
                             assert "ERTS TS CONFIG incomplete allocator tuple uses whole fallback" in text, name
                         record["cases"].append({"name": name, "case": number, "passed": True,
-                                                "observation": serial_text[before:]})
+                                                "deployment": transition, "observation": serial_text[before:]})
                         save()
                     if args.atomvm_node_shutdown:
                         drain = ROOT / "scripts/tests/test-management-drain.py"

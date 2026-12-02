@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Complete native ERTS scheduler-layout construction](milestones/2026-12-02-erts-scheduler-layout.md)
 - [Native ERTS filename policy and process-index startup](milestones/2026-12-01-erts-process-core.md)
 - [Native ERTS pre-scheduler VM foundation](milestones/2026-12-01-erts-vm-foundation.md)
 - [Common ERTS time initialization and finite native deadlines](milestones/2026-11-30-erts-time-core.md)

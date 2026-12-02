@@ -1,0 +1,105 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004884] Knytos Kernel Version 0.8.1
+[+     0.005144] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.005484] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005922] Resource policy: deployment-campaign-256 (compile-time)
+[+     0.006264] Kernel heap: usable=471 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.015116] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.015502] KNYTOS_BOOT_MODE=minimal
+[+     0.016058] [boot validation] memory passed: usable=471 MiB, free=102310 frames, heap reserve=64 MiB
+[+     0.017478] [boot trust] artifact authority selected before platform services
+[+     0.019618] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.020562] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.020864] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.026144] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.079508] [node] name service started (asid=1, tid=2)
+[+     0.086152] [node] capability grant controller started (asid=2, tid=3)
+[+     0.091370] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.092224] [node] observability service started (asid=3, tid=4)
+[+     0.096304] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.105470] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.115156] CPU Vendor: ARM
+[+     0.115314] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.115650] Physical Address bits implemented: 40
+[+     0.115820] Virtual Address bits implemented: 48
+[+     0.115980] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.116186] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.117356] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.118754] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.144066] [boot trust] admission policy published: revision=1
+[+     0.145620] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.145868] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     0.155592] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     0.161224] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     0.161486] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     0.161688] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     0.161882] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     0.162074] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     0.162722] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     0.162950] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     0.167320] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     0.190088] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     0.623608] [store] bootstrap seed complete: retained=8 written=0
+[+     0.746644] [launch] cluster services spawned: disco=9 relmsg=10 dns=11 (single Raft owner)
+[+     0.830532] [EL0 LOG] lp=0 asid=12 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     0.929498] [EL0 LOG] lp=0 asid=14 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     1.022936] [launch] deployment plane spawned: clusterctl=15 agent=16 ingress=17 port=7444
+[+     1.023244] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     1.023616] [launch] steady-state service set published.
+[+     1.024412] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     4.027486] [node] boot-done marker registered (generation 1).
+[+     4.027734] BOOT COMPLETE: validation passed; local storage ready; services submitted
+[+     4.036222] [EL0 LOG] lp=0 asid=12 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+     4.049994] [EL0 LOG] lp=0 asid=13 [http] listening port=443; bounded client reactor
+[+     4.070896] [EL0 LOG] lp=0 asid=17 [deployd] listening port=7444
+[+     4.072680] [EL0 LOG] lp=0 asid=12 [tcpip] DHCP assigned 10.0.2.15/24
+[+     4.656094] [EL0 LOG] lp=0 asid=11 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+     4.657344] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Follower term=0 leader=None millis=425 pending=0 queued=0
+[+     5.048858] [EL0 LOG] lp=0 asid=14 [time] requesting NTP sample
+[+     6.070782] [EL0 LOG] lp=0 asid=14 [time] synchronized unix_s=1796196190 utc=2026-12-02T07:23:10.677203204Z stratum=3 uncertainty_ms=510 drift_ppb=0
+[+     7.230490] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2833 pending=0 queued=0
+[+     9.236060] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 0000000042e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
+[+     9.299036] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 0000000042e21edb
+[+     9.422962] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=0f8ce61879c0844f6e639102f73b034b5a5aa0310fa9399c5fb67d09b16318d3 role=Administrator permission=Mutate allowed=true credential_utc=1796196194
+[+     9.423808] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=0f8ce61879c0844f6e639102f73b034b5a5aa0310fa9399c5fb67d09b16318d3 role=Administrator permission=Mutate allowed=true credential_utc=1796196194
+[+     9.901158] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+     9.903322] [EL0 LOG] lp=0 asid=16 [agent] starting full S3 GET for "c-runtime-campaign" key "fixture/c-hello"
+[+     9.903980] [EL0 LOG] lp=0 asid=16 [agent] S3 GET unavailable: connector is not registered
+[+     9.904492] [EL0 LOG] lp=0 asid=16 [agent] launch attempt failed for "c-runtime-campaign" generation=1; retry in 1000 ms (failure 1)
+[+    10.932706] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.937664] [EL0 LOG] lp=0 asid=16 [agent] starting full S3 GET for "c-runtime-campaign" key "fixture/c-hello"
+[+    10.938910] [EL0 LOG] lp=0 asid=16 [agent] S3 GET unavailable: connector is not registered
+[+    10.939700] [EL0 LOG] lp=0 asid=16 [agent] launch attempt failed for "c-runtime-campaign" generation=1; retry in 2000 ms (failure 2)
+[+    12.980358] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.984058] [EL0 LOG] lp=0 asid=16 [agent] starting full S3 GET for "c-runtime-campaign" key "fixture/c-hello"
+[+    12.985302] [EL0 LOG] lp=0 asid=16 [agent] S3 GET unavailable: connector is not registered
+[+    12.985850] [EL0 LOG] lp=0 asid=16 [agent] launch attempt failed for "c-runtime-campaign" generation=1; retry in 4000 ms (failure 3)
+[+    17.082398] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    17.087038] [EL0 LOG] lp=0 asid=16 [agent] starting full S3 GET for "c-runtime-campaign" key "fixture/c-hello"
+[+    17.088252] [EL0 LOG] lp=0 asid=16 [agent] S3 GET unavailable: connector is not registered
+[+    17.088802] [EL0 LOG] lp=0 asid=16 [agent] launch attempt failed for "c-runtime-campaign" generation=1; retry in 8000 ms (failure 4)
+[+    25.288874] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    25.292876] [EL0 LOG] lp=0 asid=16 [agent] starting full S3 GET for "c-runtime-campaign" key "fixture/c-hello"
+[+    25.294102] [EL0 LOG] lp=0 asid=16 [agent] S3 GET unavailable: connector is not registered
+[+    25.294648] [EL0 LOG] lp=0 asid=16 [agent] launch attempt failed for "c-runtime-campaign" generation=1; retry in 16000 ms (failure 5)
+[+    41.675518] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    41.679228] [EL0 LOG] lp=0 asid=16 [agent] starting full S3 GET for "c-runtime-campaign" key "fixture/c-hello"
+[+    41.681342] [EL0 LOG] lp=0 asid=16 [agent] S3 GET unavailable: connector is not registered
+[+    41.681994] [EL0 LOG] lp=0 asid=16 [agent] launch attempt failed for "c-runtime-campaign" generation=1; retry in 30000 ms (failure 6)

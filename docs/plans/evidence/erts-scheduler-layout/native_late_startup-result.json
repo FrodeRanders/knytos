@@ -1,0 +1,107 @@
+{
+  "archive_path": "/private/tmp/knytos-erts-scheduler-layout-v1/late-startup/libknytos_erts_late_startup.a",
+  "archive_sha256": "ca4b1bdd38cbbf1dedaf6697f4b1487a56cf87c88cc16efe944520839780a2c7",
+  "dependencies_sha256": {
+    "/private/tmp/knytos-erts-scheduler-layout-v1/late-startup/libknytos_erts_late_startup.a": "ca4b1bdd38cbbf1dedaf6697f4b1487a56cf87c88cc16efe944520839780a2c7",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/progress-init/libknytos_erts_progress_init.a": "b7957c5099f4da6fc1904050c34eed69b09a283cf14e0a35252f2ead25a6362a",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/check-io/libknytos_erts_check_io.a": "3868fd2fda17580c4079e80ca480d9039eef5529b026e44808cf9180937a5394",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/global-alloc/libknytos_erts_alloc_bootstrap.a": "29706c0c5f9e9313f6a47467499e43e3e0f493d66fe4ef597aa73ef155ddce33",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/alloc-prereqs/libknytos_erts_alloc_prereqs.a": "432df28f235669fe1c9a247710ce51ffd42c2a0b8936b8638030633b9bb30921",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/block-alloc/libknytos_erts_block_alloc.a": "08eae87d06e4a5a18b62ef24c0c6f5507afe1623299c7a57e781c6d296537691",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/poll-wake/libknytos_erts_poll_wake.a": "13aaa87770a7b881543b319332c30a418261fc6aaf9a1039e9a22fbe04b87633",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/afit-start/libknytos_erts_afit_start.a": "a9bed840a528eb12f96e74648d7a5a47c3d1f84b4787f8280abcac0e46aa3806",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/common-utils/libknytos_erts_common_utils.a": "24086773d9230a001da53503ea0108bfc3e37ad2655ba0075323687f457a9af5",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/unicode/libknytos_erts_unicode.a": "2dcd11e2bc81a5b028d9fe66ab15a71bc36240118e8c138bf85759c329ff723d",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/early-state/libknytos_erts_early_state.a": "994d30fde9012ace3e277a856b494400b4f7008fec4a10a44860952e3b31398b",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/lib/internal/aarch64-unknown-knytos/liberts_internal_r.a": "a126f834d13462dad8f419e2e8d875346ddd4e6ed48396c4b3def1fde656a707",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/platform/libknytos_erts_clock.a": "83edbd7b538840c40eeb7c6c41ca5b30d75bf3d5e89766631611ed9618bf6232",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/sys-alloc/libknytos_erts_sys_alloc.a": "780d7a8ead215b473d6555b422efa41ae8ce8dab4844a42221e815848f54096d",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/sdk/libknytos_ethread.a": "c159a00eba12801013cb6ca36a05b103aa635a705db16e41d047861b2ad9b46f",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/pre-init/libknytos_erts_pre_init.a": "c2dee9f2ff18f5961a5a584570e4e720f4d8a3b70d44a416f3d0c852476538ff",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/internal/libknytos_erts_cpu_prefix.a": "92a39d4dedd7c5397690f049062fd21c1ad9281b5a674974e9f8a24a081bca78"
+  },
+  "negative_controls": {
+    "flxctr": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_flxctr_setup"
+    },
+    "msacc": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_msacc_early_init"
+    },
+    "cpu": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_early_init_cpu_topology"
+    },
+    "progress": {
+      "status": 1,
+      "diagnostic": "undefined symbol: erts_knytos_init_progress"
+    }
+  },
+  "sdk_weak_imports": [
+    [
+      "w",
+      "getentropy"
+    ]
+  ],
+  "consumer_elf_sha256": "43b5c69cd6169e081e9a9f55a8e375c4cfa338ff212c22a9e61763a62d1109b0",
+  "source_provenance": {
+    "erts/emulator/beam/erl_init.c": {
+      "base_sha256": "427b8918b7300b6998b2b1d5123a2904c59a67ba917e20461c9300b62d38b027",
+      "sha256": "42d3464f2266cf2ee9192539892c59b4b988a8428758d7a0a4c4f85869a970e9",
+      "nonnative_preserved": true,
+      "object_sha256": "667c60455306e329d1917d9f8bab2061ab8edfd07290f26e4e57089ae43d7888"
+    },
+    "erts/emulator/beam/erl_cpu_topology.c": {
+      "base_sha256": "ed067f2cb204edafdbb95d7519e3873c7e150666906533d2355f10dbbed5aa2c",
+      "sha256": "9a4e781bf5ec1e0aaf6ee0ad07214075e9326e466ce5d3e0553de531e656b7d0",
+      "nonnative_preserved": true,
+      "object_sha256": "a37c02351bcd2c57cadbfc14a1daaa06a751d8faf341626108d5dd069f404b17"
+    },
+    "erts/emulator/beam/erl_flxctr.c": {
+      "base_sha256": "14ed27bfbea768a8704c9134c857bf00b796dc2a5555330880d76be8bc89c9c1",
+      "sha256": "0dd620b0e7dbbf59840ab78a63bdce4fa28c0655693b76575c643185a9614bcf",
+      "nonnative_preserved": true,
+      "object_sha256": "2002d196d756da943cd2c27d5581a318d4c5ad3482322ff90ee71c76dc4f3e72"
+    },
+    "erts/emulator/beam/erl_msacc.c": {
+      "base_sha256": "59cb7d7aeeb5620d3bcc746a2071dd9dab178c24fa2d710897b39743251792b3",
+      "sha256": "31f70840570f639f9f004a1988903be71c76d534512fd7df51f6e4ef6d8bc483",
+      "nonnative_preserved": true,
+      "object_sha256": "68a90e40ce93fd10e8849a47cb41ea6edf916ce00e3fc80776aaea2dc0b2efa2"
+    }
+  },
+  "common_late_startup_linked": true,
+  "common_late_startup_executed": false,
+  "cpu_discovery": "unsupported",
+  "cpu_binding": false,
+  "managed_participants_registered": false,
+  "msacc_atoms_or_thread_accounting": false,
+  "full_early_init": false,
+  "include_directories": [
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/beam",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/sys/knytos",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/sys/common",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/include",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/include/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/include/internal",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/include/internal/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/sdk/clock",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/aarch64-unknown-knytos/opt/emu",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/aarch64-unknown-knytos",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/zlib",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/zstd",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/ryu",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/pcre",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/drivers/common",
+    "/private/tmp/knytos-erts-scheduler-layout-v1/otp/erts/emulator/nifs/common"
+  ],
+  "inputs_sha256": {
+    "ports/erts/platform_late_startup.py": "c0b0057bf4c345319d6e8e569be084b25fdd16ebb6db6e94a7be8094c18ea48e",
+    "ports/erts/erts_late_startup.h": "e4e259e6f5cb487a3ea09d0fabb54d57906c7ce70a0160ccb203d331a23983c1",
+    "ports/erts/otp-29.1.2-late-startup.patch": "c60489626ad62a7645087c0d83a671870356fabd921aaae6ba75388abbac94be",
+    "ports/erts/tests/late-startup.c": "9d6ae376e3fc384fb440b728295aaaf924ed3fa3ed03f7f36da965d6040a7102",
+    "ports/erts/tests/worker-capacity.c": "d72456fcd0bd3fb98301641a74d06fbf9664d6c32924f4e571c2fdeec6084f3e"
+  }
+}

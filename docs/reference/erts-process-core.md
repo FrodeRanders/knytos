@@ -48,6 +48,9 @@ waiter and stay owned until join and exclusive destruction.
 
 Snapshots, empty slots, counts and readiness confer no authority to allocate,
 retire or recycle a live process. Process creation and deletion, process locking
-on actual processes, scheduler/managed registration, atom tables, periodic clock
-correction, official VM/BEAM execution and the
+on actual processes, scheduler thread entry/managed registration, atom tables,
+periodic clock correction, official VM/BEAM execution and the
 [native lifecycle bridge](erts-lifecycle.md) remain unimplemented.
+
+The later [scheduler-layout step](erts-scheduler-layout.md) executes the complete
+scheduler constructor without starting threads or registering participants.

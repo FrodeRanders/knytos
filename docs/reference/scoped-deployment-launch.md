@@ -92,6 +92,18 @@ The [qualification record](../reports/audits/evidence/2026-10-30-deployment-reco
 retains the pre-boot signing interruption separately from the passing native
 security/management and isolated shutdown controls.
 
+## Local deployment image cache
+
+When no S3 connector is registered, the agent first reads the immutable selected
+version from `artifact_object_id("sha256-" + lowercase_hex(signed_elf_sha256))`.
+It can then try the logical-name entry used by staged boot images. These are
+ordinary reserved artifact objects in the current store format; both paths
+require the complete descriptor digest and the ELF signature bound to the
+complete descriptor name before launch. The truncated object ID is a locator,
+not authentication. Multiple signed versions of one name can coexist in a
+preseeded image without overwriting the named boot entry. A missing, malformed,
+wrong-digest or wrongly signed cache entry supplies no executable image.
+
 ## Retirement owner
 
 Keep `DeployedArtifact` until explicit `poll_retire` returns `Ok(true)`. Pending
@@ -100,10 +112,16 @@ fallback requests forced retirement of its returned principal. Node shutdown
 keeps its existing enclosing-deadline and reason contract. Neither success
 receipt nor a scalar error authorizes replay of uncertain physical cleanup.
 
-After reclamation, the supervisor logs an acknowledged deployment
-retirement with its captured address-space identifier, generation and
-reason. A per-domain node-shutdown acknowledgement precedes the deployment
-agent's application-drained transition. The node coordinator still
+After successful reclamation and registry removal, outside the registry guard,
+the supervisor logs `retirement completed` with the captured address-space
+identifier, root generation, nonzero principal, reason and separate
+`acknowledged`/`forced` dispositions. Pending and rejected retirement emit no
+completion. The existing `shutdown acknowledged` record remains conditional on
+cooperative acknowledgement without forced retirement. Exited/aborted C fixtures
+can complete deployment retirement without such an acknowledgement. These
+records observe the existing owner; they neither grant retirement authority nor
+substitute for its confirmed completion. A per-domain node-shutdown
+acknowledgement precedes the deployment agent's application-drained transition. The node coordinator still
 requires its own service and device reclamation receipts before poweroff.
 
 Retirement syscall 65 and its shared kernel state machine require a nonzero

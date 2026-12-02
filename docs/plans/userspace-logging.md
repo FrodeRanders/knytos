@@ -142,6 +142,10 @@ The [process-index startup step](erlang-m5-process-core.md) emits INFO
 `erts.startup.process` after actual empty-table checks, process TSE callback and
 exact worker join. Independent capture and sinks remain open.
 
+The [scheduler-layout step](erlang-m5-scheduler-layout.md) emits INFO
+`erts.startup.schedulers` after actual layout inspection and exact worker join.
+Independent capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

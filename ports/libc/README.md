@@ -47,6 +47,18 @@ all other defaults inherited). The object-store size and observation deadlines
 are independent. Preserve any failed default-profile run separately from a
 repeat with explicitly selected capacity.
 
+`--rolling-deployment` selects successive signed generations of
+`c-runtime-campaign` for sequential `--erts-time-init` C/ERTS fixtures. Every
+fixture still runs in a newly launched domain. Immutable digest-keyed cache
+entries hold the signed images; the real agent retains each `DeployedArtifact`
+until retirement completes before launching the next generation. The host
+requires the preceding kernel completion record with the captured ASID/root
+generation/principal, and preserves one 60-second transition-plus-fixture budget.
+ASID reuse is allowed only after that completion. This qualifies a sequential
+workload, not 240 concurrently desired deployments; exit or a timeout is never
+retirement proof. Failed distinct-identity campaigns remain separate evidence.
+The final fixture owner remains with the agent until guest shutdown.
+
 Use the normal artifact signing and authenticated deployment process. The
 test harness demonstrates `cluster-sign elf-sign`, `deployment-sign` and
 `deployment-notify`; its development fixture key is not a production key.

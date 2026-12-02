@@ -2140,7 +2140,7 @@ entry. See the [contract](../../docs/reference/erts-vm-foundation.md) and
 [acceptance](../../docs/plans/erlang-m5-vm-foundation.md). Tests exercise tagged
 literal growth and two workers generating raw identifiers, then exact joins.
 Success uses INFO `erts.startup.foundation`. The following process-core step
-constructs the empty process index. Live processes, atom tables, schedulers,
+constructs the empty process index. Live processes, atom tables, scheduler execution,
 active monitor/message operations, VM/BEAM boot and orderly shutdown remain open.
 
 The [qualification](../../docs/reports/milestones/2026-12-01-erts-vm-foundation.md)
@@ -2165,7 +2165,7 @@ runtime ownership through terminal rejection. The
 [acceptance step](../../docs/plans/erlang-m5-process-core.md) checks complete
 empty tables, size rounding and the real worker callback through exact join.
 Success emits INFO `erts.startup.process`. Live process/table operations, atom
-tables, scheduler initialization/managed publication, VM/BEAM boot and the
+tables, scheduler thread entry/managed publication, VM/BEAM boot and the
 native orderly shutdown bridge remain open.
 
 The [qualification](../../docs/reports/milestones/2026-12-01-erts-process-core.md)
@@ -2173,3 +2173,28 @@ passes 225 unfiltered fixtures and three controls after the 24-fixture focused
 run. All 252 payloads and the exact bitmap verify, leaving 21397 free 512-byte
 blocks. The explicit 80 MiB disk, resource policy, sample age and deadlines are
 unchanged.
+
+### Complete scheduler-layout construction
+
+Add `--native-scheduler-layout` after `--native-process-core`. This runs the
+complete actual `erts_init_scheduling` used by native `erl_init`. The fixed
+profile constructs three run queues, four sleep-info entries, three scheduler
+records/register blocks, two dirty shadows, auxiliary queues, migration/suspend
+state and real task/port pools. No scheduler/aux thread starts, scheduler TSD
+stays null and managed registration remains rejected.
+
+The [contract](../../docs/reference/erts-scheduler-layout.md) defines phase
+fences, accepted-object retention and unstarted callback lifetimes. The
+[acceptance](../../docs/plans/erlang-m5-scheduler-layout.md) checks actual layout
+and unchanged progress through a native worker's exact join. Success emits
+INFO `erts.startup.schedulers`. Thread entry, managed publication, active
+queues, timer wheels, process/port/driver dispatch, later constructors, atom
+tables, VM/BEAM boot and the native orderly shutdown bridge remain open.
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-scheduler-layout.md)
+passes 240 fixtures and three controls in one sequential rolling guest, with
+239 confirmed preceding domain retirements. All 264 persisted payloads and the
+exact bitmap verify. Immutable digest-keyed versions support successive signed
+generations of one identity; this does not qualify 240 concurrently desired
+owners or the native OTP shutdown bridge. The earlier failed unique-identity
+campaign remains separately captured.

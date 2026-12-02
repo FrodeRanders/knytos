@@ -1,0 +1,14 @@
+ld.lld: error: undefined symbol: erts_knytos_unique_phase
+>>> referenced by erl_proc_sig_queue.c
+>>>               erl_proc_sig_queue.o:(erts_proc_sig_queue_init) in archive /private/tmp/knytos-erts-scheduler-layout-v1/scheduler-layout/without-erl_bif_unique.o-2.a
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_vm_foundation) in archive /private/tmp/knytos-erts-scheduler-layout-v1/afit-start/libknytos_erts_afit_start.a
+
+ld.lld: error: undefined symbol: erts_sched_bif_unique_init
+>>> referenced by erl_process.c
+>>>               erl_process.o:(init_scheduler_data) in archive /private/tmp/knytos-erts-scheduler-layout-v1/process-core/libknytos_erts_process_core.a
+
+ld.lld: error: undefined symbol: erts_bif_unique_init
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_vm_foundation) in archive /private/tmp/knytos-erts-scheduler-layout-v1/afit-start/libknytos_erts_afit_start.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

@@ -1,0 +1,8 @@
+{
+  "outcome": "failed",
+  "passed_fixture_count": 0,
+  "observation": "First rolling generation could not resolve its signed image through the identity-keyed local cache; S3 was not configured. Original 60-second observation deadline expired.",
+  "cause": "Campaign staged individual fixture names while all rolling descriptors and ELF signatures used c-runtime-campaign. The agent looked up the logical name, which had no staged entry.",
+  "correction": "Stage immutable signed versions under sha256-<full signed ELF digest> cache names; agent resolves selected digest before named bootstrap cache, retaining complete digest and name-bound signature verification. The corrected focused run passed 26 fixtures/three controls; the full repeat passed 240 fixtures/three controls.",
+  "capture_limitation": "No runner source snapshot was retained for this failed prototype. The original command, result, raw serial and stdout are preserved."
+}

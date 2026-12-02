@@ -2421,6 +2421,20 @@ pub(crate) fn retire_deployed_artifact_with_registry<const N: usize>(
             domain.address_space.generation()
         );
     }
+    crate::logln!(
+        "[supervisor] {} retirement completed asid={} generation={} principal={:#x} \
+         acknowledged={} forced={}",
+        if node_shutdown {
+            "node"
+        } else {
+            "deployment"
+        },
+        domain.address_space.id(),
+        domain.address_space.generation(),
+        principal,
+        acknowledged,
+        retired.force_requested
+    );
     0
 }
 

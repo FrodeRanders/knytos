@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/ports/libc/run-tests.py", line 2029, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/ports/libc/run-tests.py", line 1563, in main
+    started = wait_for(lambda s: rolling_transition(s[before:], identity, generation, previous_deployment), max(0, case_deadline-time.monotonic()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/froran/Projects/private/knytos/ports/libc/run-tests.py", line 1543, in wait_for
+    raise TimeoutError("native C observation deadline")
+TimeoutError: native C observation deadline

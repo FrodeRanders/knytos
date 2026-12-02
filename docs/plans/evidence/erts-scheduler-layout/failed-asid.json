@@ -1,0 +1,11 @@
+{
+  "outcome": "failed",
+  "passed_fixture_count": 238,
+  "new_scheduler_cases_passed": 15,
+  "blocked_fixture": "c-erts-cpu-log-failed",
+  "observation": "Load(AddressSpace(HardwareAsidExhausted)); repeated launch admission rejection, followed by original 60-second observation deadline.",
+  "runner_sha256": "34a5ede97aa284ad651cd8249fed2152a36b4353968dd735292cca37ba0fa8fb",
+  "cause": "The unique-identity campaign retained every fixture as a desired scoped deployment after C exit/abort. Seventeen boot domains plus 238 retained fixture domains exhausted the usable tags of the observed 8-bit hardware ASID pool. Exit is not deployment retirement; this capture does not establish an allocator defect.",
+  "correction": "Use successive signed generations of one identity. The real agent retains each launch-receipt owner until exact-root retirement completes before successor launch; host requires the matching kernel completion record. ASID width, capacity policy and original deadlines stay unchanged.",
+  "qualification_scope": "Sequential C/ERTS fixture execution with confirmed retirement between generations. This does not claim support for 240 concurrently desired deployment owners. The rolling repeat passed all 240 fixtures and three controls with 239 preceding exact-root retirement completion observations."
+}

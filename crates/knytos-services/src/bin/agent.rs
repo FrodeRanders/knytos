@@ -965,6 +965,18 @@ fn selected_variant<'a>(
     Some(variant)
 }
 
+/// A cache locator is only a hint; full digest and name-bound signature
+/// verification below supplies authentication.
+fn artifact_cache_object_id(digest: &[u8; 32]) -> u64 {
+    let mut name = [0u8; 71];
+    name[..7].copy_from_slice(b"sha256-");
+    for (index, byte) in digest.iter().enumerate() {
+        name[7 + index * 2] = b"0123456789abcdef"[usize::from(byte >> 4)];
+        name[8 + index * 2] = b"0123456789abcdef"[usize::from(byte & 15)];
+    }
+    knytos_launch::artifact_object_id(&name)
+}
+
 fn fetch_cached_artifact(
     names: ConnectionRef<'_>,
     name: &[u8],
@@ -972,24 +984,38 @@ fn fetch_cached_artifact(
     key: &[u8; 32],
 ) -> Option<Vec<u8>> {
     let connection = lookup(names, knytos_services::objstore::NAME)?;
-    let reply = connection
-        .as_ref()
-        .call(knytos_services::objstore::OP_READ, knytos_launch::artifact_object_id(name))
-        .ok()?
-        .wait()
-        .ok()?;
-    let len = usize::try_from(reply.result).ok()?;
-    if len == 0 || len > knytos_launch::MAX_ARTIFACT_ELF_SIZE {
-        return None;
+    // Immutable versions can coexist during a rollout; the named boot cache
+    // remains useful for an unchanged locally staged service image. Both
+    // locators are untrusted hints and pass the same complete verification.
+    for object_id in [
+        artifact_cache_object_id(&variant.artifact_digest),
+        knytos_launch::artifact_object_id(name),
+    ] {
+        let cached = (|| {
+            let reply = connection
+                .as_ref()
+                .call(knytos_services::objstore::OP_READ, object_id)
+                .ok()?
+                .wait()
+                .ok()?;
+            let len = usize::try_from(reply.result).ok()?;
+            if len == 0 || len > knytos_launch::MAX_ARTIFACT_ELF_SIZE {
+                return None;
+            }
+            let mapping = reply.memory?.map_read_only().ok()?;
+            let bytes = mapping.as_slice().get(..len)?;
+            if knytos_launch::sha256::digest(bytes) != variant.artifact_digest
+                || knytos_launch::signature_note::verify_elf_for_name(bytes, key, name)
+                    != knytos_launch::signature_note::VerifyOutcome::Valid
+            {
+                return None;
+            }
+            knytos_rt::logln!("[agent] verified selected variant in local artifact cache");
+            Some(bytes.to_vec())
+        })();
+        if cached.is_some() {
+            return cached;
+        }
     }
-    let mapping = reply.memory?.map_read_only().ok()?;
-    let bytes = mapping.as_slice().get(..len)?;
-    if knytos_launch::sha256::digest(bytes) != variant.artifact_digest
-        || knytos_launch::signature_note::verify_elf_for_name(bytes, key, name)
-            != knytos_launch::signature_note::VerifyOutcome::Valid
-    {
-        return None;
-    }
-    knytos_rt::logln!("[agent] verified selected variant in local artifact cache");
-    Some(bytes.to_vec())
+    None
 }

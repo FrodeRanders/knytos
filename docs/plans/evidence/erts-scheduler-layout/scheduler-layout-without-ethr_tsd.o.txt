@@ -1,0 +1,18 @@
+ld.lld: error: undefined symbol: ethr_tsd_key_create
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_pre_init_process) in archive /private/tmp/knytos-erts-scheduler-layout-v1/process-core/libknytos_erts_process_core.a
+>>> referenced by erl_msacc.c
+>>>               erl_msacc.o:(erts_msacc_early_init) in archive /private/tmp/knytos-erts-scheduler-layout-v1/late-startup/libknytos_erts_late_startup.a
+>>> referenced by erl_sched_spec_pre_alloc.c
+>>>               erl_sched_spec_pre_alloc.o:(erts_sspa_create) in archive /private/tmp/knytos-erts-scheduler-layout-v1/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: ethr_tsd_get
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_alloc_notify_delayed_dealloc) in archive /private/tmp/knytos-erts-scheduler-layout-v1/process-core/libknytos_erts_process_core.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_get_scheduler_data) in archive /private/tmp/knytos-erts-scheduler-layout-v1/process-core/libknytos_erts_process_core.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_set_aux_work_timeout) in archive /private/tmp/knytos-erts-scheduler-layout-v1/process-core/libknytos_erts_process_core.a
+>>> referenced 24 more times
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
