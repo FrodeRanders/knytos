@@ -2350,3 +2350,34 @@ run. All 355 persisted payloads and the exact bitmap verify; 330 confirmed
 preceding domain retirements qualify the sequential workload. The campaign
 preselects 144 MiB from the previous 128 MiB / 16664-free-block result, keeping
 policy, clock sample age and deadlines.
+
+
+### Native empty catch and code-range storage
+
+Add `--native-code-storage` after `--native-term-core` to build complete actual
+loader, catches and code-range modules. Their shared `init_load` constructor
+creates three catch pools sharing 1024 slots, three empty range sets and the
+actual eight-pointer literal scratch vector. Empty tables retain backing.
+Startup/worker function-info/address lookups return absent without null-array
+arithmetic. Empty catch-slot reads reject before uninitialized contents are read.
+
+Constructor entry is startup-only, once, after BIF metadata with no progress
+participants. Accepted prefixes and original backing survive terminal rejection,
+including a busy worker/TSE and pending timer. Exact worker join precedes ordinary
+C plain-backing disposal. Staging, insertion, deletion and purge reject at native
+entry while their complete operation owners remain unqualified. See the
+[contract](../../docs/reference/erts-code-storage.md),
+[acceptance](../../docs/plans/erlang-m5-code-storage.md) and
+[qualification](../../docs/reports/milestones/2026-12-02-erts-code-storage.md).
+
+Success emits INFO `erts.code.storage` through common console framing.
+Independent capture/sinks, code loading/retirement, interpreter/BEAM execution,
+managed scheduling and orderly OTP shutdown remain open.
+
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-code-storage.md)
+passes 349 fixtures and three controls after the 29-fixture focused
+run. All 373 persisted payloads and the exact bitmap verify; 348 confirmed
+preceding domain retirements qualify the sequential workload. The campaign
+preselects 160 MiB from the previous 144 MiB / 32242-free-block result, keeping
+policy, sample age and deadlines.

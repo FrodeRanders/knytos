@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native empty catch and code-range storage](milestones/2026-12-02-erts-code-storage.md) — actual loader storage constructors, immutable empty lookups and retained allocation prefixes.
+
 - [Native term hashes and static maps](milestones/2026-12-02-erts-term-core.md) — actual portable/internal hashes, static flatmap/HAMT construction and a shared IOV tail correction.
 
 - [Native BIF metadata](milestones/2026-12-02-erts-bif-core.md) — actual trap exports/shared fun literals, process-info keys, native OS identity and disabled dynamic-loader paths.

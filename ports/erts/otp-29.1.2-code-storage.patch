@@ -1,0 +1,307 @@
+--- a/erts/emulator/beam/beam_load.c
++++ b/erts/emulator/beam/beam_load.c
+@@ -44,6 +44,30 @@
+ #include "erl_process_dict.h"
+ #include "erl_unicode.h"
+ #include "beam_file.h"
++#ifdef ERTS_KNYTOS
++extern Uint erts_total_code_size;
++#include "knytos.h"
++#include "erts_bif_core.h"
++#include "erts_code_storage.h"
++#include "erts_progress_native.h"
++#include <stdatomic.h>
++static atomic_uint native_storage_phase;
++int erts_knytos_code_storage_ready(void)
++{ return atomic_load_explicit(&native_storage_phase, memory_order_acquire) == 3; }
++unsigned erts_knytos_code_storage_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_storage_phase, memory_order_acquire) : UINT_MAX; }
++int erts_knytos_code_storage_snapshot(struct erts_knytos_code_storage_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_code_storage_snapshot value = {0};
++    value.phase = erts_knytos_code_storage_phase();
++    erts_knytos_catches_snapshot(&value);
++    erts_knytos_ranges_snapshot(&value);
++    value.total_code_bytes = erts_total_code_size;
++    *output = value;
++    return 0;
++}
++#endif
+ 
+ Uint erts_total_code_size;
+ 
+@@ -55,9 +79,25 @@
+ 
+ void init_load(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native code storage");
++    struct erts_knytos_progress_snapshot progress;
++    if (erts_knytos_code_storage_phase() || !erts_knytos_bif_core_ready()
++        || erts_knytos_progress_snapshot(&progress) || progress.managed_registered
++        || progress.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL, "initialize native code storage");
++    atomic_store_explicit(&native_storage_phase, 1, memory_order_release);
++#endif
+     erts_total_code_size = 0;
+     beam_catches_init();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_storage_phase, 2, memory_order_release);
++#endif
+     erts_init_ranges();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_storage_phase, 3, memory_order_release);
++#endif
+ 
+ #ifdef DEBUG
+     {
+--- a/erts/emulator/beam/beam_catches.c
++++ b/erts/emulator/beam/beam_catches.c
+@@ -26,6 +26,11 @@
+ #include "sys.h"
+ #include "beam_catches.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_code_storage.h"
++static unsigned native_catches_phase;
++#endif
+ 
+ /* R14B04 has about 380 catches when starting erlang */
+ #define DEFAULT_TABSIZE (1024)
+@@ -59,6 +64,12 @@
+ void beam_catches_init(void)
+ {
+     int i;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_catches_phase
++        || erts_knytos_code_storage_phase() != 1)
++        erts_thr_fatal_error(EINVAL, "initialize native catch table");
++    native_catches_phase = 1;
++#endif
+ 
+     bccix[0].tabsize   = DEFAULT_TABSIZE;
+     bccix[0].free_list = -1;
+@@ -71,7 +82,24 @@
+     }
+      /* For initial load: */
+     IF_DEBUG(bccix[erts_staging_code_ix()].is_staging = 1);
+-}
++#ifdef ERTS_KNYTOS
++    native_catches_phase = 2;
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_catches_snapshot(struct erts_knytos_code_storage_snapshot *value)
++{
++    value->catches_phase = native_catches_phase;
++    if (native_catches_phase == 2) {
++        value->initialized_pools = ERTS_NUM_CODE_IX;
++        value->catch_slots = bccix[0].tabsize;
++        for (unsigned i=0; i<ERTS_NUM_CODE_IX; ++i)
++            if (bccix[i].beam_catches == bccix[0].beam_catches
++                && !bccix[i].high_mark && bccix[i].free_list == -1)
++                ++value->shared_vectors;
++    }
++}
++#endif
+ 
+ 
+ static void gc_old_vec(beam_catch_t* vec)
+@@ -88,6 +116,10 @@
+ 
+ void beam_catches_start_staging(void)
+ {
++#ifdef ERTS_KNYTOS
++    /* Active code publication/purge has no qualified native owner yet. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
++#endif
+     ErtsCodeIndex dst = erts_staging_code_ix();
+     ErtsCodeIndex src = erts_active_code_ix();
+     beam_catch_t* prev_vec = bccix[dst].beam_catches;
+@@ -101,11 +133,19 @@
+ 
+ void beam_catches_end_staging(int commit)
+ {
++#ifdef ERTS_KNYTOS
++    /* Active code publication/purge has no qualified native owner yet. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
++#endif
+     IF_DEBUG(bccix[erts_staging_code_ix()].is_staging = 0);
+ }
+ 
+ unsigned beam_catches_cons(ErtsCodePtr cp, unsigned cdr, ErtsCodePtr **cppp)
+ {
++#ifdef ERTS_KNYTOS
++    /* Active code publication/purge has no qualified native owner yet. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
++#endif
+     int i;
+     struct bc_pool* p = &bccix[erts_staging_code_ix()];
+ 
+@@ -146,6 +186,10 @@
+ ErtsCodePtr beam_catches_car(unsigned i)
+ {
+     struct bc_pool* p = &bccix[erts_active_code_ix()];
++#ifdef ERTS_KNYTOS
++    if (!erts_knytos_code_storage_ready() || i >= p->high_mark)
++        erts_thr_fatal_error(EINVAL, "lookup native catch entry");
++#endif
+ 
+     if (i >= p->tabsize ) {
+ 	erts_exit(ERTS_ERROR_EXIT, "beam_catches_delmod: index %#x is out of range\r\n", i);
+@@ -156,6 +200,10 @@
+ ErtsCodePtr beam_catches_car_staging(unsigned i)
+ {
+     struct bc_pool* p = &bccix[erts_staging_code_ix()];
++#ifdef ERTS_KNYTOS
++    if (!erts_knytos_code_storage_ready() || i >= p->high_mark)
++        erts_thr_fatal_error(EINVAL, "lookup native catch entry");
++#endif
+ 
+     if (i >= p->tabsize ) {
+ 	erts_exit(ERTS_ERROR_EXIT, "beam_catches_delmod: index %#x is out of range\r\n", i);
+@@ -168,6 +216,10 @@
+                          unsigned code_bytes,
+                          ErtsCodeIndex code_ix)
+ {
++#ifdef ERTS_KNYTOS
++    /* Active code publication/purge has no qualified native owner yet. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
++#endif
+     struct bc_pool* p = &bccix[code_ix];
+     const char *code_start;
+     unsigned i, cdr;
+--- a/erts/emulator/beam/beam_ranges.c
++++ b/erts/emulator/beam/beam_ranges.c
+@@ -29,6 +29,11 @@
+ #include "global.h"
+ #include "beam_code.h"
+ #include "erl_unicode.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_code_storage.h"
++static unsigned native_ranges_phase, native_range_sets;
++#endif
+ 
+ typedef struct {
+     ErtsCodePtr start; /* Pointer to start of module. */
+@@ -99,6 +104,12 @@
+ erts_init_ranges(void)
+ {
+     Sint i;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_ranges_phase
++        || erts_knytos_code_storage_phase() != 2)
++        erts_thr_fatal_error(EINVAL, "initialize native code ranges");
++    native_ranges_phase = 1;
++#endif
+ 
+     erts_atomic_init_nob(&mem_used, 0);
+     for (i = 0; i < ERTS_NUM_CODE_IX; i++) {
+@@ -106,17 +117,42 @@
+ 	r[i].n = 0;
+ 	r[i].allocated = 0;
+ 	erts_atomic_init_nob(&r[i].mid, 0);
++#ifdef ERTS_KNYTOS
++        ++native_range_sets;
++#endif
+     }
+ 
+     erts_dump_num_lit_areas = 8;
+     erts_dump_lit_areas = (ErtsLiteralArea **)
+         erts_alloc(ERTS_ALC_T_CRASH_DUMP,
+                    erts_dump_num_lit_areas * sizeof(ErtsLiteralArea*));
+-}
++#ifdef ERTS_KNYTOS
++    native_ranges_phase = 2;
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_ranges_snapshot(struct erts_knytos_code_storage_snapshot *value)
++{
++    value->ranges_phase = native_ranges_phase;
++    value->initialized_ranges = native_range_sets;
++    if (native_ranges_phase) {
++        value->range_bytes = erts_ranges_sz();
++        value->literal_capacity = erts_dump_num_lit_areas;
++        value->literal_vector = erts_dump_lit_areas != NULL;
++    }
++    for (unsigned i=0; i<native_range_sets; ++i)
++        if (!r[i].modules && !r[i].n && !r[i].allocated
++            && !erts_atomic_read_nob(&r[i].mid)) ++value->empty_ranges;
++}
++#endif
+ 
+ void
+ erts_start_staging_ranges(int num_new)
+ {
++#ifdef ERTS_KNYTOS
++    /* Staging, publication and purge require the complete future loader owner. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
++#endif
+     ErtsCodeIndex src = erts_active_code_ix();
+     ErtsCodeIndex dst = erts_staging_code_ix();
+     Sint need;
+@@ -136,6 +172,10 @@
+ void
+ erts_end_staging_ranges(int commit)
+ {
++#ifdef ERTS_KNYTOS
++    /* Staging, publication and purge require the complete future loader owner. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
++#endif
+     if (commit) {
+ 	Sint i;
+ 	ErtsCodeIndex src = erts_active_code_ix();
+@@ -193,6 +233,10 @@
+ void
+ erts_update_ranges(const BeamCodeHeader* code, Uint size)
+ {
++#ifdef ERTS_KNYTOS
++    /* Staging, publication and purge require the complete future loader owner. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
++#endif
+     ErtsCodeIndex dst = erts_staging_code_ix();
+     ErtsCodeIndex src = erts_active_code_ix();
+ 
+@@ -223,6 +267,10 @@
+ void
+ erts_remove_from_ranges(const BeamCodeHeader* code)
+ {
++#ifdef ERTS_KNYTOS
++    /* Staging, publication and purge require the complete future loader owner. */
++    erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
++#endif
+     Range* rp = find_range(code);
+     erts_atomic_set_nob(&rp->end, (erts_aint_t)rp->start);
+ }
+@@ -308,6 +356,12 @@
+ find_range(ErtsCodePtr pc)
+ {
+     ErtsCodeIndex active = erts_active_code_ix();
++#ifdef ERTS_KNYTOS
++    if (!erts_knytos_code_storage_ready())
++        erts_thr_fatal_error(EINVAL, "lookup native code range");
++    /* Empty native tables have no array; avoid arithmetic on a null pointer. */
++    if (!r[active].n) return NULL;
++#endif
+     Range* low = r[active].modules;
+     Range* high = low + r[active].n;
+     Range* mid = (Range *) erts_atomic_read_nob(&r[active].mid);
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-code-storage-objects
++KNYTOS_CODE_STORAGE_OBJS = $(OBJDIR)/beam_load.o $(OBJDIR)/beam_catches.o $(OBJDIR)/beam_ranges.o
++knytos-code-storage-objects: $(KNYTOS_CODE_STORAGE_OBJS)
++$(KNYTOS_CODE_STORAGE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-term-core-objects
+ KNYTOS_TERM_CORE_OBJS = $(OBJDIR)/erl_term_hashing.o $(OBJDIR)/erl_map.o $(OBJDIR)/erl_arith.o $(OBJDIR)/io.o $(OBJDIR)/erl_node_tables.o
+ knytos-term-core-objects: $(KNYTOS_TERM_CORE_OBJS)

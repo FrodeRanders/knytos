@@ -173,6 +173,11 @@ checked C front end and common console framing. The terminal injection path
 keeps its bounded emergency formatter. Independent capture, subscriptions and
 file/network sinks remain open.
 
+The [empty code-storage step](erlang-m5-code-storage.md) emits INFO
+`erts.code.storage` after actual constructor and empty-lookup checks plus exact
+worker join. Terminal rejection keeps the existing bounded emergency path.
+Independent capture/subscriptions and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -61,3 +61,6 @@ provider counterexample. Both use common console framing. Independent capture,
 subscriptions and file/network sinks remain open. Interpreter initialization,
 authenticated BEAM loading/execution, managed scheduling, general factory
 cleanup and orderly OTP shutdown remain open.
+
+The [empty code-storage continuation](erts-code-storage.md) adds actual catch
+and range constructors without entering the interpreter or loading code.

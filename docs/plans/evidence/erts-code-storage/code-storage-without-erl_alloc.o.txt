@@ -1,0 +1,22 @@
+ld.lld: error: undefined symbol: erts_allctrs
+>>> referenced by beam_catches.c
+>>>               beam_catches.o:(beam_catches_init) in archive /private/tmp/knytos-erts-code-storage-v1/code-storage/libknytos_erts_code_storage.a
+>>> referenced by erl_bif_info.c
+>>>               erl_bif_info.o:(erts_bif_info_init) in archive /private/tmp/knytos-erts-code-storage-v1/bif-core/libknytos_erts_bif_core.a
+>>> referenced by erl_bif_info.c
+>>>               erl_bif_info.o:(erts_bif_info_init) in archive /private/tmp/knytos-erts-code-storage-v1/bif-core/libknytos_erts_bif_core.a
+>>> referenced 19 more times
+
+ld.lld: error: undefined symbol: erts_alloc_n_enomem
+>>> referenced by erl_bif_info.c
+>>>               erl_bif_info.o:(erts_bif_info_init) in archive /private/tmp/knytos-erts-code-storage-v1/bif-core/libknytos_erts_bif_core.a
+>>> referenced by beam_catches.c
+>>>               beam_catches.o:(beam_catches_init) in archive /private/tmp/knytos-erts-code-storage-v1/code-storage/libknytos_erts_code_storage.a
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_literal_chunk_alloc) in archive /private/tmp/knytos-erts-code-storage-v1/code-storage/without-erl_alloc.o-21.a
+>>> referenced 5 more times
+
+ld.lld: error: undefined symbol: erts_alloc_enomem
+>>> referenced by erl_bits.c
+>>>               erl_bits.o:(erts_hfact_new_bitstring) in archive /private/tmp/knytos-erts-code-storage-v1/atom-core/libknytos_erts_atom_core.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
