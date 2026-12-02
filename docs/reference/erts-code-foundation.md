@@ -54,7 +54,7 @@ terminal abort. Counters, empty structures, logs and timeouts provide no physica
 release or replay authority.
 
 Success emits INFO `erts.startup.code`. Code staging/loading, active permissions/barriers,
-fun objects/invocation, interpreter execution, managed scheduling and native
+general fun creation/invocation, interpreter execution, managed scheduling and native
 orderly shutdown remain open. The [atom continuation](erts-atom-core.md) uses actual fixed-factory and binary
 constructors with native preflight rejection of general growth/cleanup paths.
 General process/message factories remain open.

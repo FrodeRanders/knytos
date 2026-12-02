@@ -162,6 +162,10 @@ The [empty VM table step](erlang-m5-table-core.md) emits INFO `erts.startup.tabl
 after actual empty-table/pool checks, worker lookups and exact join. Independent
 capture and sinks remain open.
 
+The [BIF metadata step](erlang-m5-bif-core.md) emits INFO `erts.startup.bifs`
+after actual trap/literal/key/OS checks, disabled-loader paths and exact worker
+join. Independent capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

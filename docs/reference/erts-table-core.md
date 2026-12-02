@@ -42,7 +42,10 @@ releases it through `erts_free_message_ref`. The initialized scheduler pool stay
 idle. This does not qualify scheduler pool consumption, message delivery or
 general message/factory cleanup.
 
-Success emits INFO `erts.startup.tables`. Export/record/module mutation, live
-process or port registration, managed scheduling, BIF/driver initialization,
+Success emits INFO `erts.startup.tables`. General export/record/module mutation, live
+process or port registration, managed scheduling, BIF execution and later driver initialization,
 interpreter initialization and execution, authenticated preloaded modules and
 orderly OTP shutdown remain open. No UNIX signal emulation is added.
+
+The [BIF metadata continuation](erts-bif-core.md) creates the first nine startup
+exports and shared fun literals, process-info keys and native OS identity.

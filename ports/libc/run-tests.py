@@ -749,6 +749,18 @@ def main():
             marker = ("ERTS TABLE CORE actual empty exports records modules registration message pool worker lookup fallback ownership and exact join PASS" if number==360 else
                       "ERTS TABLE CORE terminal rejection retains staged locks hashes directories module locks registration pool and original backing PASS")
             table_cases[number] = ("c-erts-table-core-"+suffix, 2 if number in (360,362) else 1, marker)
+    bifs = platform_build.get("native_bif_core") if platform_build else None
+    bif_cases = {}
+    if args.erts_time_init and bifs:
+        for number, suffix in ((378,"regular"),(379,"repeat"),(380,"worker"),(381,"prerequisite"),
+                               (382,"export-record"),(383,"export-literal"),(384,"export-segment"),
+                               (385,"os-atom"),(386,"os-temporary"),(387,"os-literal"),(388,"flavor-capacity"),
+                               (389,"managed-rejected"),(390,"info-order"),(391,"ddll-order"),
+                               (392,"startup-create"),(393,"worker-create"),(394,"retained-os-temporary")):
+            marker = ("ERTS BIF CORE actual startup exports shared fun literals process info native OS identity disabled DLL paths worker reads and exact join PASS" if number==378 else
+                      "ERTS BIF CORE terminal rejection retains private exports shared fun literals hash prefixes OS temporaries literal locks and original backing PASS")
+            bif_cases[number] = ("c-erts-bif-core-"+suffix, 2 if number in (378,380,393) else 1, marker)
+    worker_cases.update(bif_cases)
     worker_cases.update(table_cases)
     worker_cases.update(atom_cases)
     worker_cases.update(code_cases)
@@ -827,6 +839,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in bif_cases if n != 378)
     abort_cases += tuple(n for n in table_cases if n != 360)
     abort_cases += tuple(n for n in atom_cases if n != 345)
     abort_cases += tuple(n for n in code_cases if n != 330)
@@ -918,6 +931,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in bif_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in bifs["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("BIF core dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in bifs["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_alloc", "erts_alcu_alloc_ts", "erts_knytos_literal_chunk_alloc", "os_flavor", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/bif-core.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in table_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1553,7 +1581,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1776,7 +1804,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1794,6 +1822,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in bif_cases:
+                            assert "ERTS BIF CORE unexpected finalizer" not in text, name
+                            if number==378:
+                                assert "[log level=INFO id=erts.startup.bifs] ERTS BIF CORE" in text, name
                         if number in table_cases:
                             assert "ERTS TABLE CORE unexpected finalizer" not in text, name
                             if number==360:

@@ -1,0 +1,431 @@
+--- a/erts/emulator/beam/export.c
++++ b/erts/emulator/beam/export.c
+@@ -28,7 +28,8 @@
+ #ifdef ERTS_KNYTOS
+ #include "knytos.h"
+ #include "erts_table_core.h"
+-static unsigned native_export_phase;
++#include "erts_bif_core.h"
++static unsigned native_export_phase,native_export_creation,native_export_objects,native_export_initialized,native_lambda_reservations,native_lambdas;
+ #endif
+ #include "erl_vm.h"
+ #include "global.h"
+@@ -52,6 +53,9 @@
+     struct erl_off_heap_header **ohp;
+ 
+     lambda = (ErlFunThing*)erts_global_literal_allocate(ERL_FUN_SIZE, &ohp);
++#ifdef ERTS_KNYTOS
++    ++native_lambda_reservations;
++#endif
+ 
+     lambda->thing_word = MAKE_FUN_HEADER(export->info.mfa.arity, 0, 1);
+     lambda->entry.exp = export;
+@@ -59,6 +63,9 @@
+     export->lambda = make_fun(lambda);
+ 
+     erts_global_literal_register(&export->lambda);
++#ifdef ERTS_KNYTOS
++    ++native_lambdas;
++#endif
+ }
+ 
+ static HashValue export_hash(const Export *export)
+@@ -77,6 +84,12 @@
+ 
+ static void export_init(Export *dst, const Export *template)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_export_creation!=1)
++        erts_thr_fatal_error(EINVAL,"initialize native startup export");
++    /* The actual staging allocator has accepted and charged its private blob. */
++    ++native_export_objects;
++#endif
+     sys_memset(&dst->info.u, 0, sizeof(dst->info.u));
+     dst->info.gen_bp = NULL;
+     dst->info.mfa.module = template->info.mfa.module;
+@@ -96,6 +109,9 @@
+     for (int ix = 0; ix < ERTS_NUM_CODE_IX; ix++) {
+         erts_activate_export_trampoline(dst, ix);
+     }
++#ifdef ERTS_KNYTOS
++    ++native_export_initialized;
++#endif
+ 
+ #ifdef BEAMASM
+     dst->dispatch.addresses[ERTS_SAVE_CALLS_CODE_IX] =
+@@ -218,6 +234,10 @@
+ 
+ Export *erts_export_put(Eterm mod, Eterm func, unsigned int arity)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_export_creation!=1)
++        erts_thr_fatal_error(EINVAL,"create native startup export");
++#endif
+     export_template_t template;
+     Export *object;
+ 
+@@ -242,6 +262,10 @@
+ 
+ Export *erts_export_get_or_make_stub(Eterm mod, Eterm func, unsigned int arity)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_export_creation!=1)
++        erts_thr_fatal_error(EINVAL,"create native startup export");
++#endif
+     export_template_t template;
+     Export *object;
+ 
+@@ -321,3 +345,35 @@
+     if (value->export_lock) value->export_bytes=erts_atomic_read_nob(&export_total_entries_bytes);
+ }
+ #endif
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_export_creation_begin(void)
++{
++    if (!knytos_thread_is_startup() || native_export_phase!=2 || native_export_creation)
++        erts_thr_fatal_error(EINVAL,"begin native startup exports");
++    for (unsigned i=0;i<ERTS_NUM_CODE_IX;++i)
++        if (export_tables[i].entries || export_tables[i].htable.nobjs)
++            erts_thr_fatal_error(EINVAL,"require empty native exports");
++    native_export_creation=1;
++}
++void erts_knytos_export_creation_end(void)
++{
++    if (!knytos_thread_is_startup() || native_export_creation!=1
++        || native_export_initialized!=native_export_objects || native_lambdas!=native_export_objects)
++        erts_thr_fatal_error(EINVAL,"finish native startup exports");
++    native_export_creation=2;
++}
++void erts_knytos_export_objects_snapshot(struct erts_knytos_bif_snapshot *v)
++{
++    v->export_creation=native_export_creation;v->private_exports=native_export_objects;
++    v->initialized_exports=native_export_initialized;v->lambda_reservations=native_lambda_reservations;v->lambdas=native_lambdas;
++    if (native_export_phase==2) {
++        v->export_bytes=erts_atomic_read_nob(&export_total_entries_bytes);
++        for (unsigned i=0;i<ERTS_NUM_CODE_IX;++i) {
++            HashInfo h;hash_get_info(&h,&export_tables[i].htable);
++            v->hash_objects[i]=h.objs;v->entries[i]=export_tables[i].entries;
++            v->segments[i]=export_tables[i].size/INDEX_PAGE_SIZE;
++        }
++    }
++}
++#endif
+--- a/erts/emulator/beam/erl_bif_info.c
++++ b/erts/emulator/beam/erl_bif_info.c
+@@ -27,6 +27,11 @@
+ #include <stdint.h>
+ #define ERTS_WANT_MEM_MAPPERS
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_bif_core.h"
++static unsigned native_info_phase,native_completed_traps,native_os_phase,native_os_temp_live;
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "erl_process.h"
+@@ -3040,7 +3045,11 @@
+ 	BIF_RET(erts_alloc_util_allocators((void *) BIF_P));
+     }
+     else if (BIF_ARG_1 == am_os_version) {
++#ifdef ERTS_KNYTOS
++        BIF_ERROR(BIF_P, EXC_NOTSUP);
++#else
+ 	BIF_RET(ERTS_GLOBAL_LIT_OS_VERSION);
++#endif
+     }
+     else if (BIF_ARG_1 == am_version) {
+ 	int n = sys_strlen(ERLANG_VERSION);
+@@ -6431,8 +6440,16 @@
+ {
+     Eterm type = erts_atom_put((byte *) os_type, sys_strlen(os_type), ERTS_ATOM_ENC_LATIN1, 1);
+     Eterm flav;
++#ifndef ERTS_KNYTOS
+     int major, minor, build;
++#endif
++#ifdef ERTS_KNYTOS
++    native_os_phase=1;
++#endif
+     char* buf = erts_alloc(ERTS_ALC_T_TMP, 1024); /* More than enough */
++#ifdef ERTS_KNYTOS
++    native_os_temp_live=1;native_os_phase=2;
++#endif
+     Eterm* hp;
+     Eterm tuple;
+     struct erl_off_heap_header **ohp;
+@@ -6440,12 +6457,23 @@
+     os_flavor(buf, 1024);
+     flav = erts_atom_put((byte *) buf, sys_strlen(buf), ERTS_ATOM_ENC_LATIN1, 1);
+     erts_free(ERTS_ALC_T_TMP, (void *) buf);
+-
++#ifdef ERTS_KNYTOS
++    native_os_temp_live=0;native_os_phase=3;
++#endif
+     hp = erts_global_literal_allocate(3, &ohp);
++#ifdef ERTS_KNYTOS
++    native_os_phase=4;
++#endif
+     tuple = TUPLE2(hp, type, flav);
+     erts_global_literal_register(&tuple);
+     ERTS_GLOBAL_LIT_OS_TYPE = tuple;
+ 
++#ifdef ERTS_KNYTOS
++    /* No runtime kernel-release observation exists. Publish an unavailable
++     * marker; the native system_info(os_version) branch raises notsup. */
++    ERTS_GLOBAL_LIT_OS_VERSION=am_undefined;
++    native_os_phase=5;
++#else
+     hp = erts_global_literal_allocate(4, &ohp);
+     os_version(&major, &minor, &build);
+     tuple = TUPLE3(hp,
+@@ -6454,33 +6482,94 @@
+                    make_small(build));
+     erts_global_literal_register(&tuple);
+     ERTS_GLOBAL_LIT_OS_VERSION = tuple;
++#endif
+ }
+ 
+ void
+ erts_bif_info_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_info_phase || erts_knytos_bif_core_phase()!=1)
++        erts_thr_fatal_error(EINVAL,"initialize native BIF metadata");
++    native_info_phase=1;erts_knytos_export_creation_begin();
++#endif
+     erts_atomic_init_nob(&available_internal_state, 0);
+ 
+     alloc_info_trap = erts_export_put(am_erlang, am_alloc_info, 1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     alloc_sizes_trap = erts_export_put(am_erlang, am_alloc_sizes, 1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     gather_sched_wall_time_res_trap
+ 	= erts_export_put(am_erts_internal, am_gather_sched_wall_time_result, 1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     gather_gc_info_res_trap
+ 	= erts_export_put(am_erlang, am_gather_gc_info_result, 1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     gather_io_bytes_trap
+ 	= erts_export_put(am_erts_internal, am_gather_io_bytes, 2);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     gather_msacc_res_trap
+ 	= erts_export_put(am_erts_internal, am_gather_microstate_accounting_result, 2);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     gather_system_check_res_trap
+ 	= erts_export_put(am_erts_internal, am_gather_system_check_result, 1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+ 
+     is_process_alive_trap = erts_export_put(am_erts_internal, am_is_process_alive, 1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+     
+     get_internal_state_blocked = erts_export_put(am_erts_internal,
+                                                  am_get_internal_state_blocked,
+                                                  1);
++#ifdef ERTS_KNYTOS
++    ++native_completed_traps;
++#endif
+ 
+ 
+     process_info_init();
++#ifdef ERTS_KNYTOS
++    native_info_phase=2;
++    native_info_phase=3;
++#endif
+     os_info_init();
+-}
++#ifdef ERTS_KNYTOS
++    erts_knytos_export_creation_end();native_info_phase=4;
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_bif_info_snapshot(struct erts_knytos_bif_snapshot *v)
++{
++    v->info_phase=native_info_phase;v->completed_traps=native_completed_traps;
++    v->os_phase=native_os_phase;v->os_temp_live=native_os_temp_live;
++    if (native_info_phase>=2) v->keys=ERTS_PI_1_NO_OF_KEYS;
++}
++uintptr_t erts_knytos_process_info_keys(void)
++{
++    if (!erts_knytos_bif_core_ready()) erts_thr_fatal_error(EINVAL,"borrow native process-info keys");
++    return (uintptr_t)pi_1_keys_list;
++}
++const void *erts_knytos_bif_trap(unsigned i)
++{
++    if (!erts_knytos_bif_core_ready()) erts_thr_fatal_error(EINVAL,"borrow native BIF trap");
++    const Export *traps[]={alloc_info_trap,alloc_sizes_trap,gather_sched_wall_time_res_trap,gather_gc_info_res_trap,
++        gather_io_bytes_trap,gather_msacc_res_trap,gather_system_check_res_trap,is_process_alive_trap,get_internal_state_blocked};
++    return i<sizeof(traps)/sizeof(traps[0]) ? traps[i] : NULL;
++}
++#endif
+--- a/erts/emulator/beam/erl_bif_ddll.c
++++ b/erts/emulator/beam/erl_bif_ddll.c
+@@ -39,6 +39,11 @@
+ #define ERL_SYS_DRV
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_bif_core.h"
++static unsigned native_ddll_phase;
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "erl_process.h"
+@@ -877,7 +882,15 @@
+ 
+ void erts_ddll_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_ddll_phase || erts_knytos_bif_core_phase()!=2)
++        erts_thr_fatal_error(EINVAL,"initialize native disabled dynamic loader");
++    native_ddll_phase=1;
++#endif
+     erl_sys_ddll_init();
++#ifdef ERTS_KNYTOS
++    native_ddll_phase=2;
++#endif
+ }
+ 
+ /* Return value as a bif, called by erlang:monitor */
+@@ -1876,3 +1889,8 @@
+ 	;
+     return drv;
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_ddll_snapshot(struct erts_knytos_bif_snapshot *v)
++{ v->ddll_phase=native_ddll_phase; }
++#endif
+--- a/erts/emulator/sys/knytos/erts_sys_ddll.c
++++ b/erts/emulator/sys/knytos/erts_sys_ddll.c
+@@ -32,6 +32,11 @@
+ #include "sys.h"
+ #include "erl_vm.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#if defined(HAVE_DLOPEN) || defined(HAVE_DLFCN_H) || defined(HAVE_DLVSYM)
++#error "Native Knytos selects only the actual no-DDLL fallback"
++#endif
++#endif
+ #ifdef HAVE_DLFCN_H
+ #include <dlfcn.h>
+ #endif
+@@ -48,6 +53,7 @@
+ #define EXT_LEN      3
+ #define FILE_EXT     ".so"    /* extension appended to the filename */
+ 
++#if !defined(ERTS_KNYTOS) || defined(HAVE_DLOPEN)
+ static char **errcodes = NULL;
+ static int num_errcodes = 0;
+ static int num_errcodes_allocated = 0;
+@@ -86,6 +92,8 @@
+     errcodes[num_errcodes++] = my_strdup(string);
+     return (num_errcodes - 1);
+ }
++
++#endif
+ 
+ void erl_sys_ddll_init(void) {
+ #if defined(HAVE_DLOPEN) && defined(ERTS_NEED_DLOPEN_BEFORE_DLERROR)
+@@ -285,12 +293,16 @@
+  */
+ char *erts_sys_ddll_error(int code)
+ {
++#if !defined(ERTS_KNYTOS) || defined(HAVE_DLOPEN)
+     int actual_code;
++#endif
+ 
+     if (code > ERL_DE_DYNAMIC_ERROR_OFFSET) {
+ 	return "Unspecified error";
+     }
++#if !defined(ERTS_KNYTOS) || defined(HAVE_DLOPEN)
+     actual_code = -1*(code - ERL_DE_DYNAMIC_ERROR_OFFSET);
++#endif
+ #if defined(HAVE_DLOPEN)
+     {
+ 	char *msg;
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -34,6 +34,7 @@
+ #include "erts_code_foundation.h"
+ #include "erts_atom_core.h"
+ #include "erts_table_core.h"
++#include "erts_bif_core.h"
+ #include "erts_time_core.h"
+ #include "erts_early_init.h"
+ #include <stdatomic.h>
+@@ -419,6 +420,29 @@
+     atomic_store_explicit(&native_table_phase,5,memory_order_release);init_message();
+     atomic_store_explicit(&native_table_phase,6,memory_order_release);
+ }
++static atomic_uint native_bif_phase;
++int erts_knytos_bif_core_ready(void)
++{ return atomic_load_explicit(&native_bif_phase,memory_order_acquire)==3; }
++unsigned erts_knytos_bif_core_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_bif_phase,memory_order_acquire) : UINT_MAX; }
++int erts_knytos_bif_core_snapshot(struct erts_knytos_bif_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_bif_snapshot v={0};v.phase=erts_knytos_bif_core_phase();
++    erts_knytos_bif_info_snapshot(&v);erts_knytos_export_objects_snapshot(&v);erts_knytos_ddll_snapshot(&v);
++    *output=v;return 0;
++}
++void erts_knytos_init_bif_core(void)
++{
++    if (!knytos_thread_is_startup()) erts_thr_fatal_error(EINVAL,"initialize native BIF core");
++    struct erts_knytos_progress_snapshot p;
++    if (erts_knytos_bif_core_phase() || !erts_knytos_table_core_ready()
++        || erts_knytos_progress_snapshot(&p) || p.managed_registered || p.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL,"initialize native BIF core");
++    atomic_store_explicit(&native_bif_phase,1,memory_order_release);erts_bif_info_init();
++    atomic_store_explicit(&native_bif_phase,2,memory_order_release);erts_ddll_init();
++    atomic_store_explicit(&native_bif_phase,3,memory_order_release);
++}
+ static atomic_uint native_foundation_phase;
+ int erts_knytos_vm_foundation_ready(void)
+ { return atomic_load_explicit(&native_foundation_phase, memory_order_acquire) == 6; }
+@@ -530,8 +554,12 @@
+ #ifdef BEAMASM
+     beamasm_init();
+ #endif
++#ifdef ERTS_KNYTOS
++    erts_knytos_init_bif_core();
++#else
+     erts_bif_info_init();
+     erts_ddll_init();
++#endif
+     init_emulator();
+     erts_init_trace();  /* Must be after init_emulator() */
+     erts_ptab_init();   /* Must be after init_emulator() */
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-bif-core-objects
++KNYTOS_BIF_CORE_OBJS = $(OBJDIR)/erl_bif_info.o $(OBJDIR)/erl_bif_ddll.o $(OBJDIR)/erts_os_info.o $(OBJDIR)/erts_sys_ddll.o
++knytos-bif-core-objects: $(KNYTOS_BIF_CORE_OBJS)
++$(KNYTOS_BIF_CORE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-table-core-objects
+ KNYTOS_TABLE_CORE_OBJS = $(OBJDIR)/export.o $(OBJDIR)/erl_record.o $(OBJDIR)/module.o $(OBJDIR)/register.o
+ knytos-table-core-objects: $(KNYTOS_TABLE_CORE_OBJS)

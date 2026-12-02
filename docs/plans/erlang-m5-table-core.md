@@ -26,6 +26,9 @@ unstarted.
   Keep the existing policy and original deadlines. Verify signed images, every
   persisted payload, exact bitmap and confirmed retirement between generations.
 
-Success emits INFO `erts.startup.tables`. Active table mutation, process/port
-registration, scheduler pool consumption and message delivery, BIF/driver and
-interpreter initialization, BEAM execution and orderly OTP shutdown remain open.
+Success emits INFO `erts.startup.tables`. General table mutation, process/port
+registration, scheduler pool consumption, message delivery, BIF execution,
+driver/interpreter initialization, BEAM execution and orderly OTP shutdown remain open.
+
+The [BIF metadata continuation](erlang-m5-bif-core.md) initializes startup traps,
+process-info keys, native OS identity and the disabled dynamic-loader backend.

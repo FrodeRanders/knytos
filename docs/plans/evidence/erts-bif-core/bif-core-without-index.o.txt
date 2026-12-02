@@ -1,0 +1,37 @@
+ld.lld: error: undefined symbol: erts_knytos_table_index_begin
+>>> referenced by export.c
+>>>               export.o:(init_export_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by module.c
+>>>               module.o:(init_module_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by erl_record.c
+>>>               erl_record.o:(erts_record_init_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+
+ld.lld: error: undefined symbol: erts_index_init
+>>> referenced by module.c
+>>>               module.o:(init_module_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by export.c
+>>>               export.o:(init_export_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by atom.c
+>>>               atom.o:(init_atom_table) in archive /private/tmp/knytos-erts-bif-core-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced 1 more times
+
+ld.lld: error: undefined symbol: erts_knytos_table_index_end
+>>> referenced by module.c
+>>>               module.o:(init_module_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by export.c
+>>>               export.o:(init_export_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by erl_record.c
+>>>               erl_record.o:(erts_record_init_table) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+
+ld.lld: error: undefined symbol: index_put_entry
+>>> referenced by export.c
+>>>               export.o:(erts_export_put) in archive /private/tmp/knytos-erts-bif-core-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by atom.c
+>>>               atom.o:(erts_atom_put_index) in archive /private/tmp/knytos-erts-bif-core-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced by atom.c
+>>>               atom.o:(init_atom_table) in archive /private/tmp/knytos-erts-bif-core-v2/atom-core/libknytos_erts_atom_core.a
+
+ld.lld: error: undefined symbol: index_get
+>>> referenced by atom.c
+>>>               atom.o:(erts_atom_put_index) in archive /private/tmp/knytos-erts-bif-core-v2/atom-core/libknytos_erts_atom_core.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

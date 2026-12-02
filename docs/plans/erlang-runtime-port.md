@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The shared `erl_init` foundation now constructs global literals, reference/unique counters and common time state, including initial correction mapping and finite native poll deadlines. Explicit filename policy and the empty process index now follow. The complete scheduler constructor builds the idle native layout. Post-scheduler topology/GC initialization and heap normalization now follow, then the actual debugger/code-index/empty fun-table foundation and predefined atom initialization with bounded static binary factories. Empty export/record/module/registration tables and the message-reference pool now follow. Scheduler thread entry and managed publication remain open. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The shared `erl_init` foundation now constructs global literals, reference/unique counters and common time state, including initial correction mapping and finite native poll deadlines. Explicit filename policy and the empty process index now follow. The complete scheduler constructor builds the idle native layout. Post-scheduler topology/GC initialization and heap normalization now follow, then the actual debugger/code-index/empty fun-table foundation and predefined atom initialization with bounded static binary factories. Empty export/record/module/registration tables and the message-reference pool now follow, then actual BIF trap metadata, native OS identity and disabled dynamic-loader initialization. Scheduler thread entry and managed publication remain open. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -2045,6 +2045,15 @@ Accepted hashes/directories/locks remain retained on terminal rejection. Active
 table mutation, scheduler pool consumption, message delivery and later runtime
 constructors remain open; see [the contract](../reference/erts-table-core.md).
 
+The [BIF metadata step](erlang-m5-bif-core.md) creates nine actual startup exports
+and shared fun literals, the original 17-key process-info list and a native
+`{knytos,native}` OS tuple. Workers read actual records and exercise the pinned
+disabled-loader operations before exact join. Interpreter opcodes remain
+uninitialized. Kernel-release metadata has no runtime observation yet; the native
+query branch raises `notsup` and has not executed as a BIF. Interpreter/BEAM
+execution, general code mutation and driver/NIF operation remain open; see
+[the contract](../reference/erts-bif-core.md).
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2514,6 +2523,7 @@ upstream components; they are not the complete official VM executable.
 | Native atom initialization and fixed factories | Actual predefined names/literals, startup insertion, worker lookup and inline/reference-counted binaries; managed creation and general factory growth/cleanup remain open; see [atoms](erlang-m5-atom-core.md) |
 | Whole emulator build, remaining platform modules and complete startup | Live process/table operations, remaining VM tables, scheduler thread entry and remaining constructors stay open |
 | Empty VM tables and message-reference pool | Actual export/record/module/registration constructors and pool; native lookups and fallback reference ownership qualify, while active mutation and message delivery remain open; see [tables](erlang-m5-table-core.md) |
+| BIF metadata and disabled dynamic loader | Actual startup trap exports/shared fun literals, process-info keys and native OS identity; kernel release, BIF execution and dynamic loading remain open; see [BIF core](erlang-m5-bif-core.md) |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 

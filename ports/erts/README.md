@@ -2290,3 +2290,27 @@ passes 303 fixtures and three controls after the corrected 29-fixture focused
 run. All 327 persisted payloads and the exact bitmap verify; 302 confirmed
 preceding domain retirements qualify the sequential workload. The campaign
 preselects a 128 MiB disk while retaining policy, sample age and deadlines.
+
+
+### BIF metadata and disabled dynamic loading
+
+Add `--native-bif-core` after `--native-table-core`. The actual info constructor
+creates nine startup exports/shared fun literals, the original process-info key
+list and a `{knytos,native}` OS tuple. Workers use actual export lookups and borrow
+the original metadata through exact join. Trampoline opcodes remain uninitialized.
+
+The complete pinned loader adapter supplies its no-DDLL branches: open, lookup,
+initializer lookup and close reject without adopting resources or changing outputs.
+Kernel-release metadata has no runtime observation yet; the native query branch
+raises `notsup` and has not executed as a BIF. The [contract](../../docs/reference/erts-bif-core.md)
+and [acceptance](../../docs/plans/erlang-m5-bif-core.md) define retained private/
+hash-owned prefixes and temporary buffers on rejection. Success emits INFO
+`erts.startup.bifs`. Interpreter/BEAM execution, general code mutation, driver/NIF
+operation, managed scheduling and orderly OTP shutdown remain open.
+
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-bif-core.md)
+passes 320 fixtures and three controls after the 28-fixture focused
+run. All 344 persisted payloads and the exact bitmap verify; 319 confirmed
+preceding domain retirements qualify the sequential workload. The campaign
+keeps the 128 MiB disk, policy, sample age and deadlines.
