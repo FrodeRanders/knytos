@@ -704,6 +704,18 @@ def main():
             marker = ("ERTS SCHEDULER LAYOUT actual run queues sleep records registers shadow processes auxiliary queues pools and exact join PASS" if number==300 else
                       "ERTS SCHEDULER LAYOUT terminal rejection retains accepted pools run queues records callback bindings keys and original backing PASS")
             layout_cases[number] = ("c-erts-scheduler-layout-"+suffix, 2 if number in (300,302) else 1, marker)
+    post = platform_build.get("native_post_scheduler") if platform_build else None
+    post_cases = {}
+    if args.erts_time_init and post:
+        for number, suffix in ((315,"regular"),(316,"repeat"),(317,"worker"),(318,"prerequisite"),
+                               (319,"topology-order"),(320,"gc-order"),(321,"topology-lock"),
+                               (322,"scheduler-map"),(323,"callback"),(324,"group-map"),
+                               (325,"dirty-lock"),(326,"request-pool"),(327,"heap-offset"),
+                               (328,"heap-upper"),(329,"managed-rejected")):
+            marker = ("ERTS POST SCHEDULER actual unbound topology GC tables statistics request pool heap normalization boundaries and exact join PASS" if number==315 else
+                      "ERTS POST SCHEDULER terminal rejection retains topology lock maps private callbacks GC tables statistics pool and original backing PASS")
+            post_cases[number] = ("c-erts-post-scheduler-"+suffix, 2 if number in (315,317) else 1, marker)
+    worker_cases.update(post_cases)
     worker_cases.update(layout_cases)
     worker_cases.update(process_cases)
     worker_cases.update(foundation_cases)
@@ -778,6 +790,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += tuple(n for n in post_cases if n != 315)
     abort_cases += tuple(n for n in layout_cases if n != 300)
     abort_cases += tuple(n for n in process_cases if n not in (287,288))
     abort_cases += tuple(n for n in foundation_cases if n != 277)
@@ -865,6 +878,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in post_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in post["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Post-scheduler dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in post["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_alloc_permanent_aligned", "ethr_mutex_init", "ethr_rwmutex_init_opt", "erts_sys_alloc", "erts_alcu_alloc_ts", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/post-scheduler.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in layout_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1440,7 +1468,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1663,7 +1691,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1681,6 +1709,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in post_cases:
+                            assert "ERTS POST SCHEDULER unexpected finalizer" not in text, name
+                            if number==315:
+                                assert "[log level=INFO id=erts.startup.post] ERTS POST SCHEDULER" in text, name
                         if number in layout_cases:
                             assert "ERTS SCHEDULER LAYOUT unexpected finalizer" not in text, name
                             if number==300:

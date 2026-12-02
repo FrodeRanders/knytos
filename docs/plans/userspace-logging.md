@@ -146,6 +146,10 @@ The [scheduler-layout step](erlang-m5-scheduler-layout.md) emits INFO
 `erts.startup.schedulers` after actual layout inspection and exact worker join.
 Independent capture and sinks remain open.
 
+The [post-scheduler step](erlang-m5-post-scheduler.md) emits INFO
+`erts.startup.post` after actual topology/GC inspection, heap-boundary checks
+and exact worker join. Independent capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

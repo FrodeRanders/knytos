@@ -1,0 +1,39 @@
+ld.lld: error: undefined symbol: ethr_rwmutex_init_opt
+>>> referenced by erts_sys_env.c
+>>>               erts_sys_env.o:(erts_sys_env_init) in archive /private/tmp/knytos-erts-post-scheduler-v2/sys-env/libknytos_erts_sys_env.a
+>>> referenced by erl_msacc.c
+>>>               erl_msacc.o:(erts_msacc_early_init) in archive /private/tmp/knytos-erts-post-scheduler-v2/late-startup/libknytos_erts_late_startup.a
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_bif_unique_init) in archive /private/tmp/knytos-erts-post-scheduler-v2/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced 6 more times
+
+ld.lld: error: undefined symbol: ethr_rwmutex_rlock
+>>> referenced by atom.c
+>>>               atom.o:(erts_atom_put_index) in archive /private/tmp/knytos-erts-post-scheduler-v2/afit-start/libknytos_erts_afit_start.a
+>>> referenced by erl_time_sup.c
+>>>               erl_time_sup.o:(read_corrected_time) in archive /private/tmp/knytos-erts-post-scheduler-v2/time-core/libknytos_erts_time_core.a
+
+ld.lld: error: undefined symbol: ethr_rwmutex_runlock
+>>> referenced by atom.c
+>>>               atom.o:(erts_atom_put_index) in archive /private/tmp/knytos-erts-post-scheduler-v2/afit-start/libknytos_erts_afit_start.a
+>>> referenced by erl_time_sup.c
+>>>               erl_time_sup.o:(read_corrected_time) in archive /private/tmp/knytos-erts-post-scheduler-v2/time-core/libknytos_erts_time_core.a
+
+ld.lld: error: undefined symbol: ethr_rwmutex_rwlock
+>>> referenced by atom.c
+>>>               atom.o:(erts_atom_put_index) in archive /private/tmp/knytos-erts-post-scheduler-v2/afit-start/libknytos_erts_afit_start.a
+>>> referenced by erl_cpu_topology.c
+>>>               erl_cpu_topology.o:(erts_init_cpu_topology) in archive /private/tmp/knytos-erts-post-scheduler-v2/internal/libknytos_erts_cpu_prefix.a
+
+ld.lld: error: undefined symbol: ethr_rwmutex_rwunlock
+>>> referenced by atom.c
+>>>               atom.o:(erts_atom_put_index) in archive /private/tmp/knytos-erts-post-scheduler-v2/afit-start/libknytos_erts_afit_start.a
+>>> referenced by erl_cpu_topology.c
+>>>               erl_cpu_topology.o:(erts_init_cpu_topology) in archive /private/tmp/knytos-erts-post-scheduler-v2/internal/libknytos_erts_cpu_prefix.a
+>>> referenced by erl_cpu_topology.c
+>>>               erl_cpu_topology.o:(erts_init_cpu_topology) in archive /private/tmp/knytos-erts-post-scheduler-v2/internal/libknytos_erts_cpu_prefix.a
+
+ld.lld: error: undefined symbol: ethr_rwmutex_set_reader_group
+>>> referenced by erl_cpu_topology.c
+>>>               erl_cpu_topology.o:(reader_groups_callback) in archive /private/tmp/knytos-erts-post-scheduler-v2/internal/libknytos_erts_cpu_prefix.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

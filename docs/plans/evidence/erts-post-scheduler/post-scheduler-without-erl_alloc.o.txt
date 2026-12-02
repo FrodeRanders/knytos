@@ -1,0 +1,35 @@
+ld.lld: error: undefined symbol: erts_allctrs
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_literal_chunk_alloc) in archive /private/tmp/knytos-erts-post-scheduler-v2/post-scheduler/without-erl_alloc.o-15.a
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_literal_chunk_alloc) in archive /private/tmp/knytos-erts-post-scheduler-v2/post-scheduler/without-erl_alloc.o-15.a
+>>> referenced by erl_osenv.c
+>>>               erl_osenv.o:(erts_osenv_put_native) in archive /private/tmp/knytos-erts-post-scheduler-v2/sys-env/libknytos_erts_sys_env.a
+>>> referenced 65 more times
+
+ld.lld: error: undefined symbol: erts_alloc_n_enomem
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_literal_chunk_alloc) in archive /private/tmp/knytos-erts-post-scheduler-v2/post-scheduler/without-erl_alloc.o-15.a
+>>> referenced by safe_hash.c
+>>>               safe_hash.o:(safe_hash_init) in archive /private/tmp/knytos-erts-post-scheduler-v2/global-alloc/libknytos_erts_alloc_bootstrap.a
+>>> referenced by erts_poll_native.c
+>>>               erts_poll_native.o:(erts_poll_create_pollset) in archive /private/tmp/knytos-erts-post-scheduler-v2/check-io/libknytos_erts_check_io.a
+>>> referenced 12 more times
+
+ld.lld: error: undefined symbol: erts_alloc_permanent_aligned
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_bif_unique_init) in archive /private/tmp/knytos-erts-post-scheduler-v2/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by erl_sched_spec_pre_alloc.c
+>>>               erl_sched_spec_pre_alloc.o:(erts_sspa_create) in archive /private/tmp/knytos-erts-post-scheduler-v2/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced by erl_ptab.c
+>>>               erl_ptab.o:(erts_ptab_init_table) in archive /private/tmp/knytos-erts-post-scheduler-v2/process-core/libknytos_erts_process_core.a
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: erts_alloc_late_init
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_post_scheduler) in archive /private/tmp/knytos-erts-post-scheduler-v2/post-scheduler/without-erl_alloc.o-15.a
+
+ld.lld: error: undefined symbol: erts_alloc_init
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_early_allocator_prefix) in archive /private/tmp/knytos-erts-post-scheduler-v2/post-scheduler/without-erl_alloc.o-15.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

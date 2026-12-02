@@ -61,3 +61,7 @@ remain rejected. Scheduler/aux thread execution, active queues and migration,
 actual process/port dispatch, scheduler timer wheels, late startup constructors,
 atom-table initialization, VM/BEAM execution and the
 [native lifecycle bridge](erts-lifecycle.md) remain open.
+
+The [post-scheduler continuation](erts-post-scheduler.md) initializes the actual
+unbound topology and GC startup core before heap-size normalization. It preserves
+the idle layout and unregistered progress cohort.

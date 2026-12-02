@@ -2198,3 +2198,25 @@ exact bitmap verify. Immutable digest-keyed versions support successive signed
 generations of one identity; this does not qualify 240 concurrently desired
 owners or the native OTP shutdown bridge. The earlier failed unique-identity
 campaign remains separately captured.
+
+### Post-scheduler initialization
+
+Add `--native-post-scheduler` after `--native-scheduler-layout`. Native `erl_init`
+and qualification share the actual late time hook, unbound topology map, GC
+heap-size table/statistics/mutex/request pool, late allocator hook and heap
+normalization. A native worker reads every immutable heap boundary before exact
+join, with null scheduler TSD and unchanged progress/layout. Invalid native heap
+lookup rejects before uninitialized or out-of-range table access.
+
+The [contract](../../docs/reference/erts-post-scheduler.md) and
+[acceptance](../../docs/plans/erlang-m5-post-scheduler.md) retain phase fences and
+private callback/held-lock ownership on failure. Success emits INFO
+`erts.startup.post`. CPU discovery/binding, active GC/statistics requests,
+managed callbacks, scheduler execution, atom/emulator startup, BEAM execution
+and native orderly shutdown remain open.
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-post-scheduler.md)
+passes 255 fixtures and three controls after the 26-fixture focused run. All
+279 disk payloads and the exact bitmap verify; 254 confirmed preceding domain
+retirements qualify the sequential rolling workload. The 96 MiB disk, policy,
+clock sample age and deadlines are unchanged.

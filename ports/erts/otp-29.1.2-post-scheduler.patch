@@ -1,0 +1,300 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -29,6 +29,8 @@
+ #include "knytos.h"
+ #include "erts_vm_foundation.h"
+ #include "erts_process_core.h"
++#include "erts_scheduler_layout.h"
++#include "erts_post_scheduler.h"
+ #include "erts_time_core.h"
+ #include "erts_early_init.h"
+ #include <stdatomic.h>
+@@ -314,6 +316,46 @@
+     erts_init_process(ncpu, size, legacy);
+     atomic_store_explicit(&native_process_core_phase, 3, memory_order_release);
+ }
++static atomic_uint native_post_phase;
++int erts_knytos_post_scheduler_ready(void)
++{ return atomic_load_explicit(&native_post_phase, memory_order_acquire) == 6; }
++unsigned erts_knytos_post_scheduler_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_post_phase, memory_order_acquire) : UINT_MAX; }
++int erts_knytos_post_scheduler_snapshot(struct erts_knytos_post_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_post_snapshot value = {0};
++    value.phase = erts_knytos_post_scheduler_phase();
++    value.heap_min = H_MIN_SIZE;
++    value.binary_vheap_min = BIN_VH_MIN_SIZE;
++    erts_knytos_topology_core_snapshot(&value);
++    erts_knytos_gc_core_snapshot(&value);
++    *output = value;
++    return 0;
++}
++void erts_knytos_init_post_scheduler(void)
++{
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL, "initialize native post-scheduler core");
++    struct erts_knytos_progress_snapshot progress;
++    if (erts_knytos_post_scheduler_phase() || !erts_knytos_scheduler_layout_ready()
++        || erts_knytos_topology_core_phase() || erts_knytos_gc_core_phase()
++        || erts_knytos_progress_snapshot(&progress) || progress.managed_registered
++        || progress.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL, "initialize native post-scheduler core");
++    atomic_store_explicit(&native_post_phase, 1, memory_order_release);
++    erts_late_init_time_sup();
++    atomic_store_explicit(&native_post_phase, 2, memory_order_release);
++    erts_init_cpu_topology();
++    atomic_store_explicit(&native_post_phase, 3, memory_order_release);
++    erts_init_gc();
++    atomic_store_explicit(&native_post_phase, 4, memory_order_release);
++    erts_alloc_late_init();
++    atomic_store_explicit(&native_post_phase, 5, memory_order_release);
++    H_MIN_SIZE = erts_next_heap_size(H_MIN_SIZE, 0);
++    BIN_VH_MIN_SIZE = erts_next_heap_size(BIN_VH_MIN_SIZE, 0);
++    atomic_store_explicit(&native_post_phase, 6, memory_order_release);
++}
+ static atomic_uint native_foundation_phase;
+ int erts_knytos_vm_foundation_ready(void)
+ { return atomic_load_explicit(&native_foundation_phase, memory_order_acquire) == 6; }
+@@ -393,6 +435,9 @@
+ 			 no_dirty_cpu_schedulers_online,
+ 			 no_dirty_io_schedulers
+ 			 );
++#ifdef ERTS_KNYTOS
++    erts_knytos_init_post_scheduler();
++#else
+     erts_late_init_time_sup();
+     erts_init_cpu_topology(); /* Must be after init_scheduling */
+     erts_init_gc(); /* Must be after init_scheduling */
+@@ -400,6 +445,7 @@
+ 
+     H_MIN_SIZE      = erts_next_heap_size(H_MIN_SIZE, 0);
+     BIN_VH_MIN_SIZE = erts_next_heap_size(BIN_VH_MIN_SIZE, 0);
++#endif
+ 
+     erts_init_debugger();
+     erts_code_ix_init();
+--- a/erts/emulator/beam/erl_cpu_topology.c
++++ b/erts/emulator/beam/erl_cpu_topology.c
+@@ -42,6 +42,12 @@
+ #include "knytos.h"
+ #include "erts_progress_native.h"
+ #include "erts_late_startup.h"
++#include "erts_scheduler_layout.h"
++#include "erts_post_scheduler.h"
++static unsigned native_topology_core_phase, native_topology_lock, native_topology_map;
++static unsigned native_callback_blocks, native_group_blocks;
++unsigned erts_knytos_topology_core_phase(void)
++{ return knytos_thread_is_startup() ? native_topology_core_phase : UINT_MAX; }
+ static unsigned native_topology_phase;
+ unsigned erts_knytos_topology_phase(void)
+ { return knytos_thread_is_startup() ? native_topology_phase : UINT_MAX; }
+@@ -1785,9 +1791,23 @@
+ erts_init_cpu_topology(void)
+ {
+     int ix;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_topology_core_phase
++        || native_topology_phase != 2 || !erts_knytos_scheduler_layout_ready()
++        || erts_knytos_post_scheduler_phase() != 2 || erts_no_schedulers != 1
++        || cpu_bind_order != ERTS_CPU_BIND_UNDEFINED || reader_groups != 0
++        || decentralized_counter_groups != 1 || system_cpudata || system_cpudata_size
++        || user_cpudata || user_cpudata_size)
++        erts_thr_fatal_error(EINVAL, "initialize native CPU topology core");
++    native_topology_core_phase = 1;
++#endif
+ 
+     erts_rwmtx_init(&cpuinfo_rwmtx, "cpu_info", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++#ifdef ERTS_KNYTOS
++    native_topology_lock = 1;
++    native_topology_core_phase = 2;
++#endif
+     erts_rwmtx_rwlock(&cpuinfo_rwmtx);
+ 
+     scheduler2cpu_map = erts_alloc(ERTS_ALC_T_CPUDATA,
+@@ -1798,8 +1818,15 @@
+ 	scheduler2cpu_map[ix].bound_id = -1;
+     }
+ 
++#ifdef ERTS_KNYTOS
++    native_topology_map = 1;
++    native_topology_core_phase = 3;
++#endif
+     if (cpu_bind_order == ERTS_CPU_BIND_UNDEFINED)
+ 	cpu_bind_order = ERTS_CPU_BIND_NONE;
++#ifdef ERTS_KNYTOS
++    native_topology_core_phase = 4;
++#endif
+ 
+     reader_groups_map = add_cpu_groups(reader_groups,
+ 				       reader_groups_callback,
+@@ -1819,7 +1846,36 @@
+ 	erts_sched_notify_check_cpu_bind();
+ 	destroy_tmp_cpu_topology_copy(cpudata);
+     }
+-}
++#ifdef ERTS_KNYTOS
++    native_topology_core_phase = 5;
++#endif
++}
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_topology_core_snapshot(struct erts_knytos_post_snapshot *value)
++{
++    value->topology_phase = native_topology_core_phase;
++    value->topology_lock = native_topology_lock;
++    value->topology_map = native_topology_map;
++    value->callback_blocks = native_callback_blocks;
++    value->group_blocks = native_group_blocks;
++    value->bind_none = cpu_bind_order == ERTS_CPU_BIND_NONE;
++    if (native_topology_map)
++        value->unbound_scheduler = scheduler2cpu_map[1].bind_id == -1 && scheduler2cpu_map[1].bound_id == -1;
++    if (native_topology_core_phase == 5) {
++        value->reader_map_absent = reader_groups_map == NULL;
++        value->counter_map_published = decentralized_counter_groups_map != NULL;
++        erts_cpu_groups_map_t *map = decentralized_counter_groups_map;
++        if (map) {
++            value->counter_map_empty = map == cpu_groups_maps && !map->next && map->groups == 1
++                && !map->array && !map->size && !map->logical_processors;
++            erts_cpu_groups_callback_list_t *cb = map->callback_list;
++            value->counter_callback = cb && !cb->next && !cb->arg && cb->callback == flxctr_groups_callback;
++        }
++        value->callback_attempts = no_cpu_groups_callbacks;
++    }
++}
++#endif
+ 
+ int
+ erts_update_cpu_info(void)
+@@ -2318,6 +2374,9 @@
+ 		      sizeof(erts_cpu_groups_callback_list_t));
+     cgcl->callback = callback;
+     cgcl->arg = arg;
++#ifdef ERTS_KNYTOS
++    ++native_callback_blocks;
++#endif
+ 
+     for (cgm = cpu_groups_maps; cgm; cgm = cgm->next) {
+ 	if (cgm->groups == use_groups) {
+@@ -2330,6 +2389,9 @@
+ 
+     cgm = erts_alloc(ERTS_ALC_T_CPU_GRPS_MAP,
+ 		     sizeof(erts_cpu_groups_map_t));
++#ifdef ERTS_KNYTOS
++    ++native_group_blocks;
++#endif
+     cgm->next = cpu_groups_maps;
+     cgm->groups = use_groups;
+     cgm->array = NULL;
+--- a/erts/emulator/beam/erl_gc.c
++++ b/erts/emulator/beam/erl_gc.c
+@@ -28,6 +28,15 @@
+ #include "sys.h"
+ #include "erl_vm.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_scheduler_layout.h"
++#include "erts_post_scheduler.h"
++#include <stdatomic.h>
++static atomic_uint native_gc_phase;
++unsigned erts_knytos_gc_core_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_gc_phase, memory_order_acquire) : UINT_MAX; }
++#endif
+ #include "erl_process.h"
+ #include "erl_db.h"
+ #include "beam_catches.h"
+@@ -242,6 +251,13 @@
+ {
+     int i = 0, ix;
+     Sint max_heap_size = 0;
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_gc_core_phase()
++        || !erts_knytos_scheduler_layout_ready() || erts_knytos_post_scheduler_phase() != 3
++        || erts_knytos_topology_core_phase() != 5)
++        erts_thr_fatal_error(EINVAL, "initialize native GC core");
++    atomic_store_explicit(&native_gc_phase, 1, memory_order_release);
++#endif
+ 
+     ERTS_CT_ASSERT(offsetof(BinRef,thing_word) == offsetof(struct erl_off_heap_header,thing_word));
+     ERTS_CT_ASSERT(offsetof(BinRef,thing_word) == offsetof(ErlFunThing,thing_word));
+@@ -295,12 +311,51 @@
+       init_gc_info(&esdp->gc_info);
+     }
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_gc_phase, 2, memory_order_release);
++#endif
+     erts_mtx_init(&dirty_gc.mtx, "dirty_gc_info", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_gc_phase, 3, memory_order_release);
++#endif
+     init_gc_info(&dirty_gc.info);
+-
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_gc_phase, 4, memory_order_release);
++#endif
+     init_gcireq_alloc();
+-}
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_gc_phase, 5, memory_order_release);
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_gc_core_snapshot(struct erts_knytos_post_snapshot *value)
++{
++    value->gc_phase = erts_knytos_gc_core_phase();
++    if (value->gc_phase >= 2) {
++        value->heap_sizes = num_heap_sizes;
++        value->first_heap = heap_sizes[0];
++        value->last_heap = heap_sizes[num_heap_sizes-1];
++        ErtsGCInfo *info = &ERTS_SCHEDULER_IX(0)->gc_info;
++        value->normal_gc_zero = !info->reclaimed && !info->garbage_cols;
++    }
++    value->dirty_gc_lock = value->gc_phase >= 3;
++    if (value->gc_phase >= 4)
++        value->dirty_gc_zero = !dirty_gc.info.reclaimed && !dirty_gc.info.garbage_cols;
++    if (value->gc_phase == 5) {
++        value->gc_pool = sspa_data_gcireq_pre__ != NULL;
++        if (sspa_data_gcireq_pre__)
++            value->gc_pool_bytes = sspa_data_gcireq_pre__->end - sspa_data_gcireq_pre__->start;
++    }
++}
++int erts_knytos_heap_size(unsigned index, uint64_t *value)
++{
++    if (!value || atomic_load_explicit(&native_gc_phase, memory_order_acquire) != 5) return EINVAL;
++    if (index >= (unsigned)num_heap_sizes) return ERANGE;
++    *value = heap_sizes[index];
++    return 0;
++}
++#endif
+ 
+ /*
+  * Find the next heap size equal to or greater than the given size (if offset == 0).
+@@ -310,6 +365,11 @@
+ Uint
+ erts_next_heap_size(Uint size, Uint offset)
+ {
++#ifdef ERTS_KNYTOS
++    if (atomic_load_explicit(&native_gc_phase, memory_order_acquire) != 5
++        || offset > 1 || size > (Uint)heap_sizes[num_heap_sizes-1-offset])
++        erts_thr_fatal_error(EINVAL, "find native heap size");
++#endif
+     if (size < heap_sizes[0]) {
+ 	return heap_sizes[0];
+     } else {
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,10 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-post-scheduler-objects
++knytos-post-scheduler-objects: $(OBJDIR)/erl_gc.o
++$(OBJDIR)/erl_gc.o: CFLAGS += -ffunction-sections -fdata-sections
++
+ $(OBJDIR)/%.o: sys/$(ERLANG_OSTYPE)/%.c
+ 	$(V_CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+ 

@@ -1,0 +1,18 @@
+ld.lld: error: undefined symbol: erts_late_init_time_sup
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_post_scheduler) in archive /private/tmp/knytos-erts-post-scheduler-v2/afit-start/libknytos_erts_afit_start.a
+
+ld.lld: error: undefined symbol: erts_init_time_sup
+>>> referenced by time.c
+>>>               time.o:(erts_init_time) in archive /private/tmp/knytos-erts-post-scheduler-v2/post-scheduler/without-erl_time_sup.o-4.a
+
+ld.lld: error: undefined symbol: erts_get_monotonic_time
+>>> referenced by erl_process.c
+>>>               erl_process.o:(setup_aux_work_timer) in archive /private/tmp/knytos-erts-post-scheduler-v2/process-core/libknytos_erts_process_core.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(aux_work_timeout) in archive /private/tmp/knytos-erts-post-scheduler-v2/process-core/libknytos_erts_process_core.a
+
+ld.lld: error: undefined symbol: erts_init_sys_time_sup
+>>> referenced by erts_pre_init.c
+>>>               erts_pre_init.o:(erts_sys_pre_init) in archive /private/tmp/knytos-erts-post-scheduler-v2/pre-init/libknytos_erts_pre_init.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
