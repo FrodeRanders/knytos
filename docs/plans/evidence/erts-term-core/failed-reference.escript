@@ -1,0 +1,30 @@
+#!/usr/bin/env escript
+%%! +S 1:1 +A 0 -noshell
+%% SPDX-License-Identifier: Apache-2.0
+main(_) ->
+    Pattern = fun(N) -> list_to_binary([(37*I+11) band 255 || I <- lists:seq(0,N-1)]) end,
+    Base = Pattern(4096),
+    <<_:3, Sub521:521/bitstring, _/bitstring>> = Base,
+    <<_:3, Sub520:520/bitstring, _/bitstring>> = Base,
+    Map = fun(N) -> maps:from_list([{I,3*I-7} || I <- lists:seq(1,N)]) end,
+    Deep = lists:foldl(fun(I,T) -> {T,I} end, [], lists:seq(1,512)),
+    Vectors = [{nil,[]},{zero,0},{one,1},{minus_one,-1},
+               {small_max,(1 bsl 59)-1},{small_min,-(1 bsl 59)},
+               {big_positive,1 bsl 60},{big_unsigned,(1 bsl 64)-1},{big_negative,-(1 bsl 63)},
+               {float_zero,0.0},{float_negative_zero,-0.0},{float_one,1.0},
+               {float_negative,-3.25},{float_large,1.0e100},
+               {atom_ascii,term_alpha},{atom_utf8,'term_κ'},
+               {empty_tuple,{}},{tuple,{term_alpha,42}},{list,[0,1,2,255]},
+               {improper,[1,2|term_alpha]},{nested,{[1,2],{term_alpha,-3.25},<<1,2,3>>}},
+               {binary_empty,<<>>},{binary_one,<<42>>},{binary_63,Pattern(63)},
+               {binary_64,Pattern(64)},{binary_65,Pattern(65)},{binary_4096,Base},
+               {bits_3,<<5:3>>},{bits_12,<<16#abc:12>>},{offset_521,Sub521},{offset_520,Sub520},
+               {map_0,Map(0)},{map_2,Map(2)},{map_31,Map(31)},{map_32,Map(32)},
+               {map_33,Map(33)},{map_64,Map(64)},{map_256,Map(256)},
+               {deep,Deep},{long_list,lists:seq(0,1023)}],
+    Result = #{otp_release => list_to_binary(erlang:system_info(otp_release)),
+               erts_version => list_to_binary(erlang:system_info(version)),
+               architecture => list_to_binary(erlang:system_info(system_architecture)),
+               word_size => erlang:system_info(wordsize),
+               vectors => [#{id => atom_to_binary(Id), hash => erlang:phash2(Term,1 bsl 32)} || {Id,Term} <- Vectors]},
+    io:put_chars([json:encode(Result),$\n]).

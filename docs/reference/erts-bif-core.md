@@ -61,3 +61,6 @@ logs, counters or timeouts. Kernel receipt-owned retirement remains separate.
 Success emits INFO `erts.startup.bifs`. Interpreter initialization/execution,
 general table mutation, authenticated preloaded modules, managed scheduling,
 driver/NIF operation and orderly OTP shutdown remain open.
+
+The [term core continuation](erts-term-core.md) qualifies actual value-term
+hashes and static flatmap/HAMT constructors, with a shared IOV tail correction.

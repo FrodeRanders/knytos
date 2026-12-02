@@ -1,0 +1,7 @@
+{
+  "outcome": "failed",
+  "case": 398,
+  "observation": "The internal hash stack allocation injection never fires; the selected term completes and the fixture deliberately aborts without its pass marker. The original observation deadline expires.",
+  "cause": "The portable and internal hash traversals have different stack behavior. The original tuple comb requires portable stack growth but the internal traversal processes it with bounded pending work.",
+  "correction": "A separate 41st oracle vector uses a tuple comb with a boxed pending sibling at each level. The fresh v2 export and focused/full repeats pass case 398 with original deadlines."
+}

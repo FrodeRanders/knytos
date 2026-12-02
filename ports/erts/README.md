@@ -2314,3 +2314,39 @@ passes 320 fixtures and three controls after the 28-fixture focused
 run. All 344 persisted payloads and the exact bitmap verify; 319 confirmed
 preceding domain retirements qualify the sequential workload. The campaign
 keeps the 128 MiB disk, policy, sample age and deadlines.
+
+
+### Native term hashes and static maps
+
+Add `--native-term-core` after `--native-bif-core` to build complete actual
+term-hashing, map, arithmetic, I/O and node-table providers. The retained closure
+uses real arithmetic zero and I/O/node globals; it does not initialize port/node
+tables or the interpreter. Actual static factories construct flatmaps/HAMTs;
+41 independent OTP portable hash vectors cover numbers, atoms, nested terms,
+binaries, unaligned bitstrings and maps. Qualification requires host OTP 29
+`escript` and host `clang`; their paths, versions/source identity and executable
+hashes are captured separately from the pinned target toolchain. Internal hashes
+are within-runtime checks, with no cross-version value claim.
+
+The shared pinned IOV helper corrects final tail length from the last fragment
+to the accumulated bytes. A complete original provider remains a native control,
+and exact extracted host bodies reproduce the defect. Other modules are
+byte-preserved. Incremental work budgets are soft twelve-byte units, not strict
+latency/readiness guarantees. See the [contract](../../docs/reference/erts-term-core.md),
+[acceptance](../../docs/plans/erlang-m5-term-core.md) and
+[qualification](../../docs/reports/milestones/2026-12-02-erts-term-core.md).
+
+Accepted stacks/scratch, factory regions, binary references and worker borrows
+remain owned through terminal rejection. Exact join precedes explicit normal
+binary release; general factory cleanup stays open. Success emits `erts.terms`,
+while the original-provider control emits `erts.terms.control` through the common
+console. Interpreter/BEAM execution, managed scheduling and orderly OTP shutdown
+remain open.
+
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-term-core.md)
+passes 331 fixtures and three controls after the corrected 22-fixture focused
+run. All 355 persisted payloads and the exact bitmap verify; 330 confirmed
+preceding domain retirements qualify the sequential workload. The campaign
+preselects 144 MiB from the previous 128 MiB / 16664-free-block result, keeping
+policy, clock sample age and deadlines.

@@ -1,0 +1,22 @@
+ld.lld: error: undefined symbol: erts_uint64_to_big
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-389dd1.o:(big)
+
+ld.lld: error: undefined symbol: term_to_Uint
+>>> referenced by erl_term_hashing.c
+>>>               erl_term_hashing.o:(make_hash2_helper) in archive /private/tmp/knytos-erts-term-core-v2/term-core/libknytos_erts_term_core.a
+
+ld.lld: error: undefined symbol: big_comp
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-term-core-v2/term-core/without-big.o-21.a
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-term-core-v2/term-core/without-big.o-21.a
+
+ld.lld: error: undefined symbol: big_to_double
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-term-core-v2/term-core/without-big.o-21.a
+
+ld.lld: error: undefined symbol: double_to_big
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-term-core-v2/term-core/without-big.o-21.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

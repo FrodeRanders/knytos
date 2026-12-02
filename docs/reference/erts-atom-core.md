@@ -64,3 +64,6 @@ atom creation, interpreter/BEAM execution, managed scheduling and orderly OTP
 shutdown remain open. [Empty VM tables and the message-reference pool](erts-table-core.md)
 follow this constructor. Valid static-factory behavior is qualified; this boundary is not a general
 process/message factory implementation.
+
+The [term core continuation](erts-term-core.md) adds actual term hashing and
+static map construction while retaining the same general factory-cleanup gap.

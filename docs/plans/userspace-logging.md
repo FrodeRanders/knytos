@@ -166,6 +166,13 @@ The [BIF metadata step](erlang-m5-bif-core.md) emits INFO `erts.startup.bifs`
 after actual trap/literal/key/OS checks, disabled-loader paths and exact worker
 join. Independent capture and sinks remain open.
 
+The [term core qualification](../reports/milestones/2026-12-02-erts-term-core.md)
+adds INFO `erts.terms` after actual hash/map checks and exact worker join, and
+`erts.terms.control` for the original-provider IOV counterexample. Both use the
+checked C front end and common console framing. The terminal injection path
+keeps its bounded emergency formatter. Independent capture, subscriptions and
+file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

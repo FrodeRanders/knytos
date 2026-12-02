@@ -1,0 +1,25 @@
+--- a/erts/emulator/beam/erl_term_hashing.c
++++ b/erts/emulator/beam/erl_term_hashing.c
+@@ -669,7 +669,7 @@
+                 vix++;
+                 if (vix == vlen) {
+                     final_bytes = &buf[0];
+-                    no_final_bytes = (Uint) bsz;
++                    no_final_bytes = (Uint) bix;
+                     goto finalize;
+                 }
+                 ix = 0;
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-term-core-objects
++KNYTOS_TERM_CORE_OBJS = $(OBJDIR)/erl_term_hashing.o $(OBJDIR)/erl_map.o $(OBJDIR)/erl_arith.o $(OBJDIR)/io.o $(OBJDIR)/erl_node_tables.o
++knytos-term-core-objects: $(KNYTOS_TERM_CORE_OBJS)
++$(KNYTOS_TERM_CORE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-bif-core-objects
+ KNYTOS_BIF_CORE_OBJS = $(OBJDIR)/erl_bif_info.o $(OBJDIR)/erl_bif_ddll.o $(OBJDIR)/erts_os_info.o $(OBJDIR)/erts_sys_ddll.o
+ knytos-bif-core-objects: $(KNYTOS_BIF_CORE_OBJS)
