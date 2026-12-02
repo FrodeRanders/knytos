@@ -2220,3 +2220,25 @@ passes 255 fixtures and three controls after the 26-fixture focused run. All
 279 disk payloads and the exact bitmap verify; 254 confirmed preceding domain
 retirements qualify the sequential rolling workload. The 96 MiB disk, policy,
 clock sample age and deadlines are unchanged.
+
+### Code-table foundation
+
+Add `--native-code-foundation` after `--native-post-scheduler`. The actual
+`erl_init` and qualification share debugger setup, code indices/permissions and
+three empty staged fun tables. Each owns its actual hash and directory, with no
+fun objects. A worker reads their real lock/atomics and joins exactly. The complete
+interpreter module compiles and supplies its real unloaded-fun sentinel data;
+opcodes remain uninitialized and no interpreter loop executes.
+
+The [contract](../../docs/reference/erts-code-foundation.md) and
+[acceptance](../../docs/plans/erlang-m5-code-foundation.md) define retained hash/
+directory prefixes on rejection. Success emits INFO `erts.startup.code`.
+Atom initialization is next; code loading, active permissions/barriers, fun
+objects/invocation, managed scheduling, interpreter/BEAM execution and native
+orderly shutdown remain open.
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-code-foundation.md)
+passes 270 fixtures and three controls after the 26-fixture focused run. All
+294 disk payloads and the exact bitmap verify; 269 confirmed preceding domain
+retirements qualify the sequential workload. The 96 MiB disk, policy, clock
+sample age and deadlines are unchanged.

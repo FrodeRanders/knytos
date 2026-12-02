@@ -1,0 +1,21 @@
+ld.lld: error: undefined symbol: hash_init
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_bif_unique_init) in archive /private/tmp/knytos-erts-code-foundation-v1/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_bif_unique_init) in archive /private/tmp/knytos-erts-code-foundation-v1/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by index.c
+>>>               index.o:(erts_index_init) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/libknytos_erts_code_foundation.a
+>>> referenced 1 more times
+
+ld.lld: error: undefined symbol: hash_put
+>>> referenced by index.c
+>>>               index.o:(index_put_entry) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/libknytos_erts_code_foundation.a
+
+ld.lld: error: undefined symbol: hash_get
+>>> referenced by index.c
+>>>               index.o:(index_get) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/libknytos_erts_code_foundation.a
+
+ld.lld: error: undefined symbol: hash_get_info
+>>> referenced by erl_fun.c
+>>>               erl_fun.o:(erts_knytos_fun_tables_snapshot) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/libknytos_erts_code_foundation.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

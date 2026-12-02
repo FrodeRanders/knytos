@@ -150,6 +150,10 @@ The [post-scheduler step](erlang-m5-post-scheduler.md) emits INFO
 `erts.startup.post` after actual topology/GC inspection, heap-boundary checks
 and exact worker join. Independent capture and sinks remain open.
 
+The [code-table foundation](erlang-m5-code-foundation.md) emits INFO
+`erts.startup.code` after actual empty-table/sentinel checks and exact worker join.
+Independent capture and sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

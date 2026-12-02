@@ -63,3 +63,6 @@ Success emits INFO `erts.startup.post`. Scheduler execution, active GC,
 statistics delivery, managed callback execution, atom/emulator initialization,
 BEAM execution, periodic clock refresh and the
 [native orderly shutdown bridge](erts-lifecycle.md) remain open.
+
+The [code-table continuation](erts-code-foundation.md) next initializes actual
+debugger/code indices and empty staged fun tables while preserving this core.

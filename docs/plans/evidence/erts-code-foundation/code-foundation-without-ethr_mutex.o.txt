@@ -1,0 +1,39 @@
+ld.lld: error: undefined symbol: ethr_mutex_init
+>>> referenced by erl_process_lock.c
+>>>               erl_process_lock.o:(erts_init_proc_lock) in archive /private/tmp/knytos-erts-code-foundation-v1/process-core/libknytos_erts_process_core.a
+>>> referenced by erl_global_literals.c
+>>>               erl_global_literals.o:(init_global_literals) in archive /private/tmp/knytos-erts-code-foundation-v1/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by code_ix.c
+>>>               code_ix.o:(code_permission_init) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/libknytos_erts_code_foundation.a
+>>> referenced 6 more times
+
+ld.lld: error: undefined symbol: ethr_mutex_lock
+>>> referenced by erl_global_literals.c
+>>>               erl_global_literals.o:(erts_global_literal_allocate) in archive /private/tmp/knytos-erts-code-foundation-v1/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by erl_time_sup.c
+>>>               erl_time_sup.o:(get_not_corrected_time) in archive /private/tmp/knytos-erts-code-foundation-v1/time-core/libknytos_erts_time_core.a
+>>> referenced by ethr_lock.c
+>>>               ethr_lock.o:(ethr_spin_lock) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/without-ethr_mutex.o-23.a
+>>> referenced 13 more times
+
+ld.lld: error: undefined symbol: ethr_mutex_unlock
+>>> referenced by erl_global_literals.c
+>>>               erl_global_literals.o:(erts_global_literal_register) in archive /private/tmp/knytos-erts-code-foundation-v1/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced by erl_time_sup.c
+>>>               erl_time_sup.o:(get_not_corrected_time) in archive /private/tmp/knytos-erts-code-foundation-v1/time-core/libknytos_erts_time_core.a
+>>> referenced by ethr_lock.c
+>>>               ethr_lock.o:(ethr_spin_unlock) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/without-ethr_mutex.o-23.a
+>>> referenced 14 more times
+
+ld.lld: error: undefined symbol: ethr_mutex_lib_init
+>>> referenced by ethr_thread.c
+>>>               ethr_thread.o:(ethr_init) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/without-ethr_mutex.o-23.a
+
+ld.lld: error: undefined symbol: ethr_mutex_lib_late_init
+>>> referenced by ethr_thread.c
+>>>               ethr_thread.o:(ethr_late_init) in archive /private/tmp/knytos-erts-code-foundation-v1/code-foundation/without-ethr_mutex.o-23.a
+
+ld.lld: error: undefined symbol: ethr_mutex_destroy
+>>> referenced by erl_alloc_util.c
+>>>               erl_alloc_util.o:(erts_alcu_start) in archive /private/tmp/knytos-erts-code-foundation-v1/afit-start/libknytos_erts_afit_start.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
