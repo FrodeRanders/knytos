@@ -1,0 +1,14 @@
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-value-copy-objects
++KNYTOS_VALUE_COPY_OBJS = $(OBJDIR)/copy.o $(OBJDIR)/beam_common.o
++knytos-value-copy-objects: $(KNYTOS_VALUE_COPY_OBJS)
++$(KNYTOS_VALUE_COPY_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-code-storage-objects
+ KNYTOS_CODE_STORAGE_OBJS = $(OBJDIR)/beam_load.o $(OBJDIR)/beam_catches.o $(OBJDIR)/beam_ranges.o
+ knytos-code-storage-objects: $(KNYTOS_CODE_STORAGE_OBJS)

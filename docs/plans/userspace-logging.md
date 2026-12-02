@@ -178,6 +178,11 @@ The [empty code-storage step](erlang-m5-code-storage.md) emits INFO
 worker join. Terminal rejection keeps the existing bounded emergency path.
 Independent capture/subscriptions and file/network sinks remain open.
 
+The [value-copy step](erlang-m5-value-copy.md) emits INFO `erts.values` after
+actual sizing/copying, map/fun checks, exact worker join and explicit normal
+binary-reference release. Rejection retains the bounded emergency formatter.
+Independent capture/subscriptions and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -2381,3 +2381,36 @@ run. All 373 persisted payloads and the exact bitmap verify; 348 confirmed
 preceding domain retirements qualify the sequential workload. The campaign
 preselects 160 MiB from the previous 144 MiB / 32242-free-block result, keeping
 policy, sample age and deadlines.
+
+
+### Native value copying and interpreter lookups
+
+Add `--native-value-copy` after `--native-code-storage` to build complete actual
+`copy.c` and `beam_common.c`, both byte-preserved from the pin. The real flat
+sizer and nonsharing copier produce startup and worker copies of all 41 existing
+value vectors on caller-owned static factory regions. Actual map helpers cover
+ordinary/prehashed flatmap/HAMT lookup and deep equal compound keys; the real fun
+predicate reads the nine existing trap-fun literals without invoking them.
+
+Three original normal binary references and four per copy generation remain
+owned through exact worker join. A full header/identity/atomic-refcount census
+precedes explicit worker, startup-copy and original release. Stack allocation/
+reallocation and static-factory capacity rejection retain accepted graphs,
+regions, scratch, busy worker/TSE, timer and original backing through terminal
+abort. No generic factory/node cleanup or resource-bearing finalizer is added.
+See the [contract](../../docs/reference/erts-value-copy.md),
+[acceptance](../../docs/plans/erlang-m5-value-copy.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-value-copy.md).
+
+Success emits INFO `erts.values`. Independent capture/sinks, Process/message/
+shared copying, PID/port/ref/fun copying, writable/magic binaries, literal purge,
+interpreter/BEAM execution, managed scheduling and orderly OTP shutdown remain
+open.
+
+
+The [qualification](../../docs/reports/milestones/2026-12-03-erts-value-copy.md)
+passes 358 fixtures and three controls after the 20-fixture focused
+run. All 382 persisted payloads and the exact bitmap verify; 357 confirmed
+preceding domain retirements qualify the sequential workload. The campaign
+keeps 160 MiB from the previous 44482-free-block result, retaining
+policy, sample age and deadlines.

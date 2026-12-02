@@ -1,0 +1,25 @@
+ld.lld: error: undefined symbol: erts_pin_writable_binary
+>>> referenced by copy.c
+>>>               copy.o:(copy_struct_x) in archive /private/tmp/knytos-erts-value-copy-v1/value-copy/libknytos_erts_value_copy.a
+
+ld.lld: error: undefined symbol: erts_copy_bits_fwd
+>>> referenced by copy.c
+>>>               copy.o:(copy_struct_x) in archive /private/tmp/knytos-erts-value-copy-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by erl_term_hashing.c
+>>>               erl_term_hashing.o:(make_hash2_helper) in archive /private/tmp/knytos-erts-value-copy-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_term_hashing.c
+>>>               erl_term_hashing.o:(make_hash2_helper) in archive /private/tmp/knytos-erts-value-copy-v1/term-core/libknytos_erts_term_core.a
+>>> referenced 1 more times
+
+ld.lld: error: undefined symbol: erts_hfact_new_binary_from_data
+>>> referenced by atom.c
+>>>               atom.o:(atom_alloc) in archive /private/tmp/knytos-erts-value-copy-v1/value-copy/without-erl_bits.o-5.a
+
+ld.lld: error: undefined symbol: erts_cmp_bits__
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_bits) in archive /private/tmp/knytos-erts-value-copy-v1/common-utils/libknytos_erts_common_utils.a
+
+ld.lld: error: undefined symbol: erts_hfact_new_bitstring
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-29f181.o:(bits)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

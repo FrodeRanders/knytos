@@ -60,3 +60,6 @@ BIF dispatch closure.
 INFO `erts.code.storage` records success through common console framing.
 Independent capture/subscriptions and file/network sinks, interpreter/BEAM
 execution, managed scheduling and orderly OTP shutdown remain open.
+
+The [value-copy continuation](erts-value-copy.md) adds actual process-independent
+sizing/copying and interpreter map/fun helpers on caller-owned heaps.
