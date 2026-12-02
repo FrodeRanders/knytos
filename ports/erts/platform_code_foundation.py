@@ -20,7 +20,12 @@ def qualify_code_foundation(out, tree, sdk, toolchain, platform, otp_source, pin
     work.mkdir()
     objects = tree / "erts/emulator/obj/aarch64-unknown-knytos/opt/emu"
     archive = work / "libknytos_erts_code_foundation.a"
-    subprocess.run([sdk / "llvm-ar", "rcs", archive, *(objects / (name+".o") for name in ("erl_debugger","code_ix","erl_fun","index","beam_emu"))], check=True)
+    members = ["erl_debugger","code_ix","erl_fun","index","beam_emu"]
+    if (tree / "erts/emulator/sys/knytos/erts_atom_core.h").is_file():
+        # The common index observer uses the actual atom phase provider even
+        # before atom construction. Its data/functions remain uninitialized.
+        members.append("atom")
+    subprocess.run([sdk / "llvm-ar", "rcs", archive, *(objects / (name+".o") for name in members)], check=True)
     original = platform["common_preflight"]["erl_init.c"]["command"]
     flags = original[:original.index("-c")]
     commands = {}

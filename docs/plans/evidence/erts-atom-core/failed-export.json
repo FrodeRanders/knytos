@@ -1,0 +1,7 @@
+{
+  "outcome": "failed",
+  "guest_started": false,
+  "observation": "Missing atom-core omission-control provider: erl_message.o",
+  "cause": "The new archive omitted the complete message module providing the actual static factory initializer.",
+  "correction": "Add the real erl_message object to the Make target and archive; repeat in a fresh v2 export. Strict source/header checks and all nine omission controls pass; the focused 26-fixture/three-control and full 285-fixture/three-control guest runs pass."
+}

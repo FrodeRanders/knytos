@@ -60,7 +60,7 @@ out-of-range next-entry rejection. Progress and the idle scheduler snapshot stay
 unchanged through a native worker's exact join.
 
 Success emits INFO `erts.startup.post`. Scheduler execution, active GC,
-statistics delivery, managed callback execution, atom/emulator initialization,
+statistics delivery, managed callback execution, remaining table/emulator initialization,
 BEAM execution, periodic clock refresh and the
 [native orderly shutdown bridge](erts-lifecycle.md) remain open.
 

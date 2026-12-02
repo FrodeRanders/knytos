@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The shared `erl_init` foundation now constructs global literals, reference/unique counters and common time state, including initial correction mapping and finite native poll deadlines. Explicit filename policy and the empty process index now follow. The complete scheduler constructor builds the idle native layout. Post-scheduler topology/GC initialization and heap normalization now follow, then the actual debugger/code-index/empty fun-table foundation. Scheduler thread entry and managed publication remain open. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The shared `erl_init` foundation now constructs global literals, reference/unique counters and common time state, including initial correction mapping and finite native poll deadlines. Explicit filename policy and the empty process index now follow. The complete scheduler constructor builds the idle native layout. Post-scheduler topology/GC initialization and heap normalization now follow, then the actual debugger/code-index/empty fun-table foundation and predefined atom initialization with bounded static binary factories. Scheduler thread entry and managed publication remain open. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -2000,13 +2000,13 @@ monitor/link layout, reference/unique counters, process-signal constants and
 common time. Tagged literal growth and raw identifier generation by native
 workers now execute. These layout/constant constructors do not supply active
 monitors or process-signal delivery. Its continuation below initializes the
-empty process index; live processes, atom tables, schedulers and full VM execution
+empty process index; live processes, managed scheduling and full VM execution
 remain open. See [the contract](../reference/erts-vm-foundation.md).
 
 The [process-index step](erlang-m5-process-core.md) shares the next native
 `erl_init` calls: explicit filename policy and the actual process constructor.
 Its index locks, process-list pool and empty nonlegacy table precede scheduler
-initialization. Live processes, table mutation, atom tables and managed
+initialization. Live processes, process-table mutation and managed
 scheduling remain open; see [the contract](../reference/erts-process-core.md).
 
 The [scheduler-layout step](erlang-m5-scheduler-layout.md) executes the complete
@@ -2027,8 +2027,15 @@ The [code-table foundation](erlang-m5-code-foundation.md) shares actual debugger
 code-index and empty staged fun-table constructors with native `erl_init`.
 Workers read real tables under their lock and join exactly; interpreter data comes
 from the complete common interpreter module, whose opcode table stays uninitialized.
-Atom initialization is next; code loading, active permissions/barriers, fun objects
-and interpreter execution remain open. See [the contract](../reference/erts-code-foundation.md).
+Code loading, active permissions/barriers, fun objects and interpreter execution
+remain open; the atom continuation follows below. See [the contract](../reference/erts-code-foundation.md).
+
+The [atom initialization step](erlang-m5-atom-core.md) constructs every generated
+predefined name through actual atom/literal/binary/hash/index code. Startup name
+insertion and worker lookup execute. The common fixed heap factory rejects growth
+and unqualified modes before mutation; the actual inline/reference-counted binary
+paths remain. Managed atom creation, general factory growth/cleanup and remaining
+VM tables stay open. See [the contract](../reference/erts-atom-core.md).
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
@@ -2495,8 +2502,9 @@ upstream components; they are not the complete official VM executable.
 | Native filename policy and process index | Shared common policy and actual locks/pool/empty-table constructor; see [process core](erlang-m5-process-core.md) |
 | Complete native scheduler-layout construction | Actual run queues, records, registers, shadows, auxiliary queues and pools; no thread entry or managed publication; see [layout](erlang-m5-scheduler-layout.md) |
 | Native post-scheduler initialization | Actual unbound topology, GC startup and heap-size normalization; active collection and scheduler callbacks remain open; see [post-scheduler](erlang-m5-post-scheduler.md) |
-| Native code-table foundation | Actual debugger/code-index/empty staged fun tables and interpreter sentinel data; atoms, active code loading and execution remain open; see [code foundation](erlang-m5-code-foundation.md) |
-| Whole emulator build, remaining platform modules and complete startup | Live process/table operations, atom tables, scheduler thread entry and remaining constructors stay open |
+| Native code-table foundation | Actual debugger/code-index/empty staged fun tables and interpreter sentinel data; active code loading and execution remain open; see [code foundation](erlang-m5-code-foundation.md) |
+| Native atom initialization and fixed factories | Actual predefined names/literals, startup insertion, worker lookup and inline/reference-counted binaries; managed creation and general factory growth/cleanup remain open; see [atoms](erlang-m5-atom-core.md) |
+| Whole emulator build, remaining platform modules and complete startup | Live process/table operations, remaining VM tables, scheduler thread entry and remaining constructors stay open |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 

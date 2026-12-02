@@ -1,0 +1,26 @@
+ld.lld: error: undefined symbol: erts_global_literal_allocate
+>>> referenced by atom.c
+>>>               atom.o:(atom_alloc) in archive /private/tmp/knytos-erts-atom-core-v2/atom-core/libknytos_erts_atom_core.a
+
+ld.lld: error: undefined symbol: erts_global_literal_register
+>>> referenced by atom.c
+>>>               atom.o:(atom_alloc) in archive /private/tmp/knytos-erts-atom-core-v2/atom-core/libknytos_erts_atom_core.a
+
+ld.lld: error: undefined symbol: erts_knytos_literal_phase
+>>> referenced by erl_monitor_link.c
+>>>               erl_monitor_link.o:(erts_monitor_link_init) in archive /private/tmp/knytos-erts-atom-core-v2/atom-core/without-erl_global_literals.o-5.a
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_vm_foundation) in archive /private/tmp/knytos-erts-atom-core-v2/atom-core/without-erl_global_literals.o-17.a
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_bif_unique_init) in archive /private/tmp/knytos-erts-atom-core-v2/atom-core/without-erl_global_literals.o-5.a
+
+ld.lld: error: undefined symbol: init_global_literals
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_init_vm_foundation) in archive /private/tmp/knytos-erts-atom-core-v2/atom-core/without-erl_global_literals.o-17.a
+
+ld.lld: error: undefined symbol: ERTS_GLOBAL_LIT_EMPTY_TUPLE
+>>> referenced by utils.c
+>>>               utils.o:(erts_bld_tuple) in archive /private/tmp/knytos-erts-atom-core-v2/common-utils/libknytos_erts_common_utils.a
+>>> referenced by utils.c
+>>>               utils.o:(erts_bld_tuple) in archive /private/tmp/knytos-erts-atom-core-v2/common-utils/libknytos_erts_common_utils.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

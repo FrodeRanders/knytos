@@ -2233,7 +2233,7 @@ opcodes remain uninitialized and no interpreter loop executes.
 The [contract](../../docs/reference/erts-code-foundation.md) and
 [acceptance](../../docs/plans/erlang-m5-code-foundation.md) define retained hash/
 directory prefixes on rejection. Success emits INFO `erts.startup.code`.
-Atom initialization is next; code loading, active permissions/barriers, fun
+Atom initialization follows below; code loading, active permissions/barriers, fun
 objects/invocation, managed scheduling, interpreter/BEAM execution and native
 orderly shutdown remain open.
 
@@ -2242,3 +2242,27 @@ passes 270 fixtures and three controls after the 26-fixture focused run. All
 294 disk payloads and the exact bitmap verify; 269 confirmed preceding domain
 retirements qualify the sequential workload. The 96 MiB disk, policy, clock
 sample age and deadlines are unchanged.
+
+### Atom initialization and fixed binary factories
+
+Add `--native-atom-core` after `--native-code-foundation`. The actual atom
+constructor initializes the generated predefined names through original hash,
+index, literal and binary providers. Startup insertion validates ASCII/UTF-8/
+long names; native workers look up atoms under the real rwlock and join exactly.
+
+The complete message/bitstring modules retain the common static-factory and
+inline/reference-counted binary paths. Native mode/capacity checks reject growth
+before process/message cleanup paths. An experiment keeps its actual binary
+reference until exact joins and consumes it explicitly afterwards.
+
+The [contract](../../docs/reference/erts-atom-core.md) and
+[acceptance](../../docs/plans/erlang-m5-atom-core.md) define retained private/
+hash-owned prefixes on rejection. Success emits INFO `erts.startup.atoms`.
+General factory growth/cleanup, managed creation, remaining VM tables,
+interpreter/BEAM execution and orderly OTP shutdown remain open.
+
+The [qualification](../../docs/reports/milestones/2026-12-02-erts-atom-core.md)
+passes 285 fixtures and three controls after the 26-fixture focused run. All
+309 persisted payloads and the exact bitmap verify; 284 confirmed preceding
+domain retirements qualify the sequential workload. The campaign preselects
+a 112 MiB disk while retaining the existing policy, sample age and deadlines.

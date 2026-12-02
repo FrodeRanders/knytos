@@ -1,0 +1,269 @@
+--- a/erts/emulator/beam/erl_message.h
++++ b/erts/emulator/beam/erl_message.h
+@@ -165,9 +165,19 @@
+ {
+     Eterm* res;
+ 
++#ifdef ERTS_KNYTOS
++    if (!factory || factory->mode != FACTORY_STATIC || !factory->hp || !factory->hp_end
++        || factory->hp > factory->hp_end || need > (Uint)(factory->hp_end - factory->hp))
++        erts_thr_fatal_error(EINVAL, "produce native static factory heap");
++    (void)xtra;
++#endif
+     ASSERT((unsigned int)factory->mode > (unsigned int)FACTORY_CLOSED);
+     if (factory->hp + need > factory->hp_end) {
++#ifdef ERTS_KNYTOS
++        erts_thr_fatal_error(EINVAL, "grow native static factory heap");
++#else
+ 	erts_reserve_heap__(factory, need, xtra);
++#endif
+     }
+     res = factory->hp;
+     factory->hp += need;
+--- a/erts/emulator/beam/erl_message.c
++++ b/erts/emulator/beam/erl_message.c
+@@ -1331,6 +1331,10 @@
+ 			     Uint size,
+ 			     ErlOffHeap* off_heap)
+ {
++#ifdef ERTS_KNYTOS
++    if (!factory || !hp || !off_heap || size > (Uint)PTRDIFF_MAX / sizeof(Eterm))
++        erts_thr_fatal_error(EINVAL, "initialize native static factory");
++#endif
+     factory->mode     = FACTORY_STATIC;
+     factory->hp_start = hp;
+     factory->hp       = hp;
+--- a/erts/emulator/beam/erl_bits.c
++++ b/erts/emulator/beam/erl_bits.c
+@@ -428,6 +428,7 @@
+  * semantics of the native (_Float16) cast used when _Float16 is
+  * available. Converting through float first would round twice and could
+  * give results that differ from the native path. */
++#if !defined(ERTS_KNYTOS) || (SIZEOF__FLOAT16 != 2) || !defined(FLOAT16_IS_CONVERTIBLE)
+ static ERTS_INLINE Uint16 f64_to_f16(double fp)
+ {
+     union {
+@@ -545,6 +546,8 @@
+     u.u32 = res;
+     return u.f32;
+ }
++
++#endif
+ 
+ Eterm
+ erts_bs_get_float_2(Process *p, Uint num_bits, unsigned flags, ErlSubBits *sb)
+@@ -2758,6 +2761,14 @@
+ erts_hfact_new_bitstring(ErtsHeapFactory *hfact, Uint reserve_size,
+                          Uint size, byte **datap)
+ {
++#ifdef ERTS_KNYTOS
++    Uint required = size <= ERL_ONHEAP_BITS_LIMIT ? heap_bits_size(size) : ERL_REFC_BITS_SIZE;
++    if (size > ERTS_UWORD_MAX - (CHAR_BIT-1) || !IS_BINARY_SIZE_OK(NBYTES(size)))
++        erts_thr_fatal_error(EINVAL, "native static factory bitstring size");
++    if (!datap || !hfact || hfact->mode != FACTORY_STATIC || !hfact->hp || !hfact->hp_end || !hfact->off_heap
++        || hfact->hp > hfact->hp_end || required > (Uint)(hfact->hp_end - hfact->hp))
++        erts_thr_fatal_error(EINVAL, "build native static factory bitstring");
++#endif
+     if (size <= ERL_ONHEAP_BITS_LIMIT) {
+         ErlHeapBits *hb = (ErlHeapBits*)erts_produce_heap(hfact,
+                                                           heap_bits_size(size),
+@@ -2794,6 +2805,10 @@
+     Eterm result;
+     byte *base;
+ 
++#ifdef ERTS_KNYTOS
++    if (!IS_BINARY_SIZE_OK(size) || (size && !data))
++        erts_thr_fatal_error(EINVAL, "build native static factory binary");
++#endif
+     ASSERT(IS_BINARY_SIZE_OK(size));
+     result = erts_hfact_new_bitstring(hfact,
+                                       reserve_size,
+--- a/erts/emulator/beam/atom.c
++++ b/erts/emulator/beam/atom.c
+@@ -28,6 +28,19 @@
+ #include "erl_sys_driver.h"
+ #include "erl_vm.h"
+ #include "global.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_code_foundation.h"
++#include "erts_atom_core.h"
++#include <stdatomic.h>
++static atomic_uint native_atom_phase;
++static unsigned native_atom_hash, native_atom_directory, native_atom_records, native_atom_literals;
++static unsigned native_predefined_atoms;
++int erts_knytos_atom_core_ready(void)
++{ return atomic_load_explicit(&native_atom_phase,memory_order_acquire)==4; }
++unsigned erts_knytos_atom_core_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_atom_phase,memory_order_acquire) : UINT_MAX; }
++#endif
+ #include "hash.h"
+ #include "atom.h"
+ #include "erl_global_literals.h"
+@@ -130,6 +143,9 @@
+ atom_alloc(Atom* tmpl)
+ {
+     Atom *obj = (Atom*) erts_alloc(ERTS_ALC_T_ATOM, sizeof(Atom));
++#ifdef ERTS_KNYTOS
++    ++native_atom_records;
++#endif
+ 
+     {
+         Eterm *hp;
+@@ -155,6 +171,9 @@
+                                                     tmpl->len, 
+                                                     tmpl->u.name);
+         erts_global_literal_register(&obj->u.bin);
++#ifdef ERTS_KNYTOS
++        ++native_atom_literals;
++#endif
+     }
+     
+     obj->len = tmpl->len;
+@@ -230,6 +249,10 @@
+ int
+ erts_atom_put_index(const byte *name, Sint len, ErtsAtomEncoding enc, int trunc)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || !erts_knytos_atom_core_ready())
++        erts_thr_fatal_error(EINVAL, "create native startup atom");
++#endif
+     byte utf8_copy[MAX_ATOM_SZ_FROM_LATIN1];
+     const byte *text = name;
+     Uint tlen;
+@@ -380,6 +403,10 @@
+ int
+ erts_atom_get(const char *name, Uint len, Eterm* ap, ErtsAtomEncoding enc)
+ {
++#ifdef ERTS_KNYTOS
++    if (!erts_knytos_atom_core_ready())
++        erts_thr_fatal_error(EINVAL, "lookup native atom");
++#endif
+     byte utf8_copy[MAX_ATOM_SZ_FROM_LATIN1];
+     Atom a;
+     int i;
+@@ -454,6 +481,13 @@
+     Atom a;
+     erts_rwmtx_opt_t rwmtx_opt = ERTS_RWMTX_OPT_DEFAULT_INITER;
+ 
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || erts_knytos_atom_core_phase() || !erts_knytos_code_foundation_ready()
++        || erts_atom_table_size != ATOM_LIMIT)
++        erts_thr_fatal_error(EINVAL, "initialize native atom table");
++    while (erl_atom_names[native_predefined_atoms]) ++native_predefined_atoms;
++    atomic_store_explicit(&native_atom_phase,1,memory_order_release);
++#endif
+     rwmtx_opt.type = ERTS_RWMTX_TYPE_FREQUENT_READ;
+     rwmtx_opt.lived = ERTS_RWMTX_LONG_LIVED;
+ 
+@@ -464,6 +498,9 @@
+     erts_rwmtx_init_opt(&atom_table_lock, &rwmtx_opt, "atom_tab", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_atom_phase,2,memory_order_release);
++#endif
+     f.hash = (H_FUN) atom_hash;
+     f.cmp  = (HCMP_FUN) atom_cmp;
+     f.alloc = (HALLOC_FUN) atom_alloc;
+@@ -475,6 +512,9 @@
+     erts_index_init(ERTS_ALC_T_ATOM_TABLE, &erts_atom_table,
+ 		    "atom_tab", ATOM_SIZE, erts_atom_table_size, f);
+ 
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_atom_phase,3,memory_order_release);
++#endif
+     /* Ordinary atoms. a is a template for creating an entry in the atom table */
+     for (i = 0; erl_atom_names[i] != 0; i++) {
+ 	int ix;
+@@ -495,8 +535,48 @@
+     /* Assert that the entry in the atom table is not a template */
+     ASSERT(erts_atom_get_name(atom_tab(ix)));
+     }
+-
+-}
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_atom_phase,4,memory_order_release);
++#endif
++}
++#ifdef ERTS_KNYTOS
++void erts_knytos_atom_index_event(struct index_table *table,unsigned event)
++{
++    if (!knytos_thread_is_startup() || erts_knytos_atom_core_phase()!=2 || table!=&erts_atom_table)
++        erts_thr_fatal_error(EINVAL, "observe native atom index");
++    if (event==1) native_atom_hash=1;
++    else if (event==2) native_atom_directory=1;
++    else erts_thr_fatal_error(EINVAL, "observe native atom index event");
++}
++const char *erts_knytos_predefined_atom_name(unsigned index)
++{
++    if (!erts_knytos_atom_core_ready() || index>=native_predefined_atoms) return NULL;
++    return erl_atom_names[index];
++}
++int erts_knytos_atom_core_snapshot(struct erts_knytos_atom_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_atom_snapshot value={0};
++    value.phase=erts_knytos_atom_core_phase();
++    value.lock=value.phase>=2;
++    value.hash=native_atom_hash;value.directory=native_atom_directory;
++    value.records=native_atom_records;value.literals=native_atom_literals;
++    value.predefined=native_predefined_atoms;
++    if (native_atom_hash) {
++        HashInfo hi;hash_get_info(&hi,&erts_atom_table.htable);
++        value.hash_objects=hi.objs;value.hash_slots=hi.size;
++        value.callbacks=erts_atom_table.htable.fun.hash==(H_FUN)atom_hash
++            && erts_atom_table.htable.fun.cmp==(HCMP_FUN)atom_cmp
++            && erts_atom_table.htable.fun.alloc==(HALLOC_FUN)atom_alloc
++            && erts_atom_table.htable.fun.free==(HFREE_FUN)atom_free;
++    }
++    if (native_atom_directory) {
++        value.entries=erts_atom_table.entries;value.segments=erts_atom_table.size/INDEX_PAGE_SIZE;
++        value.limit=erts_atom_table.limit;value.text_bytes=atom_space;
++    }
++    *output=value;return 0;
++}
++#endif
+ 
+ void
+ dump_atoms(fmtfn_t to, void *to_arg)
+--- a/erts/emulator/beam/index.c
++++ b/erts/emulator/beam/index.c
+@@ -30,6 +30,7 @@
+ #include "index.h"
+ #ifdef ERTS_KNYTOS
+ #include "erts_code_foundation.h"
++#include "erts_atom_core.h"
+ #endif
+ 
+ void index_info(fmtfn_t to, void *arg, IndexTable *t)
+@@ -71,6 +72,7 @@
+     hash_init(type, &t->htable, name, 3*size/4, fun);
+ #ifdef ERTS_KNYTOS
+     if (native_fun) erts_knytos_fun_index_event(t, 1);
++    if (erts_knytos_atom_core_phase()==2) erts_knytos_atom_index_event(t,1);
+ #endif
+ 
+     t->size = 0;
+@@ -80,6 +82,7 @@
+     t->seg_table = (IndexSlot***) erts_alloc(type, base_size);
+ #ifdef ERTS_KNYTOS
+     if (native_fun) erts_knytos_fun_index_event(t, 2);
++    if (erts_knytos_atom_core_phase()==2) erts_knytos_atom_index_event(t,2);
+ #endif
+     return t;
+ }
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-atom-core-objects
++KNYTOS_ATOM_CORE_OBJS = $(OBJDIR)/atom.o $(OBJDIR)/erl_atom_table.o $(OBJDIR)/erl_bits.o
++knytos-atom-core-objects: $(KNYTOS_ATOM_CORE_OBJS)
++$(KNYTOS_ATOM_CORE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-code-foundation-objects
+ KNYTOS_CODE_FOUNDATION_OBJS = $(OBJDIR)/erl_debugger.o $(OBJDIR)/code_ix.o $(OBJDIR)/erl_fun.o $(OBJDIR)/index.o $(OBJDIR)/beam_emu.o
+ knytos-code-foundation-objects: $(KNYTOS_CODE_FOUNDATION_OBJS)

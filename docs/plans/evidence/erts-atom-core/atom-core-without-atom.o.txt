@@ -1,0 +1,25 @@
+ld.lld: error: undefined symbol: init_atom_table
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-6a3dab.o:(atoms)
+
+ld.lld: error: undefined symbol: erts_atom_put
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-6a3dab.o:(put)
+
+ld.lld: error: undefined symbol: erts_atom_get
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-6a3dab.o:(get)
+
+ld.lld: error: undefined symbol: erts_knytos_atom_core_snapshot
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-6a3dab.o:(snapshot)
+
+ld.lld: error: undefined symbol: am_atom_put
+>>> referenced by erl_goodfit_alloc.c
+>>>               erl_goodfit_alloc.o:(init_atoms) in archive /private/tmp/knytos-erts-atom-core-v2/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced by erl_goodfit_alloc.c
+>>>               erl_goodfit_alloc.o:(init_atoms) in archive /private/tmp/knytos-erts-atom-core-v2/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced by erl_goodfit_alloc.c
+>>>               erl_goodfit_alloc.o:(init_atoms) in archive /private/tmp/knytos-erts-atom-core-v2/alloc-prereqs/libknytos_erts_alloc_prereqs.a
+>>> referenced 7 more times
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
