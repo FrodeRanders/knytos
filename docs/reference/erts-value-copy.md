@@ -61,3 +61,6 @@ root retirement remains with the real receipt-owned deployment agent.
 INFO `erts.values` uses common console framing. Independent capture/subscriptions
 and file/network sinks, interpreter/BEAM execution, managed scheduling and
 orderly OTP shutdown remain open.
+
+The [binary queue continuation](erts-io-queue.md) adds transactional ordinary
+binary-buffer queues, with shared append/prepend corrections.

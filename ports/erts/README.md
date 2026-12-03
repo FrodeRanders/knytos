@@ -2414,3 +2414,39 @@ run. All 382 persisted payloads and the exact bitmap verify; 357 confirmed
 preceding domain retirements qualify the sequential workload. The campaign
 keeps 160 MiB from the previous 44482-free-block result, retaining
 policy, sample age and deadlines.
+
+
+### Transactional native binary I/O queues
+
+Add `--native-io-queue` after `--native-value-copy` to build complete actual
+`erl_io_queue.c` with a shared transactional append/prepend correction. One
+preparation owns captured vectors, new binary copies and both capacity buffers.
+Rejection preserves accepted queue work and caller input; commit cannot reject.
+Captured snapshots protect inputs obtained from the queue's own peek storage
+before growth invalidates that peek. Complete drain retains capacity; clear
+consumes remaining binary/vector backing once.
+
+Actual normal/driver allocators, byte queues and reference counts execute from
+startup and a worker, without a Port or NIF callback. Allocation failure, native
+span/count validation and worker retention are qualified. Two complete-original-
+provider controls record null normal-mode prepend backing and a partial append
+whose vector bytes disagree with its byte counter, without reading invalid
+payloads or retrying ambiguous work. See the
+[contract](../../docs/reference/erts-io-queue.md),
+[acceptance](../../docs/plans/erlang-m5-io-queue.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-io-queue.md).
+
+Success emits INFO `erts.ioq`; original-provider controls emit
+`erts.ioq.control`. Independent capture/sinks, iodata conversion, resource-bearing
+magic/writable binaries, active Port/NIF dispatch, transport readiness,
+interpreter/BEAM execution, managed scheduling and orderly OTP shutdown remain
+open. The shared source changes are intentional; a full nonnative runtime is
+not qualified by this increment.
+
+
+The [qualification](../../docs/reports/milestones/2026-12-03-erts-io-queue.md)
+passes 376 fixtures and three controls after the 29-fixture focused
+run. All 400 persisted payloads and the exact bitmap verify; 375 confirmed
+preceding domain retirements qualify the sequential workload. The campaign
+preselects 192 MiB from the previous 160 MiB / 21381-free-block result, keeping
+policy, sample age and deadlines.

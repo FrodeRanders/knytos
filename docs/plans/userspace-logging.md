@@ -183,6 +183,11 @@ actual sizing/copying, map/fun checks, exact worker join and explicit normal
 binary-reference release. Rejection retains the bounded emergency formatter.
 Independent capture/subscriptions and file/network sinks remain open.
 
+The [binary I/O queue step](erlang-m5-io-queue.md) emits INFO `erts.ioq` after
+actual ownership/rollback/drain checks and exact worker handoff. Two
+`erts.ioq.control` records retain the original-provider counterexamples.
+Independent capture/subscriptions and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -791,6 +791,21 @@ def main():
             marker = ("ERTS VALUE COPY actual flat sizing copying map lookups fun predicates binary reference census worker copies and exact join PASS" if number==424 else
                       "ERTS VALUE COPY terminal rejection retains traversal stacks copied regions binary references worker borrows and original backing PASS")
             value_cases[number] = ("c-erts-value-copy-"+suffix, 2 if number in (424,427,430,432) else 1, marker)
+    io_queue = platform_build.get("native_io_queue") if platform_build else None
+    io_queue_cases = {}
+    if args.erts_time_init and io_queue:
+        for number, suffix in ((433,"regular"),(434,"append-vector"),(435,"append-binaries"),
+                               (436,"prepend-vector"),(437,"prepend-binaries"),(438,"append-snapshot"),(439,"prepend-snapshot"),
+                               (440,"append-first-copy"),(441,"append-second-copy"),(442,"prepend-first-copy"),(443,"prepend-second-copy"),
+                               (444,"append-copied-capacity"),(445,"prepend-copied-capacity"),(446,"bad-input"),(447,"worker-rejection"),
+                               (448,"worker-retention"),(449,"uncorrected-prepend"),(450,"uncorrected-partial")):
+            marker = ("ERTS IO QUEUE actual normal driver queues transactional copies unchanged inputs alias snapshots partial drains reference census worker handoff and consuming clear PASS" if number==433 else
+                      "ERTS IO QUEUE terminal worker retains accepted queue buffers binary references input borrows join owner and original backing PASS" if number==448 else
+                      "ERTS IO QUEUE uncorrected normal prepend publishes NULL backing and NULL payload PASS" if number==449 else
+                      "ERTS IO QUEUE uncorrected append failure leaves published_bytes=10 reported_bytes=8 PASS" if number==450 else
+                      "ERTS IO QUEUE transactional rejection preserves input prefix references and releases unpublished preparation PASS")
+            io_queue_cases[number] = ("c-erts-io-queue-"+suffix, 2 if number in (433,447,448) else 1, marker)
+    worker_cases.update(io_queue_cases)
     worker_cases.update(value_cases)
     worker_cases.update(storage_cases)
     worker_cases.update(term_cases)
@@ -873,6 +888,7 @@ def main():
     abort_cases += tuple(n for n in check_io_cases if n != 210)
     abort_cases += tuple(n for n in progress_cases if n != 217)
     abort_cases += tuple(n for n in env_cases if n != 241)
+    abort_cases += (448,) if io_queue_cases else ()
     abort_cases += tuple(n for n in value_cases if n != 424)
     abort_cases += tuple(n for n in storage_cases if n != 406)
     abort_cases += tuple(n for n in term_cases if n not in (395,405))
@@ -968,6 +984,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in io_queue_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in io_queue["uncorrected_dependencies_sha256" if number in (449,450) else "dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("I/O queue dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in io_queue["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_alloc", "erts_alcu_alloc_ts", "erts_sys_free", "erts_alcu_free_ts", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/io-queue.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in value_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1663,7 +1694,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1886,7 +1917,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1904,6 +1935,12 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in io_queue_cases:
+                            assert "ERTS IO QUEUE unexpected finalizer" not in text, name
+                            if number==433:
+                                assert "[log level=INFO id=erts.ioq] ERTS IO QUEUE" in text, name
+                            if number in (449,450):
+                                assert "[log level=INFO id=erts.ioq.control] ERTS IO QUEUE" in text, name
                         if number in value_cases:
                             assert "ERTS VALUE COPY unexpected finalizer" not in text, name
                             if number==424:

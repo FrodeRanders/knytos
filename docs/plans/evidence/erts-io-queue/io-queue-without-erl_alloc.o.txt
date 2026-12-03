@@ -1,0 +1,22 @@
+ld.lld: error: undefined symbol: erts_allctrs
+>>> referenced by io.c
+>>>               io.o:(driver_alloc_binary) in archive /private/tmp/knytos-erts-io-queue-v2/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(driver_alloc_binary) in archive /private/tmp/knytos-erts-io-queue-v2/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_io_queue.c
+>>>               erl_io_queue.o:(erts_ioq_clear) in archive /private/tmp/knytos-erts-io-queue-v2/io-queue/libknytos_erts_io_queue.a
+>>> referenced 39 more times
+
+ld.lld: error: undefined symbol: erts_alloc_n_enomem
+>>> referenced by erl_bif_info.c
+>>>               erl_bif_info.o:(erts_bif_info_init) in archive /private/tmp/knytos-erts-io-queue-v2/bif-core/libknytos_erts_bif_core.a
+>>> referenced by atom.c
+>>>               atom.o:(atom_alloc) in archive /private/tmp/knytos-erts-io-queue-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced by atom.c
+>>>               atom.o:(erts_alloc) in archive /private/tmp/knytos-erts-io-queue-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_alloc_enomem
+>>> referenced by erl_bits.c
+>>>               erl_bits.o:(erts_hfact_new_bitstring) in archive /private/tmp/knytos-erts-io-queue-v2/atom-core/libknytos_erts_atom_core.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

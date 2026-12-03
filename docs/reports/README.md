@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Transactional native binary queues](milestones/2026-12-03-erts-io-queue.md) — complete preparation, shared append/prepend corrections, reference ownership, rollback and worker handoff.
+
 - [Native value copying and interpreter lookups](milestones/2026-12-03-erts-value-copy.md) — actual flat sizing/copying, map/fun helpers and binary-reference ownership through exact worker join.
 
 - [Native empty catch and code-range storage](milestones/2026-12-02-erts-code-storage.md) — actual loader storage constructors, immutable empty lookups and retained allocation prefixes.

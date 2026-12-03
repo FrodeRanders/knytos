@@ -1,0 +1,378 @@
+--- a/erts/emulator/beam/erl_io_queue.c
++++ b/erts/emulator/beam/erl_io_queue.c
+@@ -31,6 +31,7 @@
+ 
+ #include "erl_bits.h"
+ #include "erl_io_queue.h"
++#include <limits.h>
+ 
+ static void free_binary(ErtsIOQBinary *b, int driver);
+ static ErtsIOQBinary *alloc_binary(Uint size, char *source, void **iov_base, int driver);
+@@ -90,7 +91,7 @@
+         return (ErtsIOQBinary *)bin;
+     } else {
+         /* This clause can be triggered in enif_ioq_enq_binary is used */
+-        Binary *bin = erts_bin_nrml_alloc(size);
++        Binary *bin = erts_bin_nrml_alloc_fnf(size);
+         if (!bin) return NULL;
+         erts_refc_init(&bin->intern.refc, 1);
+         sys_memcpy(bin->orig_bytes, source, size);
+@@ -104,8 +105,42 @@
+     return q->size;
+ }
+ 
++/* One preparation owns every new binary until queue publication. Existing
++ * input binary references and vector storage remain borrowed and unchanged. */
++typedef struct {
++    SysIOVec iov;
++    ErtsIOQBinary *binary;
++    int owned;
++} PreparedIOQueueElement;
++
++typedef struct {
++    PreparedIOQueueElement *elements;
++    PreparedIOQueueElement small[ERTS_SMALL_IO_QUEUE];
++    SysIOVec *queue_iov;
++    ErtsIOQBinary **queue_bins;
++    ErtsAlcType_t alct;
++    int driver, count;
++    Uint size;
++} PreparedIOQueue;
++
++static void release_prepared(PreparedIOQueue *prepared)
++{
++    if (prepared->elements) {
++        for (int i=0; i<prepared->count; ++i)
++            if (prepared->elements[i].owned)
++                free_binary(prepared->elements[i].binary, prepared->driver);
++        if (prepared->elements != prepared->small)
++            erts_free(prepared->alct, prepared->elements);
++        prepared->elements = NULL;
++    }
++    if (prepared->queue_iov) erts_free(prepared->alct, prepared->queue_iov);
++    if (prepared->queue_bins) erts_free(prepared->alct, prepared->queue_bins);
++    prepared->queue_iov = NULL;
++    prepared->queue_bins = NULL;
++}
++
+ /* expand queue to hold n elements in tail or head */
+-static int expandq(ErtsIOQueue *q, int n, int tail)
++static int expandq(ErtsIOQueue *q, int n, int tail, PreparedIOQueue *prepared)
+ /* tail: 0 if make room in head, make room in tail otherwise */
+ {
+     int h_sz;  /* room before header */
+@@ -125,16 +160,17 @@
+ 	return 0;
+     else if (n > (h_sz + t_sz)) { /* need to allocate */
+ 	/* we may get little extra but it ok */
+-	nvsz = (q->v_end - q->v_start) + n;
+-
+-	niov = erts_alloc_fnf(q->alct, nvsz * sizeof(SysIOVec));
++	if (q->v_end - q->v_start > INT_MAX - n)
++            return -1;
++        nvsz = (int)(q->v_end - q->v_start) + n;
++        if ((Uint)nvsz > ((Uint)-1) / sizeof(SysIOVec)
++            || (Uint)nvsz > ((Uint)-1) / sizeof(ErtsIOQBinary*)) return -1;
++
++	niov = prepared->queue_iov = erts_alloc_fnf(q->alct, nvsz * sizeof(SysIOVec));
+ 	if (!niov)
+ 	    return -1;
+-	nbinv = erts_alloc_fnf(q->alct, nvsz * sizeof(ErtsIOQBinary**));
+-	if (!nbinv) {
+-	    erts_free(q->alct, (void *) niov);
+-	    return -1;
+-	}
++	nbinv = prepared->queue_bins = erts_alloc_fnf(q->alct, nvsz * sizeof(ErtsIOQBinary*));
++	if (!nbinv) return -1;
+ 	if (tail) {
+ 	    sys_memcpy(niov, q->v_head, q_sz*sizeof(SysIOVec));
+ 	    if (q->v_start != q->v_small)
+@@ -187,159 +223,130 @@
+ 	q->b_head = q->b_tail-q_sz;
+     }
+ 
++    prepared->queue_iov = NULL;
++    prepared->queue_bins = NULL;
+     return 0;
+ }
+ 
+-static
+-int skip(ErtsIOVec* vec, Uint skipbytes,
+-         SysIOVec **iovp, ErtsIOQBinary ***binvp,
+-         Uint *lenp)
+-{
+-    int n;
+-    Uint len;
+-    SysIOVec* iov;
+-    ErtsIOQBinary** binv;
+-
+-    if (vec->common.size <= skipbytes)
+-	return -1;
+-
+-    iov = vec->common.iov;
+-    binv = vec->common.binv;
+-    n = vec->common.vsize;
+-    /* we use do here to strip iov_len=0 from beginning */
+-    do {
+-	len = iov->iov_len;
+-	if (len <= skipbytes) {
+-	    skipbytes -= len;
+-	    iov++;
+-	    binv++;
+-	    n--;
+-	}
+-	else {
+-	    iov->iov_base = ((char *)(iov->iov_base)) + skipbytes;
+-	    iov->iov_len -= skipbytes;
+-	    skipbytes = 0;
+-	}
+-    } while(skipbytes > 0);
+-
+-    *binvp = binv;
+-    *iovp = iov;
+-    *lenp = len;
+-
+-    return n;
+-}
+-
+-/* Put elements from vec at q tail */
+-int erts_ioq_enqv(ErtsIOQueue *q, ErtsIOVec *eiov, Uint skipbytes)
+-{
+-    int n;
+-    Uint len;
+-    Uint size = eiov->common.size - skipbytes;
+-    SysIOVec *iov;
+-    ErtsIOQBinary** binv;
+-    ErtsIOQBinary*  b;
+-
+-    if (q == NULL)
+-	return -1;
+-
+-    ASSERT(eiov->common.size >= skipbytes);
+-    if (eiov->common.size <= skipbytes)
+-	return 0;
+-
+-    n = skip(eiov, skipbytes, &iov, &binv, &len);
+-
+-    if (n < 0)
+-        return n;
+-
+-    if (q->v_tail + n >= q->v_end)
+-	if (expandq(q, n, 1))
++static int prepare_ioq(PreparedIOQueue *prepared, const ErtsIOQueue *q,
++                       const ErtsIOVec *vec, Uint skipbytes)
++{
++    Uint total = 0, offset;
++    int first = 0;
++    sys_memset(prepared, 0, sizeof(*prepared));
++    if (!q || !q->v_start || !q->b_start || !vec || vec->common.vsize < 0
++        || vec->common.size < skipbytes || (q->driver != 0 && q->driver != 1))
++        return -1;
++    prepared->alct = q->alct;
++    prepared->driver = q->driver;
++    prepared->size = vec->common.size - skipbytes;
++    if (!prepared->size) return 0;
++    if (!vec->common.vsize || !vec->common.iov || !vec->common.binv
++        || q->size > ((Uint)-1) - prepared->size)
++        return -1;
++    for (int i=0; i<vec->common.vsize; ++i) {
++        Uint len = vec->common.iov[i].iov_len;
++        if ((len && !vec->common.iov[i].iov_base) || total > ((Uint)-1) - len)
+             return -1;
+-
+-    /* Queue and reference all binaries (remove zero length items) */
+-    while(n--) {
+-	if ((len = iov->iov_len) > 0) {
+-	    if ((b = *binv) == NULL) { /* special case create binary ! */
+-		b = alloc_binary(len, iov->iov_base, (void**)&q->v_tail->iov_base,
+-                                 q->driver);
+-                if (!b) return -1;
+-		*q->b_tail++ = b;
+-		q->v_tail->iov_len = len;
+-		q->v_tail++;
+-	    }
+-	    else {
+-                if (q->driver)
+-                    driver_binary_inc_refc(&b->driver);
+-                else
+-                    erts_refc_inc(&b->nif.intern.refc, 1);
+-		*q->b_tail++ = b;
+-		*q->v_tail++ = *iov;
+-	    }
+-	}
+-	iov++;
+-	binv++;
+-    }
+-    q->size += size;      /* update total size in queue */
++        total += len;
++#ifdef ERTS_KNYTOS
++        /* Native qualification covers ordinary binary storage only. Retain the
++         * actual backing borrow; reject magic/writable or mismatched spans. */
++        if (len && vec->common.binv[i]) {
++            Binary *bin = q->driver ? ErlDrvBinary2Binary(&vec->common.binv[i]->driver)
++                                    : &vec->common.binv[i]->nif;
++            UWord start = (UWord)bin->orig_bytes;
++            UWord address = (UWord)vec->common.iov[i].iov_base;
++            if (bin->intern.flags != (q->driver ? BIN_FLAG_DRV : 0)
++                || bin->orig_size < 0 || address < start || len > (Uint)bin->orig_size
++                || address - start > (Uint)bin->orig_size - len)
++                return -1;
++        }
++#endif
++    }
++    if (total != vec->common.size) return -1;
++    offset = skipbytes;
++    while (first < vec->common.vsize && vec->common.iov[first].iov_len <= offset) {
++        offset -= vec->common.iov[first].iov_len;
++        ++first;
++    }
++    prepared->count = vec->common.vsize - first;
++    if ((Uint)prepared->count > ((Uint)-1) / sizeof(*prepared->elements)) return -1;
++    prepared->elements = prepared->small;
++    if (prepared->count > ERTS_SMALL_IO_QUEUE) {
++        prepared->elements = erts_alloc_fnf(q->alct,
++            prepared->count * sizeof(*prepared->elements));
++        if (!prepared->elements) return -1;
++        sys_memset(prepared->elements, 0, prepared->count * sizeof(*prepared->elements));
++    }
++    /* Capture both input vectors before capacity changes can free aliased queue
++     * storage. Borrowed binary backing stays live through the synchronous call. */
++    for (int i=0; i<prepared->count; ++i) {
++        PreparedIOQueueElement *element = &prepared->elements[i];
++        element->iov = vec->common.iov[first+i];
++        element->binary = vec->common.binv[first+i];
++        if (!i && offset) {
++            element->iov.iov_base = (char*)element->iov.iov_base + offset;
++            element->iov.iov_len -= offset;
++        }
++    }
++    for (int i=0; i<prepared->count; ++i) {
++        PreparedIOQueueElement *element = &prepared->elements[i];
++        if (element->iov.iov_len && !element->binary) {
++            element->binary = alloc_binary(element->iov.iov_len,
++                element->iov.iov_base, &element->iov.iov_base, prepared->driver);
++            if (!element->binary) {
++                release_prepared(prepared);
++                return -1;
++            }
++            element->owned = 1;
++        }
++    }
+     return 0;
+ }
+ 
+-/* Put elements from vec at q head */
+-int erts_ioq_pushqv(ErtsIOQueue *q, ErtsIOVec* vec, Uint skipbytes)
+-{
+-    int n;
+-    Uint len;
+-    Uint size = vec->common.size - skipbytes;
+-    SysIOVec* iov;
+-    ErtsIOQBinary** binv;
+-    ErtsIOQBinary* b;
+-
+-    if (q == NULL)
+-	return -1;
+-
+-    ASSERT(vec->common.size >= skipbytes);
+-    if (vec->common.size <= skipbytes)
+-	return 0;
+-
+-    n = skip(vec, skipbytes, &iov, &binv, &len);
+-
+-    if (n < 0)
+-        return n;
+-
+-    if (q->v_head - n < q->v_start)
+-	if (expandq(q, n, 0))
+-            return -1;
+-
+-    /* Queue and reference all binaries (remove zero length items) */
+-    iov += (n-1);  /* move to end */
+-    binv += (n-1); /* move to end */
+-    while(n--) {
+-	if ((len = iov->iov_len) > 0) {
+-	    if ((b = *binv) == NULL) { /* special case create binary ! */
+-                if (q->driver) {
+-                    ErlDrvBinary *bin = driver_alloc_binary(len);
+-                    if (!bin) return -1;
+-                    sys_memcpy(bin->orig_bytes, iov->iov_base, len);
+-                    b = (ErtsIOQBinary *)bin;
+-                    q->v_head->iov_base = bin->orig_bytes;
+-                }
+-		*--q->b_head = b;
+-		q->v_head--;
+-		q->v_head->iov_len = len;
+-	    }
+-	    else {
+-                if (q->driver)
+-                    driver_binary_inc_refc(&b->driver);
+-                else
+-                    erts_refc_inc(&b->nif.intern.refc, 1);
+-		*--q->b_head = b;
+-		*--q->v_head = *iov;
+-	    }
+-	}
+-	iov--;
+-	binv--;
+-    }
+-    q->size += size;      /* update total size in queue */
++static int insert_ioq(ErtsIOQueue *q, ErtsIOVec *vec, Uint skipbytes, int tail)
++{
++    PreparedIOQueue prepared;
++    if (prepare_ioq(&prepared, q, vec, skipbytes)) return -1;
++    if (!prepared.size) return 0;
++    if ((tail ? q->v_end - q->v_tail : q->v_head - q->v_start) < prepared.count
++        && expandq(q, prepared.count, tail, &prepared)) {
++        release_prepared(&prepared);
++        return -1;
++    }
++    /* All fallible preparation is complete. Move each new owner once and add
++     * one reference per existing owner; publication below cannot reject. */
++    for (int step=0; step<prepared.count; ++step) {
++        int i = tail ? step : prepared.count - 1 - step;
++        PreparedIOQueueElement *element = &prepared.elements[i];
++        ErtsIOQBinary *binary = element->binary;
++        if (!element->iov.iov_len) continue;
++        if (!element->owned) {
++            if (prepared.driver) driver_binary_inc_refc(&binary->driver);
++            else erts_refc_inc(&binary->nif.intern.refc, 1);
++        }
++        if (tail) {
++            *q->b_tail++ = binary;
++            *q->v_tail++ = element->iov;
++        } else {
++            *--q->b_head = binary;
++            *--q->v_head = element->iov;
++        }
++        element->owned = 0;
++    }
++    q->size += prepared.size;
++    release_prepared(&prepared);
+     return 0;
+ }
++
++/* Append/prepend borrow the input vectors. Rejection preserves both the input
++ * and all previously accepted queue work; no partial byte prefix is published. */
++int erts_ioq_enqv(ErtsIOQueue *q, ErtsIOVec *vec, Uint skipbytes)
++{ return insert_ioq(q, vec, skipbytes, 1); }
++
++int erts_ioq_pushqv(ErtsIOQueue *q, ErtsIOVec *vec, Uint skipbytes)
++{ return insert_ioq(q, vec, skipbytes, 0); }
+ 
+ 
+ /*
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-io-queue-objects
++KNYTOS_IO_QUEUE_OBJS = $(OBJDIR)/erl_io_queue.o
++knytos-io-queue-objects: $(KNYTOS_IO_QUEUE_OBJS)
++$(KNYTOS_IO_QUEUE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-value-copy-objects
+ KNYTOS_VALUE_COPY_OBJS = $(OBJDIR)/copy.o $(OBJDIR)/beam_common.o
+ knytos-value-copy-objects: $(KNYTOS_VALUE_COPY_OBJS)
