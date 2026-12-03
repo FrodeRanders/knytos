@@ -213,6 +213,10 @@ The [literal-scan step](erlang-m5-literal-scan.md) emits INFO
 It retains severity/log-ID console framing; independent capture and file/network
 sinks remain open.
 
+The [code-lifecycle step](erlang-m5-code-lifecycle.md) emits INFO
+`erts.code.lifecycle` after exact worker join. It preserves common-console
+severity/log-ID framing; independent capture and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -1,0 +1,287 @@
+--- a/erts/emulator/beam/beam_bif_load.c
++++ b/erts/emulator/beam/beam_bif_load.c
+@@ -46,6 +46,27 @@
+ 
+ #include "jit/beam_asm.h"
+ 
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_code_storage.h"
++#include "erts_trace_metadata.h"
++#include "erts_bif_core.h"
++#include "erts_progress_native.h"
++#include "erts_code_lifecycle.h"
++#include <stdatomic.h>
++static atomic_uint native_lifecycle_phase;
++static unsigned native_ctor_phase,native_literal_phase,native_purge_phase,native_counters;
++int erts_knytos_code_lifecycle_ready(void)
++{ return atomic_load_explicit(&native_lifecycle_phase,memory_order_acquire)==3; }
++unsigned erts_knytos_code_lifecycle_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_lifecycle_phase,memory_order_acquire) : UINT_MAX; }
++static void native_lifecycle_require_ready(void)
++{
++    if (!erts_knytos_code_lifecycle_ready())
++        erts_thr_fatal_error(EINVAL,"read native code lifecycle metadata");
++}
++#endif
++
+ #if defined(BEAMASM) && defined(ADDRESS_SANITIZER)
+ #  include <sanitizer/lsan_interface.h>
+ #endif
+@@ -78,11 +99,17 @@
+ static void
+ init_purge_state(void)
+ {
++#ifdef ERTS_KNYTOS
++    native_purge_phase=1;
++#endif
+     purge_state.module = THE_NON_VALUE;
+ 
+     erts_mtx_init(&purge_state.mtx, "purge_state", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+ 
++#ifdef ERTS_KNYTOS
++    native_purge_phase=2;
++#endif
+     purge_state.pending_purge_lambda =
+ 	erts_export_put(am_erts_code_purger, am_pending_purge_lambda, 3);
+ 
+@@ -95,6 +122,9 @@
+     purge_state.fe_count = 0;
+ 
+     purge_state.saved_old.code_hdr = 0;
++#ifdef ERTS_KNYTOS
++    native_purge_phase=3;
++#endif
+ }
+ 
+ static void
+@@ -104,23 +134,32 @@
+ erts_beam_bif_load_init(Uint sys_proc_outst_req_lim)
+ {
+ #ifdef ERTS_KNYTOS
+-    /* Managed code/literal ownership is not yet qualified on this port. */
+-    erts_thr_fatal_error(ENOTSUP, "initialize native code lifecycle");
++    if (!knytos_thread_is_startup() || erts_knytos_code_lifecycle_phase()!=1 || native_ctor_phase)
++        erts_thr_fatal_error(ENOTSUP,"initialize native code lifecycle");
++    native_ctor_phase=1;
+ #endif
+     if (sys_proc_outst_req_lim < 1 || ERTS_MAX_PROCESSES < sys_proc_outst_req_lim)
+         ERTS_INTERNAL_ERROR("invalid system process outstanding requests limit");
+     erts_atomic_init_nob(&sys_proc_outstanding_req_limit,
+                          (erts_aint_t) sys_proc_outst_req_lim);
++#ifdef ERTS_KNYTOS
++    native_ctor_phase=2;
++#endif
+     init_release_literal_areas();
++#ifdef ERTS_KNYTOS
++    atomic_store_explicit(&native_lifecycle_phase,2,memory_order_release);
++#endif
+     init_purge_state();
++#ifdef ERTS_KNYTOS
++    native_ctor_phase=3;
++#endif
+ }
+ 
+ Uint
+ erts_set_outstanding_system_requests_limit(Uint new_val)
+ {
+ #ifdef ERTS_KNYTOS
+-    /* Managed code/literal ownership is not yet qualified on this port. */
+-    erts_thr_fatal_error(ENOTSUP, "set native code lifecycle request limit");
++    native_lifecycle_require_ready();
+ #endif
+     erts_aint_t old_val;
+ 
+@@ -136,8 +175,7 @@
+ erts_get_outstanding_system_requests_limit(void)
+ {
+ #ifdef ERTS_KNYTOS
+-    /* Managed code/literal ownership is not yet qualified on this port. */
+-    erts_thr_fatal_error(ENOTSUP, "read native code lifecycle request limit");
++    native_lifecycle_require_ready();
+ #endif
+     erts_aint_t val = erts_atomic_read_nob(&sys_proc_outstanding_req_limit);
+     ASSERT(0 < val && val <= MAX_SMALL);
+@@ -1606,6 +1644,9 @@
+ init_release_literal_areas(void)
+ {
+     int i;
++#ifdef ERTS_KNYTOS
++    native_literal_phase=1;
++#endif
+     erts_mtx_init(&release_literal_areas.mtx, "release_literal_areas", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
+ 
+@@ -1619,6 +1660,9 @@
+     release_literal_areas.block_state = ERTS_RLA_BLOCK_STATE_NONE;
+     release_literal_areas.block_area = NULL;
+ 
++#ifdef ERTS_KNYTOS
++    native_literal_phase=2;
++#endif
+     release_literal_areas.bc =
+         erts_alloc_permanent_cache_aligned(ERTS_ALC_T_RLA_BLOCK_CNTRS,
+                                            sizeof(ErtsAlignedReleaseLiteralAreaBlockCounters)
+@@ -1630,11 +1674,20 @@
+     for (i = 0; i < erts_no_schedulers; i++) {
+         erts_atomic_init_nob(&release_literal_areas.bc[i].u.block.counter[0], 1);
+         erts_atomic_init_nob(&release_literal_areas.bc[i].u.block.counter[1], 1);
+-    }
+-
++#ifdef ERTS_KNYTOS
++        ++native_counters;
++#endif
++    }
++
++#ifdef ERTS_KNYTOS
++    native_literal_phase=3;
++#endif
+     wait_release_literal_area_switch = erts_export_put(am_erts_internal,
+                                                        am_wait_release_literal_area_switch,
+                                                        1);
++#ifdef ERTS_KNYTOS
++    native_literal_phase=4;
++#endif
+ }
+ 
+ static void
+@@ -2517,3 +2570,57 @@
+     }
+     return NIL;
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_init_code_lifecycle(unsigned limit)
++{
++    struct erts_knytos_progress_snapshot progress;
++    if (!knytos_thread_is_startup() || erts_knytos_code_lifecycle_phase()
++        || !limit || limit>ERTS_MAX_PROCESSES || !erts_knytos_code_storage_ready()
++        || !erts_knytos_trace_metadata_ready() || !erts_knytos_bif_core_ready()
++        || erts_no_schedulers!=1 || erts_knytos_progress_snapshot(&progress)
++        || progress.managed_registered || progress.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL,"initialize native code lifecycle metadata");
++    atomic_store_explicit(&native_lifecycle_phase,1,memory_order_release);
++    erts_knytos_code_exports_begin();
++    erts_beam_bif_load_init(limit);
++    erts_knytos_code_exports_end();
++    atomic_store_explicit(&native_lifecycle_phase,3,memory_order_release);
++}
++int erts_knytos_code_lifecycle_snapshot(struct erts_knytos_code_lifecycle_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_code_lifecycle_snapshot v;sys_memset(&v,0,sizeof(v));
++    v.phase=erts_knytos_code_lifecycle_phase();v.constructor_phase=native_ctor_phase;
++    v.literal_phase=native_literal_phase;v.purge_phase=native_purge_phase;
++    v.no_collector=erts_literal_area_collector==NULL;v.no_purger=erts_code_purger==NULL;
++    if (native_ctor_phase>=2) v.request_limit=erts_atomic_read_nob(&sys_proc_outstanding_req_limit);
++    v.literal_lock=native_literal_phase>=2;v.purge_lock=native_purge_phase>=2;
++    if (native_literal_phase>=2) {
++        v.empty_release_queue=!release_literal_areas.first && !release_literal_areas.last;
++        v.no_copy_area=ERTS_COPY_LITERAL_AREA()==NULL;v.no_block_area=!release_literal_areas.block_area;
++        v.block_index=erts_atomic32_read_nob(&release_literal_areas.block_ix);
++        v.wait_scheduler=release_literal_areas.wait_sched_ix;v.block_state=release_literal_areas.block_state;
++        v.counter_array=release_literal_areas.bc!=NULL;v.counters_initialized=native_counters;
++        v.counter_bytes=v.counter_array ? sizeof(ErtsAlignedReleaseLiteralAreaBlockCounters)*erts_no_schedulers : 0;
++        for (unsigned i=0;i<native_counters;++i)
++            v.counter_defaults+=(erts_atomic_read_nob(&release_literal_areas.bc[i].u.block.counter[0])==1
++                             && erts_atomic_read_nob(&release_literal_areas.bc[i].u.block.counter[1])==1);
++    }
++    if (native_literal_phase==4) {
++        Export *e=wait_release_literal_area_switch;
++        v.wait_export=e && e->info.mfa.module==am_erts_internal
++            && e->info.mfa.function==am_wait_release_literal_area_switch && e->info.mfa.arity==1;
++    }
++    if (native_purge_phase==3) {
++        Export *e=purge_state.pending_purge_lambda;
++        v.purge_export=e && e->info.mfa.module==am_erts_code_purger
++            && e->info.mfa.function==am_pending_purge_lambda && e->info.mfa.arity==3;
++        v.empty_purge=purge_state.module==THE_NON_VALUE && !purge_state.sp_ix
++            && !purge_state.fe_count && !purge_state.saved_old.code_hdr;
++        v.default_vectors=purge_state.sprocs==purge_state.def_sprocs && purge_state.funs==purge_state.def_funs;
++        v.process_capacity=purge_state.sp_size;v.fun_capacity=purge_state.fe_size;
++    }
++    *output=v;return 0;
++}
++#endif
+--- a/erts/emulator/beam/export.c
++++ b/erts/emulator/beam/export.c
+@@ -30,6 +30,8 @@
+ #include "erts_table_core.h"
+ #include "erts_bif_core.h"
+ static unsigned native_export_phase,native_export_creation,native_export_objects,native_export_initialized,native_lambda_reservations,native_lambdas;
++static unsigned native_code_exports;
++#include "erts_code_lifecycle.h"
+ #endif
+ #include "erl_vm.h"
+ #include "global.h"
+@@ -85,7 +87,7 @@
+ static void export_init(Export *dst, const Export *template)
+ {
+ #ifdef ERTS_KNYTOS
+-    if (!knytos_thread_is_startup() || native_export_creation!=1)
++    if (!knytos_thread_is_startup() || (native_export_creation!=1 && native_export_creation!=3))
+         erts_thr_fatal_error(EINVAL,"initialize native startup export");
+     /* The actual staging allocator has accepted and charged its private blob. */
+     ++native_export_objects;
+@@ -111,6 +113,7 @@
+     }
+ #ifdef ERTS_KNYTOS
+     ++native_export_initialized;
++    if (native_export_creation==3) ++native_code_exports;
+ #endif
+ 
+ #ifdef BEAMASM
+@@ -235,7 +238,16 @@
+ Export *erts_export_put(Eterm mod, Eterm func, unsigned int arity)
+ {
+ #ifdef ERTS_KNYTOS
+-    if (!knytos_thread_is_startup() || native_export_creation!=1)
++    if (!knytos_thread_is_startup())
++        erts_thr_fatal_error(EINVAL,"create native startup export");
++    int allowed=native_export_creation==1;
++    if (native_export_creation==3) {
++        allowed=(!native_code_exports && mod==am_erts_internal
++                 && func==am_wait_release_literal_area_switch && arity==1)
++            || (native_code_exports==1 && mod==am_erts_code_purger
++                && func==am_pending_purge_lambda && arity==3);
++    }
++    if (!allowed)
+         erts_thr_fatal_error(EINVAL,"create native startup export");
+ #endif
+     export_template_t template;
+@@ -377,3 +389,20 @@
+     }
+ }
+ #endif
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_code_exports_begin(void)
++{
++    if (!knytos_thread_is_startup() || native_export_phase!=2 || native_export_creation!=2
++        || native_code_exports || !erts_knytos_bif_core_ready())
++        erts_thr_fatal_error(EINVAL,"begin native code metadata exports");
++    native_export_creation=3;
++}
++void erts_knytos_code_exports_end(void)
++{
++    if (!knytos_thread_is_startup() || native_export_creation!=3 || native_code_exports!=2
++        || native_export_initialized!=native_export_objects || native_lambdas!=native_export_objects)
++        erts_thr_fatal_error(EINVAL,"finish native code metadata exports");
++    native_export_creation=4;
++}
++#endif
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-code-lifecycle-objects
++KNYTOS_CODE_LIFECYCLE_OBJS = $(OBJDIR)/beam_bif_load.o $(OBJDIR)/export.o
++knytos-code-lifecycle-objects: $(KNYTOS_CODE_LIFECYCLE_OBJS)
++$(KNYTOS_CODE_LIFECYCLE_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-literal-scan-objects
+ KNYTOS_LITERAL_SCAN_OBJS = $(OBJDIR)/beam_bif_load.o
+ knytos-literal-scan-objects: $(KNYTOS_LITERAL_SCAN_OBJS)

@@ -29,14 +29,16 @@ and cleanup. Live managed register publication is outside this scope. Old-heap,
 message-fragment and dictionary traversal, disabled-GC deferral and large-budget
 capping are source retained, not independently guest qualified here.
 
-The code-lifecycle constructor and limit accessors, active old-code scan,
-literal release blocking/unblocking, literal GC and pending-purge suspension
-reject native calls with ENOTSUP before their first mutation, lock, scheduler
-dereference or collection. They do not return substitute successful results.
-Guest rejection cases exercise constructor, release blocking and literal GC,
-including worker release blocking. Other gates are source-reviewed. The complete
-nonnative bodies remain in the provider. The literal collector, purge queues,
-block-token ownership, live code loading and managed GC remain open.
+With `--native-literal-scan` alone, code-lifecycle construction and request-limit
+access remain gated. The [code-lifecycle continuation](erts-code-lifecycle.md)
+qualifies actual construction and scalar access under its separate once-only
+startup wrapper; direct constructor entry stays rejected outside that interval.
+Active old-code scanning, release blocking/unblocking, literal GC and
+pending-purge suspension remain gated before mutation or scheduler access.
+Guest rejection cases exercise direct construction, release blocking and literal
+GC, including worker release blocking. Other managed gates are source-reviewed.
+The literal collector, purge queues, block-token ownership, live code loading and
+managed GC remain open.
 
 One containing owner keeps the real Process, caller heap/register storage,
 accepted fragment chain, main lock and worker/events/TSE/join/timer through

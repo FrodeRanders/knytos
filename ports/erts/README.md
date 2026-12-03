@@ -2559,3 +2559,24 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The interpreter dependency consumer still rejects with
 10 unresolved symbols; official interpreter
 and BEAM execution remain open.
+
+## Code-lifecycle metadata
+
+Select `--native-code-lifecycle` after `--native-literal-scan`. The actual
+`beam_bif_load.c` constructor initializes release/purge locks, aligned counter
+backing, empty state and two metadata exports. A once-only wrapper and a bounded
+continuation of the real `export.c` owner precede publication; general export
+creation remains closed. Actual request-limit atomics support startup and worker
+access after readiness. Managed collector/purger/GC and code publication remain
+open. See the [contract](../../docs/reference/erts-code-lifecycle.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-code-lifecycle.md).
+INFO `erts.code.lifecycle` uses common-console framing; independent sinks remain open.
+
+Qualification passes 26 focused and 443 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+467 persisted payloads and the exact bitmap;
+442 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+10 unresolved symbols; official interpreter
+and BEAM execution remain open. The first export's generated-consumer header
+omission is retained separately from the fresh passing export.

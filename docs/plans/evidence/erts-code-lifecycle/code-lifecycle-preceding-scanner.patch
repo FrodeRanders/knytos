@@ -1,0 +1,157 @@
+--- a/erts/emulator/beam/beam_bif_load.c
++++ b/erts/emulator/beam/beam_bif_load.c
+@@ -103,6 +103,10 @@
+ void
+ erts_beam_bif_load_init(Uint sys_proc_outst_req_lim)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "initialize native code lifecycle");
++#endif
+     if (sys_proc_outst_req_lim < 1 || ERTS_MAX_PROCESSES < sys_proc_outst_req_lim)
+         ERTS_INTERNAL_ERROR("invalid system process outstanding requests limit");
+     erts_atomic_init_nob(&sys_proc_outstanding_req_limit,
+@@ -114,6 +118,10 @@
+ Uint
+ erts_set_outstanding_system_requests_limit(Uint new_val)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "set native code lifecycle request limit");
++#endif
+     erts_aint_t old_val;
+ 
+     if (new_val < 1 || ERTS_MAX_PROCESSES < new_val)
+@@ -127,6 +135,10 @@
+ Uint
+ erts_get_outstanding_system_requests_limit(void)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "read native code lifecycle request limit");
++#endif
+     erts_aint_t val = erts_atomic_read_nob(&sys_proc_outstanding_req_limit);
+     ASSERT(0 < val && val <= MAX_SMALL);
+     return (Uint) val;
+@@ -981,12 +993,17 @@
+      * Calculate maximum amount of words that needs
+      * to be scanned...
+      */
++    /* Empty pseudo-processes have no stack, heap, old heap or registers. */
+     words = 1; /* fvalue */
+-    words += c_p->hend - c_p->stop; /* stack */
+-    words += c_p->htop - c_p->heap; /* new heap */
++    if (c_p->hend)
++        words += c_p->hend - c_p->stop; /* stack */
++    if (c_p->heap)
++        words += c_p->htop - c_p->heap; /* new heap */
+     if (c_p->abandoned_heap)
+         words += c_p->heap_sz; /* abandoned heap */
+-    words += c_p->old_htop - c_p->old_heap; /* old heap */
++    if (c_p->old_heap)
++        words += c_p->old_htop - c_p->old_heap; /* old heap */
++    words += c_p->arity; /* direct register references */
+     if (c_p->dictionary) {
+ 	Eterm* start = ERTS_PD_START(c_p->dictionary);
+ 	Eterm* end = start + ERTS_PD_SIZE(c_p->dictionary);
+@@ -1030,21 +1047,27 @@
+ 	c_p->ftrace = NIL;
+     }
+ 
+-    scanned += c_p->hend - c_p->stop;
+-    if (any_heap_ref_ptrs(c_p->stop, c_p->hend, literals, lit_bsize))
+-	goto done;
+-    scanned += c_p->htop - c_p->heap;
+-    if (any_heap_refs(c_p->heap, c_p->htop, literals, lit_bsize))
+-	goto done;
++    if (c_p->hend) {
++        scanned += c_p->hend - c_p->stop;
++        if (any_heap_ref_ptrs(c_p->stop, c_p->hend, literals, lit_bsize))
++            goto done;
++    }
++    if (c_p->heap) {
++        scanned += c_p->htop - c_p->heap;
++        if (any_heap_refs(c_p->heap, c_p->htop, literals, lit_bsize))
++            goto done;
++    }
+     if (c_p->abandoned_heap) {
+         scanned += c_p->heap_sz;
+ 	if (any_heap_refs(c_p->abandoned_heap, c_p->abandoned_heap + c_p->heap_sz,
+ 			  literals, lit_bsize))
+ 	    goto done;
+     }
+-    scanned += c_p->old_htop - c_p->old_heap;
+-    if (any_heap_refs(c_p->old_heap, c_p->old_htop, literals, lit_bsize))
+-	goto done;
++    if (c_p->old_heap) {
++        scanned += c_p->old_htop - c_p->old_heap;
++        if (any_heap_refs(c_p->old_heap, c_p->old_htop, literals, lit_bsize))
++            goto done;
++    }
+ 
+     /* Check dictionary */
+     if (c_p->dictionary) {
+@@ -1097,7 +1120,7 @@
+      * pointless garbage collection as `any_heap_ref_ptrs` doesn't follow
+      * pointers, it just range-checks them. */
+     scanned += c_p->arity;
+-    if (any_heap_ref_ptrs(&c_p->arg_reg[0],
++    if (c_p->arity && any_heap_ref_ptrs(&c_p->arg_reg[0],
+                           &c_p->arg_reg[c_p->arity],
+                           literals,
+                           lit_bsize)) {
+@@ -1118,6 +1141,10 @@
+ Eterm
+ erts_copy_literals_gc(Process *c_p, int *redsp, int fcalls)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "collect native code literals");
++#endif
+     ErtsLiteralArea *la;
+     struct erl_off_heap_header* oh;
+     char *literals;
+@@ -1148,6 +1175,10 @@
+ static Eterm
+ check_process_code(Process* rp, Module* modp, int *redsp, int fcalls)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "scan native active old code");
++#endif
+     char* mod_start;
+     Uint mod_size;
+     Eterm* sp;
+@@ -1654,6 +1685,10 @@
+ Uint32
+ erts_block_release_literal_area(void)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "block native literal release");
++#endif
+     ErtsSchedulerData *esdp = erts_get_scheduler_data();
+     int sched_ix;
+     int block_ix;
+@@ -1693,6 +1728,10 @@
+ void
+ erts_unblock_release_literal_area(Uint32 sched_block_ix)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "unblock native literal release");
++#endif
+     Sint block_count;
+     int block_ix = (int) ((sched_block_ix >> 16) & 0xf);
+     int sched_ix = (int) (sched_block_ix & 0xffff);
+@@ -1977,6 +2016,10 @@
+ erts_suspend_process_on_pending_purge_lambda(Process *c_p,
+                                              const ErlFunEntry* fe)
+ {
++#ifdef ERTS_KNYTOS
++    /* Managed code/literal ownership is not yet qualified on this port. */
++    erts_thr_fatal_error(ENOTSUP, "suspend native pending purge");
++#endif
+     erts_mtx_lock(&purge_state.mtx);
+     if (purge_state.module == fe->module) {
+ 	/*

@@ -1,0 +1,26 @@
+ld.lld: error: undefined symbol: erts_alloc_permanent_aligned
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_beam_bif_load_init) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-lifecycle/libknytos_erts_code_lifecycle.a
+
+ld.lld: error: undefined symbol: erts_allctrs
+>>> referenced by erl_bits.c
+>>>               erl_bits.o:(erts_hfact_new_bitstring) in archive /private/tmp/knytos-erts-code-lifecycle-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced by erl_bits.c
+>>>               erl_bits.o:(erts_hfact_new_bitstring) in archive /private/tmp/knytos-erts-code-lifecycle-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced by atom.c
+>>>               atom.o:(atom_alloc) in archive /private/tmp/knytos-erts-code-lifecycle-v2/atom-core/libknytos_erts_atom_core.a
+>>> referenced 11 more times
+
+ld.lld: error: undefined symbol: erts_alloc_n_enomem
+>>> referenced by index.c
+>>>               index.o:(erts_index_init) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-foundation/libknytos_erts_code_foundation.a
+>>> referenced by index.c
+>>>               index.o:(index_put_entry) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-foundation/libknytos_erts_code_foundation.a
+>>> referenced by erl_init.c
+>>>               erl_init.o:(erts_knytos_literal_chunk_alloc) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-lifecycle/without-erl_alloc.o-29.a
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: erts_alloc_enomem
+>>> referenced by erl_bits.c
+>>>               erl_bits.o:(erts_hfact_new_bitstring) in archive /private/tmp/knytos-erts-code-lifecycle-v2/atom-core/libknytos_erts_atom_core.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

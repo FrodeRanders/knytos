@@ -17,7 +17,10 @@ code index zero. Their MFAs, external fun headers, literal tags, export pointers
 and three trampoline bindings are checked. Trampoline opcodes remain zero and
 the other two code indices remain empty. Export creation is fenced to this
 startup interval; repeat, worker and out-of-order entry reject before publication.
-General export creation/staging and code execution remain unqualified.
+The [code-lifecycle continuation](erts-code-lifecycle.md) later admits exactly two
+prescribed metadata MFAs, once and in order, through the same export owner before
+closing it again. General export creation/staging and code execution remain
+unqualified.
 
 Snapshots distinguish accepted private blob allocations, completed shared-literal
 reservations/registrations, completed object initialization, hash publication and

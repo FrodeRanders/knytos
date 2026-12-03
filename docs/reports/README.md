@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Code-lifecycle metadata](milestones/2026-12-03-erts-code-lifecycle.md) — actual release/purge constructors, two bounded metadata exports, worker request-limit atomics and complete prefix retention.
 - [Bounded literal-reference scans](milestones/2026-12-03-erts-literal-scan.md) — real unpublished Process, absent-range and register-budget corrections, bounded scans and managed-operation rejection.
 - [Nonyielding iolist helpers](milestones/2026-12-03-erts-iolist.md) — shared zero-capacity correction, exact byte/size oracles and owned traversal stacks through worker join; yielding BIFs/iovecs remain open.
 - [Native tuple/list BIFs and logical memory](milestones/2026-12-03-erts-tuple-bifs.md) — exact value/copy oracles, fragment ownership and memory diagnostics; opcode/trap activation and managed execution remain open.

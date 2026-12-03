@@ -1,0 +1,14 @@
+ld.lld: error: undefined symbol: erts_export_put
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_beam_bif_load_init) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-lifecycle/without-export.o-0.a
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_beam_bif_load_init) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-lifecycle/without-export.o-0.a
+
+ld.lld: error: undefined symbol: erts_knytos_code_exports_begin
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_knytos_init_code_lifecycle) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-lifecycle/without-export.o-0.a
+
+ld.lld: error: undefined symbol: erts_knytos_code_exports_end
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_knytos_init_code_lifecycle) in archive /private/tmp/knytos-erts-code-lifecycle-v2/code-lifecycle/without-export.o-0.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

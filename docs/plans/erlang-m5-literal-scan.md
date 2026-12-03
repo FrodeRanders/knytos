@@ -9,5 +9,6 @@ pre-mutation native gates and complete terminal-retention policy.
 The [qualification report](../reports/milestones/2026-12-03-erts-literal-scan.md)
 and [evidence manifest](evidence/erts-literal-scan/summary.json) record the actual
 source identities, retained-provider controls, guest runs and signed artifacts.
-Code-lifecycle construction, managed purge/collector/GC ownership, interpreter
+The [code-lifecycle continuation](erlang-m5-code-lifecycle.md) qualifies metadata
+construction and scalar limit access. Managed purge/collector/GC ownership, interpreter
 initialization, authenticated BEAM execution and ordered shutdown remain open.
