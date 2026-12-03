@@ -1,0 +1,28 @@
+ld.lld: error: undefined symbol: erts_proc_lock_failed
+>>> referenced by erl_process.c
+>>>               erl_process.o:(active_sys_enqueue) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+>>> referenced by register.c
+>>>               register.o:(erts_whereis_name_to_id) in archive /private/tmp/knytos-erts-process-values-v2/table-core/libknytos_erts_table_core.a
+>>> referenced by erl_proc_sig_queue.c
+>>>               erl_proc_sig_queue.o:(erts_proc_sig_queue_try_enqueue_to_buffer) in archive /private/tmp/knytos-erts-process-values-v2/vm-foundation/libknytos_erts_vm_foundation.a
+>>> referenced 5 more times
+
+ld.lld: error: undefined symbol: erts_proc_unlock_failed
+>>> referenced by erl_process.c
+>>>               erl_process.o:(active_sys_enqueue) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(active_sys_enqueue) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_init_empty_process) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+>>> referenced 11 more times
+
+ld.lld: error: undefined symbol: erts_proc_lock_fin
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_free_proc) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_cleanup_empty_process) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+
+ld.lld: error: undefined symbol: erts_proc_lock_init
+>>> referenced by erl_process.c
+>>>               erl_process.o:(erts_init_empty_process) in archive /private/tmp/knytos-erts-process-values-v2/process-values/libknytos_erts_process_values.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

@@ -816,6 +816,16 @@ def main():
             marker = ("ERTS TRACE METADATA actual legacy session locks empty tracer hash logger profile weak tuple breakpoint state worker reads and exact join PASS" if number==451 else
                       "ERTS TRACE METADATA terminal rejection retains session locks tracer hash breakpoint state worker borrow and original backing PASS")
             trace_cases[number] = ("c-erts-trace-metadata-"+suffix, 2 if number in (451,453,468) else 1, marker)
+    process_values = platform_build.get("native_process_values") if platform_build else None
+    process_value_cases = {}
+    if args.erts_time_init and process_values:
+        for number, suffix in ((470,"regular"),(471,"initial-array"),(472,"grow-array"),(473,"shrink-array"),
+                               (474,"copy-scratch"),(475,"heap-fragment"),(476,"put-gc"),(477,"grow-gc"),
+                               (478,"worker-retention"),(479,"worker-growth")):
+            marker = ("ERTS PROCESS VALUES actual pseudo process dictionary growth shrink collision copy BIF budgets heap fragments worker handoff and cleanup PASS" if number==470 else
+                      "ERTS PROCESS VALUES terminal rejection retains pseudo process dictionary heap fragments locks copy regions worker borrow and original backing PASS")
+            process_value_cases[number] = ("c-erts-process-values-"+suffix, 2 if number in (470,478,479) else 1, marker)
+    worker_cases.update(process_value_cases)
     worker_cases.update(trace_cases)
     worker_cases.update(io_queue_cases)
     worker_cases.update(value_cases)
@@ -902,6 +912,7 @@ def main():
     abort_cases += tuple(n for n in env_cases if n != 241)
     abort_cases += (448,) if io_queue_cases else ()
     abort_cases += tuple(n for n in trace_cases if n != 451)
+    abort_cases += tuple(n for n in process_value_cases if n != 470)
     abort_cases += tuple(n for n in value_cases if n != 424)
     abort_cases += tuple(n for n in storage_cases if n != 406)
     abort_cases += tuple(n for n in term_cases if n not in (395,405))
@@ -997,6 +1008,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in process_value_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in process_values["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Process values dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in process_values["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_alloc", "erts_alcu_alloc_ts", "erts_sys_realloc", "erts_alcu_realloc_ts", "erts_thr_fatal_error", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/process-values.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in trace_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1722,7 +1748,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases or number in trace_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases or number in trace_cases or number in process_value_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -1945,7 +1971,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448, 453, 468):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448, 453, 468, 478, 479):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -1963,6 +1989,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in process_value_cases:
+                            assert "ERTS PROCESS VALUES unexpected finalizer" not in text, name
+                            if number==470:
+                                assert "[log level=INFO id=erts.process.values] ERTS PROCESS VALUES" in text, name
                         if number in trace_cases:
                             assert "ERTS TRACE METADATA unexpected finalizer" not in text, name
                             if number==451:

@@ -193,6 +193,11 @@ The [trace metadata step](erlang-m5-trace-metadata.md) emits INFO
 ERTS logger atom is metadata only; system-message dispatch remains unsupported.
 Independent capture/subscriptions and file/network sinks remain open.
 
+The [pseudo-process value step](erlang-m5-process-values.md) emits INFO
+`erts.process.values` after actual dictionary/BIF work, exact worker join and
+plain-fragment cleanup. Independent capture/subscriptions and file/network
+sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

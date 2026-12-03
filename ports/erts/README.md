@@ -2472,3 +2472,24 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The interpreter dependency consumer still rejects with
 29 unresolved symbols; official interpreter
 and BEAM execution remain open.
+
+## Unpublished pseudo-process values
+
+Select `--native-process-values` after `--native-trace-metadata`. Complete actual
+process/dictionary/operator/guard providers supply the upstream empty-process
+constructor, dictionary BIFs/copying and bounded BIF helpers. The PID stays invalid
+and the real process table stays empty. Caller heaps, dictionary, plain fragments
+and copied regions remain owned through exact worker join and actual
+pseudo-process cleanup. Dictionary GC and live-process deletion reject explicitly.
+See the [contract](../../docs/reference/erts-process-values.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-process-values.md).
+INFO `erts.process.values` remains common-console logging; independent capture
+and sinks remain open.
+
+Qualification passes 21 focused and 405 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+429 persisted payloads and the exact bitmap;
+404 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+21 unresolved symbols; official interpreter
+and BEAM execution remain open.

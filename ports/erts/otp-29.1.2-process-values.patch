@@ -1,0 +1,75 @@
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -13568,6 +13568,11 @@
+ static void
+ delete_process(Process* p)
+ {
++#ifdef ERTS_KNYTOS
++    /* Live process teardown needs qualified scheduler/literal/NIF owners.
++     * The upstream unpublished pseudo-process has its own cleanup below. */
++    erts_thr_fatal_error(ENOTSUP, "retire live native process");
++#endif
+     ErtsPSD *psd;
+     struct saved_calls *scb;
+     process_breakpoint_trace_t *pbt;
+--- a/erts/emulator/beam/erl_process_dict.c
++++ b/erts/emulator/beam/erl_process_dict.c
+@@ -696,7 +696,13 @@
+ 	root[0] = id;
+ 	root[1] = value;
+         root[2] = old_val;
+-	erts_garbage_collect(p, needed, root, 3);
++#ifdef ERTS_KNYTOS
++	/* Pseudo-process values retain their accepted graph on heap exhaustion.
++         * Managed GC and relocation are not available in this native profile. */
++        erts_thr_fatal_error(ENOTSUP, "collect native process dictionary");
++#else
++        erts_garbage_collect(p, needed, root, 3);
++#endif
+ 	id = root[0];
+ 	value = root[1];
+         old_val = root[2];
+@@ -798,7 +804,13 @@
+ 		    needed = 2*erts_list_length(hi);
+ 		}
+ 		if (HeapWordsLeft(p) < needed) {
+-		    erts_garbage_collect(p, needed, ret, 1);
++#ifdef ERTS_KNYTOS
++		    /* Pseudo-process values retain their accepted graph on heap exhaustion.
++         * Managed GC and relocation are not available in this native profile. */
++        erts_thr_fatal_error(ENOTSUP, "collect native process dictionary");
++#else
++        erts_garbage_collect(p, needed, ret, 1);
++#endif
+ 		    hi = pd->data[pd->usedSlots - 1];
+ 		    lo = pd->data[pd->splitPosition];
+ 		}
+@@ -897,7 +909,13 @@
+ 	}
+     }
+     if (HeapWordsLeft(p) < needed) {
+-	erts_garbage_collect(p, needed, 0, 0);
++#ifdef ERTS_KNYTOS
++	/* Pseudo-process values retain their accepted graph on heap exhaustion.
++         * Managed GC and relocation are not available in this native profile. */
++        erts_thr_fatal_error(ENOTSUP, "collect native process dictionary");
++#else
++        erts_garbage_collect(p, needed, 0, 0);
++#endif
+     }
+ #ifdef DEBUG
+     hp_limit = p->htop + needed;
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-process-values-objects
++KNYTOS_PROCESS_VALUES_OBJS = $(OBJDIR)/erl_process.o $(OBJDIR)/erl_process_dict.o $(OBJDIR)/erl_bif_op.o $(OBJDIR)/erl_bif_guard.o
++knytos-process-values-objects: $(KNYTOS_PROCESS_VALUES_OBJS)
++$(KNYTOS_PROCESS_VALUES_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-trace-metadata-objects
+ KNYTOS_TRACE_METADATA_OBJS = $(OBJDIR)/erl_trace.o $(OBJDIR)/erl_bif_trace.o $(OBJDIR)/beam_bp.o
+ knytos-trace-metadata-objects: $(KNYTOS_TRACE_METADATA_OBJS)

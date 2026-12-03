@@ -54,3 +54,5 @@ INFO `erts.trace.metadata` uses the common console framing after normal exact
 join. Independent userspace log capture, subscriptions and file/network sinks
 remain open, as do managed trace dispatch, dynamic sessions/NIFs, interpreter
 initialization, BEAM execution and orderly OTP shutdown.
+
+The next opt-in stage qualifies [unpublished pseudo-process values](erts-process-values.md).

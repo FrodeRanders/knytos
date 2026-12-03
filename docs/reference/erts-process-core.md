@@ -58,3 +58,7 @@ scheduler constructor without starting threads or registering participants.
 The [post-scheduler continuation](erts-post-scheduler.md) follows the completed
 idle scheduler layout with actual unbound topology and GC startup state. It
 leaves this process table empty and grants no live-process or collection scope.
+
+The [pseudo-process value stage](erts-process-values.md) later executes the real
+empty-process constructor without publishing an identifier. Live process creation
+and deletion remain outside that scope.
