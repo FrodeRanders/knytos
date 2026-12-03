@@ -217,6 +217,11 @@ The [code-lifecycle step](erlang-m5-code-lifecycle.md) emits INFO
 `erts.code.lifecycle` after exact worker join. It preserves common-console
 severity/log-ID framing; independent capture and file/network sinks remain open.
 
+The [native-function step](erlang-m5-nfunc.md) emits INFO `erts.nfunc` after
+exact join and plain wrapper/empty-PSD cleanup. INFO `erts.nfunc.control` records
+the original constructor's uninitialized owner bytes before explicit repair.
+Both use common-console framing; independent capture and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

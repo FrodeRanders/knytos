@@ -52,3 +52,9 @@ Independent log capture/subscriptions and file/network sinks, interpreter/BEAM
 execution, live process scheduling and orderly OTP shutdown remain open.
 
 The next opt-in stage qualifies [tuple/list BIFs and logical memory](erts-tuple-bifs.md).
+
+The [inactive native-function continuation](erts-nfunc.md) qualifies real lazy
+PSD publication and unused wrapper ownership. Native empty-process cleanup now
+rejects live PSD values before teardown and may consume a completely empty PSD
+under exclusive lifetime access; generic PSD values and live Process cleanup
+remain unqualified.

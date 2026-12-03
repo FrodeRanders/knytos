@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The shared `erl_init` foundation now constructs global literals, reference/unique counters and common time state, including initial correction mapping and finite native poll deadlines. Explicit filename policy and the empty process index now follow. The complete scheduler constructor builds the idle native layout. Post-scheduler topology/GC initialization and heap normalization now follow, then the actual debugger/code-index/empty fun-table foundation and predefined atom initialization with bounded static binary factories. Empty export/record/module/registration tables and the message-reference pool now follow, then actual BIF trap metadata, native OS identity and disabled dynamic-loader initialization. Actual portable/internal term hashes and static flatmap/HAMT constructors now follow, including a shared IOV tail-length correction. Actual empty catch pools, code-range sets and loader literal scratch now follow, then actual value sizing/copying and interpreter map/fun predicates on caller-owned heaps. Transactional binary queues now follow with corrected shared append/prepend ownership. Partial native trace metadata now follows, with real legacy-session/hash/breakpoint constructors and explicit rejection of dispatcher/trap activation. Actual unpublished pseudo-process construction, dictionary BIFs/copying, plain heap-fragment cleanup and bounded BIF helper continuations now follow. Actual tuple/list BIFs, copied-dictionary independence and logical pseudo-process memory accounting now follow. Actual nonyielding iolist sizing/conversion now follows with shared zero-capacity validation and traversal-stack cleanup. Bounded actual literal-reference scans now follow with shared absent-range and register-budget corrections; actual literal-release/purge metadata construction and atomic request-limit access now follow. Managed code/literal operations remain gated. Scheduler thread entry and managed publication remain open. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics qualified and fixed native SMP demonstrated. M4 passed for the single-scheduler service profile. M5 is in progress: native fixtures execute real upstream thread, clock, allocator, Unicode, I/O and startup components. The fixed native `early_init` now integrates allocator/errno, check-I/O, progress/queue/utils, late-thread, signed environment and platform initialization through return. Real timer polling, native worker environment reads, balanced unmanaged references and IEEE control/status isolation are qualified in bounded profiles. Eight native participant slots are available, but the actual managed cohort remains unregistered. The shared `erl_init` foundation now constructs global literals, reference/unique counters and common time state, including initial correction mapping and finite native poll deadlines. Explicit filename policy and the empty process index now follow. The complete scheduler constructor builds the idle native layout. Post-scheduler topology/GC initialization and heap normalization now follow, then the actual debugger/code-index/empty fun-table foundation and predefined atom initialization with bounded static binary factories. Empty export/record/module/registration tables and the message-reference pool now follow, then actual BIF trap metadata, native OS identity and disabled dynamic-loader initialization. Actual portable/internal term hashes and static flatmap/HAMT constructors now follow, including a shared IOV tail-length correction. Actual empty catch pools, code-range sets and loader literal scratch now follow, then actual value sizing/copying and interpreter map/fun predicates on caller-owned heaps. Transactional binary queues now follow with corrected shared append/prepend ownership. Partial native trace metadata now follows, with real legacy-session/hash/breakpoint constructors and explicit rejection of dispatcher/trap activation. Actual unpublished pseudo-process construction, dictionary BIFs/copying, plain heap-fragment cleanup and bounded BIF helper continuations now follow. Actual tuple/list BIFs, copied-dictionary independence and logical pseudo-process memory accounting now follow. Actual nonyielding iolist sizing/conversion now follows with shared zero-capacity validation and traversal-stack cleanup. Bounded actual literal-reference scans now follow with shared absent-range and register-budget corrections; actual literal-release/purge metadata construction and atomic request-limit access now follow. Managed code/literal operations remain gated. Inactive native-function wrapper allocation/reuse/destruction now follows with shared fresh-owner initialization and native empty-PSD cleanup. Scheduler thread entry and managed publication remain open. Complete emulator initialization, managed scheduling and driver dispatch, periodic correction/refresh, authenticated preloaded modules and first official BEAM execution remain open. Structured userspace logs carry severity and log IDs through the common console; independent capture and sinks remain open.\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -2123,6 +2123,12 @@ owner for exactly two metadata MFAs. Empty queues, counter defaults and worker
 request-limit atomics are qualified; active managed code/literal operations stay
 gated. See [the contract](../reference/erts-code-lifecycle.md).
 
+The [inactive native-function step](erlang-m5-nfunc.md) qualifies actual wrapper
+allocation, reuse, replacement and destruction on a real unpublished Process.
+Fresh wrappers initialize their NIF owner before PSD publication; native cleanup
+rejects live PSD and consumes empty PSD only after borrows end. Managed scheduling
+remains gated; see [the contract](../reference/erts-nfunc.md).
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2177,6 +2183,21 @@ Implement the platform functionality required by the selected version.
 ### 12.6. Native thread integration
 
 Adapt ERTS threading facilities to native Knytos primitives.
+
+Preserve ERTS's shared-memory run queues, signal queues and mailboxes. Native
+Knytos integration belongs at OS-thread parking/wakeup, external I/O, timer and
+lifecycle boundaries; Erlang message delivery within a VM must not acquire an
+extra kernel IPC hop merely to use capabilities. Knytos still schedules the
+ERTS OS threads. Its [checked CQ model](../reference/cq-wait.md) offers a uniform
+contract for deadlines, admitted waits, retained operations and exact thread
+lifetimes. These are architectural opportunities, not a measured Linux
+performance advantage. Linux already supports user-space uncontended locking
+through [futexes](https://www.kernel.org/doc/html/latest/locking/robust-futex-ABI.html).
+Compare equivalent builds on matched hardware using cross-core wake latency,
+contended locks, scheduler sleep/wake cycles and Erlang message throughput,
+including tail latency under load, before claiming a performance advantage.
+The current native adapter uses conservative full barriers and direct parking;
+managed ERTS scheduling and comparative performance qualification remain open.
 
 The [standalone archive](../../ports/erts/README.md#standalone-archive)
 packages the current adapters as separate objects behind
@@ -2603,6 +2624,7 @@ upstream components; they are not the complete official VM executable.
 | Nonyielding iolist helpers | Actual sizing/conversion, binary views, zero-capacity correction, error prefixes and deep stack disposal through exact worker join. Yielding BIFs/iovecs and managed execution remain open; see [iolists](erlang-m5-iolist.md) |
 | Bounded literal-reference scans | Actual empty/heap/fragment/register scans and missing-module lookup, with shared absent-range and register-budget corrections. Managed collector/GC and purge remain open; see [literal scans](erlang-m5-literal-scan.md) |
 | Code-lifecycle metadata | Actual release/purge locks, counters, two bounded exports and atomic request-limit access through exact worker join. Managed purger/collector/GC and code publication remain open; see [code lifecycle](erlang-m5-code-lifecycle.md) |
+| Inactive native-function wrappers | Actual allocation/reuse/replacement/destruction and empty-PSD cleanup, shared NIF-owner initialization and original-body control. Active BIF/NIF scheduling and managed ownership remain open; see [native functions](erlang-m5-nfunc.md) |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 

@@ -1,0 +1,111 @@
+--- a/erts/emulator/beam/erl_nfunc_sched.c
++++ b/erts/emulator/beam/erl_nfunc_sched.c
+@@ -39,9 +39,18 @@
+     ErtsNativeFunc *nep, *old_nep;
+     size_t size;
+ 
++#ifdef ERTS_KNYTOS
++    if (argc<0 || argc>MAX_ARG)
++        erts_thr_fatal_error(EINVAL,"allocate native function argument capacity");
++    old_nep=ERTS_PROC_GET_NFUNC_TRAP_WRAPPER(c_p);
++    if (old_nep && (old_nep->argc>=0 || old_nep->m))
++        erts_thr_fatal_error(ENOTSUP,"replace active native function owner");
++#endif
+     size = sizeof(ErtsNativeFunc) + (argc-1)*sizeof(Eterm);
+     nep = erts_alloc(ERTS_ALC_T_NFUNC_TRAP_WRAPPER, size);
+ 
++    /* Destruction is valid even before this wrapper is first scheduled. */
++    nep->m = NULL;
+     nep->argc = -1; /* unused marker */
+     nep->argv_size = argc;
+     old_nep = ERTS_PROC_SET_NFUNC_TRAP_WRAPPER(c_p, nep);
+@@ -54,10 +63,17 @@
+ void
+ erts_destroy_nfunc(Process *p)
+ {
++#ifdef ERTS_KNYTOS
++    ErtsNativeFunc *borrowed=ERTS_PROC_GET_NFUNC_TRAP_WRAPPER(p);
++    if (borrowed && (borrowed->argc>=0 || borrowed->m))
++        erts_thr_fatal_error(ENOTSUP,"destroy active native function owner");
++#endif
+     ErtsNativeFunc *nep = ERTS_PROC_SET_NFUNC_TRAP_WRAPPER(p, NULL);
+     if (nep) {
++#ifndef ERTS_KNYTOS
+ 	if (nep->m)
+ 	    erts_nfunc_cleanup_nif_mod(nep);
++#endif
+ 	erts_free(ERTS_ALC_T_NFUNC_TRAP_WRAPPER, nep);
+     }
+ }
+@@ -70,6 +86,10 @@
+ 			 Eterm mod, Eterm func,
+ 			 int argc, const Eterm *argv)
+ {
++#ifdef ERTS_KNYTOS
++    /* No native scheduler/register/NIF owner is qualified for this transition. */
++    erts_thr_fatal_error(ENOTSUP,"schedule native function without managed owner");
++#endif
+     Process *used_proc;
+     ErtsSchedulerData *esdp;
+     Eterm* reg;
+--- a/erts/emulator/beam/erl_nfunc_sched.h
++++ b/erts/emulator/beam/erl_nfunc_sched.h
+@@ -24,6 +24,9 @@
+ #define ERL_NFUNC_SCHED_H__
+ 
+ #include "erl_process.h"
++#ifdef ERTS_KNYTOS
++#include "erl_vm.h"
++#endif
+ #include "bif.h"
+ #include "error.h"
+ #include "jit/beam_asm.h"
+@@ -88,6 +91,10 @@
+ ERTS_GLB_INLINE ErtsNativeFunc *
+ erts_get_proc_nfunc(Process *c_p, int argc)
+ {
++#ifdef ERTS_KNYTOS
++    if (argc<0 || argc>MAX_ARG)
++        erts_thr_fatal_error(EINVAL,"allocate native function argument capacity");
++#endif
+     ErtsNativeFunc *nep = ERTS_PROC_GET_NFUNC_TRAP_WRAPPER(c_p);
+     if (!nep || (nep->argc < 0 && nep->argv_size < argc))
+ 	return erts_new_proc_nfunc(c_p, argc);
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -13547,6 +13547,21 @@
+ void
+ erts_cleanup_empty_process(Process* p)
+ {
++#ifdef ERTS_KNYTOS
++    /* Exclusive unpublished-process cleanup after every borrow has ended.
++     * Validate the complete PSD before any existing off-heap/lock cleanup. */
++    ErtsPSD *psd=(ErtsPSD *)erts_atomic_read_nob(&p->psd);
++    if (psd) {
++        if (p->common.id!=ERTS_INVALID_PID || p->scheduler_data)
++            erts_thr_fatal_error(ENOTSUP,"clean published native process PSD");
++        for (unsigned i=0;i<ERTS_PSD_SIZE;++i)
++            if (psd->data[i])
++                erts_thr_fatal_error(ENOTSUP,"clean native pseudo-process with live PSD");
++        if ((ErtsPSD *)erts_atomic_cmpxchg_mb(&p->psd,(erts_aint_t)NULL,(erts_aint_t)psd)!=psd)
++            erts_thr_fatal_error(EBUSY,"detach native pseudo-process PSD");
++        erts_free(ERTS_ALC_T_PSD,psd);
++    }
++#endif
+     /* We only check fields that are known to be used... */
+ 
+     erts_cleanup_offheap_list(p->off_heap.first);
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-nfunc-objects
++KNYTOS_NFUNC_OBJS = $(OBJDIR)/erl_nfunc_sched.o $(OBJDIR)/erl_process.o
++knytos-nfunc-objects: $(KNYTOS_NFUNC_OBJS)
++$(KNYTOS_NFUNC_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-code-lifecycle-objects
+ KNYTOS_CODE_LIFECYCLE_OBJS = $(OBJDIR)/beam_bif_load.o $(OBJDIR)/export.o
+ knytos-code-lifecycle-objects: $(KNYTOS_CODE_LIFECYCLE_OBJS)

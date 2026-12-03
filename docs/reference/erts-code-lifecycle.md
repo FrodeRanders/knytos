@@ -53,3 +53,6 @@ loading and reclamation, complete interpreter initialization, first authenticate
 BEAM execution and orderly OTP shutdown remain open. INFO `erts.code.lifecycle`
 uses common-console severity/log-ID framing; independent capture and file/network
 sinks remain open.
+
+[Inactive native-function wrappers](erts-nfunc.md) follow this step, with shared
+fresh-owner initialization and bounded native PSD ownership.

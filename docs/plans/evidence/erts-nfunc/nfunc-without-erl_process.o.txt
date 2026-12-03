@@ -1,0 +1,21 @@
+ld.lld: error: undefined symbol: erts_psd_set_init
+>>> referenced by erl_nfunc_sched.c
+>>>               erl_nfunc_sched.o:(erts_new_proc_nfunc) in archive /private/tmp/knytos-erts-nfunc-v1/nfunc/without-erl_process.o-0.a
+
+ld.lld: error: undefined symbol: erts_no_schedulers
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_beam_bif_load_init) in archive /private/tmp/knytos-erts-nfunc-v1/code-lifecycle/libknytos_erts_code_lifecycle.a
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_beam_bif_load_init) in archive /private/tmp/knytos-erts-nfunc-v1/code-lifecycle/libknytos_erts_code_lifecycle.a
+>>> referenced by beam_bif_load.c
+>>>               beam_bif_load.o:(erts_beam_bif_load_init) in archive /private/tmp/knytos-erts-nfunc-v1/code-lifecycle/libknytos_erts_code_lifecycle.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_init_empty_process
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5a0d24.o:(init)
+
+ld.lld: error: undefined symbol: erts_cleanup_empty_process
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-5a0d24.o:(fini)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

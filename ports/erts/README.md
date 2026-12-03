@@ -2580,3 +2580,24 @@ are checked. The interpreter dependency consumer still rejects with
 10 unresolved symbols; official interpreter
 and BEAM execution remain open. The first export's generated-consumer header
 omission is retained separately from the fresh passing export.
+
+## Inactive native-function wrappers
+
+Select `--native-nfunc` after `--native-code-lifecycle`. The complete actual
+`erl_nfunc_sched.c` and `erl_process.c` qualify unused wrapper allocation, reuse,
+replacement and destruction with actual lazy Process PSD publication. Shared
+initialization sets the fresh NIF owner to NULL. Native empty-process cleanup
+rejects live PSD before teardown and consumes only empty unpublished PSD after
+borrows end. A pinned original-body control observes poisoned owner bytes before
+repair and real corrected cleanup. See the [contract](../../docs/reference/erts-nfunc.md)
+and [qualification](../../docs/reports/milestones/2026-12-03-erts-nfunc.md).
+INFO `erts.nfunc`/`erts.nfunc.control` remain common-console logging; independent
+sinks and managed native-function scheduling remain open.
+
+Qualification passes 22 focused and 454 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+478 persisted payloads and the exact bitmap;
+453 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+9 unresolved symbols; managed native-function
+scheduling and official interpreter/BEAM execution remain open.
