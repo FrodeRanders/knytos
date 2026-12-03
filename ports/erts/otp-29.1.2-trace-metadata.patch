@@ -1,0 +1,410 @@
+--- a/erts/emulator/beam/erl_trace.c
++++ b/erts/emulator/beam/erl_trace.c
+@@ -56,6 +56,24 @@
+ #include "erl_bif_unique.h"
+ #include "erl_map.h"
+ #include "erl_global_literals.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_code_storage.h"
++#include "erts_progress_native.h"
++#include "erts_trace_metadata.h"
++#include <stdatomic.h>
++static atomic_uint native_trace_phase;
++static unsigned native_tracer_phase;
++int erts_knytos_trace_metadata_ready(void)
++{ return atomic_load_explicit(&native_trace_phase, memory_order_acquire) == 5; }
++unsigned erts_knytos_trace_metadata_phase(void)
++{ return knytos_thread_is_startup() ? atomic_load_explicit(&native_trace_phase, memory_order_acquire) : UINT_MAX; }
++static void native_trace_require_ready(void)
++{
++    if (!erts_knytos_trace_metadata_ready())
++        erts_thr_fatal_error(EINVAL, "read native trace metadata");
++}
++#endif
+ 
+ #if 0
+ #define DEBUG_PRINTOUTS
+@@ -323,6 +341,10 @@
+ typedef struct ErtsTracerNif_ ErtsTracerNif;
+ 
+ void erts_init_trace(void) {
++#ifdef ERTS_KNYTOS
++    /* A managed dispatcher and real trap exports are still unqualified. */
++    erts_thr_fatal_error(ENOTSUP, "initialize full native tracing");
++#endif
+     erts_rwmtx_opt_t rwmtx_opts = ERTS_RWMTX_OPT_DEFAULT_INITER;
+     rwmtx_opts.type = ERTS_RWMTX_TYPE_EXTREMELY_FREQUENT_READ;
+     rwmtx_opts.lived = ERTS_RWMTX_LONG_LIVED;
+@@ -636,6 +658,11 @@
+ void
+ erts_set_system_monitor(ErtsTraceSession *session, Eterm monitor)
+ {
++#ifdef ERTS_KNYTOS
++    native_trace_require_ready();
++    if (session != &erts_trace_session_0 || monitor != NIL)
++        erts_thr_fatal_error(ENOTSUP, "activate native system monitor");
++#endif
+     erts_rwmtx_rwlock(&sys_trace_rwmtx);
+     session->system_monitor.receiver = monitor;
+     erts_rwmtx_rwunlock(&sys_trace_rwmtx);
+@@ -644,6 +671,9 @@
+ Eterm
+ erts_get_system_monitor(ErtsTraceSession *session)
+ {
++#ifdef ERTS_KNYTOS
++    native_trace_require_ready();
++#endif
+     Eterm monitor;
+     erts_rwmtx_rlock(&sys_trace_rwmtx);
+     monitor = session->system_monitor.receiver;
+@@ -653,6 +683,11 @@
+ 
+ /* Performance monitoring */
+ void erts_set_system_profile(Eterm profile) {
++#ifdef ERTS_KNYTOS
++    if (profile != NIL || (!erts_knytos_trace_metadata_ready()
++                          && erts_knytos_trace_metadata_phase() != 3))
++        erts_thr_fatal_error(ENOTSUP, "activate native system profile");
++#endif
+     erts_rwmtx_rwlock(&sys_trace_rwmtx);
+     system_profile = profile;
+     erts_rwmtx_rwunlock(&sys_trace_rwmtx);
+@@ -660,6 +695,9 @@
+ 
+ Eterm
+ erts_get_system_profile(void) {
++#ifdef ERTS_KNYTOS
++    native_trace_require_ready();
++#endif
+     Eterm profile;
+     erts_rwmtx_rlock(&sys_trace_rwmtx);
+     profile = system_profile;
+@@ -2480,12 +2518,19 @@
+ Eterm
+ erts_get_system_logger(void)
+ {
++#ifdef ERTS_KNYTOS
++    native_trace_require_ready();
++#endif
+     return (Eterm)erts_atomic_read_nob(&system_logger);
+ }
+ 
+ Eterm
+ erts_set_system_logger(Eterm logger)
+ {
++#ifdef ERTS_KNYTOS
++    native_trace_require_ready();
++    if (logger != am_logger && logger != am_undefined) return THE_NON_VALUE;
++#endif
+     if (logger != am_logger && logger != am_undefined && !is_internal_pid(logger))
+         return THE_NON_VALUE;
+     return (Eterm)erts_atomic_xchg_nob(&system_logger, logger);
+@@ -2494,12 +2539,18 @@
+ void
+ erts_queue_error_logger_message(Eterm from, Eterm msg, ErlHeapFragment *bp)
+ {
++#ifdef ERTS_KNYTOS
++    erts_thr_fatal_error(ENOTSUP, "dispatch native system message");
++#endif
+     enqueue_sys_msg(SYS_MSG_TYPE_ERRLGR, from, erts_get_system_logger(), msg, bp, NULL);
+ }
+ 
+ void
+ erts_send_sys_msg_proc(Eterm from, Eterm to, Eterm msg, ErlHeapFragment *bp)
+ {
++#ifdef ERTS_KNYTOS
++    erts_thr_fatal_error(ENOTSUP, "dispatch native system message");
++#endif
+     ASSERT(is_internal_pid(to));
+     enqueue_sys_msg(SYS_MSG_TYPE_PROC_MSG, from, to, msg, bp, NULL);
+ }
+@@ -2902,6 +2953,9 @@
+ static void
+ init_sys_msg_dispatcher(void)
+ {
++#ifdef ERTS_KNYTOS
++    erts_thr_fatal_error(ENOTSUP, "dispatch native system message");
++#endif
+     erts_thr_opts_t thr_opts = ERTS_THR_OPTS_DEFAULT_INITER;
+     thr_opts.detached = 1;
+     thr_opts.name = "erts_smsg_disp";
+@@ -3544,6 +3598,12 @@
+ 
+ static void init_tracer_nif(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_tracer_phase
++        || erts_knytos_trace_metadata_phase() != 3)
++        erts_thr_fatal_error(EINVAL, "initialize native tracer table");
++    native_tracer_phase = 1;
++#endif
+     erts_rwmtx_opt_t rwmtx_opt = ERTS_RWMTX_OPT_DEFAULT_INITER;
+     rwmtx_opt.type = ERTS_RWMTX_TYPE_EXTREMELY_FREQUENT_READ;
+     rwmtx_opt.lived = ERTS_RWMTX_LONG_LIVED;
+@@ -3551,12 +3611,22 @@
+     erts_rwmtx_init_opt(&tracer_mtx, &rwmtx_opt, "tracer_mtx", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_DEBUG);
+ 
++#ifdef ERTS_KNYTOS
++    native_tracer_phase = 2;
++#endif
+     erts_tracer_nif_clear();
+-
++#ifdef ERTS_KNYTOS
++    native_tracer_phase = 3;
++#endif
+ }
+ 
+ int erts_tracer_nif_clear(void)
+ {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_tracer_phase != 2
++        || erts_knytos_trace_metadata_phase() != 3)
++        erts_thr_fatal_error(ENOTSUP, "clear native tracer table");
++#endif
+ 
+     erts_rwmtx_rlock(&tracer_mtx);
+     if (!tracer_hash || tracer_hash->nobjs) {
+@@ -3844,3 +3914,72 @@
+     }
+ }
+ #endif
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_init_trace_metadata(void)
++{
++    struct erts_knytos_progress_snapshot progress;
++    if (!knytos_thread_is_startup() || erts_knytos_trace_metadata_phase()
++        || !erts_knytos_code_storage_ready()
++        || erts_knytos_progress_snapshot(&progress) || progress.managed_registered
++        || progress.unmanaged_registered)
++        erts_thr_fatal_error(EINVAL, "initialize native trace metadata");
++    atomic_store_explicit(&native_trace_phase, 1, memory_order_release);
++    erts_rwmtx_opt_t opts = ERTS_RWMTX_OPT_DEFAULT_INITER;
++    opts.type = ERTS_RWMTX_TYPE_EXTREMELY_FREQUENT_READ;
++    opts.lived = ERTS_RWMTX_LONG_LIVED;
++    erts_rwmtx_init_opt(&sys_trace_rwmtx, &opts, "sys_tracers", NIL,
++        ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_DEBUG);
++    atomic_store_explicit(&native_trace_phase, 2, memory_order_release);
++    erts_knytos_init_trace_session_metadata();
++    atomic_store_explicit(&native_trace_phase, 3, memory_order_release);
++    erts_system_profile_clear(NULL);
++    system_seq_tracer = erts_tracer_nil;
++    erts_atomic_init_nob(&system_logger, am_logger);
++    init_tracer_nif();
++    atomic_store_explicit(&native_trace_phase, 4, memory_order_release);
++    erts_bp_init();
++    atomic_store_explicit(&native_trace_phase, 5, memory_order_release);
++}
++
++int erts_knytos_trace_metadata_snapshot(struct erts_knytos_trace_snapshot *output)
++{
++    if (!knytos_thread_is_startup() || !output) return EINVAL;
++    struct erts_knytos_trace_snapshot value = {0};
++    value.phase = erts_knytos_trace_metadata_phase();
++    value.tracer_phase = native_tracer_phase;
++    erts_knytos_trace_session_snapshot(&value);
++    erts_knytos_trace_bp_snapshot(&value);
++    value.dispatcher_unstarted = !sys_message_queue && !sys_message_queue_end
++        && !local_sys_message_queue;
++    if (native_tracer_phase) {
++        value.system_defaults = system_seq_tracer == erts_tracer_nil
++            && system_profile == NIL
++            && erts_atomic_read_nob(&system_logger) == am_logger;
++    }
++    if (native_tracer_phase == 3) {
++        HashInfo info;
++        hash_get_info(&info, tracer_hash);
++        value.hash_present = tracer_hash != NULL;
++        value.hash_buckets = info.size;
++        value.hash_objects = info.objs;
++        value.hash_callbacks = !!tracer_hash->fun.hash + !!tracer_hash->fun.cmp
++            + !!tracer_hash->fun.alloc + !!tracer_hash->fun.free
++            + !!tracer_hash->fun.meta_alloc + !!tracer_hash->fun.meta_free
++            + !!tracer_hash->fun.meta_print;
++    }
++    *output = value;
++    return 0;
++}
++
++int erts_knytos_trace_has_module(uintptr_t module)
++{
++    if (!erts_knytos_trace_metadata_ready() || !is_atom((Eterm)module)) return -EINVAL;
++    ErtsTracerNif probe = {0};
++    probe.module = (Eterm)module;
++    erts_rwmtx_rlock(&tracer_mtx);
++    int found = hash_get(tracer_hash, &probe) != NULL;
++    erts_rwmtx_runlock(&tracer_mtx);
++    return found;
++}
++#endif
+--- a/erts/emulator/beam/erl_bif_trace.c
++++ b/erts/emulator/beam/erl_bif_trace.c
+@@ -31,6 +31,11 @@
+ #include <stdbool.h>
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_trace_metadata.h"
++static unsigned native_session_phase;
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "erl_process.h"
+@@ -274,6 +279,10 @@
+ void
+ erts_bif_trace_init(void)
+ {
++#ifdef ERTS_KNYTOS
++    /* Trap export initialization requires real initialized interpreter opcodes. */
++    erts_thr_fatal_error(ENOTSUP, "initialize full native BIF tracing");
++#endif
+     erts_rwmtx_opt_t rwmtx_opts = ERTS_RWMTX_OPT_DEFAULT_INITER;
+     rwmtx_opts.type = ERTS_RWMTX_TYPE_EXTREMELY_FREQUENT_READ;
+     rwmtx_opts.lived = ERTS_RWMTX_LONG_LIVED;
+@@ -3707,19 +3716,25 @@
+ /* Begin: Trace for System Profiling */
+ 
+ void erts_system_profile_clear(Process *c_p) {
++#ifdef ERTS_KNYTOS
++    if (c_p) erts_thr_fatal_error(ENOTSUP, "clear active native system profile");
++#else
+     if (c_p) {
+ 	erts_proc_unlock(c_p, ERTS_PROC_LOCK_MAIN);
+ 	erts_thr_progress_block();
+     }
++#endif
+     erts_set_system_profile(NIL);
+     erts_system_profile_flags.scheduler = 0;
+     erts_system_profile_flags.runnable_procs = 0;
+     erts_system_profile_flags.runnable_ports = 0;
+     erts_system_profile_flags.exclusive = 0;
++#ifndef ERTS_KNYTOS
+     if (c_p) {
+ 	erts_thr_progress_unblock();
+ 	erts_proc_lock(c_p, ERTS_PROC_LOCK_MAIN);
+     }
++#endif
+ }
+ 
+ static Eterm system_profile_get(Process *p) {
+@@ -3923,3 +3938,58 @@
+         BIF_ERROR(BIF_P, BADARG);
+     }
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_init_trace_session_metadata(void)
++{
++    if (!knytos_thread_is_startup() || native_session_phase
++        || erts_knytos_trace_metadata_phase() != 2)
++        erts_thr_fatal_error(EINVAL, "initialize native trace session metadata");
++    native_session_phase = 1;
++    erts_trace_session_init(&erts_trace_session_0, erts_tracer_nil, am_legacy);
++    native_session_phase = 2;
++    erts_rwmtx_opt_t opts = ERTS_RWMTX_OPT_DEFAULT_INITER;
++    opts.type = ERTS_RWMTX_TYPE_EXTREMELY_FREQUENT_READ;
++    opts.lived = ERTS_RWMTX_LONG_LIVED;
++    erts_rwmtx_init_opt(&erts_trace_session_list_lock, &opts, "trace_session_list", NIL,
++        ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++    native_session_phase = 3;
++    erts_mtx_init(&erts_trace_cleaner_lock, "trace_cleaner", NIL,
++        ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_GENERIC);
++    erts_refc_init(&erts_new_procs_trace_cnt, 0);
++    erts_refc_init(&erts_new_ports_trace_cnt, 0);
++    native_session_phase = 4;
++}
++
++void erts_knytos_trace_session_snapshot(struct erts_knytos_trace_snapshot *value)
++{
++    value->session_phase = native_session_phase;
++    value->trap_unstarted = !bif_trace_info_finish_export.trampoline.common.op && !bif_trace_info_finish_export.info.mfa.module;
++    if (native_session_phase >= 2) {
++        ErtsTraceSession *s = &erts_trace_session_0;
++        unsigned events = 0, limits = 0;
++        for (unsigned i=0; i<ERTS_NUM_BP_IX; ++i)
++            events += s->send_tracing[i].on && !s->send_tracing[i].match_spec
++                && s->receive_tracing[i].on && !s->receive_tracing[i].match_spec;
++        for (unsigned i=0; i<ERTS_SYSMON_LIMIT_CNT; ++i)
++            limits += s->system_monitor.limits[i] == 0;
++        value->session_defaults = events == ERTS_NUM_BP_IX
++            && limits == ERTS_SYSMON_LIMIT_CNT && s->name_atom == am_legacy
++            && s->weak_id == am_default && s->tracer == erts_tracer_nil
++            && s->new_procs_tracer == erts_tracer_nil && s->new_ports_tracer == erts_tracer_nil
++            && s->new_procs_trace_flags == F_INITIAL_TRACE_FLAGS
++            && s->new_ports_trace_flags == F_INITIAL_TRACE_FLAGS
++            && !s->on_load_trace_pattern_is_on && !s->on_load_match_spec
++            && !s->on_load_meta_match_spec && s->on_load_meta_tracer == erts_tracer_nil
++            && !erts_atomic32_read_nob(&s->trace_control_word)
++            && erts_atomic_read_nob(&s->state) == ERTS_TRACE_SESSION_ALIVE
++            && s->system_monitor.receiver == NIL && s->system_monitor.long_msgq_off == -1
++            && !s->system_monitor.flags.busy_port && !s->system_monitor.flags.busy_dist_port;
++        value->empty_sessions = !s->next && !s->prev;
++        value->empty_cleaner = !erts_trace_cleaner_wait_list && !erts_trace_cleaner_do_list;
++    }
++    if (native_session_phase == 4)
++        value->counters_zero = !erts_refc_read(&erts_new_procs_trace_cnt, 0)
++            && !erts_refc_read(&erts_new_ports_trace_cnt, 0);
++}
++#endif
+--- a/erts/emulator/beam/beam_bp.c
++++ b/erts/emulator/beam/beam_bp.c
+@@ -25,6 +25,11 @@
+ #endif
+  
+ #include "sys.h"
++#ifdef ERTS_KNYTOS
++#include "knytos.h"
++#include "erts_trace_metadata.h"
++static unsigned native_bp_phase;
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "erl_process.h"
+@@ -173,9 +178,18 @@
+ 
+ void 
+ erts_bp_init(void) {
++#ifdef ERTS_KNYTOS
++    if (!knytos_thread_is_startup() || native_bp_phase
++        || erts_knytos_trace_metadata_phase() != 4)
++        erts_thr_fatal_error(EINVAL, "initialize native breakpoint metadata");
++    native_bp_phase = 1;
++#endif
+     erts_atomic32_init_nob(&erts_active_bp_index, 0);
+     erts_mtx_init(&erts_dirty_bp_ix_mtx, "dirty_break_point_index", NIL,
+         ERTS_LOCK_FLAGS_PROPERTY_STATIC | ERTS_LOCK_FLAGS_CATEGORY_DEBUG);
++#ifdef ERTS_KNYTOS
++    native_bp_phase = 2;
++#endif
+ }
+ 
+ 
+@@ -2458,3 +2472,11 @@
+     }
+     return list;
+ }
++
++#ifdef ERTS_KNYTOS
++void erts_knytos_trace_bp_snapshot(struct erts_knytos_trace_snapshot *value)
++{
++    value->bp_phase = native_bp_phase;
++    if (native_bp_phase) value->breakpoint_index = erts_atomic32_read_nob(&erts_active_bp_index);
++}
++#endif
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-trace-metadata-objects
++KNYTOS_TRACE_METADATA_OBJS = $(OBJDIR)/erl_trace.o $(OBJDIR)/erl_bif_trace.o $(OBJDIR)/beam_bp.o
++knytos-trace-metadata-objects: $(KNYTOS_TRACE_METADATA_OBJS)
++$(KNYTOS_TRACE_METADATA_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-io-queue-objects
+ KNYTOS_IO_QUEUE_OBJS = $(OBJDIR)/erl_io_queue.o
+ knytos-io-queue-objects: $(KNYTOS_IO_QUEUE_OBJS)

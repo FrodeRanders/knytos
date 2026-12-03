@@ -66,3 +66,5 @@ an ambiguous partial operation.
 INFO `erts.ioq` and `erts.ioq.control` use common console framing. Independent
 capture/subscriptions and file/network sinks, interpreter/BEAM execution, managed
 scheduling and orderly OTP shutdown remain open.
+
+The next opt-in stage qualifies [partial trace metadata](erts-trace-metadata.md).

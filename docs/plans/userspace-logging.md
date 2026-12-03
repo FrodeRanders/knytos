@@ -188,6 +188,11 @@ actual ownership/rollback/drain checks and exact worker handoff. Two
 `erts.ioq.control` records retain the original-provider counterexamples.
 Independent capture/subscriptions and file/network sinks remain open.
 
+The [trace metadata step](erlang-m5-trace-metadata.md) emits INFO
+`erts.trace.metadata` after actual metadata reads and exact worker join. The
+ERTS logger atom is metadata only; system-message dispatch remains unsupported.
+Independent capture/subscriptions and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

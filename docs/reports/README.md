@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native trace metadata](milestones/2026-12-03-erts-trace-metadata.md) — actual legacy-session/hash/breakpoint metadata, exact worker reads and terminal constructor retention; dispatcher/trap activation remains open.
 - [Transactional native binary queues](milestones/2026-12-03-erts-io-queue.md) — complete preparation, shared append/prepend corrections, reference ownership, rollback and worker handoff.
 
 - [Native value copying and interpreter lookups](milestones/2026-12-03-erts-value-copy.md) — actual flat sizing/copying, map/fun helpers and binary-reference ownership through exact worker join.

@@ -2450,3 +2450,25 @@ run. All 400 persisted payloads and the exact bitmap verify; 375 confirmed
 preceding domain retirements qualify the sequential workload. The campaign
 preselects 192 MiB from the previous 160 MiB / 21381-free-block result, keeping
 policy, sample age and deadlines.
+
+## Partial native trace metadata
+
+Select `--native-trace-metadata` after `--native-io-queue`. Complete actual
+`erl_trace.c`, `erl_bif_trace.c` and `beam_bp.c` supply real legacy-session,
+lock/counter, empty tracer-hash, logger/profile and breakpoint metadata.
+`erts_knytos_init_trace_metadata` is explicitly partial; full trace/BIF
+initialization rejects before managed dispatcher or opcode-dependent trap
+activation. Worker reads retain metadata/tuple borrows through exact join.
+Constructor faults retain complete prefixes through terminal abort. See the
+[contract](../../docs/reference/erts-trace-metadata.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-trace-metadata.md).
+INFO `erts.trace.metadata` still uses common console framing; independent
+capture and sinks remain open.
+
+Qualification passes 30 focused and 395 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+419 persisted payloads and the exact bitmap;
+394 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+29 unresolved symbols; official interpreter
+and BEAM execution remain open.
