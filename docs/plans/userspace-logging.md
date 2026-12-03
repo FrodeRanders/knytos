@@ -208,6 +208,11 @@ worker join and known normal-reference release. INFO `erts.iolist.control`
 records the original zero-capacity counterexample. Independent capture,
 subscriptions and file/network sinks remain open.
 
+The [literal-scan step](erlang-m5-literal-scan.md) emits INFO
+`erts.literal.scan` after exact join and known plain-fragment cleanup.
+It retains severity/log-ID console framing; independent capture and file/network
+sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Bounded literal-reference scans](milestones/2026-12-03-erts-literal-scan.md) — real unpublished Process, absent-range and register-budget corrections, bounded scans and managed-operation rejection.
 - [Nonyielding iolist helpers](milestones/2026-12-03-erts-iolist.md) — shared zero-capacity correction, exact byte/size oracles and owned traversal stacks through worker join; yielding BIFs/iovecs remain open.
 - [Native tuple/list BIFs and logical memory](milestones/2026-12-03-erts-tuple-bifs.md) — exact value/copy oracles, fragment ownership and memory diagnostics; opcode/trap activation and managed execution remain open.
 - [Unpublished pseudo-process values](milestones/2026-12-03-erts-process-values.md) — actual empty-process construction, dictionary BIFs/copy, heap fragments and exact worker cleanup; live scheduling/GC remains open.

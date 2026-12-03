@@ -1,0 +1,38 @@
+ld.lld: error: undefined symbol: init_atom_table
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-59f3eb.o:(atoms)
+
+ld.lld: error: undefined symbol: erts_atom_put
+>>> referenced by io.c
+>>>               io.o:(init_driver) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_bif_ddll.c
+>>>               erl_bif_ddll.o:(ddll_no_more_references) in archive /private/tmp/knytos-erts-literal-scan-v1/bif-core/libknytos_erts_bif_core.a
+>>> referenced by erl_bif_ddll.c
+>>>               erl_bif_ddll.o:(build_load_error_hp) in archive /private/tmp/knytos-erts-literal-scan-v1/bif-core/libknytos_erts_bif_core.a
+
+ld.lld: error: undefined symbol: erts_atom_table
+>>> referenced by erl_map.c
+>>>               erl_map.o:(erts_cmp) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_map.c
+>>>               erl_map.o:(erts_cmp) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-literal-scan-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced 11 more times
+
+ld.lld: error: undefined symbol: erts_atom_get_name
+>>> referenced by erl_map.c
+>>>               erl_map.o:(erts_cmp) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_map.c
+>>>               erl_map.o:(erts_cmp) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-literal-scan-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced 11 more times
+
+ld.lld: error: undefined symbol: am_atom_put
+>>> referenced by utils.c
+>>>               utils.o:(do_send_logger_message) in archive /private/tmp/knytos-erts-literal-scan-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced by utils.c
+>>>               utils.o:(do_send_logger_message) in archive /private/tmp/knytos-erts-literal-scan-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced by utils.c
+>>>               utils.o:(do_send_logger_message) in archive /private/tmp/knytos-erts-literal-scan-v1/common-utils/libknytos_erts_common_utils.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

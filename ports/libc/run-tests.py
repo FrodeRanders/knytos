@@ -843,6 +843,15 @@ def main():
                       "ERTS IOLIST original zero capacity reports success for one byte PASS" if number==495 else
                       "ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS")
             iolist_cases[number] = ("c-erts-iolist-"+suffix, 2 if number in (488,493,494) else 1, marker)
+    literal_scan = platform_build.get("native_literal_scan") if platform_build else None
+    literal_scan_cases = {}
+    if args.erts_time_init and literal_scan:
+        for number, suffix in ((496,"regular"),(497,"fragment-allocation"),(498,"block-release"),
+                               (499,"literal-gc"),(500,"constructor"),(501,"worker-block"),(502,"worker-retention")):
+            marker = ("ERTS LITERAL SCAN actual empty spans exception clearing heap fragment register scans reduction bound missing module worker borrow and exact join PASS" if number==496 else
+                      "ERTS LITERAL SCAN terminal rejection retains real pseudo-process heap fragments register borrow reductions and original backing PASS")
+            literal_scan_cases[number] = ("c-erts-literal-scan-"+suffix, 2 if number in (496,501,502) else 1, marker)
+    worker_cases.update(literal_scan_cases)
     worker_cases.update(iolist_cases)
     worker_cases.update(tuple_bif_cases)
     worker_cases.update(process_value_cases)
@@ -935,6 +944,7 @@ def main():
     abort_cases += tuple(n for n in process_value_cases if n != 470)
     abort_cases += tuple(n for n in tuple_bif_cases if n != 480)
     abort_cases += tuple(n for n in iolist_cases if n not in (488,495))
+    abort_cases += tuple(n for n in literal_scan_cases if n != 496)
     abort_cases += tuple(n for n in value_cases if n != 424)
     abort_cases += tuple(n for n in storage_cases if n != 406)
     abort_cases += tuple(n for n in term_cases if n not in (395,405))
@@ -1030,6 +1040,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in literal_scan_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in literal_scan["dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Literal scan dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in literal_scan["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_alloc", "erts_alcu_alloc_ts", "erts_thr_fatal_error", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/literal-scan.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in iolist_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1800,7 +1825,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases or number in trace_cases or number in process_value_cases or number in tuple_bif_cases or number in iolist_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases or number in trace_cases or number in process_value_cases or number in tuple_bif_cases or number in iolist_cases or number in literal_scan_cases:
                 grants.append("time=call")
             if number in (256,264):
                 grants.append("--env=EARLY_LABEL=integrated")
@@ -2023,7 +2048,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448, 453, 468, 478, 479, 486, 487, 493, 494):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448, 453, 468, 478, 479, 486, 487, 493, 494, 501, 502):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -2041,6 +2066,10 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in literal_scan_cases:
+                            assert "ERTS LITERAL SCAN unexpected finalizer" not in text, name
+                            if number==496:
+                                assert "[log level=INFO id=erts.literal.scan] ERTS LITERAL SCAN" in text, name
                         if number in iolist_cases:
                             assert "ERTS IOLIST unexpected finalizer" not in text, name
                             if number==488:

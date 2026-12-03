@@ -52,3 +52,6 @@ INFO `erts.iolist` marks success; `erts.iolist.control` records the complete
 original-provider counterexample. Both use common console framing. Independent
 capture/subscriptions and file/network sinks, yielding iolist BIFs, managed
 scheduling/GC, interpreter/BEAM execution and orderly OTP shutdown remain open.
+
+[Bounded literal-reference scans](erts-literal-scan.md) follow this step; they
+add no managed collector or literal-retirement authority.

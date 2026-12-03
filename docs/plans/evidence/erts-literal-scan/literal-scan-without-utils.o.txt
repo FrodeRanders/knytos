@@ -1,0 +1,39 @@
+ld.lld: error: undefined symbol: erts_heap_alloc
+>>> referenced by bif.c
+>>>               bif.o:(make_tuple_2) in archive /private/tmp/knytos-erts-literal-scan-v1/tuple-bifs/libknytos_erts_tuple_bifs.a
+>>> referenced by consumer.c
+>>>               /var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/consumer-ebfa87.o:(fragment)
+
+ld.lld: error: undefined symbol: erl_grow_estack
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-literal-scan-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-literal-scan-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-literal-scan-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced 14 more times
+
+ld.lld: error: undefined symbol: erts_create_logger_dsbuf
+>>> referenced by io.c
+>>>               io.o:(erts_stale_drv_select) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(no_stop_select_callback) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(driver_select) in archive /private/tmp/knytos-erts-literal-scan-v1/check-io/libknytos_erts_check_io.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_send_error_to_logger_nogl
+>>> referenced by io.c
+>>>               io.o:(erts_stale_drv_select) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(no_stop_select_callback) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(report_missing_drv_callback) in archive /private/tmp/knytos-erts-literal-scan-v1/term-core/libknytos_erts_term_core.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_print
+>>> referenced by atom.c
+>>>               atom.o:(init_atom_table) in archive /private/tmp/knytos-erts-literal-scan-v1/atom-core/libknytos_erts_atom_core.a
+>>> referenced by atom.c
+>>>               atom.o:(init_atom_table) in archive /private/tmp/knytos-erts-literal-scan-v1/atom-core/libknytos_erts_atom_core.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

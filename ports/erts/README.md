@@ -2538,3 +2538,24 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The interpreter dependency consumer still rejects with
 17 unresolved symbols; official interpreter
 and BEAM execution remain open.
+
+## Bounded literal-reference scans
+
+Select `--native-literal-scan` after `--native-iolist`. The complete actual
+`beam_bif_load.c` supplies bounded literal-reference helpers and empty-module
+lookup. Shared corrections skip absent ranges before pointer arithmetic and
+include direct argument registers in the reduction bound. The real unpublished
+Process and global empty-tuple literal support positive/negative scans without
+managed GC. Native code-lifecycle construction, active purge, literal release
+blocking and collection remain gated. See the
+[contract](../../docs/reference/erts-literal-scan.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-literal-scan.md).
+INFO `erts.literal.scan` uses common-console framing; independent sinks remain open.
+
+Qualification passes 18 focused and 428 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+452 persisted payloads and the exact bitmap;
+427 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+10 unresolved symbols; official interpreter
+and BEAM execution remain open.
