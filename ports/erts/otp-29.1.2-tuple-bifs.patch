@@ -1,0 +1,58 @@
+--- a/erts/emulator/beam/bif.c
++++ b/erts/emulator/beam/bif.c
+@@ -5504,6 +5504,11 @@
+ void erts_init_trap_export(Export *ep, Eterm m, Eterm f, Uint a,
+ 			   Eterm (*bif)(BIF_ALIST))
+ {
++#ifdef ERTS_KNYTOS
++    if (!BeamOpsAreInitialized())
++        erts_thr_fatal_error(ENOTSUP, "initialize native trap before opcodes");
++#endif
++
+     int i;
+ 
+     sys_memset((void *) ep, 0, sizeof(Export));
+--- a/erts/emulator/beam/erl_process_dump.c
++++ b/erts/emulator/beam/erl_process_dump.c
+@@ -116,6 +116,11 @@
+ 
+ Uint erts_process_memory(Process *p, int include_sigs_in_transit)
+ {
++#ifdef ERTS_KNYTOS
++    if (include_sigs_in_transit)
++        erts_thr_fatal_error(ENOTSUP, "account native signals in transit");
++#endif
++
+     Uint size = 0;
+     struct saved_calls *scb;
+ 
+@@ -157,6 +162,7 @@
+         }
+     }
+     else {
++#ifndef ERTS_KNYTOS
+         /*
+          * Size of message queue plus size of all signals
+          * in transit to the process!
+@@ -177,6 +183,7 @@
+                 else if (mp->data.attached)
+                     size += erts_msg_attached_data_size(mp) * sizeof(Eterm);
+             });
++#endif
+     }
+ 
+     if (p->arg_reg != p->def_arg_reg) {
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-tuple-bifs-objects
++KNYTOS_TUPLE_BIFS_OBJS = $(OBJDIR)/bif.o $(OBJDIR)/erl_process_dump.o
++knytos-tuple-bifs-objects: $(KNYTOS_TUPLE_BIFS_OBJS)
++$(KNYTOS_TUPLE_BIFS_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-process-values-objects
+ KNYTOS_PROCESS_VALUES_OBJS = $(OBJDIR)/erl_process.o $(OBJDIR)/erl_process_dict.o $(OBJDIR)/erl_bif_op.o $(OBJDIR)/erl_bif_guard.o
+ knytos-process-values-objects: $(KNYTOS_PROCESS_VALUES_OBJS)

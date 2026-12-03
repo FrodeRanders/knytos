@@ -1,0 +1,37 @@
+ld.lld: error: undefined symbol: erts_allctrs
+>>> referenced by erl_trace.c
+>>>               erl_trace.o:(erts_tracer_update_impl) in archive /private/tmp/knytos-erts-tuple-bifs-v1/trace-metadata/libknytos_erts_trace_metadata.a
+>>> referenced by erl_term_hashing.c
+>>>               erl_term_hashing.o:(make_internal_hash) in archive /private/tmp/knytos-erts-tuple-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_trace.c
+>>>               erl_trace.o:(erts_tracer_update_impl) in archive /private/tmp/knytos-erts-tuple-bifs-v1/trace-metadata/libknytos_erts_trace_metadata.a
+>>> referenced 219 more times
+
+ld.lld: error: undefined symbol: erts_alloc_n_enomem
+>>> referenced by erl_trace.c
+>>>               erl_trace.o:(erts_tracer_update_impl) in archive /private/tmp/knytos-erts-tuple-bifs-v1/trace-metadata/libknytos_erts_trace_metadata.a
+>>> referenced by erl_bif_ddll.c
+>>>               erl_bif_ddll.o:(notify_proc) in archive /private/tmp/knytos-erts-tuple-bifs-v1/bif-core/libknytos_erts_bif_core.a
+>>> referenced by erl_bif_ddll.c
+>>>               erl_bif_ddll.o:(notify_proc) in archive /private/tmp/knytos-erts-tuple-bifs-v1/bif-core/libknytos_erts_bif_core.a
+>>> referenced 36 more times
+
+ld.lld: error: undefined symbol: erts_realloc_enomem
+>>> referenced by erl_bits.c
+>>>               erl_bits.o:(erts_pin_writable_binary) in archive /private/tmp/knytos-erts-tuple-bifs-v1/atom-core/libknytos_erts_atom_core.a
+
+ld.lld: error: undefined symbol: erts_alloc_enomem
+>>> referenced by external.c
+>>>               external.o:(erts_dist_ext_frag) in archive /private/tmp/knytos-erts-tuple-bifs-v1/scheduler-layout/libknytos_erts_scheduler_layout.a
+>>> referenced by external.c
+>>>               external.o:(erts_decode_dist_ext_size) in archive /private/tmp/knytos-erts-tuple-bifs-v1/scheduler-layout/libknytos_erts_scheduler_layout.a
+
+ld.lld: error: undefined symbol: erts_realloc_n_enomem
+>>> referenced by utils.c
+>>>               utils.o:(erl_grow_estack) in archive /private/tmp/knytos-erts-tuple-bifs-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced by utils.c
+>>>               utils.o:(erl_grow_wstack) in archive /private/tmp/knytos-erts-tuple-bifs-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced by utils.c
+>>>               utils.o:(erl_grow_pstack) in archive /private/tmp/knytos-erts-tuple-bifs-v1/common-utils/libknytos_erts_common_utils.a
+>>> referenced 1 more times
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

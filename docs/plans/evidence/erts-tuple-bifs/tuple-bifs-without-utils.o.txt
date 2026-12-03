@@ -1,0 +1,47 @@
+ld.lld: error: undefined symbol: erts_heap_alloc
+>>> referenced by bif.c
+>>>               bif.o:(setelement_3) in archive /private/tmp/knytos-erts-tuple-bifs-v1/tuple-bifs/libknytos_erts_tuple_bifs.a
+>>> referenced by bif.c
+>>>               bif.o:(make_tuple_3) in archive /private/tmp/knytos-erts-tuple-bifs-v1/tuple-bifs/libknytos_erts_tuple_bifs.a
+>>> referenced by bif.c
+>>>               bif.o:(list_to_tuple_1) in archive /private/tmp/knytos-erts-tuple-bifs-v1/tuple-bifs/libknytos_erts_tuple_bifs.a
+
+ld.lld: error: undefined symbol: eq
+>>> referenced by erl_trace.c
+>>>               erl_trace.o:(seq_trace_output_generic) in archive /private/tmp/knytos-erts-tuple-bifs-v1/trace-metadata/libknytos_erts_trace_metadata.a
+
+ld.lld: error: undefined symbol: erts_list_length
+>>> referenced by bif.c
+>>>               bif.o:(list_to_tuple_1) in archive /private/tmp/knytos-erts-tuple-bifs-v1/tuple-bifs/libknytos_erts_tuple_bifs.a
+
+ld.lld: error: undefined symbol: erl_grow_estack
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-tuple-bifs-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-tuple-bifs-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-tuple-bifs-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced 14 more times
+
+ld.lld: error: undefined symbol: erts_create_logger_dsbuf
+>>> referenced by external.c
+>>>               external.o:(bad_dist_ext) in archive /private/tmp/knytos-erts-tuple-bifs-v1/scheduler-layout/libknytos_erts_scheduler_layout.a
+>>> referenced by io.c
+>>>               io.o:(erts_stale_drv_select) in archive /private/tmp/knytos-erts-tuple-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(driver_select) in archive /private/tmp/knytos-erts-tuple-bifs-v1/check-io/libknytos_erts_check_io.a
+>>> referenced 4 more times
+
+ld.lld: error: undefined symbol: erts_send_warning_to_logger_nogl
+>>> referenced by external.c
+>>>               external.o:(bad_dist_ext) in archive /private/tmp/knytos-erts-tuple-bifs-v1/scheduler-layout/libknytos_erts_scheduler_layout.a
+
+ld.lld: error: undefined symbol: erts_send_error_to_logger_nogl
+>>> referenced by io.c
+>>>               io.o:(erts_stale_drv_select) in archive /private/tmp/knytos-erts-tuple-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(drv_select_steal) in archive /private/tmp/knytos-erts-tuple-bifs-v1/check-io/libknytos_erts_check_io.a
+>>> referenced by io.c
+>>>               io.o:(no_stop_select_callback) in archive /private/tmp/knytos-erts-tuple-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced 3 more times
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

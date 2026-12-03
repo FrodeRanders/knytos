@@ -198,6 +198,11 @@ The [pseudo-process value step](erlang-m5-process-values.md) emits INFO
 plain-fragment cleanup. Independent capture/subscriptions and file/network
 sinks remain open.
 
+The [tuple/list BIF step](erlang-m5-tuple-bifs.md) emits INFO `erts.bif.tuples`
+with actual ERTS logical baseline/fragment byte values after exact worker join
+and cleanup. These diagnostics are separate from kernel backing charges.
+Independent capture/subscriptions and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -2493,3 +2493,25 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The interpreter dependency consumer still rejects with
 21 unresolved symbols; official interpreter
 and BEAM execution remain open.
+
+## Tuple/list BIFs and logical process memory
+
+Select `--native-tuple-bifs` after `--native-process-values`. Complete actual
+`bif.c` and `erl_process_dump.c` supply exact tuple/list operations and
+private-queue memory accounting on the real unpublished pseudo-process.
+Copied dictionaries are checked after worker source replacement. BADARG
+fragments stay owned; exact join precedes actual plain-fragment cleanup.
+Actual opcode readiness gates trap construction, and transit signal accounting
+rejects before observation. Send/group-leader mutation and managed execution
+remain unqualified. See the [contract](../../docs/reference/erts-tuple-bifs.md)
+and [qualification](../../docs/reports/milestones/2026-12-03-erts-tuple-bifs.md).
+INFO `erts.bif.tuples` carries logical memory values in common console framing;
+independent capture and sinks remain open.
+
+Qualification passes 19 focused and 413 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+437 persisted payloads and the exact bitmap;
+412 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+19 unresolved symbols; official interpreter
+and BEAM execution remain open.

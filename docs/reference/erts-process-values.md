@@ -50,3 +50,5 @@ Kernel receipt-owned exact-root reclamation remains separate from C cleanup.
 INFO `erts.process.values` uses common console framing after normal cleanup.
 Independent log capture/subscriptions and file/network sinks, interpreter/BEAM
 execution, live process scheduling and orderly OTP shutdown remain open.
+
+The next opt-in stage qualifies [tuple/list BIFs and logical memory](erts-tuple-bifs.md).

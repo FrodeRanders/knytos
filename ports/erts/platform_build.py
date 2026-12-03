@@ -19,7 +19,7 @@ def digest(path):
 
 def prepare(tree, metadata=False, native_time=False, native_pre_init=False, native_internal=False,
             native_console=False, native_sleep=False, native_sys_alloc=False, native_alcu_init=False,
-            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False, native_time_core=False, native_vm_foundation=False, native_process_core=False, native_scheduler_layout=False, native_post_scheduler=False, native_code_foundation=False, native_atom_core=False, native_table_core=False, native_bif_core=False, native_term_core=False, native_code_storage=False, native_value_copy=False, native_io_queue=False, native_trace_metadata=False, native_process_values=False):
+            native_utils=False, native_alloc_fatal=False, native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False, native_time_core=False, native_vm_foundation=False, native_process_core=False, native_scheduler_layout=False, native_post_scheduler=False, native_code_foundation=False, native_atom_core=False, native_table_core=False, native_bif_core=False, native_term_core=False, native_code_storage=False, native_value_copy=False, native_io_queue=False, native_trace_metadata=False, native_process_values=False, native_tuple_bifs=False):
     platform = tree / "erts/emulator/sys/knytos"
     platform.mkdir()
     for name in (*CLOCK_SOURCES, "erl_knytos_sys.h", "erts_monotonic.h", "erts_system_time.h",
@@ -202,12 +202,15 @@ def prepare(tree, metadata=False, native_time=False, native_pre_init=False, nati
     if native_process_values:
         subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
                         ROOT / "ports/erts/otp-29.1.2-process-values.patch"], cwd=tree, check=True)
+    if native_tuple_bifs:
+        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "--input",
+                        ROOT / "ports/erts/otp-29.1.2-tuple-bifs.patch"], cwd=tree, check=True)
 
 
 def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_source=None, native_time=False,
             native_pre_init=False, native_internal=False, otp_pin=None, native_console=False, native_sleep=False,
             native_sys_alloc=False, native_alcu_init=False, native_utils=False, native_alloc_fatal=False,
-            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False, native_time_core=False, native_vm_foundation=False, native_process_core=False, native_scheduler_layout=False, native_post_scheduler=False, native_code_foundation=False, native_atom_core=False, native_table_core=False, native_bif_core=False, native_term_core=False, native_code_storage=False, native_value_copy=False, native_io_queue=False, native_trace_metadata=False, native_process_values=False):
+            native_early_state=False, native_unicode=False, native_afit_start=False, native_poll_wake=False, native_block_alloc=False, native_alloc_prereqs=False, native_terminal_exit=False, native_global_alloc=False, native_errno=False, native_safe_hash=False, native_pollset=False, native_check_io=False, native_progress_init=False, native_late_startup=False, native_sys_env=False, native_sys_init=False, native_early_init=False, native_time_core=False, native_vm_foundation=False, native_process_core=False, native_scheduler_layout=False, native_post_scheduler=False, native_code_foundation=False, native_atom_core=False, native_table_core=False, native_bif_core=False, native_term_core=False, native_code_storage=False, native_value_copy=False, native_io_queue=False, native_trace_metadata=False, native_process_values=False, native_tuple_bifs=False):
     work = out / "platform"
     work.mkdir()
     build = out / "build"
@@ -313,6 +316,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
         command.append("knytos-trace-metadata-objects")
     if native_process_values:
         command.append("knytos-process-values-objects")
+    if native_tuple_bifs:
+        command.append("knytos-tuple-bifs-objects")
     with (work / "make.txt").open("w") as log:
         result = subprocess.run(command, cwd=tree / "erts/emulator",
                                 stdout=log, stderr=subprocess.STDOUT)
@@ -332,7 +337,7 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
                           "\t@echo $(ERLANG_OSTYPE)\n\t@echo $(OPSYS)\n"
                           "\t@echo $(OS_OBJS)\n\t@echo drivers=$(DRV_OBJS)\n")
     target_count = (1 + int(native_pre_init) + int(native_internal) + int(native_sys_alloc)
-                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake) + int(native_block_alloc) + int(native_alloc_prereqs) + int(native_global_alloc) + int(native_errno) + int(native_safe_hash) + int(native_check_io) + int(native_progress_init) + int(native_late_startup) + int(native_sys_env) + int(native_sys_init) + int(native_early_init) + int(native_vm_foundation) + int(native_process_core) + int(native_scheduler_layout) + int(native_post_scheduler) + int(native_code_foundation) + int(native_atom_core) + int(native_table_core) + int(native_bif_core) + int(native_term_core) + int(native_code_storage) + int(native_value_copy) + int(native_io_queue) + int(native_trace_metadata) + int(native_process_values))
+                    + int(native_alcu_init) + int(native_utils) + int(native_early_state) + int(native_unicode) + int(native_afit_start) + int(native_poll_wake) + int(native_block_alloc) + int(native_alloc_prereqs) + int(native_global_alloc) + int(native_errno) + int(native_safe_hash) + int(native_check_io) + int(native_progress_init) + int(native_late_startup) + int(native_sys_env) + int(native_sys_init) + int(native_early_init) + int(native_vm_foundation) + int(native_process_core) + int(native_scheduler_layout) + int(native_post_scheduler) + int(native_code_foundation) + int(native_atom_core) + int(native_table_core) + int(native_bif_core) + int(native_term_core) + int(native_code_storage) + int(native_value_copy) + int(native_io_queue) + int(native_trace_metadata) + int(native_process_values) + int(native_tuple_bifs))
     inspect = command[:-target_count] + ["-f", inspection, "knytos-inspect"]
     selection = subprocess.check_output(inspect, cwd=tree / "erts/emulator", text=True)
     (work / "selection.txt").write_text(selection)
@@ -561,5 +566,8 @@ def qualify(out, tree, sdk, toolchain, age_ms, generate_metadata=False, otp_sour
     if native_process_values:
         from platform_process_values import qualify_process_values
         result["native_process_values"] = qualify_process_values(out, tree, sdk, toolchain, result, otp_source, otp_pin)
+    if native_tuple_bifs:
+        from platform_tuple_bifs import qualify_tuple_bifs
+        result["native_tuple_bifs"] = qualify_tuple_bifs(out, tree, sdk, toolchain, result, otp_source, otp_pin)
     (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
