@@ -1,0 +1,85 @@
+--- a/erts/emulator/beam/erl_iolist.c
++++ b/erts/emulator/beam/erl_iolist.c
+@@ -265,6 +265,9 @@
+      * here is prior to adding the size of the current object. */
+     if (YieldSupport) {
+         ESTACK_SAVE(s, &state->estack);
++    } else {
++        DESTROY_ESTACK(s);
++        CLEAR_SAVED_ESTACK(&state->estack);
+     }
+ 
+     state->size = size;
+@@ -652,26 +655,29 @@
+ 
+ ErlDrvSizeT erts_iolist_to_buf(Eterm obj, char *data, ErlDrvSizeT size)
+ {
++    /* Traversal records offsets in bits. Reject before converting capacity. */
++    if (size > ERTS_UINT_MAX / 8) {
++        return ERTS_IOLIST_TO_BUF_OVERFLOW;
++    }
++
+     ErtsIOListCopyState state = { .iolist.have_size = 1,
+                                   .iolist.size = size * 8,
+                                   .iolist.obj = obj,
+                                   .to_base = (byte*)data };
+ 
+-    if (size > 0) {
+-        switch (generic_iolist_copy(&state, ERTS_UINT_MAX, 8, 1, 0)) {
+-        case ERTS_IOLIST_OVERFLOW:
+-            return ERTS_IOLIST_TO_BUF_OVERFLOW;
+-        case ERTS_IOLIST_TYPE:
+-            return ERTS_IOLIST_TO_BUF_TYPE_ERROR;
+-        case ERTS_IOLIST_OK:
+-            ASSERT(ERTS_IOLIST_TO_BUF_SUCCEEDED(state.to_offset));
+-            return size - (state.to_offset / 8);
+-        case ERTS_IOLIST_YIELD:
+-            ERTS_INTERNAL_ERROR("unreachable");
+-        }
+-    }
+-
+-    return 0;
++    switch (generic_iolist_copy(&state, ERTS_UINT_MAX, 8, 1, 0)) {
++    case ERTS_IOLIST_OVERFLOW:
++        return ERTS_IOLIST_TO_BUF_OVERFLOW;
++    case ERTS_IOLIST_TYPE:
++        return ERTS_IOLIST_TO_BUF_TYPE_ERROR;
++    case ERTS_IOLIST_OK:
++        ASSERT(ERTS_IOLIST_TO_BUF_SUCCEEDED(state.to_offset));
++        return size - (state.to_offset / 8);
++    case ERTS_IOLIST_YIELD:
++        ERTS_INTERNAL_ERROR("unreachable");
++    }
++
++    return ERTS_IOLIST_TO_BUF_TYPE_ERROR;
+ }
+ 
+ int erts_iolist_size(Eterm obj, ErlDrvSizeT *sizep)
+--- a/erts/emulator/beam/erl_iolist.h
++++ b/erts/emulator/beam/erl_iolist.h
+@@ -58,7 +58,10 @@
+ 
+ /** @brief Copies the contents of the `iodata` \c obj into the \c data
+  *
+- * @param size the size of the buffer pointed to by \c data
++ * @param size the size of the buffer pointed to by \c data, at most
++ * ERTS_UINT_MAX / 8 (traversal offsets are represented in bits).
++ * \c data may be NULL when size is zero. Empty input still gets validated.
++ * On failure, a prefix of the caller-owned output may already be modified.
+  *
+  * @return On success, returns the number of bytes remaining in the given
+  * buffer.
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-iolist-objects
++KNYTOS_IOLIST_OBJS = $(OBJDIR)/erl_iolist.o
++knytos-iolist-objects: $(KNYTOS_IOLIST_OBJS)
++$(KNYTOS_IOLIST_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-tuple-bifs-objects
+ KNYTOS_TUPLE_BIFS_OBJS = $(OBJDIR)/bif.o $(OBJDIR)/erl_process_dump.o
+ knytos-tuple-bifs-objects: $(KNYTOS_TUPLE_BIFS_OBJS)

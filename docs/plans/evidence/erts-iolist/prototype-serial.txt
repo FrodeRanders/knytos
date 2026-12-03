@@ -1,0 +1,278 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004081] Knytos Kernel Version 0.8.1
+[+     0.004334] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.004663] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005094] Resource policy: deployment-campaign-256 (compile-time)
+[+     0.005424] Kernel heap: usable=471 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.014397] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.014807] KNYTOS_BOOT_MODE=minimal
+[+     0.015381] [boot validation] memory passed: usable=471 MiB, free=102310 frames, heap reserve=64 MiB
+[+     0.016794] [boot trust] artifact authority selected before platform services
+[+     0.018858] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.019791] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.020109] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.025254] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.077666] [node] name service started (asid=1, tid=2)
+[+     0.084484] [node] capability grant controller started (asid=2, tid=3)
+[+     0.089835] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.090703] [node] observability service started (asid=3, tid=4)
+[+     0.094756] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.104029] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.114388] CPU Vendor: ARM
+[+     0.114551] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.114918] Physical Address bits implemented: 40
+[+     0.115095] Virtual Address bits implemented: 48
+[+     0.115265] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.115490] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.116723] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.118238] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.143343] [boot trust] admission policy published: revision=1
+[+     0.144559] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.144822] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     0.156721] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     0.162547] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     0.162817] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     0.163051] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     0.163257] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     0.163461] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     0.164104] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     0.164340] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     0.169102] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     0.189170] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     0.609646] [store] bootstrap seed complete: retained=8 written=0
+[+     0.744951] [launch] cluster services spawned: disco=9 relmsg=10 dns=11 (single Raft owner)
+[+     0.831001] [EL0 LOG] lp=0 asid=12 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     0.938234] [EL0 LOG] lp=0 asid=14 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     1.022917] [launch] deployment plane spawned: clusterctl=15 agent=16 ingress=17 port=7444
+[+     1.023237] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     1.023593] [launch] steady-state service set published.
+[+     1.023982] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     4.030522] [node] boot-done marker registered (generation 1).
+[+     4.030794] BOOT COMPLETE: validation passed; local storage ready; services submitted
+[+     4.042271] [EL0 LOG] lp=0 asid=12 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+     4.054198] [EL0 LOG] lp=0 asid=13 [http] listening port=443; bounded client reactor
+[+     4.073741] [EL0 LOG] lp=0 asid=12 [tcpip] DHCP assigned 10.0.2.15/24
+[+     4.080337] [EL0 LOG] lp=0 asid=17 [deployd] listening port=7444
+[+     4.671287] [EL0 LOG] lp=0 asid=11 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+     4.673309] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Follower term=0 leader=None millis=413 pending=0 queued=0
+[+     5.062374] [EL0 LOG] lp=0 asid=14 [time] requesting NTP sample
+[+     6.093587] [EL0 LOG] lp=0 asid=14 [time] synchronized unix_s=1796299099 utc=2026-12-03T11:58:19.628301141Z stratum=3 uncertainty_ms=514 drift_ppb=0
+[+     7.305692] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2829 pending=0 queued=0
+[+     9.278176] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 0000000042e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
+[+     9.351889] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 0000000042e21edb
+[+     9.552893] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299103
+[+     9.553721] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299103
+[+    10.040705] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.058550] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.074021] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos
+[+    10.075748] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.hello] CABI structured ordinary profile
+[+    10.076245] [EL0 LOG] lp=0 asid=18 CABI PASS case=0
+[+    10.076473] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    10.076755] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672
+[+    10.077713] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=1 asid=18 principal=0x854daa00ca05d5a7
+[+    10.204815] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299104
+[+    10.205376] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299104
+[+    10.613754] [supervisor] deployment retirement completed asid=18 generation=1 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    10.621938] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.646894] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.666905] [EL0 LOG] lp=0 asid=18 CABI PASS case=1
+[+    10.667254] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    10.668011] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=4133241 sampled_stack=1456
+[+    10.668683] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=2 asid=18 principal=0x854daa00ca05d5a7
+[+    10.753013] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299104
+[+    10.753628] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299104
+[+    11.190688] [supervisor] deployment retirement completed asid=18 generation=2 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    11.200991] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    11.234866] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    11.251668] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    11.256131] [EL0 LOG] lp=0 asid=18 CABI formatting: value -42 123456789abcdef0 2.50
+[+    11.256431] [EL0 LOG] lp=0 asid=18 CABI PASS case=2
+[+    11.257057] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=3 asid=18 principal=0x854daa00ca05d5a7
+[+    11.257928] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    11.258815] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=768
+[+    11.366655] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299105
+[+    11.367303] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299105
+[+    11.778547] [supervisor] deployment retirement completed asid=18 generation=3 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    11.786561] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    11.817620] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    11.835467] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    11.838559] [EL0 LOG] lp=0 asid=18 CABI PASS case=3
+[+    11.838990] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    11.839900] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=736
+[+    11.840682] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=4 asid=18 principal=0x854daa00ca05d5a7
+[+    11.989406] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299106
+[+    11.990134] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299106
+[+    12.355939] [supervisor] deployment retirement completed asid=18 generation=4 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    12.363755] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.396777] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.415377] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    12.418962] [EL0 LOG] lp=0 asid=18 CABI PASS case=4
+[+    12.419401] [EL0 LOG] lp=0 asid=18 CABI ATEXIT
+[+    12.419596] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    12.420625] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=624
+[+    12.421662] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=5 asid=18 principal=0x854daa00ca05d5a7
+[+    12.549162] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299106
+[+    12.549802] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299106
+[+    12.943392] [supervisor] deployment retirement completed asid=18 generation=5 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    12.951991] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.978443] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.996915] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    13.000095] [EL0 LOG] lp=0 asid=18 CABI explicit exit
+[+    13.000524] [EL0 LOG] lp=0 asid=18 CABI ATEXIT
+[+    13.000725] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    13.001887] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=528
+[+    13.003156] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=6 asid=18 principal=0x854daa00ca05d5a7
+[+    13.095937] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299107
+[+    13.096553] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299107
+[+    13.522128] [supervisor] deployment retirement completed asid=18 generation=6 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    13.529866] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    13.555228] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    13.571433] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    13.574316] [EL0 LOG] lp=0 asid=18 CABI expected nonzero
+[+    13.574661] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    13.575620] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=17 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=432
+[+    13.576109] Aborting user address space 18
+[+    13.577505] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=7 asid=18 principal=0x854daa00ca05d5a7
+[+    13.655788] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299107
+[+    13.656400] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299107
+[+    14.095632] [supervisor] deployment retirement completed asid=18 generation=7 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    14.104107] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.130019] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.148175] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    14.150625] [EL0 LOG] lp=0 asid=18 CABI expected abort
+[+    14.151422] [EL0 LOG] lp=0 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    14.151688] Aborting user address space 18
+[+    14.152876] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=8 asid=18 principal=0x854daa00ca05d5a7
+[+    14.270450] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299108
+[+    14.271106] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299108
+[+    14.671251] [supervisor] deployment retirement completed asid=18 generation=8 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    14.678085] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.706522] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.724061] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    14.726284] [EL0 LOG] lp=0 asid=18 CABI PASS case=8
+[+    14.727450] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=320
+[+    14.728643] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=9 asid=18 principal=0x854daa00ca05d5a7
+[+    14.841237] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299108
+[+    14.841886] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299108
+[+    15.243691] [supervisor] deployment retirement completed asid=18 generation=9 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    15.251370] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    15.277805] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    15.296298] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    15.298647] [EL0 LOG] lp=0 asid=18 CABI shutdown without request
+[+    15.299160] [EL0 LOG] lp=0 asid=18 [c-runtime] shutdown completion without a request
+[+    15.299758] [EL0 LOG] lp=0 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    15.300027] Aborting user address space 18
+[+    15.300930] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=10 asid=18 principal=0x854daa00ca05d5a7
+[+    15.452760] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299109
+[+    15.453457] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299109
+[+    15.820083] [supervisor] deployment retirement completed asid=18 generation=10 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    15.827565] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    15.895696] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    15.954174] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    15.960827] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=11 asid=18 principal=0x854daa00ca05d5a7
+[+    16.026765] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.iolist] ERTS IOLIST actual sizing conversion zero capacity binary views error prefixes stack disposal worker borrows and exact join PASS
+[+    16.027838] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1237 remaining_blocks=0 heap_peak=2508696 sampled_stack=1984
+[+    16.167958] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299110
+[+    16.168592] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299110
+[+    16.479502] [supervisor] deployment retirement completed asid=18 generation=11 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    16.489332] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    16.576133] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    16.629147] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    16.635411] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=12 asid=18 principal=0x854daa00ca05d5a7
+[+    16.684983] [EL0 LOG] lp=0 asid=18 [erts] allocation fatal error=1 operation=0 type=11 size=256
+[+    16.685933] [EL0 LOG] lp=0 asid=18 ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS
+[+    16.687281] [EL0 LOG] lp=0 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    16.687473] Aborting user address space 18
+[+    16.826362] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299110
+[+    16.826966] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299110
+[+    17.155982] [supervisor] deployment retirement completed asid=18 generation=12 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    17.167196] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    17.248527] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    17.302020] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    17.308282] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=13 asid=18 principal=0x854daa00ca05d5a7
+[+    17.359828] [EL0 LOG] lp=0 asid=18 [erts] allocation fatal error=1 operation=1 type=11 size=512
+[+    17.360893] [EL0 LOG] lp=0 asid=18 ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS
+[+    17.361413] [EL0 LOG] lp=0 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    17.361595] Aborting user address space 18
+[+    17.537541] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299111
+[+    17.538189] [EL0 LOG] lp=0 asid=17 [management] connection=14 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299111
+[+    17.831462] [supervisor] deployment retirement completed asid=18 generation=13 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    17.840764] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    17.930369] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    17.981432] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    17.989175] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=14 asid=18 principal=0x854daa00ca05d5a7
+[+    18.040740] [EL0 LOG] lp=0 asid=18 [erts] allocation fatal error=1 operation=0 type=11 size=256
+[+    18.041696] [EL0 LOG] lp=0 asid=18 ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS
+[+    18.042576] [EL0 LOG] lp=0 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    18.042766] Aborting user address space 18
+[+    18.199122] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299112
+[+    18.199779] [EL0 LOG] lp=0 asid=17 [management] connection=15 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299112
+[+    18.511435] [supervisor] deployment retirement completed asid=18 generation=14 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    18.522295] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    18.607664] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    18.660431] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    18.666589] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=15 asid=18 principal=0x854daa00ca05d5a7
+[+    18.717527] [EL0 LOG] lp=0 asid=18 [erts] allocation fatal error=1 operation=1 type=11 size=512
+[+    18.718952] [EL0 LOG] lp=0 asid=18 ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS
+[+    18.719505] [EL0 LOG] lp=0 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    18.719691] Aborting user address space 18
+[+    18.850967] [EL0 LOG] lp=0 asid=17 [management] connection=16 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299112
+[+    18.851554] [EL0 LOG] lp=0 asid=17 [management] connection=16 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299112
+[+    19.186749] [supervisor] deployment retirement completed asid=18 generation=15 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    19.195709] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    19.289065] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    19.343354] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    19.349345] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=16 asid=18 principal=0x854daa00ca05d5a7
+[+    19.401982] [EL0 LOG] lp=1 asid=18 [erts] allocation fatal error=1 operation=1 type=11 size=512
+[+    19.402575] [EL0 LOG] lp=1 asid=18 ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS
+[+    19.403100] [EL0 LOG] lp=1 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    19.403288] Aborting user address space 18
+[+    19.515489] [EL0 LOG] lp=0 asid=17 [management] connection=17 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299113
+[+    19.516076] [EL0 LOG] lp=0 asid=17 [management] connection=17 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299113
+[+    19.873375] [supervisor] deployment retirement completed asid=18 generation=16 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    19.883303] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    19.965674] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    20.020679] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    20.026879] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=17 asid=18 principal=0x854daa00ca05d5a7
+[+    20.079285] [EL0 LOG] lp=1 asid=18 [erts] fatal error file=beam/erl_init.c line=3126 function=retain iolist input worker error=134
+[+    20.079958] [EL0 LOG] lp=1 asid=18 ERTS IOLIST terminal rejection retains traversal stack input binaries output prefix worker borrow and original backing PASS
+[+    20.080504] [EL0 LOG] lp=1 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    20.080688] Aborting user address space 18
+[+    20.163564] [EL0 LOG] lp=0 asid=17 [management] connection=18 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299114
+[+    20.164370] [EL0 LOG] lp=0 asid=17 [management] connection=18 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299114
+[+    20.548788] [supervisor] deployment retirement completed asid=18 generation=17 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    20.558121] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    20.646667] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    20.698438] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    20.704812] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=18 asid=18 principal=0x854daa00ca05d5a7
+[+    20.755424] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.iolist.control] ERTS IOLIST original zero capacity reports success for one byte PASS
+[+    20.756978] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1237 remaining_blocks=0 heap_peak=2508387 sampled_stack=1984
+[+    20.868882] [EL0 LOG] lp=0 asid=17 [management] connection=19 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299114
+[+    20.869596] [EL0 LOG] lp=0 asid=17 [management] connection=19 certificate=55644374d7e6082c40b0c317ab6a836a70e21a2760b8ea5a96332e9b94b3e881 role=Administrator permission=Mutate allowed=true credential_utc=1796299114
+[+    21.222656] [supervisor] deployment retirement completed asid=18 generation=18 principal=0x854daa00ca05d5a7 acknowledged=false forced=false
+[+    21.233376] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    21.295861] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    21.307172] [loader] adaptive heap: principal=9605520500617237927 capacity_bytes=5177344
+[+    21.308963] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos
+[+    21.309775] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.hello] CABI structured ordinary profile
+[+    21.310319] [EL0 LOG] lp=0 asid=18 CABI PASS case=0
+[+    21.310598] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+    21.310931] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672
+[+    21.311863] [EL0 LOG] lp=0 asid=16 [agent] launched "c-runtime-campaign" generation=19 asid=18 principal=0x854daa00ca05d5a7

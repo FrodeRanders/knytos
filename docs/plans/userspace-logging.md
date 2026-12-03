@@ -203,6 +203,11 @@ with actual ERTS logical baseline/fragment byte values after exact worker join
 and cleanup. These diagnostics are separate from kernel backing charges.
 Independent capture/subscriptions and file/network sinks remain open.
 
+The [iolist step](erlang-m5-iolist.md) emits INFO `erts.iolist` after exact
+worker join and known normal-reference release. INFO `erts.iolist.control`
+records the original zero-capacity counterexample. Independent capture,
+subscriptions and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -53,3 +53,5 @@ INFO `erts.bif.tuples` carries logical baseline/fragment byte values through the
 common console. Independent log capture/subscriptions and file/network sinks,
 managed scheduling/GC, message delivery, interpreter/BEAM execution and orderly
 OTP shutdown remain open.
+
+The next opt-in stage qualifies [nonyielding iolist helpers](erts-iolist.md).

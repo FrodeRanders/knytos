@@ -2515,3 +2515,26 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The interpreter dependency consumer still rejects with
 19 unresolved symbols; official interpreter
 and BEAM execution remain open.
+
+## Nonyielding iolist helpers
+
+Select `--native-iolist` after `--native-tuple-bifs`. The complete actual
+`erl_iolist.c` supplies public nonyielding sizing and byte conversion. Shared
+corrections validate zero-capacity input, check capacity multiplication and
+release traversal backing on nonyielding accumulated-size overflow. The last
+path is source-reviewed; native tests cover practical stack disposal, exact
+bytes/binary views, partial-error prefixes and terminal allocation retention.
+A complete original provider records the zero-capacity counterexample. Exact
+worker join precedes release of two known normal binary headers. See the
+[contract](../../docs/reference/erts-iolist.md) and
+[qualification](../../docs/reports/milestones/2026-12-03-erts-iolist.md).
+INFO `erts.iolist`/`erts.iolist.control` remain common-console logging; independent
+capture and sinks, yielding BIFs/iovecs and managed execution remain open.
+
+Qualification passes 19 focused and 421 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+445 persisted payloads and the exact bitmap;
+420 preceding exact-root retirement receipts
+are checked. The interpreter dependency consumer still rejects with
+17 unresolved symbols; official interpreter
+and BEAM execution remain open.
