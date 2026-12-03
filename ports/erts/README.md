@@ -2601,3 +2601,24 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The interpreter dependency consumer still rejects with
 9 unresolved symbols; managed native-function
 scheduling and official interpreter/BEAM execution remain open.
+
+### Generated guard dispatch and binary slicing
+
+Select `--native-guard-dispatch` after `--native-nfunc`. Actual OTP-generated
+bindings retain 73 guard entries; source regeneration checks the complete
+553-entry catalog. Complete guard/binary providers execute bounded operations
+and binary slices through a real unpublished Process and exact worker join.
+The [contract](../../docs/reference/erts-guard-dispatch.md) defines input BinRef
+borrows, plain-fragment cleanup and late length-dispatch rejection; the
+[report](../../docs/reports/milestones/2026-12-03-erts-guard-dispatch.md) records
+qualification. Compiling the full catalog does not qualify its remaining
+handlers or official interpreter execution. INFO `erts.guard.dispatch` uses
+common-console framing; independent sinks remain open.
+
+Qualification passes 20 focused and 463 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+487 persisted payloads and the exact bitmap;
+462 preceding exact-root retirement receipts
+are checked. The full-registry interpreter probe exposes
+201 unresolved symbols; its expanded closure
+remains unqualified.

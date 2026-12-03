@@ -11,3 +11,5 @@ The [report](../reports/milestones/2026-12-03-erts-nfunc.md) and
 control, complete providers, failure boundaries and guest artifact identities.
 Active BIF/NIF scheduling, managed Process/GC ownership, interpreter/BEAM boot and
 ordered shutdown remain open.
+
+Continue with [generated guard dispatch and binary slicing](erlang-m5-guard-dispatch.md).

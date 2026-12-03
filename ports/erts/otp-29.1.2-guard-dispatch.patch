@@ -1,0 +1,28 @@
+--- a/erts/emulator/beam/erl_bif_guard.c
++++ b/erts/emulator/beam/erl_bif_guard.c
+@@ -231,6 +231,11 @@
+     if (is_value(res)) {        /* Success. */
+         BIF_RET(res);
+     } else {                    /* Trap or error. */
++#ifdef ERTS_KNYTOS
++        /* The helper may already have consumed reductions. Retain its complete
++         * native caller/input state instead of using uninitialized trap exports. */
++        erts_thr_fatal_error(ENOTSUP,"dispatch native length trap or trapped error");
++#endif
+         if (BIF_P->freason == TRAP) {
+             /*
+              * The available reductions were exceeded. Trap.
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-guard-dispatch-objects
++KNYTOS_GUARD_DISPATCH_OBJS = $(OBJDIR)/erl_guard_bifs.o $(OBJDIR)/erl_bif_table.o $(OBJDIR)/erl_bif_binary.o $(OBJDIR)/erl_bif_guard.o
++knytos-guard-dispatch-objects: $(KNYTOS_GUARD_DISPATCH_OBJS)
++$(KNYTOS_GUARD_DISPATCH_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-nfunc-objects
+ KNYTOS_NFUNC_OBJS = $(OBJDIR)/erl_nfunc_sched.o $(OBJDIR)/erl_process.o
+ knytos-nfunc-objects: $(KNYTOS_NFUNC_OBJS)

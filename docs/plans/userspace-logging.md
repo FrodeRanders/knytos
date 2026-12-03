@@ -222,6 +222,11 @@ exact join and plain wrapper/empty-PSD cleanup. INFO `erts.nfunc.control` record
 the original constructor's uninitialized owner bytes before explicit repair.
 Both use common-console framing; independent capture and file/network sinks remain open.
 
+The [guard-dispatch step](erlang-m5-guard-dispatch.md) emits INFO
+`erts.guard.dispatch` after exact join, actual plain-fragment cleanup and known
+input-binary release. It preserves common-console framing; independent capture
+and file/network sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

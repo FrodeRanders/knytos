@@ -2129,6 +2129,13 @@ Fresh wrappers initialize their NIF owner before PSD publication; native cleanup
 rejects live PSD and consumes empty PSD only after borrows end. Managed scheduling
 remains gated; see [the contract](../reference/erts-nfunc.md).
 
+The [generated guard-dispatch step](erlang-m5-guard-dispatch.md) uses actual
+OTP-generated bindings and complete guard/binary providers. Bounded operations
+and binary slices retain source owners through exact worker join. The full BIF
+catalog exposes remaining handler dependencies; managed trap/error dispatch and
+interpreter execution remain open. See
+[the contract](../reference/erts-guard-dispatch.md).
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2625,6 +2632,7 @@ upstream components; they are not the complete official VM executable.
 | Bounded literal-reference scans | Actual empty/heap/fragment/register scans and missing-module lookup, with shared absent-range and register-budget corrections. Managed collector/GC and purge remain open; see [literal scans](erlang-m5-literal-scan.md) |
 | Code-lifecycle metadata | Actual release/purge locks, counters, two bounded exports and atomic request-limit access through exact worker join. Managed purger/collector/GC and code publication remain open; see [code lifecycle](erlang-m5-code-lifecycle.md) |
 | Inactive native-function wrappers | Actual allocation/reuse/replacement/destruction and empty-PSD cleanup, shared NIF-owner initialization and original-body control. Active BIF/NIF scheduling and managed ownership remain open; see [native functions](erlang-m5-nfunc.md) |
+| Generated guard dispatch and binary slicing | Actual 73-entry guard table, source/catalog regeneration, arithmetic/map/float operations and independent bitwise slice oracle through exact join. Full catalog handlers, managed trap/error dispatch and interpreter execution remain open; see [guard dispatch](erlang-m5-guard-dispatch.md) |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
