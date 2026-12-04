@@ -283,6 +283,7 @@ def main():
         "messages": "{knytos_beam_messages,1000,500500,timers_pass}",
         "otp": "{knytos_beam_otp,1000,500510,supervision_pass}",
         "restart": "{knytos_beam_restart,32,32,cleanup_pass}",
+        "application": "{knytos_beam_application,2,100,callbacks_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -295,9 +296,11 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload == "restart" and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
-        parser.error("restart workload requires process-exit and small-memory build selections")
+        parser.error("process lifecycle workload requires process-exit and small-memory build selections")
+    if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
+        parser.error("application workload requires embedded configuration selection")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2665,6 +2668,23 @@ def main():
                                     "process_local_cleanups": len(deleted),
                                     "supervisor_stop": True,
                                     "native_workers_joined": False,
+                                }
+                            if boot_workload == "application":
+                                for marker in ("{beam_application_phase,controller_started}",
+                                               "{beam_application_phase,cycle_pass,41,5091}",
+                                               "{beam_application_phase,cycle_pass,73,5123}"):
+                                    assert marker in text, name
+                                cleaned = re.findall(
+                                    r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)", text)
+                                assert len(cleaned) == len(set(cleaned)) == 10, name
+                                record["erts_boot_probe"]["application_lifecycle"] = {
+                                    "cycles": 2, "increment_calls_per_cycle": 100,
+                                    "initial_values": [41, 73], "final_values": [5091, 5123],
+                                    "start_callbacks": 2, "prep_stop_callbacks": 2,
+                                    "worker_terminate_callbacks": 2, "stop_callbacks": 2,
+                                    "cancelled_exit_timers": 2, "logger_reports": 2,
+                                    "process_local_cleanups": len(cleaned),
+                                    "application_unloaded": True, "kernel_application_booted": False,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,

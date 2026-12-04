@@ -36,9 +36,10 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application"), default="boot")
     args = parser.parse_args()
-    otp_workload = args.workload in ("otp", "restart")
+    otp_workload = args.workload in ("otp", "restart", "application")
+    process_exit = args.workload in ("restart", "application")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -76,7 +77,7 @@ def main():
     patch = ROOT / "ports/erts/otp-29.1.2-boot-probe.patch"
     run("patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", patch], cwd=tree)
     exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
-    if args.workload == "restart":
+    if process_exit:
         run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
     emu = tree / "erts/emulator"
     makefile = out / "boot.mk"
@@ -113,13 +114,17 @@ def main():
     run("archive", [sdk / "llvm-ar", "rcs", archive, *objects])
 
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
-                   "otp": "knytos_otp_probe", "restart": "knytos_restart_probe"}[args.workload]
+                   "otp": "knytos_otp_probe", "restart": "knytos_restart_probe",
+                   "application": "knytos_application_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
                 for n in ("knytos_otp_sup", "knytos_otp_server")] if otp_workload else [])
     if args.workload == "restart":
         support = [ROOT / "ports/erts/tests/knytos_restart_server.erl"]
+    if args.workload == "application":
+        support = [ROOT / "ports/erts/tests" / (n + ".erl")
+                   for n in ("knytos_application_demo", "knytos_application_counter")]
     run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, *support, module])
     beam = out / (module_name + ".beam")
     # Upstream's pinned erlang preload activates real BIF export stubs. Without
@@ -137,11 +142,14 @@ def main():
     preloads = []
     extra_entries = []
     selected_preloads = OTP_PRELOADS.copy() if otp_workload else []
-    if args.workload == "restart":
+    if process_exit:
         selected_preloads += [
             ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
             ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
         ]
+    if args.workload == "application":
+        selected_preloads.append(("bootstrap/lib/stdlib/ebin/proplists.beam",
+                                  "d83b4611fe2d3495a8eb3254dca71ac3ed678c5d"))
     for path, expected in selected_preloads:
         payload = (tree / path).read_bytes()
         actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
@@ -149,6 +157,34 @@ def main():
             raise ValueError("OTP preload differs from the pinned Git blob: " + path)
         preloads.append(dict(module=Path(path).stem, path=path, git_blob=actual,
                              sha256=digest(tree / path)))
+    application_patch = ROOT / "ports/erts/otp-29.1.2-application-probe.patch"
+    application_sources = [
+        ("lib/kernel/src/application.erl", "ccef5f79830f39e2b3b5b59479ff2839e838cb5e"),
+        ("lib/kernel/src/application_controller.erl", "108d7c0d8e14ee191546a77bea0738482b5149ba"),
+        ("lib/kernel/src/application_master.erl", "b8c0cf7fe81e9e55e1503291960f17058c301879"),
+        ("lib/kernel/src/application_master.hrl", "7eb1bc781e52c26ece9352bf47b21fe104a03a1a"),
+        ("lib/kernel/include/logger.hrl", "e4e421176d2c5d0228eac2dcd6b86bf5824233a6"),
+    ]
+    application_inputs = {}
+    if args.workload == "application":
+        for path, expected in application_sources:
+            raw = (tree / path).read_bytes()
+            actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            if actual != expected:
+                raise ValueError("application source differs from pinned Git blob: " + path)
+            application_inputs[path] = actual
+        run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
+        compiled_sources = [tree / path for path, _ in application_sources if path.endswith(".erl")]
+        run("application-modules", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
+                                   "-I", tree / "lib/kernel/src", "-I", tree / "lib/kernel/include",
+                                   "-o", out, *compiled_sources])
+        for path in compiled_sources:
+            module_beam = out / (path.stem + ".beam")
+            preloads.append(dict(module=path.stem, path=str(module_beam),
+                                 source=str(path.relative_to(tree)),
+                                 source_git_blob=application_inputs[str(path.relative_to(tree))],
+                                 source_sha256=digest(path), sha256=digest(module_beam)))
+
     # Decode larger modules while the heap has its largest free spans. Their
     # imports retain real export entries and are resolved before process entry.
     preloads.sort(key=lambda info: (tree / info["path"]).stat().st_size, reverse=True)
@@ -191,15 +227,19 @@ def main():
     spec.loader.exec_module(builder)
     builder.check_elf(elf)
     inputs = [Path(__file__), patch, module, *support, source, ROOT / "ports/libc/run-tests.py"]
-    if args.workload == "restart":
+    if process_exit:
         inputs.append(exit_patch)
+    if args.workload == "application":
+        inputs.append(application_patch)
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
                   workload=args.workload, module_name=module_name,
                   small_memory=otp_workload,
-                  process_exit=args.workload == "restart",
+                  process_exit=process_exit,
+                  application_source_blobs=application_inputs,
+                  embedded_application_config=args.workload == "application",
                   extra_preloads=preloads,
                   otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
                   baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,

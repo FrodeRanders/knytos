@@ -1,0 +1,125 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004058] Knytos Kernel Version 0.8.1
+[+     0.004348] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.004688] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005121] Resource policy: deployment-campaign-256 (compile-time)
+[+     0.005468] Kernel heap: usable=471 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.014342] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.014726] KNYTOS_BOOT_MODE=minimal
+[+     0.015277] [boot validation] memory passed: usable=471 MiB, free=102310 frames, heap reserve=64 MiB
+[+     0.016662] [boot trust] artifact authority selected before platform services
+[+     0.018702] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.019630] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.019941] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.025018] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.077527] [node] name service started (asid=1, tid=2)
+[+     0.084356] [node] capability grant controller started (asid=2, tid=3)
+[+     0.089531] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.090377] [node] observability service started (asid=3, tid=4)
+[+     0.094462] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.103567] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.113583] CPU Vendor: ARM
+[+     0.113738] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.114089] Physical Address bits implemented: 40
+[+     0.114255] Virtual Address bits implemented: 48
+[+     0.114415] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.114632] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.115802] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.117233] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.141584] [boot trust] admission policy published: revision=1
+[+     0.142796] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.143080] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     0.152529] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     0.157248] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     0.158094] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     0.158296] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     0.158489] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     0.158682] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     0.159331] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     0.159546] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     0.163896] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     0.185930] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     0.486132] [store] bootstrap seed complete: retained=8 written=0
+[+     0.613802] [launch] cluster services spawned: disco=9 relmsg=10 dns=11 (single Raft owner)
+[+     0.672025] [EL0 LOG] lp=0 asid=12 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     0.783634] [EL0 LOG] lp=0 asid=14 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     0.863616] [launch] deployment plane spawned: clusterctl=15 agent=16 ingress=17 port=7444
+[+     0.863911] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     0.864262] [launch] steady-state service set published.
+[+     0.864683] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     3.875915] [node] boot-done marker registered (generation 1).
+[+     3.876161] BOOT COMPLETE: validation passed; local storage ready; services submitted
+[+     3.879264] [EL0 LOG] lp=0 asid=12 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+     3.897643] [EL0 LOG] lp=0 asid=13 [http] listening port=443; bounded client reactor
+[+     3.902701] [EL0 LOG] lp=0 asid=12 [tcpip] DHCP assigned 10.0.2.15/24
+[+     3.916215] [EL0 LOG] lp=0 asid=17 [deployd] listening port=7444
+[+     4.508938] [EL0 LOG] lp=0 asid=11 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+     4.510485] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Follower term=0 leader=None millis=428 pending=0 queued=0
+[+     4.898152] [EL0 LOG] lp=0 asid=14 [time] requesting NTP sample
+[+     5.919182] [EL0 LOG] lp=0 asid=14 [time] synchronized unix_s=1796396425 utc=2026-12-04T15:00:25.382392863Z stratum=3 uncertainty_ms=510 drift_ppb=0
+[+     7.072787] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2826 pending=0 queued=0
+[+     9.094979] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 0000000042e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
+[+     9.154592] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 0000000042e21edb
+[+     9.261721] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=59e18bccdb0a3e2ecb13986135c34231bef4616f6e0367bdd292058aa796962d role=Administrator permission=Mutate allowed=true credential_utc=1796396429
+[+     9.263083] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=59e18bccdb0a3e2ecb13986135c34231bef4616f6e0367bdd292058aa796962d role=Administrator permission=Mutate allowed=true credential_utc=1796396429
+[+     9.727205] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+     9.870133] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.112222] [EL0 LOG] lp=0 asid=16 [agent] launched "erts-boot-probe" generation=1 asid=18 principal=0xa4497f1c63450bbf
+[+    10.130675] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: early startup complete
+[+    10.156064] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: constructors complete; initializing actual interpreter
+[+    10.165814] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: actual interpreter initialized
+[+    10.170595] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.runtime] official BEAM native formatted log bridge
+[+    10.170920] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: loading signed embedded module
+[+    10.171378] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erlang blocks=3321 bytes=1906619 peak=1906619
+[+    10.199450] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload application_controller blocks=3512 bytes=2050005 peak=2400305
+[+    10.219465] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload lists blocks=3955 bytes=2192697 peak=2466493
+[+    10.231169] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload supervisor blocks=4220 bytes=2318261 peak=2638261
+[+    10.242183] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gen_server blocks=4447 bytes=2414163 peak=2668603
+[+    10.250072] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload ets blocks=4605 bytes=2487620 peak=2668603
+[+    10.258819] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger blocks=4822 bytes=2568475 peak=2728587
+[+    10.267611] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload proc_lib blocks=5067 bytes=2704122 peak=2782586
+[+    10.274736] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload application blocks=5189 bytes=2760169 peak=2887993
+[+    10.277572] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erts_internal blocks=5255 bytes=2782149 peak=2887993
+[+    10.280904] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gen blocks=5288 bytes=2810593 peak=2898905
+[+    10.284626] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload sys blocks=5328 bytes=2840296 peak=2919704
+[+    10.288473] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload maps blocks=5405 bytes=2875687 peak=2948479
+[+    10.291255] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload application_master blocks=5457 bytes=2901447 peak=2967071
+[+    10.293691] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_config blocks=5490 bytes=2921595 peak=2984971
+[+    10.295571] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_backend blocks=5515 bytes=2933834 peak=2984971
+[+    10.296836] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload persistent_term blocks=5529 bytes=2940209 peak=2984971
+[+    10.297367] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_application_demo blocks=5533 bytes=2942123 peak=2984971
+[+    10.298254] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_application_counter blocks=5548 bytes=2946102 peak=2984971
+[+    10.299088] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_application_probe blocks=5562 bytes=2950529 peak=2984971
+[+    10.301101] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: actual loader accepted module
+[+    10.301553] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: module published
+[+    10.302702] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: runnable Erlang process published; starting real ERTS cohort
+[+    10.319907] [EL0 LOG] lp=1 asid=18 {beam_application_phase,controller_started}
+[+    10.351117] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.5.0>
+[+    10.352038] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.4.0>
+[+    10.352511] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.3.0>
+[+    10.353772] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.2.0>
+[+    10.354982] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.6.0>
+[+    10.356771] [EL0 LOG] lp=1 asid=18 {beam_application_phase,cycle_pass,41,5091}
+[+    10.358816] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.1.0>
+[+    10.362734] [EL0 LOG] lp=1 asid=18 {beam_application_failure,exit,{{undef,[{proplists,get_value,[persistent,[],false],[]},{application_controller,handle_call,3,[]},{gen_server,try_handle_call,4,[]},{gen_server,handle_msg,3,[]}]},{gen_server,call,[application_controller,{set_env,knytos_appli
+[+    10.365484] [EL0 LOG] lp=1 asid=18 cation_demo,initial,73,[]}]}},[{gen_server,call,2,[]},{application_controller,call,1,[]},{knytos_application_probe,probe,0,[]},{knytos_application_probe,run,0,[]}]}
+[+    10.366138] [EL0 LOG] lp=1 asid=18 [erts] terminal exit code=-2 flush=0 initialized=1 message=
+[+    10.366373] [EL0 LOG] lp=1 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    10.366594] Aborting user address space 18

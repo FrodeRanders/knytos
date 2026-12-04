@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM embedded OTP application lifecycle](milestones/2026-12-04-erts-application.md) — real controller/master, load/start/stop/unload APIs, contextual configuration and ordered lifecycle callbacks.
+
 - [Official BEAM process exit and supervised restart](milestones/2026-12-04-erts-process-restart.md) — monitored exits, permanent-child replacement, timer cleanup, supervisor-tree stop and dedicated OTP report routing.
 
 - [Official BEAM supervised OTP service](milestones/2026-12-04-erts-otp-service.md) — real supervisor/gen_server, 1,000 calls, casts, system messages and a timer reply in a signed small-memory capsule.

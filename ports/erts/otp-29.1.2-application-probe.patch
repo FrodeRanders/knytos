@@ -1,0 +1,60 @@
+--- a/lib/kernel/src/application_controller.erl
++++ b/lib/kernel/src/application_controller.erl
+@@ -40,6 +40,9 @@
+ 	 get_master/1, get_application/1, get_application_module/1,
+ 	 start_type/1, permit_application/2, do_config_diff/2,
+ 	 set_env/3, set_env/4, unset_env/2, unset_env/3]).
++
++%% Explicit signed-capsule bootstrap; ordinary application APIs stay unchanged.
++-export([start_embedded/2]).
+ 
+ %% Internal exports
+ -export([handle_call/3, handle_cast/2, handle_info/2, terminate/2,
+@@ -195,11 +198,20 @@
+ %% Pre: All modules are loaded, or will be loaded on demand.
+ %% Returns: {ok, Pid} | ReasonStr
+ %%-----------------------------------------------------------------
++start_embedded(KernelApp, Config) when is_list(Config) ->
++    start_controller(KernelApp, {embedded, Config}).
++
+ start(KernelApp) ->
++    start_controller(KernelApp, from_init).
++
++start_controller(KernelApp, ConfigSource) ->
+     %% OTP-5811 Don't start as a gen_server to prevent crash report
+     %% when (if) the process terminates
+     Init = self(),
+-    AC = spawn_link(fun() -> init(Init, KernelApp) end),
++    AC = spawn_link(fun() ->
++                            put('$knytos_config_source', ConfigSource),
++                            init(Init, KernelApp)
++                    end),
+     receive
+ 	{ack, AC, ok} ->
+ 	    {ok, AC};
+@@ -1679,6 +1691,12 @@
+     end.
+ 
+ get_cmd_env(Name) ->
++    case get('$knytos_config_source') of
++        {embedded, _Config} -> [];
++        _ -> get_init_cmd_env(Name)
++    end.
++
++get_init_cmd_env(Name) ->
+     case init:get_argument(Name) of
+ 	{ok, Args} ->
+ 	   foldl(fun(List, Res) -> conv(List) ++ Res end, [], Args);
+@@ -1962,6 +1980,12 @@
+ %% Read the .config files.
+ %%-----------------------------------------------------------------
+ check_conf() ->
++    case get('$knytos_config_source') of
++        {embedded, Config} -> {ok, Config};
++        _ -> check_init_conf()
++    end.
++
++check_init_conf() ->
+     ConfigParameters =
+         lists:flatmap(
+           fun config_param_to_list/1,
