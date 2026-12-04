@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM native logger service](milestones/2026-12-04-erts-logger-service.md) — public OTP handler configuration, independent log-ID sinks, a combined console stream and normal service/ETS teardown.
+
 - [Official BEAM actual init and embedded boot script](milestones/2026-12-04-erts-init-script.md) — real init parser/boot loop, script interpreter, kernel-process controller handshake and startup notification.
 
 - [Official BEAM embedded OTP application lifecycle](milestones/2026-12-04-erts-application.md) — real controller/master, load/start/stop/unload APIs, contextual configuration and ordered lifecycle callbacks.

@@ -36,10 +36,10 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger"), default="boot")
     args = parser.parse_args()
-    otp_workload = args.workload in ("otp", "restart", "application", "init")
-    process_exit = args.workload in ("restart", "application", "init")
+    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger")
+    process_exit = args.workload in ("restart", "application", "init", "logger")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -115,7 +115,8 @@ def main():
 
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
                    "otp": "knytos_otp_probe", "restart": "knytos_restart_probe",
-                   "application": "knytos_application_probe", "init": "knytos_init_probe"}[args.workload]
+                   "application": "knytos_application_probe", "init": "knytos_init_probe",
+                   "logger": "knytos_logger_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
@@ -125,6 +126,8 @@ def main():
     if args.workload in ("application", "init"):
         support = [ROOT / "ports/erts/tests" / (n + ".erl")
                    for n in ("knytos_application_demo", "knytos_application_counter")]
+    if args.workload == "logger":
+        support = []
     run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, *support, module])
     beam = out / (module_name + ".beam")
     # Upstream's pinned erlang preload activates real BIF export stubs. Without
@@ -147,9 +150,20 @@ def main():
             ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
             ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
         ]
-    if args.workload in ("application", "init"):
+    if args.workload in ("application", "init", "logger"):
         selected_preloads.append(("bootstrap/lib/stdlib/ebin/proplists.beam",
                                   "d83b4611fe2d3495a8eb3254dca71ac3ed678c5d"))
+    if args.workload == "logger":
+        selected_preloads += [
+            ("bootstrap/lib/kernel/ebin/logger_server.beam", "8ba1b3a5023d9b13a81d99e7172dd57c3aa6e399"),
+            ("bootstrap/lib/kernel/ebin/logger_simple_h.beam", "212ceb94bcd8f2a990c5b7ad90dac7bcac23267e"),
+            ("bootstrap/lib/kernel/ebin/logger_proxy.beam", "60ec2b2b4fe8b2c3a1d8d4561bac42d45453267a"),
+            ("bootstrap/lib/kernel/ebin/logger_olp.beam", "f83d35d5f1bed0c0c61b8c0dc033f219990cc80a"),
+            ("bootstrap/lib/kernel/ebin/logger_filters.beam", "7013776cd9c6629fc227e4864ca58232f73ce9f1"),
+            ("bootstrap/lib/kernel/ebin/logger_formatter.beam", "9d12a77d47d43b46f12a525587d64b122f39a473"),
+            ("bootstrap/lib/kernel/ebin/code.beam", "dbda10de92727e172703c6532348670a721f6c58"),
+            ("bootstrap/lib/stdlib/ebin/queue.beam", "07162dffc755e48f8e88613cb1ef7a1b72c167ce"),
+        ]
     for path, expected in selected_preloads:
         payload = (tree / path).read_bytes()
         actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
@@ -249,6 +263,7 @@ def main():
                   application_source_blobs=application_inputs,
                   embedded_application_config=args.workload == "application",
                   embedded_init_script=args.workload == "init",
+                  logger_service=args.workload == "logger",
                   extra_preloads=preloads,
                   otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
                   baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,

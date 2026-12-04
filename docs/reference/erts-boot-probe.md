@@ -10,8 +10,10 @@ The `restart` workload adds ordinary process exit, supervised child replacement
 and tree shutdown. The `application` workload runs two real application
 load/start/stop cycles with embedded configuration. The `init` workload adds
 upstream init argument parsing, an authenticated embedded boot script, startup
-notification and the real kernel-process controller handshake. All six end
-with `erlang:halt(abort)`.
+notification and the real kernel-process controller handshake. The `logger`
+workload starts the real OTP logger service and routes independent log-ID
+streams beside an aggregate console stream. All seven end with
+`erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
@@ -23,7 +25,9 @@ records supervised restart and dedicated OTP log routing. The
 [application report](../reports/milestones/2026-12-04-erts-application.md)
 records application-controller startup and lifecycle callbacks. The
 [init-script report](../reports/milestones/2026-12-04-erts-init-script.md)
-records execution through the actual upstream init process.
+records execution through the actual upstream init process. The
+[logger-service report](../reports/milestones/2026-12-04-erts-logger-service.md)
+records public handler configuration and separate/aggregate event routing.
 
 ## Build and run
 
@@ -55,8 +59,8 @@ kernel abort of that exact launched ASID must also appear.
 
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
-`workload` as `boot`, `messages`, `otp`, `restart`, `application` or `init`;
-missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
+`workload` as `boot`, `messages`, `otp`, `restart`, `application`, `init` or
+`logger`; missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
 
@@ -89,7 +93,7 @@ Root VM state and the native roster have runtime lifetime. The experiment
 ends by explicit whole-domain abort, without attempting C graph teardown or
 claiming scheduler joins. In `boot`, `messages` and `otp`, unexpected Erlang
 process exit is diagnosed and rejected at entry to ordinary exit cleanup. The
-separate `restart`, `application` and `init` selections enable upstream process-local
+separate `restart`, `application`, `init` and `logger` selections enable upstream process-local
 teardown. No
 snapshot, printed result or
 thread-progress value authorizes stack, literal, NIF or physical reclamation.
@@ -123,7 +127,7 @@ uses the Knytos severity/log-ID API under `erts.runtime` because this headless
 profile has no OTP logger process. Erlang's `display/1` uses the real term
 formatter and common console. This is a text-diagnostic bridge; OTP logger
 events with term arguments use dedicated handlers in the `restart`,
-`application` and `init` selections below. Independent files and network sinks remain open.
+`application`, `init` and `logger` selections below. Independent files and network sinks remain open.
 
 ## Supervised OTP service
 
@@ -141,7 +145,7 @@ upstream `SMALL_MEMORY`. It disables alloc-util allocators by default, reduces
 timer preallocation and selects 12-bit timer wheels instead of 14-bit wheels.
 The reviewed native argument profile still applies. This is a finite workload
 within the existing 4 MiB launch heap, not a general heap-capacity solution or
-a throughput claim. The restart/application/init selections share this profile; arithmetic and messaging
+a throughput claim. The restart/application/init/logger selections share this profile; arithmetic and messaging
 keep their original compiler profile.
 Per-module C allocation diagnostics use `erts.boot`; their requested-byte
 counters exclude allocation headers and other Rust heap users.
@@ -163,7 +167,7 @@ there is no running OTP logger service or claim of OTP event-sink delivery.
 ## Process exit, restart and OTP log routing
 
 Add `--workload restart` to select the small-memory process-exit capsule.
-This selection, `application` and `init` apply
+This selection, `application`, `init` and `logger` apply
 `otp-29.1.2-process-exit-probe.patch` after the
 common experimental patch. It removes the two process-exit fences and runs
 upstream's actual exit continuation and deletion body. The complete process
@@ -291,6 +295,49 @@ This is a minimal native init script, not complete `erl_start` or kernel/stdlib
 application boot. File-loader/code-server paths, nonempty on-load callbacks,
 other boot/CLI options, user I/O and init stop/restart remain unqualified.
 Native workers still end at deliberate whole-domain abort rather than joins.
+
+## Native OTP logger service and independent sinks
+
+Add `--workload logger` to start the actual upstream `logger_server`. This
+selection embeds pinned upstream logger server/simple-handler/proxy/overload/
+filter/formatter modules, `code` and `queue` with the existing support set.
+No OTP source patch or replacement logger server is added. The small-memory
+and process-exit selections still apply; the manifest must explicitly enable
+`logger_service`, and missing selections reject before campaign creation.
+
+The server owns the named logger ETS table. The probe observes the real
+bootstrap simple handler, removes it through `logger:remove_handler`, and
+confirms its normal exit before submitting events. Standard console formatting
+and simple-handler replay are separate from this test. All subsequent setup
+uses public `logger` APIs for primary level, handler creation/configuration,
+lookup, process metadata and removal.
+
+Three custom handlers forward complete events to three independently monitored
+Erlang sink processes. Alpha/beta handlers filter on `log_id`; the combined
+handler receives both and renders every event to the common console. Events
+retain originating producer PID, `stream_owner`, log ID and domain metadata.
+Each phase creates two producers, then confirms their normal exit before
+teardown. Async configuration callbacks retain the configured observer/recipient
+PIDs through their public API replies; no caller is reconstructed from a name.
+
+Forty first-phase events yield alpha=20, beta=20 and combined=40. An invalid
+level update must reject while preserving alpha's previous level. A valid
+change to error level suppresses alpha's ten second-phase info events only in
+that dedicated sink: beta=10 and combined=20 still arrive. The 60 console
+records must have unique producer/ID/sequence tuples, four producers and
+30 events for each ID. The probe independently checks all 110 sink deliveries.
+
+After removal callbacks finish, sinks stop and their monitors complete. The
+logger server stops normally; its registered name and owned ETS table must be
+gone. Seventeen process-local cleanup records are required. Code, persistent
+logger metadata and the native cohort retain domain lifetime through explicit
+abort. Success prints `{knytos_beam_logger,60,20,30,routing_pass}`.
+
+This qualifies a finite public logger configuration/routing lifecycle in one
+VM/ASID. File/network sinks, a running logger proxy and overload pressure,
+standard formatter output, cross-ASID delivery, broader failure handling and
+full kernel/VM shutdown remain open. The kernel's minimal mode still requires
+code/file/console services; this real logger service is one prerequisite.
 
 ## Remaining work
 

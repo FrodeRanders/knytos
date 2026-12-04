@@ -285,6 +285,7 @@ def main():
         "restart": "{knytos_beam_restart,32,32,cleanup_pass}",
         "application": "{knytos_beam_application,2,100,callbacks_pass}",
         "init": "{knytos_beam_init,init_script,5091,boot_pass}",
+        "logger": "{knytos_beam_logger,60,20,30,routing_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -297,7 +298,7 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init") and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application", "init", "logger") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -305,6 +306,8 @@ def main():
     if boot_workload == "init" and (boot_build.get("embedded_init_script") is not True
                                     or boot_build.get("embedded_application_config") is not False):
         parser.error("init workload requires embedded script and unmodified controller selections")
+    if boot_workload == "logger" and boot_build.get("logger_service") is not True:
+        parser.error("logger workload requires native logger service selection")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2708,6 +2711,27 @@ def main():
                                     "cancelled_exit_timers": 1,
                                     "process_local_cleanups": len(cleaned),
                                     "kernel_application_booted": False,
+                                }
+                            if boot_workload == "logger":
+                                for phase in ("service_started", "routing_pass", "service_stopped"):
+                                    assert "{beam_logger_phase," + phase + "}" in text, name
+                                events = re.findall(
+                                    r"\{beam_logger_event,info,(<[^>]+>),(alpha|beta),#\{sequence=>(\d+)\}\}", text)
+                                assert len(events) == len(set(events)) == 60, name
+                                assert len({pid for pid, _, _ in events}) == 4, name
+                                assert sum(stream == "alpha" for _, stream, _ in events) == 30, name
+                                assert sum(stream == "beta" for _, stream, _ in events) == 30, name
+                                cleaned = re.findall(
+                                    r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)", text)
+                                assert len(cleaned) == len(set(cleaned)) == 17, name
+                                record["erts_boot_probe"]["logger_service"] = {
+                                    "upstream_server": True, "bootstrap_simple_removed": True,
+                                    "events": 60, "producer_processes": 4, "independent_sinks": 3,
+                                    "aggregate_console_events": len(events),
+                                    "alpha_sink_events": 20, "beta_sink_events": 30,
+                                    "live_level_update": True, "invalid_update_preserved_config": True,
+                                    "server_stopped": True, "ets_table_released": True,
+                                    "process_local_cleanups": len(cleaned),
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,
