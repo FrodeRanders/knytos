@@ -5,6 +5,17 @@ The port targets OTP 29.1.2 at
 [programme plan](../../docs/plans/erlang-runtime-port.md#12-milestone-m5--official-erts-port)
 tracks the remaining threading, allocator, I/O and bootstrap work.
 
+## Experimental BEAM boot
+
+`build-boot-probe.py` builds an isolated official interpreter executable from
+the qualified native export. It loads authenticated upstream `erlang` and
+`knytos_boot_probe`, starts the actual ERTS cohort and prints
+`{knytos_beam_boot,500500}` before explicit domain abort. The
+[execution contract](../../docs/reference/erts-boot-probe.md) gives the build/run
+commands and remaining M5 gates. The default component export does not apply
+this experimental patch. Full OTP application startup and orderly VM teardown
+remain open.
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Build an isolated official BEAM execution experiment from a qualified export."""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+OTP_PIN = "d199a49a01a2079afb6f2c5c9ae047cd4555e68d"
+TARGET = "aarch64-unknown-knytos"
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--platform-build", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--erlc", default="erlc")
+    args = parser.parse_args()
+    base = args.platform_build.resolve()
+    out = args.output.resolve()
+    record = json.loads((base / "result.json").read_text())
+    if record["otp_revision"] != OTP_PIN or record["configure_status"]:
+        parser.error("requires the configured pinned OTP 29.1.2 export")
+    platform = record["native_platform"]
+    dependencies = platform["native_math_bifs"]["dependencies_sha256"]
+    for name, expected in dependencies.items():
+        if digest(Path(name)) != expected:
+            parser.error("changed qualified dependency: " + name)
+    for name, expected in record["sdk_sha256"].items():
+        if digest(base / "sdk" / name) != expected:
+            parser.error("changed native SDK input: " + name)
+    for name, expected in platform["staged_outputs_sha256"].items():
+        if digest(base / "otp" / name) != expected:
+            parser.error("changed configured source: " + name)
+    out.mkdir(parents=True, exist_ok=False)
+    commands = {}
+
+    def run(label, command, *, cwd=ROOT):
+        command = [str(x) for x in command]
+        commands[label] = command
+        (out / "commands.json").write_text(json.dumps(commands, indent=2) + "\n")
+        with (out / (label + ".txt")).open("w") as log:
+            subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True)
+
+    # Never patch or rebuild the earlier qualified export in place.
+    tree = out / "otp"
+    if sys.platform == "darwin":
+        run("copy", ["cp", "-cR", base / "otp", tree])
+    else:
+        shutil.copytree(base / "otp", tree)
+    source_inputs = {str(p.relative_to(tree)): digest(p) for p in sorted(tree.rglob("*"))
+                     if p.is_file() and p.suffix in (".c", ".h", ".mk", ".in")}
+    patch = ROOT / "ports/erts/otp-29.1.2-boot-probe.patch"
+    run("patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", patch], cwd=tree)
+    emu = tree / "erts/emulator"
+    makefile = out / "boot.mk"
+    makefile.write_text(f"include {TARGET}/Makefile\n.PHONY: boot-list\nboot-list:\n"
+                        "\t@echo $(OBJS) $(ZLIB_OBJS) $(PCRE_OBJS) $(RYU_OBJS)\n")
+    make = ["make", "--no-print-directory", "-f", makefile, f"ERL_TOP={tree}",
+            f"TARGET={TARGET}", "TYPE=opt", "FLAVOR=emu", "V=1", "ERTS_SKIP_DEPEND=true",
+            "-o", f"{TARGET}/gen_git_version.mk",
+            f"YCF_EXECUTABLE_PATH={tree}/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"]
+    run("objects", [*make, "boot-list"], cwd=emu)
+    objects = []
+    for name in (out / "objects.txt").read_text().split():
+        p = Path(name)
+        if p.stem.startswith(("socket", "prim_socket", "prim_net")) or p.stem in (
+                "erl_crash_dump", "prim_tty_nif"):
+            continue
+        p = p if p.is_absolute() else emu / p
+        if p not in objects:
+            objects.append(p)
+    # Every selected provider is rebuilt with the same experimental selection,
+    # including callers that inline the heap-factory header.
+    for p in objects:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.unlink(missing_ok=True)
+    makefile.write_text(makefile.read_text() + "\n" + " ".join(str(p) for p in objects) +
+                        ": CFLAGS += -ffunction-sections -fdata-sections -DERTS_KNYTOS_BOOT_PROBE\n"
+                        ".PHONY: boot-core\nboot-core: " + " ".join(str(p) for p in objects) + "\n")
+    # Make's relative object rules require relative target names inside emu.
+    makefile.write_text(makefile.read_text().replace(str(emu) + "/obj/", "obj/"))
+    run("core", [*make, "-j4", "boot-core"], cwd=emu)
+    sdk = base / "sdk"
+    archive = out / "libbeam_boot.a"
+    run("archive", [sdk / "llvm-ar", "rcs", archive, *objects])
+
+    module = ROOT / "ports/erts/tests/knytos_boot_probe.erl"
+    erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
+    run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, module])
+    beam = out / "knytos_boot_probe.beam"
+    # Upstream's pinned erlang preload activates real BIF export stubs. Without
+    # it, a loaded consumer's calls to those exports still go to error_handler.
+    erlang = tree / "erts/preloaded/ebin/erlang.beam"
+    data = erlang.read_bytes()
+    blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+    if blob != "f5fd07888d8a38969331f462a5a355301b600b59":
+        raise ValueError("erlang preload differs from the pinned OTP Git blob")
+    arrays = []
+    for name, payload in (("probe_code", beam.read_bytes()), ("erlang_code", data)):
+        arrays.append("static const unsigned char " + name + "[] = {\n" +
+            ",\n".join(",".join(str(x) for x in payload[i:i+24])
+                        for i in range(0, len(payload), 24)) + "\n};\n")
+    (out / "boot-probe-module.h").write_text("".join(arrays))
+    # Reuse the captured native compiler/SDK link contract, replacing only the
+    # consumer, copied source includes, archive group and final output/map.
+    template = json.loads((base / "math-bifs/commands.json").read_text())["consumer"]
+    link = [x.replace(str(base / "otp"), str(tree)) for x in template
+            if not x.startswith("-Wl,-Map=")]
+    i = next(i for i, x in enumerate(link) if x.endswith("/consumer.c"))
+    source = ROOT / "ports/erts/tests/boot-probe.c"
+    link[i] = str(source)
+    link[1:1] = ["-DERTS_KNYTOS_BOOT_PROBE", "-I", str(out)]
+    a = link.index("-Wl,--start-group") + 1
+    b = link.index("-Wl,--end-group", a)
+    link[a:b] = [str(archive), *dependencies]
+    elf = out / "beam-boot.elf"
+    link[link.index("-o") + 1] = str(elf)
+    link += ["-Wl,-Map=" + str(out / "link-map.txt")]
+    run("link", link)
+    spec = importlib.util.spec_from_file_location("c_build", ROOT / "ports/libc/build.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    builder.check_elf(elf)
+    inputs = [Path(__file__), patch, module, source, ROOT / "ports/libc/run-tests.py"]
+    tools = {"clang": Path(shutil.which("clang")).resolve(),
+             "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
+             "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
+    result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
+                  otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
+                  baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,
+                  sdk_sha256=record["sdk_sha256"], erlc_path=str(erlc), erlc_sha256=digest(erlc),
+                  sdk_headers_sha256={str(p.relative_to(sdk)): digest(p) for p in sorted(sdk.rglob("*.h"))},
+                  tools={name: {"path": str(p), "sha256": digest(p)} for name, p in tools.items()},
+                  clang_version=subprocess.check_output(["clang", "--version"], text=True).strip(),
+                  make_version=subprocess.check_output(["make", "--version"], text=True).strip(),
+                  inputs_sha256={str(p.relative_to(ROOT)): digest(p) for p in inputs},
+                  objects_sha256={str(p.relative_to(tree)): digest(p) for p in objects},
+                  archive_sha256=digest(archive), module_sha256=digest(beam),
+                  erlang_preload_sha256=digest(erlang), erlang_preload_git_blob=blob,
+                  unsigned_elf_sha256=digest(elf), elf_bytes=elf.stat().st_size,
+                  link_map_sha256=digest(out / "link-map.txt"),
+                  beam_module_executed=False, orderly_shutdown_qualified=False)
+    (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(f"Built experimental official BEAM image: {elf}")
+
+
+if __name__ == "__main__":
+    main()

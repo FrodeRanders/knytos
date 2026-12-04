@@ -3,6 +3,9 @@
 These documents explain current code-facing contracts and invariants. They
 should be updated with the implementation when those contracts change.
 
+- [Experimental official BEAM execution](erts-boot-probe.md) — authenticated
+  native interpreter boot, retained VM lifetime and remaining M5 gates.
+
 - [Subsystem contributor contracts](contributor-contracts.md) — detailed rules
   selected by the repository's contributor reading map.
 - [Security engineering lessons](../guides/security-engineering.md) — recurring

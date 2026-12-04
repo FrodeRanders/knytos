@@ -1,0 +1,519 @@
+--- a/erts/emulator/beam/atom.c
++++ b/erts/emulator/beam/atom.c
+@@ -250,7 +250,11 @@
+ erts_atom_put_index(const byte *name, Sint len, ErtsAtomEncoding enc, int trunc)
+ {
+ #ifdef ERTS_KNYTOS
+-    if (!knytos_thread_is_startup() || !erts_knytos_atom_core_ready())
++    if (!erts_knytos_atom_core_ready()
++#ifndef ERTS_KNYTOS_BOOT_PROBE
++        || !knytos_thread_is_startup()
++#endif
++        )
+         erts_thr_fatal_error(EINVAL, "create native startup atom");
+ #endif
+     byte utf8_copy[MAX_ATOM_SZ_FROM_LATIN1];
+--- a/erts/emulator/beam/bif.c
++++ b/erts/emulator/beam/bif.c
+@@ -4205,6 +4205,11 @@
+     } else if (ERTS_IS_ATOM_STR("stderr", BIF_ARG_1)) {
+         fd = GetStdHandle(STD_ERROR_HANDLE);
+     }
++#elif defined(ERTS_KNYTOS_BOOT_PROBE)
++    /* Only the two native fixed streams, never Unix descriptors. */
++    FILE *fd;
++    if (ERTS_IS_ATOM_STR("stdout", BIF_ARG_1)) fd = stdout;
++    else if (ERTS_IS_ATOM_STR("stderr", BIF_ARG_1)) fd = stderr;
+ #else
+     int fd;
+     if (ERTS_IS_ATOM_STR("stdout", BIF_ARG_1)) {
+@@ -4269,6 +4274,9 @@
+             goto error;
+         }
+         written = (Sint)w;
++#elif defined(ERTS_KNYTOS_BOOT_PROBE)
++        if (fwrite(str, 1, len, fd) != (size_t)len) goto error;
++        written = len;
+ #else
+         written = 0;
+         do {
+--- a/erts/emulator/beam/erl_bif_port.c
++++ b/erts/emulator/beam/erl_bif_port.c
+@@ -795,6 +795,9 @@
+ static Port *
+ open_port(Process* p, Eterm name, Eterm settings, int *err_typep, int *err_nump)
+ {
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    erts_thr_fatal_error(ENOTSUP, "Unix port creation unavailable on native boot probe");
++#else
+     int merged_environment = 0;
+     Eterm option;
+     Uint arity;
+@@ -1169,6 +1172,8 @@
+ 	*err_nump = BADARG;
+     port = NULL;
+     goto do_return;
++
++#endif
+ }
+ 
+ /* Merges the global environment and the given {Key, Value} list into env,
+--- a/erts/emulator/beam/beam_debug.c
++++ b/erts/emulator/beam/beam_debug.c
+@@ -1495,14 +1495,14 @@
+ 
+ #ifdef __WIN32__
+ 	    Sleep((DWORD) ERTS_MONOTONIC_TO_MSEC(timeout));
++#elif defined(ERTS_KNYTOS_BOOT_PROBE)
++            erts_thr_fatal_error(ENOTSUP, "debugger descriptor sleep unavailable on native boot probe");
+ #else
+ 	    {
+ 		ErtsMonotonicTime to = ERTS_MONOTONIC_TO_USEC(timeout);
+ 		struct timeval tv;
+-
+ 		tv.tv_sec = (long) to / (1000*1000);
+ 		tv.tv_usec = (long) to % (1000*1000);
+-
+ 		select(0, NULL, NULL, NULL, &tv);
+ 	    }
+ #endif
+--- a/erts/emulator/beam/beam_bif_load.c
++++ b/erts/emulator/beam/beam_bif_load.c
+@@ -1738,7 +1738,7 @@
+ Uint32
+ erts_block_release_literal_area(void)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Managed code/literal ownership is not yet qualified on this port. */
+     erts_thr_fatal_error(ENOTSUP, "block native literal release");
+ #endif
+@@ -1781,7 +1781,7 @@
+ void
+ erts_unblock_release_literal_area(Uint32 sched_block_ix)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Managed code/literal ownership is not yet qualified on this port. */
+     erts_thr_fatal_error(ENOTSUP, "unblock native literal release");
+ #endif
+--- a/erts/emulator/beam/beam_catches.c
++++ b/erts/emulator/beam/beam_catches.c
+@@ -116,7 +116,7 @@
+ 
+ void beam_catches_start_staging(void)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Active code publication/purge has no qualified native owner yet. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
+ #endif
+@@ -133,7 +133,7 @@
+ 
+ void beam_catches_end_staging(int commit)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Active code publication/purge has no qualified native owner yet. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
+ #endif
+@@ -142,7 +142,7 @@
+ 
+ unsigned beam_catches_cons(ErtsCodePtr cp, unsigned cdr, ErtsCodePtr **cppp)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Active code publication/purge has no qualified native owner yet. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
+ #endif
+@@ -216,7 +216,7 @@
+                          unsigned code_bytes,
+                          ErtsCodeIndex code_ix)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Active code publication/purge has no qualified native owner yet. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native catch table");
+ #endif
+--- a/erts/emulator/beam/beam_ranges.c
++++ b/erts/emulator/beam/beam_ranges.c
+@@ -149,7 +149,7 @@
+ void
+ erts_start_staging_ranges(int num_new)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Staging, publication and purge require the complete future loader owner. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
+ #endif
+@@ -172,7 +172,7 @@
+ void
+ erts_end_staging_ranges(int commit)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Staging, publication and purge require the complete future loader owner. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
+ #endif
+@@ -233,7 +233,7 @@
+ void
+ erts_update_ranges(const BeamCodeHeader* code, Uint size)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Staging, publication and purge require the complete future loader owner. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
+ #endif
+@@ -267,7 +267,7 @@
+ void
+ erts_remove_from_ranges(const BeamCodeHeader* code)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Staging, publication and purge require the complete future loader owner. */
+     erts_thr_fatal_error(ENOTSUP, "mutate native code ranges");
+ #endif
+--- a/erts/emulator/beam/erl_driver.h
++++ b/erts/emulator/beam/erl_driver.h
+@@ -42,6 +42,9 @@
+ #include "erl_drv_nif.h"
+ 
+ #include <stdlib.h>
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++#include <sys/types.h>
++#endif
+ 
+ #if defined(__WIN32__) || defined(_WIN32) || defined(_WIN32_)
+ #  ifndef STATIC_ERLANG_DRIVER
+--- a/erts/emulator/beam/erl_message.h
++++ b/erts/emulator/beam/erl_message.h
+@@ -165,7 +165,7 @@
+ {
+     Eterm* res;
+ 
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     if (!factory || factory->mode != FACTORY_STATIC || !factory->hp || !factory->hp_end
+         || factory->hp > factory->hp_end || need > (Uint)(factory->hp_end - factory->hp))
+         erts_thr_fatal_error(EINVAL, "produce native static factory heap");
+@@ -173,7 +173,7 @@
+ #endif
+     ASSERT((unsigned int)factory->mode > (unsigned int)FACTORY_CLOSED);
+     if (factory->hp + need > factory->hp_end) {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+         erts_thr_fatal_error(EINVAL, "grow native static factory heap");
+ #else
+ 	erts_reserve_heap__(factory, need, xtra);
+--- a/erts/emulator/beam/erl_global_literals.c
++++ b/erts/emulator/beam/erl_global_literals.c
+@@ -136,7 +136,13 @@
+ Eterm *erts_global_literal_allocate(Uint heap_size, struct erl_off_heap_header ***ohp)
+ {
+ #ifdef ERTS_KNYTOS
+-    if (!knytos_thread_is_startup() || erts_knytos_literal_phase() < 3)
++    if (
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++        knytos_thread_is_startup() ? erts_knytos_literal_phase() < 3 : !erts_knytos_vm_foundation_ready()
++#else
++        !knytos_thread_is_startup() || erts_knytos_literal_phase() < 3
++#endif
++        )
+         erts_thr_fatal_error(EINVAL, "allocate native global literal");
+ #endif
+     erts_mtx_lock(&global_literal_lock);
+--- a/erts/emulator/beam/erl_nfunc_sched.c
++++ b/erts/emulator/beam/erl_nfunc_sched.c
+@@ -86,7 +86,7 @@
+ 			 Eterm mod, Eterm func,
+ 			 int argc, const Eterm *argv)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* No native scheduler/register/NIF owner is qualified for this transition. */
+     erts_thr_fatal_error(ENOTSUP,"schedule native function without managed owner");
+ #endif
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -26,7 +26,9 @@
+ #  include "config.h"
+ #endif
+ 
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+ #define ERTS_WANT_BREAK_HANDLING
++#endif
+ 
+ #include <stddef.h> /* offsetof() */
+ #include "sys.h"
+@@ -9095,6 +9097,9 @@
+ 
+     if (erts_runq_supervision_interval) {
+ 	opts.suggested_stack_size = 16;
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    opts.suggested_stack_size = -1; /* Use the admitted native SDK stack. */
++#endif
+         erts_snprintf(opts.name, sizeof(name), "erts_runq_sup");
+ 	erts_atomic_init_nob(&runq_supervisor_sleeping, 0);
+ 	if (0 != ethr_event_init(&runq_supervision_event))
+@@ -9110,6 +9115,9 @@
+     }
+ 
+     opts.suggested_stack_size = erts_sched_thread_suggested_stack_size;
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    opts.suggested_stack_size = -1; /* Use the admitted native SDK stack. */
++#endif
+ 
+     ASSERT(erts_no_schedulers > 0 && erts_no_schedulers <= ERTS_MAX_NO_OF_SCHEDULERS);
+ 
+@@ -9132,6 +9140,9 @@
+ 	    ErtsSchedulerData *esdp = ERTS_DIRTY_CPU_SCHEDULER_IX(ix);
+ 	    erts_snprintf(opts.name, sizeof(name), "erts_dcpus_%d", ix + 1);
+             opts.suggested_stack_size = erts_dcpu_sched_thread_suggested_stack_size;
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    opts.suggested_stack_size = -1; /* Use the admitted native SDK stack. */
++#endif
+ 	    res = ethr_thr_create(&esdp->tid,sched_dirty_cpu_thread_func,(void*)esdp,&opts);
+ 	    if (res != 0)
+ 		erts_exit(ERTS_ABORT_EXIT, "Failed to create dirty cpu scheduler thread %d, error = %d\n", ix, res);
+@@ -9140,6 +9151,9 @@
+ 	    ErtsSchedulerData *esdp = ERTS_DIRTY_IO_SCHEDULER_IX(ix);
+ 	    erts_snprintf(opts.name, sizeof(name), "erts_dios_%d", ix + 1);
+             opts.suggested_stack_size = erts_dio_sched_thread_suggested_stack_size;
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    opts.suggested_stack_size = -1; /* Use the admitted native SDK stack. */
++#endif
+ 	    res = ethr_thr_create(&esdp->tid,sched_dirty_io_thread_func,(void*)esdp,&opts);
+ 	    if (res != 0)
+ 		erts_exit(ERTS_ABORT_EXIT, "Failed to create dirty io scheduler thread %d, error = %d\n", ix, res);
+@@ -9178,10 +9192,16 @@
+         
+         erts_snprintf(opts.name, sizeof(name), "erts_poll_%d", ix);
+ 
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+         res = ethr_thr_create(&tid, poll_thread, (void*) bpt, &opts);
++#endif
+         if (res != 0)
+             erts_exit(ERTS_ABORT_EXIT, "Failed to create poll thread\n");
+     }
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    /* CQ zero stays with startup, now the real managed ERTS poll participant. */
++    poll_thread(&block_poll_thread_data[0].block_data);
++#endif
+ }
+ 
+ BIF_RETTYPE
+@@ -14464,6 +14484,17 @@
+ void
+ erts_continue_exit_process(Process *p)
+ {
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    /* This experiment only terminates by explicit whole-domain abort. Keep
++     * the complete live-process owner before any ordinary exit cleanup. */
++    char diagnostic[768];
++    int length=erts_snprintf(diagnostic,sizeof(diagnostic),"BEAM probe: unexpected Erlang exit reason=%.400T freason=%u",p->fvalue,p->freason);
++    uint32_t truncated=0;
++    if(length>0) knytos_log_event(KNYTOS_LOG_EVENT_ERROR,"erts.boot",9,diagnostic,
++        length<(int)sizeof(diagnostic) ? (size_t)length : sizeof(diagnostic)-1,&truncated);
++    erts_thr_fatal_error(ENOTSUP,"retain unexpected experimental process exit");
++#endif
++
+     struct continue_exit_state static_state, *trap_state = &static_state;
+     ErtsProcLocks curr_locks = ERTS_PROC_LOCK_MAIN;
+     erts_aint32_t state;
+--- a/erts/emulator/beam/erl_thr_progress.c
++++ b/erts/emulator/beam/erl_thr_progress.c
+@@ -604,7 +604,7 @@
+ void
+ erts_thr_progress_register_unmanaged_thread(ErtsThrPrgrCallbacks *callbacks)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     erts_thr_fatal_error(ENOTSUP, "register native unmanaged participant");
+ #endif
+     ErtsThrPrgrData *tpd = perhaps_thr_prgr_data(NULL);
+@@ -669,7 +669,7 @@
+ 					  int pref_wakeup,
+                                           int deep_sleeper)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     erts_thr_fatal_error(ENOTSUP, "register native managed participant");
+ #endif
+     ErtsThrPrgrData *tpd = perhaps_thr_prgr_data(NULL);
+--- a/erts/emulator/beam/erl_trace.c
++++ b/erts/emulator/beam/erl_trace.c
+@@ -2539,7 +2539,7 @@
+ void
+ erts_queue_error_logger_message(Eterm from, Eterm msg, ErlHeapFragment *bp)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     erts_thr_fatal_error(ENOTSUP, "dispatch native system message");
+ #endif
+     enqueue_sys_msg(SYS_MSG_TYPE_ERRLGR, from, erts_get_system_logger(), msg, bp, NULL);
+@@ -2548,7 +2548,7 @@
+ void
+ erts_send_sys_msg_proc(Eterm from, Eterm to, Eterm msg, ErlHeapFragment *bp)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     erts_thr_fatal_error(ENOTSUP, "dispatch native system message");
+ #endif
+     ASSERT(is_internal_pid(to));
+@@ -2953,7 +2953,7 @@
+ static void
+ init_sys_msg_dispatcher(void)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     erts_thr_fatal_error(ENOTSUP, "dispatch native system message");
+ #endif
+     erts_thr_opts_t thr_opts = ERTS_THR_OPTS_DEFAULT_INITER;
+@@ -3622,7 +3622,7 @@
+ 
+ int erts_tracer_nif_clear(void)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     if (!knytos_thread_is_startup() || native_tracer_phase != 2
+         || erts_knytos_trace_metadata_phase() != 3)
+         erts_thr_fatal_error(ENOTSUP, "clear native tracer table");
+@@ -3983,3 +3983,7 @@
+     return found;
+ }
+ #endif
++
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++void erts_knytos_boot_dispatcher(void) { init_sys_msg_dispatcher(); }
++#endif
+--- a/erts/emulator/beam/export.c
++++ b/erts/emulator/beam/export.c
+@@ -87,8 +87,10 @@
+ static void export_init(Export *dst, const Export *template)
+ {
+ #ifdef ERTS_KNYTOS
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+     if (!knytos_thread_is_startup() || (native_export_creation!=1 && native_export_creation!=3))
+         erts_thr_fatal_error(EINVAL,"initialize native startup export");
++#endif
+     /* The actual staging allocator has accepted and charged its private blob. */
+     ++native_export_objects;
+ #endif
+@@ -237,7 +239,7 @@
+ 
+ Export *erts_export_put(Eterm mod, Eterm func, unsigned int arity)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     if (!knytos_thread_is_startup())
+         erts_thr_fatal_error(EINVAL,"create native startup export");
+     int allowed=native_export_creation==1;
+@@ -274,7 +276,7 @@
+ 
+ Export *erts_export_get_or_make_stub(Eterm mod, Eterm func, unsigned int arity)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     if (!knytos_thread_is_startup() || native_export_creation!=1)
+         erts_thr_fatal_error(EINVAL,"create native startup export");
+ #endif
+--- a/erts/emulator/beam/utils.c
++++ b/erts/emulator/beam/utils.c
+@@ -27,6 +27,9 @@
+ #define ERTS_DO_INCL_GLB_INLINE_FUNC_DEF
+ 
+ #include "sys.h"
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++#include "knytos.h"
++#endif
+ #include "erl_vm.h"
+ #include "global.h"
+ #include "erl_process.h"
+@@ -865,6 +868,15 @@
+ 
+ static int do_send_to_logger(Eterm tag, Eterm gl, char *buf, size_t len)
+ {
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    /* The headless boot experiment has no OTP logger process. Preserve the
++     * actual formatted record, severity and native domain attribution. */
++    (void)gl;
++    uint32_t truncated=0;
++    uint32_t level=tag==am_info ? KNYTOS_LOG_EVENT_INFO : tag==am_warning ? KNYTOS_LOG_EVENT_WARN : KNYTOS_LOG_EVENT_ERROR;
++    return knytos_log_event(level,"erts.runtime",12,buf,len,&truncated)==KNYTOS_OK ? 0 : -1;
++#else
++
+     Uint sz;
+     Eterm list, args, format, pid;
+     ErtsMonotonicTime ts;
+@@ -886,6 +898,8 @@
+ 
+     do_send_logger_message(&factory, gl, tag, format, args, ts, pid);
+     return 0;
++
++#endif
+ }
+ 
+ static int do_send_term_to_logger(Eterm tag, Eterm gl,
+--- a/erts/emulator/sys/common/erl_check_io.c
++++ b/erts/emulator/sys/common/erl_check_io.c
+@@ -1940,7 +1940,11 @@
+ #if defined(ERTS_KNYTOS) && defined(ERTS_KNYTOS_CHECK_IO)
+     if (!knytos_thread_is_startup())
+         erts_thr_fatal_error(EINVAL, "associate native poll thread");
+-    if (native_io_phase != 2 || id != 0 || tpd)
++    if (native_io_phase != 2 || id != 0
++#ifndef ERTS_KNYTOS_BOOT_PROBE
++        || tpd
++#endif
++        )
+         erts_thr_fatal_error(EINVAL, "associate native poll thread");
+ #endif
+ 
+@@ -1951,7 +1955,7 @@
+ void
+ erts_check_io(ErtsPollThread *psi, ErtsMonotonicTime timeout_time, bool needs_thread_progress)
+ {
+-#ifdef ERTS_KNYTOS
++#if defined(ERTS_KNYTOS) && !defined(ERTS_KNYTOS_BOOT_PROBE)
+     /* Reject before any managed-progress or uninitialized driver state access.
+      * Native initialization and poll API qualification do not supply dispatch. */
+     erts_thr_fatal_error(ENOTSUP, "dispatch native check I/O");
+@@ -1992,6 +1996,12 @@
+     erts_lc_check_exact(NULL, 0); /* No locks should be locked */
+ #endif
+ 
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++    /* Wait admission failure is terminal for this retained runtime graph;
++     * the outer poll loop must not retry it as readiness or a deadline. */
++    if (poll_ret && poll_ret != ETIMEDOUT && poll_ret != EINTR)
++        erts_thr_fatal_error(poll_ret,"wait native experimental reactor");
++#endif
+     if (poll_ret != 0) {
+ 
+ 	if (poll_ret == EAGAIN) {
+--- a/erts/emulator/sys/knytos/erts_poll_native.c
++++ b/erts/emulator/sys/knytos/erts_poll_native.c
+@@ -101,7 +101,9 @@
+     if (!startup(set) || !results || !length || *length<=0) return EINVAL;
+     /* Managed participation still needs its real scheduler publication. Finite
+      * times use the initialized common clock, never an OS-counter substitute. */
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+     if (tpd) return ENOTSUP;
++#endif
+     int finite = timeout_time!=ERTS_POLL_NO_TIMEOUT && timeout_time!=ERTS_POLL_INF_TIMEOUT;
+ #ifdef ERTS_KNYTOS_TIME_CORE
+     if (finite && !erts_knytos_time_core_ready()) return ENOTSUP;
+@@ -122,7 +124,13 @@
+             milliseconds = remaining <= 0 ? 0 : (int64_t)((remaining + 999999) / 1000000);
+         }
+ #endif
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++        if (tpd) erts_thr_progress_prepare_wait(tpd);
++#endif
+         int status=knytos_pollset_wait(set->backend,milliseconds,&result);
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++        if (tpd) erts_thr_progress_finalize_wait(tpd);
++#endif
+         if (status==KNYTOS_OK) {
+             struct source *source=find(set,result.token);
+             if (!source || source->ready) erts_thr_fatal_error(EINVAL,"observe native poll source");

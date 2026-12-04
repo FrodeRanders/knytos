@@ -223,6 +223,10 @@ def main():
     parser.add_argument("--rolling-deployment", action="store_true",
                         help="with --erts-time-init, replace one signed deployment after each fixture verdict")
     parser.add_argument("--atomvm-elf", type=Path)
+    parser.add_argument("--erts-boot-probe-elf", type=Path,
+                        help="run the experimental official BEAM image; expects its Erlang verdict then domain abort")
+    parser.add_argument("--erts-boot-probe-only", action="store_true",
+                        help="omit the ordinary C controls during BEAM development iterations")
     parser.add_argument("--atomvm-utc-elf", type=Path)
     parser.add_argument("--atomvm-semantics-elf", type=Path)
     parser.add_argument("--atomvm-overflow-elf", type=Path)
@@ -271,6 +275,16 @@ def main():
     parser.add_argument("--case", action="append", type=int, dest="selected_cases",
                         help="restrict worker-profile case IDs; base C controls and survivor always run")
     args = parser.parse_args()
+    if args.erts_boot_probe_only and not args.erts_boot_probe_elf:
+        parser.error("--erts-boot-probe-only requires --erts-boot-probe-elf")
+    boot_build = None
+    if args.erts_boot_probe_elf:
+        build_record = args.erts_boot_probe_elf.resolve().parent / "result.json"
+        boot_build = json.loads(build_record.read_text())
+        if (boot_build.get("schema") != "knytos.erts-boot-probe.v1"
+                or not boot_build.get("experimental")
+                or digest(args.erts_boot_probe_elf) != boot_build.get("unsigned_elf_sha256")):
+            parser.error("BEAM image must match its build-boot-probe.py manifest")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -300,8 +314,9 @@ def main():
             parser.error("--erts-platform-build requires a qualified native platform configure result")
         if digest(platform_root / "platform/libknytos_erts_clock.a") != platform_build["archive_sha256"]:
             parser.error("native platform clock archive does not match its manifest")
-    cases = CASES[:-1].copy()
+    cases = [] if args.erts_boot_probe_only else CASES[:-1].copy()
     vm_cases = {
+        551: ("erts-boot-probe", args.erts_boot_probe_elf, "{knytos_beam_boot,500500}"),
         10: ("avm-hello", args.atomvm_elf, "[atomvm] completed status=0"),
         11: ("avm-utc", args.atomvm_utc_elf, "[atomvm] unsupported: wall clock unavailable"),
         12: ("avm-semantics", args.atomvm_semantics_elf, "[atomvm] completed status=0"),
@@ -1003,6 +1018,8 @@ def main():
     abort_cases += tuple(n for n in guard_dispatch_cases if n != 529)
     abort_cases += tuple(n for n in env_bif_cases if n != 538)
     abort_cases += tuple(n for n in math_bif_cases if n not in (545,550))
+    if args.erts_boot_probe_elf:
+        abort_cases += (551,)
     abort_cases += tuple(n for n in value_cases if n != 424)
     abort_cases += tuple(n for n in storage_cases if n != 406)
     abort_cases += tuple(n for n in term_cases if n not in (395,405))
@@ -1019,7 +1036,8 @@ def main():
     abort_cases += tuple(n for n in sys_init_cases if n != 249)
     abort_cases += (240,) if capacity_cases else ()
     abort_cases += tuple(n for n in late_cases if n != 227)
-    cases += CASES[-1:]
+    if not args.erts_boot_probe_only:
+        cases += CASES[-1:]
     retirement_cases = {}
     retirement_images = [("parked", args.atomvm_shutdown_parked_elf)]
     retirement_images.extend(("busy", path) for path in args.atomvm_shutdown_busy_elf)
@@ -1056,6 +1074,15 @@ def main():
                    for index, (name, _) in enumerate(cases)}
     record = {"schema": "knytos.c-runtime-m1.v1", "cases": [], "negative_controls": [], "outcome": "running",
               "selected_profile_cases": args.selected_cases, "disk_size_mib": args.disk_size_mib}
+    if boot_build:
+        record["erts_boot_probe"] = {
+            "build_manifest_sha256": digest(build_record),
+            "unsigned_elf_sha256": boot_build["unsigned_elf_sha256"],
+            "module_sha256": boot_build["module_sha256"],
+            "erlang_preload_sha256": boot_build["erlang_preload_sha256"],
+            "beam_module_executed": False,
+            "orderly_shutdown_qualified": False,
+        }
     record["rolling_deployment"] = {"enabled": args.rolling_deployment, "identity": ROLLING_ARTIFACT if args.rolling_deployment else None}
     def save():
         (output / "result.json").write_text(json.dumps(record, indent=2) + "\n")
@@ -1919,6 +1946,8 @@ def main():
                      "--output", images / (name + ".elf")], name + "-build")
         for source, diagnostic in (("tls-rejected.c", "TLS is unsupported"),
                                    ("unsupported-rejected.c", "undefined symbol: open")):
+            if args.erts_boot_probe_only:
+                break
             name = source.removesuffix(".c")
             command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests" / source,
                      "--picolibc-source", args.picolibc_source, "--output", output / (name + ".elf")],
@@ -1955,7 +1984,11 @@ def main():
             command([signer, "elf-sign", image, identity, key, "service", "1", "1", "0x7", "-"], name + "-sign")
             thread_limit = (2 if number in service_workers else
                             worker_cases[number][1] if number in worker_cases else scheduler_cases.get(number, 1))
+            if number == 551:
+                thread_limit = 8
             grants = ["m4.missing=call"] if number in service_workers and number != active_cancel_case else []
+            if number == 551:
+                grants.append("time=call")
             if number == service_case:
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
@@ -1981,8 +2014,9 @@ def main():
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
                         name + "-replacement-descriptor")
-        tampered = bytearray((images / "c-hello.elf").read_bytes())
-        command([signer, "elf-verify", images / "c-hello.elf", deployments["c-hello"][0],
+        signature_control = "erts-boot-probe" if args.erts_boot_probe_only else "c-hello"
+        tampered = bytearray((images / (signature_control + ".elf")).read_bytes())
+        command([signer, "elf-verify", images / (signature_control + ".elf"), deployments[signature_control][0],
                  "3ddc95c26bd5f4022d95a4c6c8d074f577f11af7873e527b018b21be2c035463"], "signature-accepted")
         # Change a covered executable byte while keeping a well-formed ELF.
         import struct
@@ -1990,7 +2024,7 @@ def main():
         text_offset = struct.unpack_from("<Q", tampered, phoff + 8)[0]
         tampered[text_offset] ^= 1
         (output / "tampered.elf").write_bytes(tampered)
-        command([signer, "elf-verify", output / "tampered.elf", deployments["c-hello"][0],
+        command([signer, "elf-verify", output / "tampered.elf", deployments[signature_control][0],
                  "3ddc95c26bd5f4022d95a4c6c8d074f577f11af7873e527b018b21be2c035463"],
                 "signature-rejected", expected_failure=True)
         record["negative_controls"].append({"name": "signature-rejected", "passed": True})
@@ -2179,6 +2213,12 @@ def main():
                                 terminal = "[c-runtime] recursive worker exit"
                             if expected not in domain_lines or terminal not in domain_lines:
                                 return False
+                            if number == 551:
+                                if "[erts] terminal exit code=-2 flush=0 initialized=1 message=" not in domain_lines:
+                                    return False
+                                asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
+                                return re.search(r'Aborting user address space ' + asid + r'\b',
+                                                 complete_lines(text[before:])) is not None
                             if number == 102 and native_console:
                                 if "ERTS CPU rejected preparation preserves outputs and owns zero blocks PASS" not in domain_lines:
                                     return False
@@ -2573,6 +2613,10 @@ def main():
                                 assert "ERTS TS CONFIG " + marker in text, name
                         if number == 68:
                             assert "ERTS TS CONFIG incomplete allocator tuple uses whole fallback" in text, name
+                        if number == 551:
+                            assert "[log level=INFO id=erts.boot]" in text, name
+                            assert "[log level=INFO id=erts.runtime] official BEAM native formatted log bridge" in text, name
+                            record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,
                                                 "deployment": transition, "observation": serial_text[before:]})
                         save()

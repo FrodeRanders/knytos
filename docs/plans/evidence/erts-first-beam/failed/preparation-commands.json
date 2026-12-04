@@ -1,0 +1,49 @@
+{
+  "copy": [
+    "cp",
+    "-cR",
+    "/private/tmp/knytos-erts-math-bifs-v1/otp",
+    "/private/tmp/knytos-beam-boot-build-v2/otp"
+  ],
+  "patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-boot-probe.patch"
+  ],
+  "objects": [
+    "make",
+    "--no-print-directory",
+    "-f",
+    "/private/tmp/knytos-beam-boot-build-v2/boot.mk",
+    "ERL_TOP=/private/tmp/knytos-beam-boot-build-v2/otp",
+    "TARGET=aarch64-unknown-knytos",
+    "TYPE=opt",
+    "FLAVOR=emu",
+    "V=1",
+    "ERTS_SKIP_DEPEND=true",
+    "-o",
+    "aarch64-unknown-knytos/gen_git_version.mk",
+    "YCF_EXECUTABLE_PATH=/private/tmp/knytos-beam-boot-build-v2/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+    "boot-list"
+  ],
+  "core": [
+    "make",
+    "--no-print-directory",
+    "-f",
+    "/private/tmp/knytos-beam-boot-build-v2/boot.mk",
+    "ERL_TOP=/private/tmp/knytos-beam-boot-build-v2/otp",
+    "TARGET=aarch64-unknown-knytos",
+    "TYPE=opt",
+    "FLAVOR=emu",
+    "V=1",
+    "ERTS_SKIP_DEPEND=true",
+    "-o",
+    "aarch64-unknown-knytos/gen_git_version.mk",
+    "YCF_EXECUTABLE_PATH=/private/tmp/knytos-beam-boot-build-v2/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+    "-j4",
+    "boot-core"
+  ]
+}
