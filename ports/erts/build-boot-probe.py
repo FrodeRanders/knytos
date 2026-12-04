@@ -36,8 +36,9 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart"), default="boot")
     args = parser.parse_args()
+    otp_workload = args.workload in ("otp", "restart")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -74,6 +75,9 @@ def main():
                      if p.is_file() and p.suffix in (".c", ".h", ".mk", ".in")}
     patch = ROOT / "ports/erts/otp-29.1.2-boot-probe.patch"
     run("patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", patch], cwd=tree)
+    exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
+    if args.workload == "restart":
+        run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
     emu = tree / "erts/emulator"
     makefile = out / "boot.mk"
     makefile.write_text(f"include {TARGET}/Makefile\n.PHONY: boot-list\nboot-list:\n"
@@ -97,7 +101,7 @@ def main():
     for p in objects:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.unlink(missing_ok=True)
-    memory_flag = " -DSMALL_MEMORY" if args.workload == "otp" else ""
+    memory_flag = " -DSMALL_MEMORY" if otp_workload else ""
     makefile.write_text(makefile.read_text() + "\n" + " ".join(str(p) for p in objects) +
                         ": CFLAGS += -ffunction-sections -fdata-sections -DERTS_KNYTOS_BOOT_PROBE" + memory_flag + "\n"
                         ".PHONY: boot-core\nboot-core: " + " ".join(str(p) for p in objects) + "\n")
@@ -109,11 +113,13 @@ def main():
     run("archive", [sdk / "llvm-ar", "rcs", archive, *objects])
 
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
-                   "otp": "knytos_otp_probe"}[args.workload]
+                   "otp": "knytos_otp_probe", "restart": "knytos_restart_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
-                for n in ("knytos_otp_sup", "knytos_otp_server")] if args.workload == "otp" else [])
+                for n in ("knytos_otp_sup", "knytos_otp_server")] if otp_workload else [])
+    if args.workload == "restart":
+        support = [ROOT / "ports/erts/tests/knytos_restart_server.erl"]
     run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, *support, module])
     beam = out / (module_name + ".beam")
     # Upstream's pinned erlang preload activates real BIF export stubs. Without
@@ -130,7 +136,13 @@ def main():
                         for i in range(0, len(payload), 24)) + "\n};\n")
     preloads = []
     extra_entries = []
-    for path, expected in OTP_PRELOADS if args.workload == "otp" else []:
+    selected_preloads = OTP_PRELOADS.copy() if otp_workload else []
+    if args.workload == "restart":
+        selected_preloads += [
+            ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
+            ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
+        ]
+    for path, expected in selected_preloads:
         payload = (tree / path).read_bytes()
         actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
         if actual != expected:
@@ -153,8 +165,8 @@ def main():
         extra_entries.append('{"' + info["module"] + '",sizeof(' + name + '),(unsigned char*)' + name + '},')
     (out / "boot-probe-module.h").write_text(
         '#define KNYTOS_PROBE_MODULE "' + module_name + '"\n' +
-        ('static void knytos_boot_load_note(Preload *pre);\n' if args.workload == "otp" else '') +
-        '#define KNYTOS_LOAD_NOTE(p) ' + ('knytos_boot_load_note(p)' if args.workload == "otp" else '') + '\n' +
+        ('static void knytos_boot_load_note(Preload *pre);\n' if otp_workload else '') +
+        '#define KNYTOS_LOAD_NOTE(p) ' + ('knytos_boot_load_note(p)' if otp_workload else '') + '\n' +
         '#define KNYTOS_EXTRA_PRELOADS ' + ' '.join(extra_entries) + '\n' + "".join(arrays))
     # Reuse the captured native compiler/SDK link contract, replacing only the
     # consumer, copied source includes, archive group and final output/map.
@@ -165,7 +177,7 @@ def main():
     source = ROOT / "ports/erts/tests/boot-probe.c"
     link[i] = str(source)
     link[1:1] = ["-DERTS_KNYTOS_BOOT_PROBE", "-I", str(out)]
-    if args.workload == "otp":
+    if otp_workload:
         link[1:1] = ["-DERTS_KNYTOS_OTP_PROBE", "-DSMALL_MEMORY"]
     a = link.index("-Wl,--start-group") + 1
     b = link.index("-Wl,--end-group", a)
@@ -179,12 +191,15 @@ def main():
     spec.loader.exec_module(builder)
     builder.check_elf(elf)
     inputs = [Path(__file__), patch, module, *support, source, ROOT / "ports/libc/run-tests.py"]
+    if args.workload == "restart":
+        inputs.append(exit_patch)
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
                   workload=args.workload, module_name=module_name,
-                  small_memory=args.workload == "otp",
+                  small_memory=otp_workload,
+                  process_exit=args.workload == "restart",
                   extra_preloads=preloads,
                   otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
                   baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,

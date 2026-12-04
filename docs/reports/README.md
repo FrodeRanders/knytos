@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM process exit and supervised restart](milestones/2026-12-04-erts-process-restart.md) — monitored exits, permanent-child replacement, timer cleanup, supervisor-tree stop and dedicated OTP report routing.
+
 - [Official BEAM supervised OTP service](milestones/2026-12-04-erts-otp-service.md) — real supervisor/gen_server, 1,000 calls, casts, system messages and a timer reply in a signed small-memory capsule.
 
 - [Official BEAM process messages and timers](milestones/2026-12-04-erts-message-timers.md) — 1,000 round trips, selective receive, timer cancellation and a fixed deadline amid unrelated messages.

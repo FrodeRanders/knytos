@@ -1,0 +1,48 @@
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -13603,11 +13603,6 @@
+ static void
+ delete_process(Process* p)
+ {
+-#ifdef ERTS_KNYTOS
+-    /* Live process teardown needs qualified scheduler/literal/NIF owners.
+-     * The upstream unpublished pseudo-process has its own cleanup below. */
+-    erts_thr_fatal_error(ENOTSUP, "retire live native process");
+-#endif
+     ErtsPSD *psd;
+     struct saved_calls *scb;
+     process_breakpoint_trace_t *pbt;
+@@ -13694,6 +13689,16 @@
+ 
+     if (block_rla_ref)
+         erts_unblock_release_literal_area(block_rla_ref);
++    /* The upstream caller still owns p and its main lock here. This records
++     * completion of process-local cleanup, not final refcount or OS release. */
++    char diagnostic[128];
++    int length = erts_snprintf(diagnostic, sizeof(diagnostic),
++        "BEAM process resources released pid=%.40T", p->common.id);
++    uint32_t truncated = 0;
++    if (length > 0)
++        knytos_log_event(KNYTOS_LOG_EVENT_INFO, "erts.process", 12, diagnostic,
++            length < (int)sizeof(diagnostic) ? (size_t)length : sizeof(diagnostic)-1,
++            &truncated);
+ }
+ 
+ static ERTS_INLINE void
+@@ -14484,16 +14489,6 @@
+ void
+ erts_continue_exit_process(Process *p)
+ {
+-#ifdef ERTS_KNYTOS_BOOT_PROBE
+-    /* This experiment only terminates by explicit whole-domain abort. Keep
+-     * the complete live-process owner before any ordinary exit cleanup. */
+-    char diagnostic[768];
+-    int length=erts_snprintf(diagnostic,sizeof(diagnostic),"BEAM probe: unexpected Erlang exit reason=%.400T freason=%u",p->fvalue,p->freason);
+-    uint32_t truncated=0;
+-    if(length>0) knytos_log_event(KNYTOS_LOG_EVENT_ERROR,"erts.boot",9,diagnostic,
+-        length<(int)sizeof(diagnostic) ? (size_t)length : sizeof(diagnostic)-1,&truncated);
+-    erts_thr_fatal_error(ENOTSUP,"retain unexpected experimental process exit");
+-#endif
+ 
+     struct continue_exit_state static_state, *trap_state = &static_state;
+     ErtsProcLocks curr_locks = ERTS_PROC_LOCK_MAIN;

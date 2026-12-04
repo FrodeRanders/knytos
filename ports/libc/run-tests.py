@@ -282,6 +282,7 @@ def main():
         "boot": "{knytos_beam_boot,500500}",
         "messages": "{knytos_beam_messages,1000,500500,timers_pass}",
         "otp": "{knytos_beam_otp,1000,500510,supervision_pass}",
+        "restart": "{knytos_beam_restart,32,32,cleanup_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -294,6 +295,9 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
+    if boot_workload == "restart" and (boot_build.get("process_exit") is not True
+                                        or boot_build.get("small_memory") is not True):
+        parser.error("restart workload requires process-exit and small-memory build selections")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2646,6 +2650,21 @@ def main():
                                     "system_messages": True, "timer_reply": True,
                                     "small_memory": True,
                                     "child_restart_qualified": False,
+                                }
+                            if boot_workload == "restart":
+                                for marker in ("{beam_restart_phase,normal_exits_pass,32}",
+                                               "{beam_restart_phase,logger_reports_pass,32}",
+                                               "{beam_restart_phase,supervisor_stop_pass}"):
+                                    assert marker in text, name
+                                deleted = re.findall(
+                                    r"\[log level=INFO id=erts.process\] BEAM process resources released pid=(<[^>]+>)", text)
+                                assert len(deleted) == len(set(deleted)) == 66, name
+                                record["erts_boot_probe"]["process_restart"] = {
+                                    "normal_exits": 32, "supervised_restarts": 32,
+                                    "cancelled_exit_timers": 64, "logger_reports": 32,
+                                    "process_local_cleanups": len(deleted),
+                                    "supervisor_stop": True,
+                                    "native_workers_joined": False,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,
