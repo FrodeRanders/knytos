@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Environment term BIFs](milestones/2026-12-04-erts-env-bifs.md) — actual Unicode/byte conversions, independent results, locked failure prefixes and native OS policy.
 - [Generated guard dispatch and binary slicing](milestones/2026-12-03-erts-guard-dispatch.md) — actual generated bindings, catalog provenance, bitwise slice oracles and retained late dispatch failures.
 - [Inactive native-function wrappers](milestones/2026-12-03-erts-nfunc.md) — real allocation/reuse/destruction, shared NIF-owner initialization, original-body control and native empty-PSD cleanup.
 - [Code-lifecycle metadata](milestones/2026-12-03-erts-code-lifecycle.md) — actual release/purge constructors, two bounded metadata exports, worker request-limit atomics and complete prefix retention.

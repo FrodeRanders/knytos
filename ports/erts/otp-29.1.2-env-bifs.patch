@@ -1,0 +1,79 @@
+--- a/erts/emulator/sys/common/erl_osenv.c
++++ b/erts/emulator/sys/common/erl_osenv.c
+@@ -117,6 +117,10 @@
+ 
+     if(*length < 0) {
+         return NULL;
++#ifdef ERTS_KNYTOS
++    } else if(*length > ERTS_KNYTOS_ENV_VALUE_LIMIT) {
++        return NULL;
++#endif
+     } else if(*length >= stackbuf_size) {
+         result = erts_alloc(ERTS_ALC_T_TMP, *length);
+     } else {
+@@ -136,6 +140,15 @@
+ 
+     result = convert_value_to_native(term, stackbuf, stackbuf_size, length);
+ 
++#ifdef ERTS_KNYTOS
++    /* Native byte keys are nonempty and bounded before tree lookup. The
++     * converter may own temporary storage; reject it before publication. */
++    if(result != NULL && (*length == 0 || *length > ERTS_KNYTOS_ENV_KEY_LIMIT)) {
++        if(result != stackbuf)
++            erts_free(ERTS_ALC_T_TMP, result);
++        return NULL;
++    }
++#endif
+     if(result == NULL || length == 0) {
+         return NULL;
+     }
+--- a/erts/emulator/beam/erl_bif_os.c
++++ b/erts/emulator/beam/erl_bif_os.c
+@@ -59,6 +59,10 @@
+ 
+ BIF_RETTYPE os_getpid_0(BIF_ALIST_0)
+ {
++#ifdef ERTS_KNYTOS
++     /* A reusable ASID or native thread token is not a Unix process ID. */
++     erts_thr_fatal_error(ENOTSUP, "query native Unix process identifier");
++#else
+      char pid_string[21]; /* enough for a 64 bit number */
+      int n;
+      Eterm* hp;
+@@ -66,6 +70,7 @@
+      n = sys_strlen(pid_string);
+      hp = HAlloc(BIF_P, n*2);
+      BIF_RET(buf_to_intlist(&hp, pid_string, n, NIL));
++#endif
+ }
+ 
+ static void os_getenv_foreach(Process *process, Eterm *result, Eterm key, Eterm value)
+@@ -151,9 +156,14 @@
+     }
+ 
+     if (is_atom(BIF_ARG_1)) {
++#ifdef ERTS_KNYTOS
++        /* Native Knytos has no Unix signal dispositions. Lifecycle requests
++         * use their own contract; reject with the upstream BADARG below. */
++#else
+         if (erts_set_signal(BIF_ARG_1, BIF_ARG_2)) {
+             BIF_RET(am_ok);
+         }
++#endif
+     }
+ 
+     BIF_ERROR(BIF_P, BADARG);
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,11 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-env-bifs-objects
++KNYTOS_ENV_BIFS_OBJS = $(OBJDIR)/erl_bif_os.o $(OBJDIR)/erl_osenv.o $(OBJDIR)/binary.o
++knytos-env-bifs-objects: $(KNYTOS_ENV_BIFS_OBJS)
++$(KNYTOS_ENV_BIFS_OBJS): CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-guard-dispatch-objects
+ KNYTOS_GUARD_DISPATCH_OBJS = $(OBJDIR)/erl_guard_bifs.o $(OBJDIR)/erl_bif_table.o $(OBJDIR)/erl_bif_binary.o $(OBJDIR)/erl_bif_guard.o
+ knytos-guard-dispatch-objects: $(KNYTOS_GUARD_DISPATCH_OBJS)

@@ -101,5 +101,8 @@ before clear; callbacks must not mutate the tree being traversed. Native
 explicit-8bit get rejects invalid/undersized requests without changing output;
 success copies and NUL-terminates. Native `erl_sys_init` and floating-point setup
 are qualified in the separate [platform contract](erts-platform-startup.md).
-Term/filename conversions, port environments, full VM boot and coordinated halt
-remain separate gates.
+The [environment-BIF contract](erts-env-bifs.md) qualifies bounded string-term
+conversion, independent result lists, Unicode/byte fallback and synchronized
+get/put/unset/enumeration on an unpublished Process. Native term checks preserve
+the byte bounds before lookup/allocation. Port environments, managed execution,
+full VM boot and coordinated halt remain separate gates.

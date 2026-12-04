@@ -2622,3 +2622,23 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The full-registry interpreter probe exposes
 201 unresolved symbols; its expanded closure
 remains unqualified.
+
+### Environment string-term BIFs
+
+Select `--native-env-bifs` after `--native-guard-dispatch`. Complete actual OS BIF,
+common environment and binary providers use the actual Unicode helpers for
+get/put/unset/enumeration. Bounded native inputs, independent result lists and
+accepted temporary/fragment prefixes follow the
+[contract](../../docs/reference/erts-env-bifs.md); the
+[report](../../docs/reports/milestones/2026-12-04-erts-env-bifs.md) records
+qualification. Common timestamp and signal rejection execute. Unix PID semantics,
+port environments and official interpreter execution remain open. INFO
+`erts.env.bifs` uses common-console framing; independent sinks remain open.
+
+Qualification passes 18 focused and 470 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+494 persisted payloads and the exact bitmap;
+469 preceding exact-root retirement receipts
+are checked. The full-registry interpreter probe still rejects with
+187 unresolved symbols; official interpreter
+execution and managed binary continuations remain open.

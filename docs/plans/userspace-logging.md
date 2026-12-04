@@ -227,6 +227,11 @@ The [guard-dispatch step](erlang-m5-guard-dispatch.md) emits INFO
 input-binary release. It preserves common-console framing; independent capture
 and file/network sinks remain open.
 
+The [environment-BIF step](erlang-m5-env-bifs.md) emits INFO `erts.env.bifs`
+after exact join, global tree clear and actual plain-fragment cleanup. It preserves
+common-console severity/log-ID framing; independent capture and file/network
+sinks remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

@@ -1951,8 +1951,9 @@ finalizers. Native ERTS imports the original configuration into the actual
 common byte-environment tree under a real rwmutex. Node replacement prepares
 fallibly before mutation; partial import and merge failures retain the complete
 accepted graph through terminal abort. Traversal remains unordered. This
-qualifies `erl_sys_args` and native environment operations; environment term
-conversions, managed participants and full VM startup remain open. See
+qualifies `erl_sys_args` and native byte-environment operations. The
+[environment-BIF step](erlang-m5-env-bifs.md) adds bounded term conversions;
+managed participants and full VM startup remain open. See
 [the contract](../reference/application-environment.md) and
 [qualification](../reports/milestones/2026-11-30-erts-sys-env.md).
 
@@ -2135,6 +2136,13 @@ and binary slices retain source owners through exact worker join. The full BIF
 catalog exposes remaining handler dependencies; managed trap/error dispatch and
 interpreter execution remain open. See
 [the contract](../reference/erts-guard-dispatch.md).
+
+The [environment-BIF step](erlang-m5-env-bifs.md) connects actual string-term
+converters and OS BIF entry points to the signed native environment. Independent
+results survive tree replacement; ordinary node rejection releases temporaries,
+while terminal result/conversion failure retains the complete lock and owner.
+Signals reject and Unix PID semantics remain unsupported. See
+[the contract](../reference/erts-env-bifs.md).
 
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
@@ -2606,7 +2614,7 @@ upstream components; they are not the complete official VM executable.
 | Common I/O initialization and native poll interface | Executes with timer sources, one startup poller and exact peer joins; see [check-I/O](erlang-m5-check-io.md) |
 | Common progress and queue initialization | Actual constructors and balanced unmanaged references execute; managed participant publication, active queues and reclamation remain open |
 | CPU early fallback and late thread/errno/accounting synchronization | Actual common setup executes with real allocator callback tuples; CPU discovery/binding and active accounting remain open |
-| System arguments and launch environment | Signed config supplies envp before C constructors and a bounded common tree after late startup; environment term conversions remain open |
+| System arguments and launch environment | Signed config supplies envp before C constructors and a bounded common tree after late startup; bounded environment term conversions are qualified below |
 | Native platform completion and IEEE floating point | Actual `erl_sys_init`, fixed streams, FPCR/FPSR readback and worker isolation execute; managed scheduling remains open; see [platform startup](erlang-m5-sys-init.md) |
 | Integrated native early startup | Fixed guarded constructor sequence returns with one compacted argument vector, actual tail defaults and original CPU status; managed publication remains open; see [early startup](erlang-m5-early-init.md) |
 | Native thread capacity for the complete cohort | Eight native participant slots cover the six-slot profile; real managed participant registration remains open; see [capacity](erlang-m5-worker-capacity.md) |
@@ -2633,6 +2641,7 @@ upstream components; they are not the complete official VM executable.
 | Code-lifecycle metadata | Actual release/purge locks, counters, two bounded exports and atomic request-limit access through exact worker join. Managed purger/collector/GC and code publication remain open; see [code lifecycle](erlang-m5-code-lifecycle.md) |
 | Inactive native-function wrappers | Actual allocation/reuse/replacement/destruction and empty-PSD cleanup, shared NIF-owner initialization and original-body control. Active BIF/NIF scheduling and managed ownership remain open; see [native functions](erlang-m5-nfunc.md) |
 | Generated guard dispatch and binary slicing | Actual 73-entry guard table, source/catalog regeneration, arithmetic/map/float operations and independent bitwise slice oracle through exact join. Full catalog handlers, managed trap/error dispatch and interpreter execution remain open; see [guard dispatch](erlang-m5-guard-dispatch.md) |
+| Environment string-term BIFs | Actual get/put/unset/enumeration, Unicode/byte fallback, independent copies, preparation rejection and worker cleanup. Common timestamp and signal rejection execute; Unix PID semantics and port environments remain open; see [environment BIFs](erlang-m5-env-bifs.md) |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 

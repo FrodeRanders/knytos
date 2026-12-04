@@ -12,3 +12,5 @@ provider omission controls, the full-registry interpreter dependency probe and
 signed guest identities. Managed trap/error dispatch, remaining registry
 handlers, scheduler participation, official interpreter/BEAM boot and ordered
 shutdown remain open.
+
+Continue with [environment term BIFs](erlang-m5-env-bifs.md).
