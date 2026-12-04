@@ -1,0 +1,30 @@
+{
+  "outcome": "linked-through-remaining-provider",
+  "status": 0,
+  "consumer_sha256": "f658e8dae3b85bb75b0e08653abba5225a6c807220db546bbdb4e70ebac6a116",
+  "consumer_source_sha256": "8203533774c266a3623faeefddddbbacfeedc1a96cd89cdf5e329eaa949a2c1a",
+  "sdk_backends": {
+    "libc.a": {
+      "sha256": "fc18df78f5ffd4eabe1af7ff6df291d90dd4e8abd31feaeac926b51e1e319d17",
+      "omitted_members": [
+        "s_acos.c.obj"
+      ],
+      "definitions": [
+        "/private/tmp/knytos-erts-math-bifs-v1/sdk/libc.a:s_acos.c.obj: 0000000000000000 T acos"
+      ]
+    },
+    "libknytos_cabi.a": {
+      "sha256": "c29f74ace56608162d731138e92163010107f960014ebf0fc3a18f5279534ca4",
+      "omitted_members": [
+        "compiler_builtins-7572f9dbf54c88f0.compiler_builtins.fce30774d81db582-cgu.13.rcgu.o"
+      ],
+      "definitions": [
+        "/private/tmp/knytos-erts-math-bifs-v1/sdk/libknytos_cabi.a:compiler_builtins-7572f9dbf54c88f0.compiler_builtins.fce30774d81db582-cgu.13.rcgu.o: 0000000000000000 W acos"
+      ]
+    }
+  },
+  "removed_c_member": "s_acos.c.obj",
+  "remaining_provider": [
+    "           4a0bc            4a0bc        4     4         /private/tmp/knytos-erts-math-bifs-v1/sdk/libknytos_cabi.a(compiler_builtins-7572f9dbf54c88f0.compiler_builtins.fce30774d81db582-cgu.13.rcgu.o):(.text.acos)"
+  ]
+}

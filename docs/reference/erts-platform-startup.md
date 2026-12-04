@@ -34,7 +34,9 @@ The interpreter uses upstream value-based error checks: nonfinite results take
 the error action; finite inexact or subnormal values do not become errors merely
 because sticky status is set. The exception-context macro argument is unused,
 matching the upstream policy; it supplies no signal or per-process exception
-tracking. Whole arithmetic BIF/term integration remains a later gate.
+tracking. The [math-BIF contract](erts-math-bifs.md) qualifies bounded term
+operations using this policy, including finite ERANGE acceptance and late EDOM
+fragment retention. Managed arithmetic and interpreter integration remain open.
 
 The pinned `sys_float.c` conversion algorithms operate on caller-owned buffers.
 Parsing requires a valid writable NUL-terminated string and a writable result;

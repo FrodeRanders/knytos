@@ -232,6 +232,12 @@ after exact join, global tree clear and actual plain-fragment cleanup. It preser
 common-console severity/log-ID framing; independent capture and file/network
 sinks remain open.
 
+The [math-BIF step](erlang-m5-math-bifs.md) emits INFO `erts.math.bifs` after
+exact join and plain-fragment cleanup. INFO `erts.math.control` records the
+original errno control after its own successful cleanup. Both preserve common-
+console severity/log-ID framing; independent capture and file/network sinks
+remain open.
+
 ## Proposed model
 
 Capture a record once, preserve its source identity, and fan it out to

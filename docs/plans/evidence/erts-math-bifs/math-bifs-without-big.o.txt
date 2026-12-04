@@ -1,0 +1,29 @@
+ld.lld: error: undefined symbol: big_to_double
+>>> referenced by erl_math.c
+>>>               erl_math.o:(math_call_1) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/libknytos_erts_math_bifs.a
+>>> referenced by erl_math.c
+>>>               erl_math.o:(math_call_2) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/libknytos_erts_math_bifs.a
+>>> referenced by erl_math.c
+>>>               erl_math.o:(math_call_2) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/libknytos_erts_math_bifs.a
+>>> referenced 1 more times
+
+ld.lld: error: undefined symbol: erts_sint64_to_big
+>>> referenced by erl_trace.c
+>>>               erl_trace.o:(write_ts) in archive /private/tmp/knytos-erts-math-bifs-v1/trace-metadata/libknytos_erts_trace_metadata.a
+>>> referenced by utils.c
+>>>               utils.o:(do_send_logger_message) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/without-big.o-34.a
+
+ld.lld: error: undefined symbol: erts_uint64_to_big
+>>> referenced by erl_bif_unique.c
+>>>               erl_bif_unique.o:(erts_raw_make_unique_monotonic_integer_value) in archive /private/tmp/knytos-erts-math-bifs-v1/vm-foundation/libknytos_erts_vm_foundation.a
+
+ld.lld: error: undefined symbol: big_comp
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/without-big.o-34.a
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/without-big.o-34.a
+
+ld.lld: error: undefined symbol: double_to_big
+>>> referenced by utils.c
+>>>               utils.o:(erts_cmp_compound) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/without-big.o-34.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

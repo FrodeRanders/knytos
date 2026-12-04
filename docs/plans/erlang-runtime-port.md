@@ -2144,6 +2144,12 @@ while terminal result/conversion failure retains the complete lock and owner.
 Signals reject and Unix PID semantics remain unsupported. See
 [the contract](../reference/erts-env-bifs.md).
 
+The [math-BIF step](erlang-m5-math-bifs.md) executes all 24 actual entry points
+with native term allocation, stored numeric oracles and exact boundary cases.
+Finite ERANGE results remain valid; late EDOM errors retain their float fragment.
+Original-provider controls, real SDK backend selection and worker FP/errno
+isolation are explicit. See [the contract](../reference/erts-math-bifs.md).
+
 The [object-store allocation correction](../reports/investigations/2026-11-28-object-store-extent-selection.md)
 removes the false `ERR_NO_SPACE` that blocked combined ERTS campaigns. Payload
 selection considers later free space within the existing sixteen-descriptor
@@ -2642,6 +2648,7 @@ upstream components; they are not the complete official VM executable.
 | Inactive native-function wrappers | Actual allocation/reuse/replacement/destruction and empty-PSD cleanup, shared NIF-owner initialization and original-body control. Active BIF/NIF scheduling and managed ownership remain open; see [native functions](erlang-m5-nfunc.md) |
 | Generated guard dispatch and binary slicing | Actual 73-entry guard table, source/catalog regeneration, arithmetic/map/float operations and independent bitwise slice oracle through exact join. Full catalog handlers, managed trap/error dispatch and interpreter execution remain open; see [guard dispatch](erlang-m5-guard-dispatch.md) |
 | Environment string-term BIFs | Actual get/put/unset/enumeration, Unicode/byte fallback, independent copies, preparation rejection and worker cleanup. Common timestamp and signal rejection execute; Unix PID semantics and port environments remain open; see [environment BIFs](erlang-m5-env-bifs.md) |
+| Native math BIFs | Actual 24 entry points, finite-result errno policy, original-provider control, numeric/type/domain boundaries and worker FP/errno isolation through exact join. Managed arithmetic/interpreter dispatch remain open; see [math BIFs](erlang-m5-math-bifs.md) |
 | Authenticated preloaded modules and first official BEAM execution | Open; AtomVM execution does not close this gate |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 

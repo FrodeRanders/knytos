@@ -1,0 +1,29 @@
+--- a/erts/emulator/beam/erl_math.c
++++ b/erts/emulator/beam/erl_math.c
+@@ -88,7 +88,13 @@
+      * Solaris. Undeflow is not considered an error for the functions
+      * in the math module.)
+      */
++#ifdef ERTS_KNYTOS
++    /* Finite underflow may report ERANGE. The native value-based FP policy
++     * accepts that result; only the legacy finite domain-error fallback rejects. */
++    if (is_value(res) && errno == EDOM) {
++#else
+     if (is_value(res) && errno != 0) {
++#endif
+         p->freason = BADARITH;
+         return THE_NON_VALUE;
+     }
+--- a/erts/emulator/Makefile.in
++++ b/erts/emulator/Makefile.in
+@@ -1071,6 +1071,10 @@
+ $(KNYTOS_PRE_INIT_OBJ): beam/sys.h beam/erl_threads.h beam/erl_time.h ../$(TARGET)/config.h
+ endif
+ 
++.PHONY: knytos-math-bifs-objects
++knytos-math-bifs-objects: $(OBJDIR)/erl_math.o
++$(OBJDIR)/erl_math.o: CFLAGS += -ffunction-sections -fdata-sections
++
+ .PHONY: knytos-env-bifs-objects
+ KNYTOS_ENV_BIFS_OBJS = $(OBJDIR)/erl_bif_os.o $(OBJDIR)/erl_osenv.o $(OBJDIR)/binary.o
+ knytos-env-bifs-objects: $(KNYTOS_ENV_BIFS_OBJS)

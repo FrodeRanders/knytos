@@ -2642,3 +2642,23 @@ rolling fixtures, each with three controls. Post-stop inspection verifies all
 are checked. The full-registry interpreter probe still rejects with
 187 unresolved symbols; official interpreter
 execution and managed binary continuations remain open.
+
+### Native math BIFs
+
+Select `--native-math-bifs` after `--native-env-bifs`. The complete actual math
+provider supplies all 24 entry points. Stored numeric vectors and exact cases
+exercise native term allocation, integer conversion, subnormals, signed zero and
+error ownership. Finite ERANGE results remain valid; EDOM fallback retains its
+late float fragment. See the [contract](../../docs/reference/erts-math-bifs.md)
+and [qualification](../../docs/reports/milestones/2026-12-04-erts-math-bifs.md).
+Actual SDK selection accounts for both strong C and weak Rust math definitions.
+INFO `erts.math.bifs`/`erts.math.control` use common-console framing; independent
+sinks and official interpreter execution remain open.
+
+Qualification passes 17 focused and 476 full
+rolling fixtures, each with three controls. Post-stop inspection verifies all
+500 persisted payloads and the exact bitmap;
+475 preceding exact-root retirement receipts
+are checked. The full-registry interpreter probe still rejects with
+163 unresolved symbols; managed arithmetic
+and official interpreter execution remain open.

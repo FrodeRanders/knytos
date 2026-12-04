@@ -890,6 +890,16 @@ def main():
             marker = ("ERTS ENV BIFS actual launch terms Unicode byte fallback bounded conversion replacement rejection enumeration timestamp signal rejection worker and exact join PASS" if number==538 else
                       "ERTS ENV BIFS terminal rejection retains real environment lock tree conversion prefixes Process fragments input and worker borrow PASS")
             env_bif_cases[number] = ("c-erts-env-bifs-"+suffix, 2 if number in (538,542,543) else 1, marker)
+    math_bifs = platform_build.get("native_math_bifs") if platform_build else None
+    math_bif_cases = {}
+    if args.erts_time_init and math_bifs:
+        for number, suffix in ((545,"regular"),(546,"first-allocation"),(547,"late-allocation"),
+                               (548,"worker-allocation"),(549,"worker-retention"),(550,"original-errno")):
+            marker = ("ERTS MATH BIFS actual 24 functions numeric oracles integers subnormals signed zero error prefixes errno FP isolation worker and exact join PASS" if number==545 else
+                      "ERTS MATH original errno control retains finite underflow float after ERANGE rejection and exact join PASS" if number==550 else
+                      "ERTS MATH BIFS terminal rejection retains real Process float fragments numeric input FP state errno and worker borrow PASS")
+            math_bif_cases[number] = ("c-erts-math-bifs-"+suffix, 2 if number in (545,548,549,550) else 1, marker)
+    worker_cases.update(math_bif_cases)
     worker_cases.update(env_bif_cases)
     worker_cases.update(guard_dispatch_cases)
     worker_cases.update(nfunc_cases)
@@ -992,6 +1002,7 @@ def main():
     abort_cases += tuple(n for n in nfunc_cases if n not in (518,528))
     abort_cases += tuple(n for n in guard_dispatch_cases if n != 529)
     abort_cases += tuple(n for n in env_bif_cases if n != 538)
+    abort_cases += tuple(n for n in math_bif_cases if n not in (545,550))
     abort_cases += tuple(n for n in value_cases if n != 424)
     abort_cases += tuple(n for n in storage_cases if n != 406)
     abort_cases += tuple(n for n in term_cases if n not in (395,405))
@@ -1087,6 +1098,21 @@ def main():
                 shutil.copyfile(vm_cases[number][1], images / (name + ".elf"))
                 continue
             if number in worker_cases:
+                if number in math_bif_cases:
+                    libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
+                                 "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
+                    for path, expected in math_bifs["original_dependencies_sha256" if number==550 else "dependencies_sha256"].items():
+                        if digest(Path(path)) != expected:
+                            raise RuntimeError("Math BIF dependency identity mismatch: " + path)
+                        libraries.extend(("--library", path))
+                    for include in math_bifs["include_directories"]:
+                        libraries.extend(("--include", include))
+                    for symbol in ("erts_sys_alloc", "erts_alcu_alloc_ts", "acos", "asin", "abort"):
+                        libraries.append("--linker-argument=--wrap=" + symbol)
+                    command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/math-bifs.c",
+                             "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                             "--output", images / (name + ".elf"), *libraries], name + "-build")
+                    continue
                 if number in env_bif_cases:
                     libraries = ["--define", "ERTS_KNYTOS_SYS_ALLOC", "--define", "ERTS_KNYTOS_UTILS",
                                  "--define", "HAVE_CONFIG_H", "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
@@ -1934,7 +1960,7 @@ def main():
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
                 grants.append("time=call")
-            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases or number in trace_cases or number in process_value_cases or number in tuple_bif_cases or number in iolist_cases or number in literal_scan_cases or number in code_lifecycle_cases or number in nfunc_cases or number in guard_dispatch_cases or number in env_bif_cases:
+            if number in global_cases or number in errno_cases or number in safe_hash_cases or number in pollset_cases or number in check_io_cases or number in progress_cases or number in late_cases or number in capacity_cases or number in env_cases or number in sys_init_cases or number in early_cases or number in time_cases or number in foundation_cases or number in process_cases or number in layout_cases or number in post_cases or number in code_cases or number in atom_cases or number in table_cases or number in bif_cases or number in term_cases or number in storage_cases or number in value_cases or number in io_queue_cases or number in trace_cases or number in process_value_cases or number in tuple_bif_cases or number in iolist_cases or number in literal_scan_cases or number in code_lifecycle_cases or number in nfunc_cases or number in guard_dispatch_cases or number in env_bif_cases or number in math_bif_cases:
                 grants.append("time=call")
             if number in env_bif_cases:
                 grants.extend(("--env=CFG_TEXT=hello", "--env=EMPTY=", "--env=UTF8=café"))
@@ -2159,7 +2185,7 @@ def main():
                             if number in (92, 96) and platform_build and platform_build.get("native_time"):
                                 if "ERTS CALENDAR vectors full Gregorian cycle boundaries and UTC policy PASS" not in domain_lines:
                                     return False
-                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448, 453, 468, 478, 479, 486, 487, 493, 494, 501, 502, 505, 514, 517, 526, 527, 535, 536, 542, 543):
+                            if number in (15, 20, 77, 78, 82, 130, 139, 140, 147, 159, 174, 183, 187, 195, 199, 204, 209, 212, 219, 229, 240, 243, 251, 258, 268, 279, 290, 302, 317, 332, 347, 359, 362, 380, 393, 404, 408, 427, 430, 432, 448, 453, 468, 478, 479, 486, 487, 493, 494, 501, 502, 505, 514, 517, 526, 527, 535, 536, 542, 543, 548, 549):
                                 asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
                                 return re.search(r'Aborting user address space ' + asid + r'\b', complete_lines(text[before:])) is not None
                             return True
@@ -2177,6 +2203,12 @@ def main():
                             assert "[log level=INFO id=c.hello] CABI structured ordinary profile" in text, name
                         if number in alloc_fatal_cases:
                             assert "ERTS ALLOC FATAL unexpected finalizer" not in text, name
+                        if number in math_bif_cases:
+                            assert "ERTS MATH BIFS unexpected finalizer" not in text, name
+                            if number==545:
+                                assert "[log level=INFO id=erts.math.bifs] ERTS MATH BIFS" in text, name
+                            if number==550:
+                                assert "[log level=INFO id=erts.math.control] ERTS MATH original" in text, name
                         if number in env_bif_cases:
                             assert "ERTS ENV BIFS unexpected finalizer" not in text, name
                             if number==538:

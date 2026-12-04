@@ -1,0 +1,18 @@
+-- Configuring done (2.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/froran/Projects/private/knytos/target/c-runtime/picolibc-aarch64-workers-v1
+ninja: no work to do.
+    Finished `release` profile [optimized] target(s) in 0.10s
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/ports/libc/build.py", line 180, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/ports/libc/build.py", line 158, in main
+    evidence["link_map_sha256"] = hashlib.sha256((objects / "link-map.txt").read_bytes()).hexdigest()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1050, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/knytos-erts-math-bifs-prototype/bundle/c-erts-math-bifs-regular.build/link-map.txt'

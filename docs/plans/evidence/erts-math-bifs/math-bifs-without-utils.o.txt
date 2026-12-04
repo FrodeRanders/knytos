@@ -1,0 +1,37 @@
+ld.lld: error: undefined symbol: erts_heap_alloc
+>>> referenced by erl_math.c
+>>>               erl_math.o:(math_call_1) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/libknytos_erts_math_bifs.a
+>>> referenced by erl_math.c
+>>>               erl_math.o:(math_call_2) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/libknytos_erts_math_bifs.a
+
+ld.lld: error: undefined symbol: erl_grow_estack
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-math-bifs-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-math-bifs-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced by copy.c
+>>>               copy.o:(size_object_x) in archive /private/tmp/knytos-erts-math-bifs-v1/value-copy/libknytos_erts_value_copy.a
+>>> referenced 14 more times
+
+ld.lld: error: undefined symbol: erts_create_logger_dsbuf
+>>> referenced by io.c
+>>>               io.o:(erts_stale_drv_select) in archive /private/tmp/knytos-erts-math-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(no_stop_select_callback) in archive /private/tmp/knytos-erts-math-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by erl_check_io.c
+>>>               erl_check_io.o:(driver_select) in archive /private/tmp/knytos-erts-math-bifs-v1/check-io/libknytos_erts_check_io.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_send_error_to_logger_nogl
+>>> referenced by io.c
+>>>               io.o:(erts_stale_drv_select) in archive /private/tmp/knytos-erts-math-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(no_stop_select_callback) in archive /private/tmp/knytos-erts-math-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced by io.c
+>>>               io.o:(report_missing_drv_callback) in archive /private/tmp/knytos-erts-math-bifs-v1/term-core/libknytos_erts_term_core.a
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: erts_fit_in_bits_uint
+>>> referenced by big.c
+>>>               big.o:(big_to_double) in archive /private/tmp/knytos-erts-math-bifs-v1/math-bifs/without-utils.o-34.a
+clang: error: linker command failed with exit code 1 (use -v to see invocation)

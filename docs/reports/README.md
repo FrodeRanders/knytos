@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native math BIFs](milestones/2026-12-04-erts-math-bifs.md) — 24 real entry points, finite-result errno policy, original-provider control and worker FP isolation.
 - [Environment term BIFs](milestones/2026-12-04-erts-env-bifs.md) — actual Unicode/byte conversions, independent results, locked failure prefixes and native OS policy.
 - [Generated guard dispatch and binary slicing](milestones/2026-12-03-erts-guard-dispatch.md) — actual generated bindings, catalog provenance, bitwise slice oracles and retained late dispatch failures.
 - [Inactive native-function wrappers](milestones/2026-12-03-erts-nfunc.md) — real allocation/reuse/destruction, shared NIF-owner initialization, original-body control and native empty-PSD cleanup.

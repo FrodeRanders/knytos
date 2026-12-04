@@ -1,0 +1,10 @@
+--- a/ports/libc/run-tests.py
++++ b/ports/libc/run-tests.py
+@@ -1109,6 +1109,7 @@
+                         libraries.extend(("--include", include))
+                     for symbol in ("erts_sys_alloc", "erts_alcu_alloc_ts", "acos", "asin", "abort"):
+                         libraries.append("--linker-argument=--wrap=" + symbol)
++                    libraries.append("--linker-argument=-Map="+str(output/(name+"-link.map")))
+                     command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/math-bifs.c",
+                              "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
+                              "--output", images / (name + ".elf"), *libraries], name + "-build")

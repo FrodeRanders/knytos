@@ -12,3 +12,5 @@ omission controls, signed environment fixtures, worker handoff, the remaining
 interpreter dependencies and artifact identities. Unix process identifiers,
 port environments, managed execution, official interpreter/BEAM boot and ordered
 OTP shutdown remain open. Unix signals are unsupported by the native profile.
+
+Continue with [native math BIFs](erlang-m5-math-bifs.md).
