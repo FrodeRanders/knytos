@@ -41,7 +41,7 @@
 ErtsStaticNif erts_static_nif_tab[] = {{NULL, 0, THE_NON_VALUE, NULL}};
 static Preload preloads[] = {
     {"erlang", sizeof(erlang_code), (unsigned char *)erlang_code},
-    {"knytos_boot_probe", sizeof(probe_code), (unsigned char *)probe_code},
+    {KNYTOS_PROBE_MODULE, sizeof(probe_code), (unsigned char *)probe_code},
     {NULL, 0, NULL}
 };
 Preload *sys_preloaded(void) { return preloads; }

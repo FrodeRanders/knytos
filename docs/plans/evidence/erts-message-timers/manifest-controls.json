@@ -1,0 +1,48 @@
+[
+  {
+    "control": "missing",
+    "command": [
+      "python3",
+      "ports/libc/run-tests.py",
+      "--erts-boot-probe-elf",
+      "/private/tmp/knytos-beam-messages-schema-controls/missing/beam-boot.elf",
+      "--picolibc-source",
+      "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+      "--output",
+      "/private/tmp/knytos-beam-messages-schema-controls/missing/campaign-must-not-start"
+    ],
+    "status": 2,
+    "output_created": false,
+    "passed": true,
+    "base_manifest_sha256": "4189006a751364105e7c2d32af10b43ab2d5664f38a0a1bdbca3d1c4fee23076",
+    "input_manifest_sha256": "2aca235950b55cd10a5ec9aaad1a543432c83d5f5653323684b87063a9b969c0",
+    "unsigned_elf_sha256": "b2f8a33ede15aae3c233a00a642751eba009b750dab6bfb7ae1c126b2e866326",
+    "mutation": {
+      "remove": [
+        "workload"
+      ]
+    }
+  },
+  {
+    "control": "unknown",
+    "command": [
+      "python3",
+      "ports/libc/run-tests.py",
+      "--erts-boot-probe-elf",
+      "/private/tmp/knytos-beam-messages-schema-controls/unknown/beam-boot.elf",
+      "--picolibc-source",
+      "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+      "--output",
+      "/private/tmp/knytos-beam-messages-schema-controls/unknown/campaign-must-not-start"
+    ],
+    "status": 2,
+    "output_created": false,
+    "passed": true,
+    "base_manifest_sha256": "4189006a751364105e7c2d32af10b43ab2d5664f38a0a1bdbca3d1c4fee23076",
+    "input_manifest_sha256": "a22f02d19a984ec564a981423464f9bf7bfed0ae410782eb8e74c5504689fc65",
+    "unsigned_elf_sha256": "b2f8a33ede15aae3c233a00a642751eba009b750dab6bfb7ae1c126b2e866326",
+    "mutation": {
+      "workload": "unrecognized-workload"
+    }
+  }
+]

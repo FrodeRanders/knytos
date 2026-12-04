@@ -16,6 +16,11 @@ commands and remaining M5 gates. The default component export does not apply
 this experimental patch. Full OTP application startup and orderly VM teardown
 remain open.
 
+Select `--workload messages` to execute the signed Erlang process/message and
+timer workload. It checks 1,000 payload round trips, selective receive, timed
+delivery/cancellation and a fixed receive deadline amid unrelated messages.
+See the [message/timer results](../../docs/reports/milestones/2026-12-04-erts-message-timers.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

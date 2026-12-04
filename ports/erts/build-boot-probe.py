@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
+    parser.add_argument("--workload", choices=("boot", "messages"), default="boot")
     args = parser.parse_args()
     base = args.platform_build.resolve()
     out = args.output.resolve()
@@ -93,10 +94,11 @@ def main():
     archive = out / "libbeam_boot.a"
     run("archive", [sdk / "llvm-ar", "rcs", archive, *objects])
 
-    module = ROOT / "ports/erts/tests/knytos_boot_probe.erl"
+    module_name = "knytos_boot_probe" if args.workload == "boot" else "knytos_message_probe"
+    module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, module])
-    beam = out / "knytos_boot_probe.beam"
+    beam = out / (module_name + ".beam")
     # Upstream's pinned erlang preload activates real BIF export stubs. Without
     # it, a loaded consumer's calls to those exports still go to error_handler.
     erlang = tree / "erts/preloaded/ebin/erlang.beam"
@@ -109,7 +111,8 @@ def main():
         arrays.append("static const unsigned char " + name + "[] = {\n" +
             ",\n".join(",".join(str(x) for x in payload[i:i+24])
                         for i in range(0, len(payload), 24)) + "\n};\n")
-    (out / "boot-probe-module.h").write_text("".join(arrays))
+    (out / "boot-probe-module.h").write_text(
+        '#define KNYTOS_PROBE_MODULE "' + module_name + '"\n' + "".join(arrays))
     # Reuse the captured native compiler/SDK link contract, replacing only the
     # consumer, copied source includes, archive group and final output/map.
     template = json.loads((base / "math-bifs/commands.json").read_text())["consumer"]
@@ -135,6 +138,7 @@ def main():
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
+                  workload=args.workload, module_name=module_name,
                   otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
                   baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,
                   sdk_sha256=record["sdk_sha256"], erlc_path=str(erlc), erlc_sha256=digest(erlc),

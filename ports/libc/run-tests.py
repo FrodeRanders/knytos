@@ -278,6 +278,11 @@ def main():
     if args.erts_boot_probe_only and not args.erts_boot_probe_elf:
         parser.error("--erts-boot-probe-only requires --erts-boot-probe-elf")
     boot_build = None
+    boot_verdicts = {
+        "boot": "{knytos_beam_boot,500500}",
+        "messages": "{knytos_beam_messages,1000,500500,timers_pass}",
+    }
+    boot_workload = "boot"
     if args.erts_boot_probe_elf:
         build_record = args.erts_boot_probe_elf.resolve().parent / "result.json"
         boot_build = json.loads(build_record.read_text())
@@ -285,6 +290,9 @@ def main():
                 or not boot_build.get("experimental")
                 or digest(args.erts_boot_probe_elf) != boot_build.get("unsigned_elf_sha256")):
             parser.error("BEAM image must match its build-boot-probe.py manifest")
+        boot_workload = boot_build.get("workload")
+        if boot_workload not in boot_verdicts:
+            parser.error("unknown BEAM execution workload")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -316,7 +324,7 @@ def main():
             parser.error("native platform clock archive does not match its manifest")
     cases = [] if args.erts_boot_probe_only else CASES[:-1].copy()
     vm_cases = {
-        551: ("erts-boot-probe", args.erts_boot_probe_elf, "{knytos_beam_boot,500500}"),
+        551: ("erts-boot-probe", args.erts_boot_probe_elf, boot_verdicts[boot_workload]),
         10: ("avm-hello", args.atomvm_elf, "[atomvm] completed status=0"),
         11: ("avm-utc", args.atomvm_utc_elf, "[atomvm] unsupported: wall clock unavailable"),
         12: ("avm-semantics", args.atomvm_semantics_elf, "[atomvm] completed status=0"),
@@ -1076,6 +1084,7 @@ def main():
               "selected_profile_cases": args.selected_cases, "disk_size_mib": args.disk_size_mib}
     if boot_build:
         record["erts_boot_probe"] = {
+            "workload": boot_workload,
             "build_manifest_sha256": digest(build_record),
             "unsigned_elf_sha256": boot_build["unsigned_elf_sha256"],
             "module_sha256": boot_build["module_sha256"],
@@ -2616,6 +2625,16 @@ def main():
                         if number == 551:
                             assert "[log level=INFO id=erts.boot]" in text, name
                             assert "[log level=INFO id=erts.runtime] official BEAM native formatted log bridge" in text, name
+                            if boot_workload == "messages":
+                                observed = re.search(
+                                    r'\{beam_message_phase,timers_pass,(\d+),(\d+),(\d+)\}', text)
+                                assert observed, name
+                                record["erts_boot_probe"]["message_timers"] = {
+                                    "round_trips": 1000, "sum": 500500,
+                                    "receive_timeout_ms": int(observed[1]),
+                                    "unrelated_messages": int(observed[2]),
+                                    "cancelled_pending_timers": int(observed[3]),
+                                }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,
                                                 "deployment": transition, "observation": serial_text[before:]})

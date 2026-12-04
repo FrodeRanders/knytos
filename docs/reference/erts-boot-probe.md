@@ -1,10 +1,14 @@
 # Experimental official BEAM execution
 
 The opt-in boot profile executes OTP 29.1.2's actual interpreter on native
-AArch64 Knytos. The authenticated `knytos_boot_probe:run/0` computes a recursive
-sum and prints `{knytos_beam_boot,500500}`, then calls `erlang:halt(abort)`.
+AArch64 Knytos. The default authenticated `knytos_boot_probe:run/0` computes a
+recursive sum and prints `{knytos_beam_boot,500500}`. The `messages` workload
+spawns an Erlang child, checks 1,000 round trips and exercises timer delivery,
+cancellation and receive deadlines. Both end with `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
+The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
+records the subsequent live-process workload.
 
 ## Build and run
 
@@ -33,6 +37,13 @@ controls and survivor. The runner verifies the unsigned ELF against its adjacent
 build manifest, then signs and deploys it through the ordinary scoped launcher.
 An Erlang verdict alone is insufficient: the expected ERTS abort diagnostic and
 kernel abort of that exact launched ASID must also appear.
+
+Add `--workload messages` to the build command to select
+`knytos_message_probe`. The current build manifest must explicitly identify
+`workload` as `boot` or `messages`; missing or unknown selections reject before
+campaign creation. The runner selects the corresponding fixed Erlang verdict
+and records the workload in its result. The default build still produces the
+original byte-identical arithmetic executable.
 
 The builder records commands, source/object/archive hashes, module/compiler
 identities and the final link map. It rebuilds all selected providers with
@@ -66,6 +77,29 @@ rejected at entry to ordinary exit cleanup. No snapshot, printed result or
 thread-progress value authorizes stack, literal, NIF or physical reclamation.
 The existing C16/C18 owner families still apply.
 
+## Message and timer workload
+
+`knytos_message_probe` uses two Erlang processes on the existing single normal
+ERTS scheduler. It echoes tuples, lists and 260-byte binaries in 1,000 sequential
+round trips, checks the child's count and checksum, and preserves an unrelated
+mailbox message through selective receive. The child then remains alive in a
+receive loop through whole-domain abort.
+
+Timer checks cover self delivery after 25 ms, cancellation of an already-fired
+timer, cancellation of a pending 60-second timer, and delivery to the child
+followed by its reply. A 100 ms selective receive runs while 50 unrelated timer
+messages are scheduled over one second. Acceptance requires 100–749 ms elapsed,
+at least two unrelated messages retained, and some future timers still available
+for cancellation. Remaining noise timers are cancelled and queued noise is
+drained. The final run observed 103 ms, five unrelated messages and 45 cancelled
+future timers. This finite functional bound is not a throughput benchmark.
+
+Successful completion prints
+`{knytos_beam_messages,1000,500500,timers_pass}`. The campaign records the
+observed elapsed time and message/cancellation counts alongside the build and
+signed-image identities. These are normal execution observations, with the
+same runtime-lifetime graph and explicit abort policy as the arithmetic probe.
+
 `erts.boot` carries structured startup records. Formatted native runtime text
 uses the Knytos severity/log-ID API under `erts.runtime` because this headless
 profile has no OTP logger process. Erlang's `display/1` uses the real term
@@ -74,8 +108,9 @@ events with term arguments, independent files and network sinks remain open.
 
 ## Remaining work
 
-This profile demonstrates one authenticated Erlang computation and explicit
-abort. It does not qualify full `erl_start`/OTP application boot, general module
+This profile demonstrates authenticated arithmetic, process messaging, bounded
+receive/timer execution and explicit abort. It does not qualify full
+`erl_start`/OTP application boot, general module
 loading or purge, live-process cleanup, managed GC failure paths, native stack
 bound reporting, driver/NIF/socket/file dispatch, periodic time correction or
 ordered shutdown. Unsupported memory-accounting and debugger/Unix-port paths
@@ -83,5 +118,6 @@ remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.
-The next execution work is a bounded Erlang message/timer workload and minimal
-OTP startup, followed by those interface and lifecycle gates.
+The next execution work is minimal OTP startup and supervised service behavior,
+followed by those interface and lifecycle gates. Multiple-normal-scheduler
+workloads and sustained timer pressure remain open.

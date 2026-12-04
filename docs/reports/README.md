@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM process messages and timers](milestones/2026-12-04-erts-message-timers.md) — 1,000 round trips, selective receive, timer cancellation and a fixed deadline amid unrelated messages.
 - [First official BEAM execution](milestones/2026-12-04-erts-first-beam.md) — signed native interpreter, real scheduler cohort, authenticated preloads and recursive Erlang computation.
 - [Native math BIFs](milestones/2026-12-04-erts-math-bifs.md) — 24 real entry points, finite-result errno policy, original-provider control and worker FP isolation.
 - [Environment term BIFs](milestones/2026-12-04-erts-env-bifs.md) — actual Unicode/byte conversions, independent results, locked failure prefixes and native OS policy.
