@@ -36,10 +36,10 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init"), default="boot")
     args = parser.parse_args()
-    otp_workload = args.workload in ("otp", "restart", "application")
-    process_exit = args.workload in ("restart", "application")
+    otp_workload = args.workload in ("otp", "restart", "application", "init")
+    process_exit = args.workload in ("restart", "application", "init")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -115,14 +115,14 @@ def main():
 
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
                    "otp": "knytos_otp_probe", "restart": "knytos_restart_probe",
-                   "application": "knytos_application_probe"}[args.workload]
+                   "application": "knytos_application_probe", "init": "knytos_init_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
                 for n in ("knytos_otp_sup", "knytos_otp_server")] if otp_workload else [])
     if args.workload == "restart":
         support = [ROOT / "ports/erts/tests/knytos_restart_server.erl"]
-    if args.workload == "application":
+    if args.workload in ("application", "init"):
         support = [ROOT / "ports/erts/tests" / (n + ".erl")
                    for n in ("knytos_application_demo", "knytos_application_counter")]
     run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, *support, module])
@@ -147,7 +147,7 @@ def main():
             ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
             ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
         ]
-    if args.workload == "application":
+    if args.workload in ("application", "init"):
         selected_preloads.append(("bootstrap/lib/stdlib/ebin/proplists.beam",
                                   "d83b4611fe2d3495a8eb3254dca71ac3ed678c5d"))
     for path, expected in selected_preloads:
@@ -166,14 +166,20 @@ def main():
         ("lib/kernel/include/logger.hrl", "e4e421176d2c5d0228eac2dcd6b86bf5824233a6"),
     ]
     application_inputs = {}
-    if args.workload == "application":
+    init_patch = ROOT / "ports/erts/otp-29.1.2-init-probe.patch"
+    if args.workload == "init":
+        application_sources.append(("erts/preloaded/src/init.erl", "d09a1ed23bf1da13c76180230ef357d0a14e90ba"))
+    if args.workload in ("application", "init"):
         for path, expected in application_sources:
             raw = (tree / path).read_bytes()
             actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             if actual != expected:
                 raise ValueError("application source differs from pinned Git blob: " + path)
             application_inputs[path] = actual
-        run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
+        if args.workload == "application":
+            run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
+        else:
+            run("init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", init_patch], cwd=tree)
         compiled_sources = [tree / path for path, _ in application_sources if path.endswith(".erl")]
         run("application-modules", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
                                    "-I", tree / "lib/kernel/src", "-I", tree / "lib/kernel/include",
@@ -231,6 +237,8 @@ def main():
         inputs.append(exit_patch)
     if args.workload == "application":
         inputs.append(application_patch)
+    if args.workload == "init":
+        inputs.append(init_patch)
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
@@ -240,6 +248,7 @@ def main():
                   process_exit=process_exit,
                   application_source_blobs=application_inputs,
                   embedded_application_config=args.workload == "application",
+                  embedded_init_script=args.workload == "init",
                   extra_preloads=preloads,
                   otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
                   baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,

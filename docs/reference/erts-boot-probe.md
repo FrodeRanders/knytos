@@ -8,8 +8,10 @@ cancellation and receive deadlines. The `otp` workload runs a real upstream
 supervisor and gen_server with synchronous calls, casts and OTP system messages.
 The `restart` workload adds ordinary process exit, supervised child replacement
 and tree shutdown. The `application` workload runs two real application
-load/start/stop cycles with embedded configuration. All five end with
-`erlang:halt(abort)`.
+load/start/stop cycles with embedded configuration. The `init` workload adds
+upstream init argument parsing, an authenticated embedded boot script, startup
+notification and the real kernel-process controller handshake. All six end
+with `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
@@ -19,7 +21,9 @@ records the first OTP service and the preceding failed attempts. The
 [process-exit report](../reports/milestones/2026-12-04-erts-process-restart.md)
 records supervised restart and dedicated OTP log routing. The
 [application report](../reports/milestones/2026-12-04-erts-application.md)
-records application-controller startup and lifecycle callbacks.
+records application-controller startup and lifecycle callbacks. The
+[init-script report](../reports/milestones/2026-12-04-erts-init-script.md)
+records execution through the actual upstream init process.
 
 ## Build and run
 
@@ -51,8 +55,8 @@ kernel abort of that exact launched ASID must also appear.
 
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
-`workload` as `boot`, `messages`, `otp`, `restart` or `application`; missing or
-unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
+`workload` as `boot`, `messages`, `otp`, `restart`, `application` or `init`;
+missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
 
@@ -85,7 +89,7 @@ Root VM state and the native roster have runtime lifetime. The experiment
 ends by explicit whole-domain abort, without attempting C graph teardown or
 claiming scheduler joins. In `boot`, `messages` and `otp`, unexpected Erlang
 process exit is diagnosed and rejected at entry to ordinary exit cleanup. The
-separate `restart` and `application` selections enable upstream process-local
+separate `restart`, `application` and `init` selections enable upstream process-local
 teardown. No
 snapshot, printed result or
 thread-progress value authorizes stack, literal, NIF or physical reclamation.
@@ -118,8 +122,8 @@ same runtime-lifetime graph and explicit abort policy as the arithmetic probe.
 uses the Knytos severity/log-ID API under `erts.runtime` because this headless
 profile has no OTP logger process. Erlang's `display/1` uses the real term
 formatter and common console. This is a text-diagnostic bridge; OTP logger
-events with term arguments use dedicated handlers in the `restart` and
-`application` selections below. Independent files and network sinks remain open.
+events with term arguments use dedicated handlers in the `restart`,
+`application` and `init` selections below. Independent files and network sinks remain open.
 
 ## Supervised OTP service
 
@@ -137,7 +141,7 @@ upstream `SMALL_MEMORY`. It disables alloc-util allocators by default, reduces
 timer preallocation and selects 12-bit timer wheels instead of 14-bit wheels.
 The reviewed native argument profile still applies. This is a finite workload
 within the existing 4 MiB launch heap, not a general heap-capacity solution or
-a throughput claim. The restart/application selections share this profile; arithmetic and messaging
+a throughput claim. The restart/application/init selections share this profile; arithmetic and messaging
 keep their original compiler profile.
 Per-module C allocation diagnostics use `erts.boot`; their requested-byte
 counters exclude allocation headers and other Rust heap users.
@@ -159,7 +163,8 @@ there is no running OTP logger service or claim of OTP event-sink delivery.
 ## Process exit, restart and OTP log routing
 
 Add `--workload restart` to select the small-memory process-exit capsule.
-This selection and `application` apply `otp-29.1.2-process-exit-probe.patch` after the
+This selection, `application` and `init` apply
+`otp-29.1.2-process-exit-probe.patch` after the
 common experimental patch. It removes the two process-exit fences and runs
 upstream's actual exit continuation and deletion body. The complete process
 state remains under upstream locks/references across continuation yields,
@@ -242,6 +247,51 @@ records cycle/callback, counter, timer, logger and local-cleanup observations.
 Application-master cleanup of arbitrary stray group members, invalid embedded
 config, permanent-application failure policy and full VM shutdown remain open.
 
+## Actual init and embedded boot script
+
+Add `--workload init` to compile the pinned upstream `init` source and apply
+`otp-29.1.2-init-probe.patch`. Application, master and controller sources are
+compiled with matching pinned headers; all three are unmodified in this
+selection. The preceding application-config patch is not applied. The builder
+records source/blob/module identities for the selected providers.
+
+`init:boot_embedded(BootArgs, Script, Observer)` retains the supplied script
+and observer, then enters upstream `boot/1`. It uses real registration,
+argument parsing, on-load-handler creation, boot-worker spawning, boot loop,
+script evaluation and startup notifications. Only script acquisition changes:
+the native worker takes the authenticated term instead of starting the file
+loader and reading a boot file. Both file and embedded preparation feed the
+same extracted `finish_boot` tail. Ordinary `boot/1` keeps the file-loader path.
+The script and arguments are terms in the signed probe module, not a new
+external unauthenticated input or general launch-config decoder.
+
+The script uses upstream `preLoaded`, `kernelProcess`, `apply` and `progress`
+instructions. Its `kernelProcess` starts the unmodified controller with
+ordinary `start/1`; controller configuration/argument queries now reach the
+actual init process. Init links and acknowledges the controller before the
+boot worker relinquishes its link. The existing metadata-only bootstrap
+descriptor remains loaded but never started; no kernel application is faked.
+
+The probe verifies real user/plain argument queries, script ID, startup
+subscription and the `{starting,starting}` to `{started,started}` transition.
+A handshake holds the real boot worker alive while its monitor is installed;
+normal exit is observed before checking completed status. The actual empty
+on-load handler runs and exits through its monitor protocol. The script starts
+the supervised demo through standard application APIs. After 100 increments,
+state must be 5091; all application shutdown callbacks, timer cancellation,
+controller exit logging and unload must complete. Init and controller remain
+alive. Seven distinct process-local cleanup records are required.
+
+Success prints `{knytos_beam_init,init_script,5091,boot_pass}`. The init manifest
+must explicitly select embedded script and disable the application-controller
+config override, in addition to selecting process-exit/small-memory support.
+Missing or conflicting selections reject before campaign creation.
+
+This is a minimal native init script, not complete `erl_start` or kernel/stdlib
+application boot. File-loader/code-server paths, nonempty on-load callbacks,
+other boot/CLI options, user I/O and init stop/restart remain unqualified.
+Native workers still end at deliberate whole-domain abort rather than joins.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
@@ -255,6 +305,7 @@ remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.
-The next execution work is actual init/kernel boot and coordinated native VM
-shutdown, alongside general process retirement and the interface/lifecycle gates.
+The next execution work is kernel/stdlib application boot, real loader/I/O
+integration and coordinated native VM shutdown, alongside general process
+retirement and the interface/lifecycle gates.
 Multiple-normal-scheduler workloads and sustained timer pressure remain open.

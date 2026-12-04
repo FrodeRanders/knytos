@@ -1,0 +1,64 @@
+--- a/erts/preloaded/src/init.erl
++++ b/erts/preloaded/src/init.erl
+@@ -303,6 +303,8 @@
+ 	 vars
+ 	}).
+ 
++-export([boot_embedded/3]).
++
+ -define(ON_LOAD_HANDLER, init__boot__on_load_handler).
+ 
+ 
+@@ -583,9 +585,18 @@
+ """.
+ -spec boot(BootArgs) -> no_return() when
+       BootArgs :: [binary()].
++boot_embedded(BootArgs, {script, _Id, Commands} = Script, Observer)
++  when is_list(BootArgs), is_list(Commands), is_pid(Observer) ->
++    put('$knytos_embedded_boot', {Script, Observer}),
++    boot(BootArgs).
++
+ boot(BootArgs) ->
+     register(init, self()),
+     process_flag(trap_exit, true),
++    case get('$knytos_embedded_boot') of
++        {_Script, Observer} -> Observer ! {init_registered, self()};
++        undefined -> ok
++    end,
+ 
+     {Start,Flags,Args} = parse_boot_args(BootArgs),
+     %% We don't get to profile parsing of BootArgs
+@@ -1191,7 +1202,22 @@
+ 
+ do_boot(Flags,Start) ->
+     Self = self(),
+-    spawn_link(fun() -> do_boot(Self,Flags,Start) end).
++    case get('$knytos_embedded_boot') of
++        {Script, _Observer} ->
++            spawn_link(fun() -> do_embedded_boot(Self, Flags, Start, Script) end);
++        undefined ->
++            spawn_link(fun() -> do_boot(Self,Flags,Start) end)
++    end.
++
++%% Module bytes and this script are covered by the signed native capsule.
++%% The ordinary loader path remains separate; no ambient path is searched here.
++do_embedded_boot(Init, Flags, Start, {script, Id, Commands}) ->
++    process_flag(trap_exit, true),
++    Init ! {self(), {script_id, Id}},
++    ?ON_LOAD_HANDLER ! {init_debug_flag, false},
++    Es = #es{init=Init, debug=false, path=[], pa=[], pz=[],
++             path_choice=strict, prim_load=true, load_mode=embedded, vars=#{}},
++    finish_boot(Commands, Es, Start, Flags).
+ 
+ do_boot(Init,Flags,Start) ->
+     process_flag(trap_exit,true),
+@@ -1212,6 +1238,9 @@
+ 	     path_choice=PathChoice,
+ 	     prim_load=true,load_mode=LoadMode,
+ 	     vars=BootVars},
++    finish_boot(BootList, Es, Start, Flags).
++
++finish_boot(BootList, Es, Start, Flags) ->
+     eval_script(BootList, Es),
+ 
+     start_em(Start),
