@@ -40,7 +40,7 @@
  * Preload's upstream ABI is mutable; the loader only reads this const array. */
 ErtsStaticNif erts_static_nif_tab[] = {{NULL, 0, THE_NON_VALUE, NULL}};
 static Preload preloads[] = {
-    {"erlang", sizeof(erlang_code), (unsigned char *)erlang_code},
+    {"erlang", sizeof(erlang_code), (unsigned char *)erlang_code}, KNYTOS_EXTRA_PRELOADS
     {KNYTOS_PROBE_MODULE, sizeof(probe_code), (unsigned char *)probe_code},
     {NULL, 0, NULL}
 };
@@ -129,7 +129,7 @@ int main(void)
 
     note("BEAM probe: loading signed embedded module");
     Eterm module = THE_NON_VALUE;
-    for (Preload *pre = sys_preloaded(); pre->name; ++pre) {
+    for (Preload *pre = sys_preloaded(); pre->name; ++pre) { KNYTOS_LOAD_NOTE(pre);
         module = erts_atom_put((byte *)pre->name, strlen(pre->name), ERTS_ATOM_ENC_LATIN1, 1);
         Eterm result = erts_preload_module(NULL, 0, NIL, &module, pre->code, pre->size);
         assert(result == NIL);
@@ -157,3 +157,18 @@ int main(void)
     erts_start_schedulers();
     abort();
 }
+
+#ifdef ERTS_KNYTOS_OTP_PROBE
+static void knytos_boot_load_note(Preload *pre)
+{
+    struct knytos_allocation_stats stats;
+    assert(knytos_allocation_stats(&stats) == KNYTOS_OK);
+    char text[256];
+    int length = erts_snprintf(text, sizeof(text),
+        "BEAM preload %s blocks=%llu bytes=%llu peak=%llu", pre->name,
+        (unsigned long long)stats.blocks, (unsigned long long)stats.requested_bytes,
+        (unsigned long long)stats.peak_requested_bytes);
+    assert(length > 0 && length < (int)sizeof(text));
+    note(text);
+}
+#endif

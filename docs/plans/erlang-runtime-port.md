@@ -2,7 +2,7 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics and fixed native SMP are demonstrated; M4 passed for the single-scheduler service profile. M5 now has authenticated official BEAM execution on AArch64 Knytos: an isolated experimental build loads upstream `erlang` and a signed probe, runs the actual managed scheduler/interpreter path, and prints `{knytos_beam_boot,500500}` before deliberate domain abort. A second authenticated workload now validates 1,000 Erlang parent/child payload round trips, selective receive, timer delivery/cancellation and a fixed receive deadline amid unrelated messages; see [message/timer results](../reports/milestones/2026-12-04-erts-message-timers.md). Full OTP application boot, broader workload/GC qualification, driver dispatch and orderly lifecycle cleanup remain open. Structured startup and native runtime text use `erts.boot` and `erts.runtime`; independent log sinks remain open. See the [execution contract](../reference/erts-boot-probe.md) and [first BEAM results](../reports/milestones/2026-12-04-erts-first-beam.md).\
+**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics and fixed native SMP are demonstrated; M4 passed for the single-scheduler service profile. M5 now has authenticated official BEAM execution on AArch64 Knytos: an isolated experimental build loads upstream `erlang` and a signed probe, runs the actual managed scheduler/interpreter path, and prints `{knytos_beam_boot,500500}` before deliberate domain abort. A second authenticated workload now validates 1,000 Erlang parent/child payload round trips, selective receive, timer delivery/cancellation and a fixed receive deadline amid unrelated messages; see [message/timer results](../reports/milestones/2026-12-04-erts-message-timers.md). A third signed capsule runs a real upstream supervisor/gen_server through 1,000 calls, a cast, system-message suspension/resumption and a timer reply using the upstream small-memory profile; see [OTP service results](../reports/milestones/2026-12-04-erts-otp-service.md). Full OTP application boot, child restart, broader workload/GC qualification, driver dispatch and orderly lifecycle cleanup remain open. Structured startup and native runtime text use `erts.boot` and `erts.runtime`; independent log sinks remain open. See the [execution contract](../reference/erts-boot-probe.md) and [first BEAM results](../reports/milestones/2026-12-04-erts-first-beam.md).\
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -2612,7 +2612,8 @@ Do not report full OTP compatibility at the completion of M5.
 ### 12.12. Acceptance criteria
 
 Current checkpoint: M5 is in progress. An isolated experimental official BEAM
-executable now runs an authenticated Erlang computation. The component profiles
+executable now runs authenticated arithmetic, messaging/timers and a supervised
+OTP counter service. The component profiles
 below retain their bounded qualification scopes; general OTP startup, workload
 coverage and lifecycle/cleanup qualification remain open.
 
@@ -2653,6 +2654,7 @@ coverage and lifecycle/cleanup qualification remain open.
 | Native math BIFs | Actual 24 entry points, finite-result errno policy, original-provider control, numeric/type/domain boundaries and worker FP/errno isolation through exact join. Managed arithmetic/interpreter dispatch remain open; see [math BIFs](erlang-m5-math-bifs.md) |
 | Authenticated preloaded modules and first official BEAM execution | Executed in the isolated signed two-module capsule: actual preload/code-index/process/scheduler paths produce `{knytos_beam_boot,500500}` and explicit abort. Full OTP boot remains open; [contract](../reference/erts-boot-probe.md), [results](../reports/milestones/2026-12-04-erts-first-beam.md) |
 | Erlang process messaging and receive timers | Executed in the signed experimental capsule: 1,000 payload round trips, selective receive, pending/fired timer cancellation, remote delivery and a 100 ms deadline amid a one-second unrelated-message stream. Child remains alive until explicit abort; [results](../reports/milestones/2026-12-04-erts-message-timers.md) |
+| Supervised OTP service | Executed in the signed small-memory capsule using pinned upstream supervisor, gen_server, proc_lib and sys: 1,000 calls, cast/state checks, suspend/resume, child queries and timer reply. Ordinary process exit/restart and full application boot remain open; [results](../reports/milestones/2026-12-04-erts-otp-service.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.

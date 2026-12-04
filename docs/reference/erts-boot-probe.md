@@ -4,11 +4,15 @@ The opt-in boot profile executes OTP 29.1.2's actual interpreter on native
 AArch64 Knytos. The default authenticated `knytos_boot_probe:run/0` computes a
 recursive sum and prints `{knytos_beam_boot,500500}`. The `messages` workload
 spawns an Erlang child, checks 1,000 round trips and exercises timer delivery,
-cancellation and receive deadlines. Both end with `erlang:halt(abort)`.
+cancellation and receive deadlines. The `otp` workload runs a real upstream
+supervisor and gen_server with synchronous calls, casts and OTP system messages.
+All three end with `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
-records the subsequent live-process workload.
+records the subsequent live-process workload. The
+[supervised-service report](../reports/milestones/2026-12-04-erts-otp-service.md)
+records the first OTP service and the preceding failed attempts.
 
 ## Build and run
 
@@ -40,8 +44,8 @@ kernel abort of that exact launched ASID must also appear.
 
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
-`workload` as `boot` or `messages`; missing or unknown selections reject before
-campaign creation. The runner selects the corresponding fixed Erlang verdict
+`workload` as `boot`, `messages` or `otp`; missing or unknown selections reject
+before campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
 
@@ -106,11 +110,45 @@ profile has no OTP logger process. Erlang's `display/1` uses the real term
 formatter and common console. This is a text-diagnostic bridge; OTP logger
 events with term arguments, independent files and network sinks remain open.
 
+## Supervised OTP service
+
+Add `--workload otp` to embed the probe, its supervisor and counter server,
+plus eleven upstream support modules. Every upstream BEAM file is checked
+against its Git blob from the pinned OTP checkout. `erts_internal` and
+`persistent_term` come from the preloaded directory; the other nine come from
+OTP's shipped bootstrap libraries. The capsule uses those actual upstream
+implementations, with no replacement supervisor, gen_server or system-message
+handlers. The manifest records each module's origin and digest. The larger
+modules load first to reduce transient decode pressure.
+
+This selection consistently compiles the experimental core and C entry with
+upstream `SMALL_MEMORY`. It disables alloc-util allocators by default, reduces
+timer preallocation and selects 12-bit timer wheels instead of 14-bit wheels.
+The reviewed native argument profile still applies. This is a finite workload
+within the existing 4 MiB launch heap, not a general heap-capacity solution or
+a throughput claim. The other selections keep their original compiler profile.
+Per-module C allocation diagnostics use `erts.boot`; their requested-byte
+counters exclude allocation headers and other Rust heap users.
+
+`knytos_otp_probe` starts a real `supervisor` with one permanent worker. It
+checks `which_children`, performs 1,000 `gen_server:call` increments totalling
+500500, casts an additional 10, and requires a subsequent call to return 500510.
+It exercises `sys:get_state`, suspend, state access while suspended, resume and
+a subsequent call. Child specification/count queries validate the live
+supervision structure, and a 25 ms timer addressed to the server must produce
+a reply containing the state. Success prints
+`{knytos_beam_otp,1000,500510,supervision_pass}`.
+
+The supervisor and server stay alive until explicit domain abort. No child
+restart, ordinary process exit, application controller or kernel application
+boot is qualified. The logger modules supply their real default-level checks;
+there is no running OTP logger service or claim of OTP event-sink delivery.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
-receive/timer execution and explicit abort. It does not qualify full
-`erl_start`/OTP application boot, general module
+receive/timer execution, a supervised OTP service and explicit abort. It does
+not qualify full `erl_start`/OTP application boot, general module
 loading or purge, live-process cleanup, managed GC failure paths, native stack
 bound reporting, driver/NIF/socket/file dispatch, periodic time correction or
 ordered shutdown. Unsupported memory-accounting and debugger/Unix-port paths
@@ -118,6 +156,6 @@ remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.
-The next execution work is minimal OTP startup and supervised service behavior,
-followed by those interface and lifecycle gates. Multiple-normal-scheduler
-workloads and sustained timer pressure remain open.
+The next execution work is minimal OTP application startup and ordinary
+process retirement/restart, followed by those interface and lifecycle gates.
+Multiple-normal-scheduler workloads and sustained timer pressure remain open.

@@ -281,6 +281,7 @@ def main():
     boot_verdicts = {
         "boot": "{knytos_beam_boot,500500}",
         "messages": "{knytos_beam_messages,1000,500500,timers_pass}",
+        "otp": "{knytos_beam_otp,1000,500510,supervision_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -2634,6 +2635,17 @@ def main():
                                     "receive_timeout_ms": int(observed[1]),
                                     "unrelated_messages": int(observed[2]),
                                     "cancelled_pending_timers": int(observed[3]),
+                                }
+                            if boot_workload == "otp":
+                                for phase in ("start", "supervisor_init", "server_init",
+                                              "supervisor_started", "calls_pass", "system_messages_pass"):
+                                    assert "{beam_otp_phase," + phase + "}" in text, name
+                                assert boot_build["small_memory"] is True, name
+                                record["erts_boot_probe"]["otp_service"] = {
+                                    "synchronous_calls": 1000, "counter": 500510,
+                                    "system_messages": True, "timer_reply": True,
+                                    "small_memory": True,
+                                    "child_restart_qualified": False,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,

@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM supervised OTP service](milestones/2026-12-04-erts-otp-service.md) — real supervisor/gen_server, 1,000 calls, casts, system messages and a timer reply in a signed small-memory capsule.
+
 - [Official BEAM process messages and timers](milestones/2026-12-04-erts-message-timers.md) — 1,000 round trips, selective receive, timer cancellation and a fixed deadline amid unrelated messages.
 - [First official BEAM execution](milestones/2026-12-04-erts-first-beam.md) — signed native interpreter, real scheduler cohort, authenticated preloads and recursive Erlang computation.
 - [Native math BIFs](milestones/2026-12-04-erts-math-bifs.md) — 24 real entry points, finite-result errno policy, original-provider control and worker FP isolation.
