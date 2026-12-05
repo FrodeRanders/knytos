@@ -1,86 +1,74 @@
 \chapter{Erlang Applications on Native BEAM}
 \label{chap:erlang-applications}
+\textbf{EXPERIMENTAL}
 
 An Erlang application on Knytos consists of ordinary OTP application modules,
 an application resource, authenticated release files and a native BEAM runtime.
 The deployment unit is a signed Knytos executable containing that runtime and
-its release image. Erlang processes run inside the VM's protection domain;
-they do not each acquire a Knytos address space or independent capabilities.
+its release image. Erlang processes share the VM's protection domain and its
+admitted capabilities; they do not each acquire an OS address space.
 
-This chapter follows the executable \texttt{release} example in
-\repofile|ports/erts/build-boot-probe.py|. It boots the real minimal kernel
-application and \texttt{stdlib}, loads a supervised application from image files,
-performs two application cycles, and ends with a deliberate domain abort.
-It is the current development workflow for the M5 port, not a general production
-release packager. The example is qualified on AArch64 with one normal scheduler
-and a fixed native thread cohort. Full \texttt{erl\_start} release boot,
-coordinated native shutdown and broader OTP compatibility remain open.
-The execution contract is \repofile|docs/reference/erts-boot-probe.md|.
+The current \texttt{service} builder accepts a precompiled \path{ebin} directory
+and produces a self-contained executable that keeps the application running
+after boot. It uses official OTP 29.1.2, the real minimal kernel and stdlib
+applications, and native headless logging. The supported input is one
+application whose dependencies are kernel and stdlib. Full \texttt{erl\_start}
+release boot, broader OTP compatibility and cooperative native VM shutdown
+remain open M5 gates. See \repofile|docs/reference/erts-boot-probe.md|.
 
 \section{Write an ordinary OTP application}
 
-Use the normal OTP separation between the application callback, its supervisor
-and workers. The application callback returns its top supervisor; workers hold
-business state and implement their normal stop behaviour. There is no Erlang
-\texttt{\_start} entry point and no need to implement a terminal interface.
-
-The checked-in example contains:
+Use an application callback that returns its top supervisor and supervised
+workers that hold business state. There is no Erlang \texttt{\_start} entry point
+or terminal interface to implement. The example in
+\repodir|ports/erts/examples/counter/src| contains:
 \begin{description}
-    \item[Application and supervisor.]
-        \repofile|ports/erts/tests/knytos_application_demo.erl| implements
-        \texttt{application} and \texttt{supervisor}. It reads application
-        environment, starts a counter child and implements
-        \texttt{prep\_stop/1} and \texttt{stop/1}.
-    \item[Worker.]
-        \repofile|ports/erts/tests/knytos_application_counter.erl| implements
-        \texttt{gen\_server}, accepts calls and owns a finite timer. The example
-        confirms that application shutdown terminates the worker and cancels
-        its timer before the next cycle.
-    \item[Application resource.]
-        \repofile|ports/erts/tests/knytos_application_demo.app| names the
-        modules, callback, registered names, version and application dependencies.
+    \item[Application and supervisor.] \texttt{counter\_service.erl} reads the
+        OTP application default and a signed launch environment value, starts
+        its worker, performs 100 additions and logs the resulting state. Its
+        supervisor remains running after this initial work.
+    \item[Worker.] \texttt{counter\_worker.erl} implements a normal
+        \texttt{gen\_server} counter with get/add calls.
+    \item[Resource.] \texttt{counter\_service.app.src} declares version, modules,
+        registered names, kernel/stdlib dependencies and the application callback.
 \end{description}
 
-The resource is included directly from the file consumed by the builder:
-\lstinputlisting[style=rustCode,numbers=none]{../../ports/erts/tests/knytos_application_demo.app}
+The resource is included directly from the example:
+\lstinputlisting[style=rustCode,numbers=none]{../../ports/erts/examples/counter/src/counter_service.app.src}
 
-The dependencies \texttt{kernel} and \texttt{stdlib} are actual started OTP
-applications. The probe first attempts to start the demo while \texttt{stdlib}
-is absent and requires \texttt{\{error,\{not\_started,stdlib\}\}} with no
-published demo supervisor, worker or application master. It then starts
-\texttt{stdlib} and the demo through the boot script. This checks dependency
-handling rather than substituting metadata for running services.
+\section{Compile the application on the development host}
 
-The example's \texttt{observer} environment entry carries the test process PID
-and reports callback completion. The boot probe supplies it at runtime; it is
-not a PID to serialize into an application resource. An application intended
-for ordinary service use should replace this instrumentation with its own
-configuration and externally observable behaviour.
-
-\section{Compile BEAM modules on the development host}
-
-BEAM bytecode is compiled on the host. Native ERTS and its C/Rust adapters are
-cross-compiled for AArch64 separately. Use the pinned OTP 29.1.2 toolchain for
-the example; a newer host compiler is not automatically compatible with this
-interpreter. The native source pin is
-\nolinkurl{d199a49a01a2079afb6f2c5c9ae047cd4555e68d}.
-
-From the repository root, an independent bytecode preparation is:
+Use the OTP 29.1.2 host compiler. Native ERTS and its C/Rust adapters are
+cross-compiled for AArch64 separately. From the repository root:
 \begin{lstlisting}[style=rustCode,numbers=none]
-mkdir -p target/erlang-demo/ebin
+mkdir -p target/erts/counter/ebin
 erlc +deterministic +no_debug_info +no_line_info \
-  -o target/erlang-demo/ebin \
-  ports/erts/tests/knytos_application_demo.erl \
-  ports/erts/tests/knytos_application_counter.erl
-cp ports/erts/tests/knytos_application_demo.app \
-  target/erlang-demo/ebin/
+  -o target/erts/counter/ebin \
+  ports/erts/examples/counter/src/counter_service.erl \
+  ports/erts/examples/counter/src/counter_worker.erl
+cp ports/erts/examples/counter/src/counter_service.app.src \
+  target/erts/counter/ebin/counter_service.app
 \end{lstlisting}
 
-This step alone produces no launchable Knytos executable. The current native
-builder recompiles the same source files with these options and embeds the
-result. It does not import the contents of this independent \path{ebin}
-directory, consume an arbitrary \texttt{rebar3 release}, or install a host OTP
-directory into the guest.
+For your own application, put exactly one resolved \path{.app} resource and
+its declared \path{.beam} files in the input directory. A compatible build
+system may produce this directory; the packager does not import an arbitrary
+\texttt{rebar3 release} or resolve transitive dependencies. The resource's
+application name must match its filename, every declared module must have the
+matching BEAM identity, and the callback must export \texttt{start/2} and
+\texttt{stop/1}. Application resources are parsed as data; packaging never starts
+the application on the host.
+
+The bounded profile accepts 1--47 BEAM files and one resource, at most 900~KiB
+in total, with a 64~KiB resource limit. Inputs must be ordinary nonsymlink files;
+subdirectories, special files and extra file types reject. Names use an ASCII
+lowercase initial followed by letters, digits or underscores, with at most
+64 characters. OTP module names and the \texttt{knytos\_}, \texttt{erts\_} and
+\texttt{prim\_} namespaces are reserved. Versions are 1--32 ASCII letters,
+digits or \texttt{.\_+-}. Dependencies must be exactly kernel and stdlib;
+included applications and start phases are outside this first profile. Declaring
+stdlib does not install every stdlib module: the reviewed bootstrap subset is
+still the available library set.
 
 \section{Prepare the native runtime inputs}
 
@@ -136,157 +124,150 @@ qualified export used. Detailed stage contracts and commands are in
 \repofile|ports/erts/README.md| and
 \repofile|docs/plans/erlang-runtime-port.md|.
 
-\section{Build the authenticated application image}
+\section{Package the runtime and application}
 
-Use an existing qualified export as \texttt{BASE}; the following path is a
-local example, not a downloadable SDK location:
+Use an immutable qualified platform export as \texttt{BASE}; the path below
+is a local example, not a downloadable SDK location:
 \begin{lstlisting}[style=rustCode,numbers=none]
 BASE=target/erts/native-math-bifs
 python3 ports/erts/build-boot-probe.py \
   --platform-build "$BASE" \
-  --output target/erts/demo-release \
-  --workload release
+  --workload service \
+  --application-dir target/erts/counter/ebin \
+  --boot-timeout-ms 5000 \
+  --output target/erts/counter-service
 \end{lstlisting}
 
-The resulting \path{beam-boot.elf} contains the interpreter, native adapters,
-bootstrap modules and an immutable logical release image. In the example the
-image contains application BEAM files and \texttt{knytos\_application\_demo.app}
-under \path{/capsule/lib/knytos-1/ebin}, upstream kernel and stdlib resources
-under their versioned \path{/capsule/lib} directories, and bounded data and
-configuration files. These guest paths name signed image entries, not host paths.
+This command consumes the compiled directory. You do not edit the builder or
+write a probe module to package your own supported application. The tool
+captures each bounded input once; validation, embedding and hashes use that
+captured copy. The output retains \path{application-inputs}, parsed application
+metadata, build commands and a \path{result.json} ledger with each input's byte
+length and SHA-256. A changed input therefore requires a new build and signature.
 
-The demo modules are assets rather than preloaded modules. Upstream
-\texttt{application\_controller} locates and parses the \path{.app} resource
-through the real code and primitive-loader APIs. Upstream \texttt{error\_handler}
-and code loading autoload the callbacks from image BEAM files. Native file
-services provide read-only access. Writes return \texttt{erofs}; a missing
-application returns an ordinary error and creates no application master.
+The native executable embeds the application under a logical path such as
+\path{/capsule/lib/counter_service-1.0/ebin}. Upstream kernel and stdlib
+application resources accompany it. Actual init starts the image loader, logger
+and controller, boots kernel/stdlib, and loads/starts the named application.
+The normal controller parses the \path{.app} file; upstream error handling and
+the code server autoload the callback from the signed image. Guest paths refer
+to image entries, not host paths. File access is read-only.
 
-The builder records commands, source and dependency hashes, generated BEAM
-identities, object identities, link-map hash and unsigned ELF hash in
-\path{commands.json} and \path{result.json}. Keep these beside the artifact.
-Signing changes the ELF's bytes, so retain unsigned and final signed identities
-separately. Changing a module, resource or embedded configuration requires a
-new image build and signature.
+The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
+boot sequence after native interpreter construction/preloading. It stops only
+after init reaches started, the application master and kernel are live, and the
+callback is loaded from its expected image path. One monotonic deadline spans
+these checks and is rechecked before stopping the watchdog. The root then blocks on exact
+init/application-master termination monitors. There is no whole-service timeout
+or periodic readiness polling. A boot timeout or later critical-process death
+is terminal failure with diagnostics; it is not a cooperative shutdown receipt.
 
-The current \texttt{release} mode selects this fixed example. To adapt it to a
-new application, change the reviewed asset/resource lists in the builder and the
-boot sequence and assertions in
-\repofile|ports/erts/tests/knytos_release_probe.erl|, then repeat qualification.
-There is no general \texttt{-{}-app} input yet. Additional OTP dependencies must
-be included and their reachable platform operations supported; listing them in
-an application resource does not install or qualify them.
+The entire signed executable must fit the current 4~MiB artifact limit; this
+example is already close to that ceiling. The image backend also limits file
+count and bytes. Extra dependencies may need packaging work before they fit;
+keep these admission checks intact. Use the trusted
+\repofile|crates/catten/src/resource_policy/erts_kernel.rs| build profile and
+fresh runtimes for its 16~MiB heap floor and per-domain heap backing ceiling.
+An application resource or launch environment cannot enlarge kernel capacity.
 
-The image backend accepts at most 64 files and 1~MiB of file bytes. The entire
-signed executable must fit the current 4~MiB artifact limit. The release example
-is close to that executable limit; additional dependencies may require packaging
-work before they fit. Do not bypass these admission checks. The dedicated
-\repofile|crates/catten/src/resource_policy/erts_kernel.rs| selects a 16~MiB
-heap floor and per-domain heap backing ceiling for this campaign. Use that trusted
-kernel build profile and freshly built runtimes; an application cannot enlarge
-its capacity through its resource file or deployment environment.
+\section{Qualify the signed service deployment}
 
-\section{Deploy and run the checked example}
-
-The simplest complete development deployment uses the native campaign runner:
+The development runner builds the normal AArch64 service bundle and a
+matching kernel/disk, signs a copy of the BEAM executable and submits its
+signed descriptor through authenticated management. For this example:
 \begin{lstlisting}[style=rustCode,numbers=none]
 python3 ports/libc/run-tests.py \
-  --erts-boot-probe-elf target/erts/demo-release/beam-boot.elf \
+  --erts-boot-probe-elf target/erts/counter-service/beam-boot.elf \
+  --erts-service-env COUNTER_OFFSET=17 \
+  --erts-service-record "counter_service ready total=5088 env=17" \
+  --erts-service-record "warning: counter_service started" \
   --picolibc-source .dependencies/picolibc \
   --smp 2 --disk-size-mib 64 \
   --resource-policy crates/catten/src/resource_policy/erts_kernel.rs \
-  --output target/erts/demo-release-run
+  --output target/erts/counter-service-run
 \end{lstlisting}
 
-The runner builds bundled services through the normal AArch64 service build,
-creates a development-trust kernel and disk, signs a copy of the ELF, writes its
-signed deployment descriptor and stages the exact image in the guest artifact
-cache. It boots QEMU, submits the descriptor through authenticated management
-and verifies execution. Its descriptor permits eight native threads, 64 stack
-pages per thread and the \texttt{time=call} grant. Native thread count is separate
-from the number of Erlang processes and schedulers.
+The example's application default is 21; adding launch offset 17 and
+1+2+\ldots+100 produces 5088. A running service emits
+\texttt{\{knytos\_beam\_service,counter\_service,started\}}.
+The host correlates the marker and requested records to the launched ASID.
+Add \texttt{-{}-erts-boot-probe-only} for a focused development run. New output
+directories are required. Inspect \path{result.json} and \path{serial.txt}.
 
-For a focused run, add \texttt{-{}-erts-boot-probe-only}. The full command also
-checks ordinary C fixtures, signature/import controls and a survivor application
-after BEAM exits. A new output directory is required. Inspect
-\path{result.json} and \path{serial.txt}; expected completion includes:
-\begin{lstlisting}[style=rustCode,numbers=none]
-{beam_release_phase,kernel_started}
-{beam_release_phase,cycle_pass,41,5091}
-{beam_release_phase,cycle_pass,73,5123}
-{beam_release_phase,services_pass}
-{knytos_beam_release,2,200,10214,applications_pass}
-\end{lstlisting}
+Qualification deliberately replaces the live service with a separately signed
+C successor under the same deployment principal and a new descriptor generation.
+Both signed versions coexist in the content-addressed image cache. The test
+uses zero shutdown grace and requires the exact preceding retirement receipt
+with \texttt{acknowledged=false, forced=true}, then a successful successor.
+The full campaign also runs ordinary C/import/signature controls and a survivor.
+This verifies forced deployment retirement of the running VM, not native worker
+joins or an orderly OTP stop. The service executable itself contains no normal
+post-start abort; the qualification runner initiates the replacement.
 
-The final abort is intentional in this probe. It does not demonstrate a failed
-application startup, nor does it qualify orderly VM shutdown. The kernel and
-stdlib remain running while the example application stops, starts again,
-stops and unloads. The host checks seven exact log records, twenty-one unique
-local cleanup records and the same-domain terminal diagnostic and abort.
+\subsection{Deploy outside the qualification runner}
 
-\subsection{Deployment outside the test runner}
-
-The cluster deployment transport is the same as for other native applications:
+Use the same artifact transport as other native applications:
 \begin{enumerate}
     \item Sign a copy of the complete executable with \texttt{cluster-sign elf-sign}.
         Bind its complete artifact name, signer, target and admitted roles.
-    \item Place those exact signed bytes in the configured immutable artifact
+    \item Upload the exact signed bytes to the configured immutable artifact
         store, or prepare the node's local content-addressed image cache.
-        Keep the object key and signed digest for descriptor creation.
     \item Create a \texttt{CDEPLOY6} descriptor with
         \texttt{cluster-sign deployment-sign}. It binds binary variant, object
-        key, target/placement, increasing sequence, stack/thread limits,
-        shutdown grace, grants and optional launch environment.
-    \item Submit that descriptor with \texttt{deployment-notify}, or use
-        \texttt{deployment-apply} to wait for the exact admitted generation.
-        A descriptor notification does not upload the ELF.
+        key, placement, increasing sequence, stack/thread limits, shutdown grace,
+        capability grants and optional launch environment.
+    \item Submit the descriptor with \texttt{deployment-notify}, or use
+        \texttt{deployment-apply} to wait for its exact admitted generation.
+        Notification does not upload the ELF.
 \end{enumerate}
 
-Exact current signing syntax and key-file handling are in
-\repofile|docs/guides/signing-and-trust.md|; artifact publication, notification,
-TLS inputs and readiness semantics are in
-\repofile|docs/reference/deployment-ingress.md|. Use the signed copy's digest,
-not the unsigned build hash, in deployment metadata. A placement/readiness
-observation does not prove that the OTP application is healthy: require an
-application-specific readiness check as well.
+The current native profile needs eight permitted threads, 64 stack pages per
+thread and a \texttt{time=call} grant. Native thread count is separate from
+Erlang process or scheduler count. Use the signed copy's digest in deployment
+metadata. The operator chooses the artifact name and object key; the guest OTP
+application name remains the one in its resource. Application-specific health
+checks remain necessary after deployment readiness.
 
-The test runner uses public development trust and short-lived local management
-credentials. Its successful fixture deployment does not establish protected
-production provisioning. In addition, the current release probe is finite:
-putting this exact ELF in an external store still runs its checks and aborts.
-A persistent service entry point, general application packager and the official
-ERTS lifecycle bridge must be completed and qualified before treating this as a
-long-running production deployment recipe.
+Exact current signing syntax, key-file handling, publication, TLS inputs and
+readiness semantics are in the \repofiletext|docs/guides/signing-and-trust.md|{signing guide} and
+\repofiletext|docs/reference/deployment-ingress.md|{deployment-ingress contract}. The runner uses public development
+trust; its result supplies no protected production-provisioning guarantee.
+Cooperative ERTS shutdown is still unavailable, so replacement or node shutdown
+must retain the supervisor's forced-retirement policy. This is an experimental
+service profile with bounded qualification, not general OTP compatibility.
 
 \section{Configuration, output and lifecycle}
 
 OTP application environment and Knytos launch environment are different layers.
-The \path{.app} resource supplies OTP defaults; \texttt{application:set\_env}
-updates the controller's application state. Signed deployment \texttt{-{}-env}
-entries reach the native runtime's environment and can be read with
-\texttt{os:getenv}. They do not automatically become OTP application environment.
-The example embeds \path{sys.config} as readable data; it does not claim that
-arbitrary release configuration is automatically applied. Choose and test the
-configuration-loading path when adapting the boot sequence.
+The resource supplies OTP defaults; \texttt{application:set\_env} updates the
+controller's state. Signed deployment \texttt{-{}-env} entries reach the native
+environment and \texttt{os:getenv}. The runner's \texttt{-{}-erts-service-env}
+option supplies those signed entries for qualification. They do not automatically
+become OTP environment. Arbitrary \path{sys.config} import is not implemented
+by the service packager; its current input is only the application's resource
+and BEAM files.
 
-Use \texttt{logger} for operational events. Ordinary \texttt{io:format} goes to
-INFO records with log ID \texttt{erts.stdout}; \texttt{standard\_error} goes to
-ERROR records with log ID \texttt{erts.stderr}. The native default logger handler
-uses these routes and preserves the original OTP level in the body. Kernel log
-records also carry ASID context and join the aggregate console stream. No person
-is expected to read stdin: input and terminal requests return unsupported.
-Per-process persistent files, network log publication and complete severity
-translation are separate remaining work.
+Use \texttt{logger} for operational events. Stdout becomes INFO records with
+ID \texttt{erts.stdout}. The named stderr device produces ERROR records with
+ID \texttt{erts.stderr}. The native default logger preserves the original OTP
+level in the body and starts the application with primary level warning.
+Records retain ASID context in the aggregate console stream. Input and terminal
+requests reject; there is no console user or stdin producer. Per-process files,
+network publication and complete severity translation remain separate work.
 
-Application stop callbacks already run in the tested scope. Knytos ordered
-shutdown will use its authenticated lifecycle request and original deadline,
-without inventing a Unix SIGHUP or SIGTERM. The official ERTS bridge that drives
-OTP stop, drains operations and joins all native participants remains open;
-see \repofile|docs/reference/erts-lifecycle.md|. A startup-rollback fault in the
-native signal-queue path also remains unresolved. Successful release execution
-does not close that failure path.
+The finite \texttt{release} workload remains available as an independent
+lifecycle probe. It runs two application cycles, 200 calls, ordered
+prep\_stop/worker-terminate/stop callbacks, timer cancellation and unload/reload,
+then deliberately aborts. It qualifies application-local stop paths, not a
+cooperative Knytos retirement acknowledgement. The \texttt{service} mode is the
+packaging workflow for an application that remains running.
 
-Sockets/distribution, writable files, external processes, terminal control,
-dynamic native libraries, NIF/driver dispatch, JIT and general module purge are
-outside this recipe's qualification. Start an application with the demonstrated
-headless subset and expand its dependency and lifecycle coverage deliberately.
+Knytos ordered shutdown uses an authenticated lifecycle request and its original
+deadline. The official ERTS bridge to drive OTP stop, settle accepted operations
+and join the native cohort remains open; see
+\repofile|docs/reference/erts-lifecycle.md|. No fictitious Unix signal is required.
+The earlier startup-rollback signal-queue fault also remains unresolved. Socket/
+distribution, writable storage, external processes, terminal control, dynamic
+native libraries, NIF/driver dispatch, JIT, sustained-pressure and general purge/
+GC failure qualification are outside this recipe. Periodic UTC refresh and time
+correction also remain open; persistent service lifetime does not qualify them.

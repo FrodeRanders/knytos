@@ -10,7 +10,9 @@ and restart, application lifecycle, init scripts, logger configuration and
 code-server loading. A combined capsule now boots the actual minimal kernel
 application with code/file services, headless output and logger supervision/proxy.
 A separate headless release capsule starts stdlib and autoloads a supervised
-application from signed `.app`/BEAM files, with two stop/start cycles.
+application from signed `.app`/BEAM files, with two stop/start cycles. A bounded
+service packager now accepts a supplied precompiled application and keeps it
+running, with signed forced replacement qualified separately from orderly stop.
 Real OTP file services read an authenticated release
 image with cursor ownership and provider-loss checks. The headless I/O profile
 maps stdout to INFO `erts.stdout` and stderr to ERROR `erts.stderr`; input and
@@ -2697,6 +2699,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Read-only release-image file services | Real file_server and file_io_server retain public file/I/O dispatch over a signed immutable image. Binary/text/raw reads, metadata/listing, EOF/seek/pread, exact close, owner death, missing provider and surviving open snapshots execute; twenty local cleanups. Minimal-kernel file wiring is qualified below; writable storage and general file behavior remain open; [results](../reports/milestones/2026-12-05-erts-file-image.md) |
 | Native minimal kernel application | Actual init/application controller start the pinned kernel application and its full minimal supervisor branch. Real code startup wrapper, image-backed file services, native log bridges and logger supervision/proxy execute together; five exact log records and eleven local cleanups. Trusted extended-heap policy and exact aligned storage remove startup capacity blockers. Full release boot, broader formatter/report behavior, the observed startup-rollback signal-queue fault and coordinated native shutdown remain open; [results](../reports/milestones/2026-12-05-erts-kernel-boot.md) |
 | Image-loaded application under kernel/stdlib | Actual controller parses signed `.app` resources and real error handler autoloads the two demo modules. Dependency rejection, two application cycles, 200 calls, ordered stop callbacks, timer cancellation, unload/reload and missing-resource rejection execute; seven exact log records and 21 local cleanups. Full release boot, general packaging and persistent/native lifecycle remain open; [results](../reports/milestones/2026-12-05-erts-release-application.md), [manual](../manual-v2/chapters/23-erlang-applications.tex) |
+| Packaged persistent service | Bounded single-application `ebin` input, host metadata/module validation, actual kernel/stdlib/application startup and monitored service lifetime. Signed zero-grace replacement requires the exact forced retirement receipt before the C successor; this is idle service-domain retirement, not native joins or cooperative VM stop. Multi-app/dependency packaging, sustained operation and busy/native shutdown remain open; [results](../reports/milestones/2026-12-05-erts-service-package.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.

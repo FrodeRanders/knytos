@@ -1,0 +1,48 @@
+[
+  {
+    "arguments": [
+      "--workload",
+      "service"
+    ],
+    "diagnostic": "--application-dir is required",
+    "exit_code": 2,
+    "output_created": false
+  },
+  {
+    "arguments": [
+      "--workload",
+      "release",
+      "--application-dir",
+      "target/erts/counter/ebin"
+    ],
+    "diagnostic": "--application-dir is required",
+    "exit_code": 2,
+    "output_created": false
+  },
+  {
+    "arguments": [
+      "--workload",
+      "service",
+      "--application-dir",
+      "target/erts/counter/ebin",
+      "--boot-timeout-ms",
+      "0"
+    ],
+    "diagnostic": "--boot-timeout-ms must be",
+    "exit_code": 2,
+    "output_created": false
+  },
+  {
+    "arguments": [
+      "--workload",
+      "service",
+      "--application-dir",
+      "target/erts/counter/ebin",
+      "--boot-timeout-ms",
+      "60001"
+    ],
+    "diagnostic": "--boot-timeout-ms must be",
+    "exit_code": 2,
+    "output_created": false
+  }
+]

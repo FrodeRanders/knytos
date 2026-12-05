@@ -54,3 +54,9 @@ unrelated wakes, pending native calls, repeated observation, deadline expiry
 and forced retirement. Require exact worker joins, original-deadline evidence
 and the correct acknowledgement ordering. AtomVM's existing native shutdown
 qualification supplies a precedent, not proof for official ERTS.
+
+The [packaged service profile](erts-boot-probe.md#packaged-persistent-service)
+now stays running after boot. Its qualification deliberately uses zero-grace
+signed replacement and requires the existing kernel forced-retirement receipt
+before a C successor. That idle-service control observes no cooperative
+acknowledgement and closes none of the orderly-shutdown acceptance items above.

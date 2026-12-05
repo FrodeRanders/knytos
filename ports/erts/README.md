@@ -59,6 +59,18 @@ packager or persistent-service lifecycle. See the
 [manual chapter](../../docs/manual-v2/chapters/23-erlang-applications.tex) and
 [release results](../../docs/reports/milestones/2026-12-05-erts-release-application.md).
 
+Select `--workload service --application-dir EBIN` to package a supported
+precompiled application as a service that stays running. The tool captures and
+validates one `.app` plus its exact BEAM module set; kernel/stdlib dependencies,
+bounded names/files/bytes and callback exports are checked without running host
+application code. It boots through the native image loader and monitors init and
+the application master. Qualification replaces the live service through a signed
+zero-grace deployment and requires its exact forced-retirement receipt before a
+C successor. This is separate from the still-unimplemented cooperative VM stop.
+See the [counter example](examples/counter/src/counter_service.erl),
+[manual](../../docs/manual-v2/chapters/23-erlang-applications.tex) and
+[packaging results](../../docs/reports/milestones/2026-12-05-erts-service-package.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

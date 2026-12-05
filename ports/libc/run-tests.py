@@ -225,6 +225,10 @@ def main():
     parser.add_argument("--atomvm-elf", type=Path)
     parser.add_argument("--erts-boot-probe-elf", type=Path,
                         help="run the experimental official BEAM image; expects its Erlang verdict then domain abort")
+    parser.add_argument("--erts-service-record", action="append", default=[],
+                        help="expected native log body from a packaged service, once per ASID")
+    parser.add_argument("--erts-service-env", action="append", default=[],
+                        help="signed NAME=VALUE environment for a packaged service")
     parser.add_argument("--erts-boot-probe-only", action="store_true",
                         help="omit the ordinary C controls during BEAM development iterations")
     parser.add_argument("--atomvm-utc-elf", type=Path)
@@ -291,6 +295,7 @@ def main():
         "file": "{knytos_beam_file,1024,handles_pass}",
         "kernel": "{knytos_beam_kernel,minimal,1764,boot_pass}",
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
+        "service": None,
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -303,7 +308,19 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file", "kernel", "release") and (boot_build.get("process_exit") is not True
+    if boot_workload == "service":
+        if args.rolling_deployment or args.atomvm_node_shutdown:
+            parser.error("packaged service qualification uses its own signed replacement control")
+        package = boot_build.get("packaged_application")
+        if (not isinstance(package,dict) or not re.fullmatch(r"[a-z][A-Za-z0-9_]{0,63}",package.get("application", ""))
+                or boot_build.get("release_application_image") is not True):
+            parser.error("service workload requires a validated application package")
+        boot_verdicts["service"] = "{knytos_beam_service," + package["application"] + ",started}"
+    elif args.erts_service_record or args.erts_service_env:
+        parser.error("service record/environment options require a service image")
+    if any(not body or len(body.encode()) > 256 or "\n" in body or "\r" in body for body in args.erts_service_record):
+        parser.error("service record must be one nonempty body of at most 256 bytes")
+    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file", "kernel", "release", "service") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -323,11 +340,11 @@ def main():
                                     or boot_build.get("embedded_init_script") is not True
                                     or boot_build.get("embedded_application_config") is not False):
         parser.error("file workload requires read-only image and embedded init selections")
-    if boot_workload in ("kernel", "release") and not all(boot_build.get(k) is True for k in
+    if boot_workload in ("kernel", "release", "service") and not all(boot_build.get(k) is True for k in
             ("kernel_application", "native_log_io", "readonly_file_image", "embedded_init_script",
              "logger_service", "embedded_code_image", "native_system_logger_pid")):
         parser.error("kernel workload requires native kernel, log I/O, release image and init selections")
-    if boot_workload in ("kernel", "release") and (boot_build.get("kernel_profile") != "minimal"
+    if boot_workload in ("kernel", "release", "service") and (boot_build.get("kernel_profile") != "minimal"
             or boot_build.get("shared_allocators") != ["long_lived"]
             or boot_build.get("kernel_carrier_kib") != 16
             or (boot_build.get("refreshed_c_runtime") or {}).get("profile") != "aarch64-static-c11-service-worker-no-tls"
@@ -1995,6 +2012,10 @@ def main():
             command(["python3", ROOT / "ports/libc/build.py", ROOT / ("ports/libc/tests/empty.c" if number == 8 else "ports/libc/tests/suite.c"),
                      "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
                      "--output", images / (name + ".elf")], name + "-build")
+        if boot_workload == "service":
+            command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
+                     "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
+                     "--output", images / "erts-service-successor.elf"], "erts-service-successor-build")
         for source, diagnostic in (("tls-rejected.c", "TLS is unsupported"),
                                    ("unsupported-rejected.c", "undefined symbol: open")):
             if args.erts_boot_probe_only:
@@ -2040,6 +2061,7 @@ def main():
             grants = ["m4.missing=call"] if number in service_workers and number != active_cancel_case else []
             if number == 551:
                 grants.append("time=call")
+                grants.extend("--env=" + entry for entry in args.erts_service_env)
             if number == service_case:
                 grants.extend(("time=call", "observe=call"))
             if number in (84, 87, 89, 92, 96, 97, 98, 100, 101, 103, 104, 105, 107):
@@ -2060,11 +2082,18 @@ def main():
                 grants.append("time=call")
             command([signer, "deployment-sign", output / (name + ".cdep"), identity, "fixture/" + name,
                      image, "0", str(generation), "64" if number in vm_cases else "16",
-                     thread_limit, "5000", key, *grants], name + "-descriptor")
+                     thread_limit, "0" if number == 551 and boot_workload == "service" else "5000", key, *grants], name + "-descriptor")
             if number in retirement_cases and not args.atomvm_node_shutdown:
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
                         name + "-replacement-descriptor")
+        if boot_workload == "service":
+            image = images / "erts-service-successor.elf"
+            command([signer,"elf-sign",image,"erts-boot-probe",key,"service","1","1","0x7","-"],
+                    "erts-service-successor-sign")
+            command([signer,"deployment-sign",output / "erts-service-successor.cdep","erts-boot-probe",
+                     "fixture/erts-service-successor",image,"0","2","16","1","0",key],
+                    "erts-service-successor-descriptor")
         signature_control = "erts-boot-probe" if args.erts_boot_probe_only else "c-hello"
         tampered = bytearray((images / (signature_control + ".elf")).read_bytes())
         command([signer, "elf-verify", images / (signature_control + ".elf"), deployments[signature_control][0],
@@ -2082,12 +2111,14 @@ def main():
         for image in (ROOT / "target/embedded-services/aarch64-unknown-none-minimal").glob("*.elf"):
             shutil.copyfile(image, images / image.name)
         disk_bundle = images
-        if args.rolling_deployment:
+        if args.rolling_deployment or boot_workload == "service":
             # Keep immutable signed versions of one logical artifact available
             # simultaneously. The agent independently verifies digest + name.
             disk_bundle = output / "disk-bundle"
             disk_bundle.mkdir()
             fixture_names = {name + ".elf" for name, _ in cases}
+            if boot_workload == "service":
+                fixture_names.add("erts-service-successor.elf")
             for image in images.glob("*.elf"):
                 cache_name = "sha256-" + digest(image) + ".elf" if image.name in fixture_names else image.name
                 shutil.copyfile(image, disk_bundle / cache_name)
@@ -2180,6 +2211,53 @@ def main():
                             started = wait_for(lambda s: rolling_transition(s[before:], identity, generation, previous_deployment), max(0, case_deadline-time.monotonic()))
                             transition = rolling_transition(started[before:], identity, generation, previous_deployment)
                             previous_deployment = transition
+                        if number == 551 and boot_workload == "service":
+                            def service_ready_or_aborted(serial_text):
+                                tail = serial_text[before:]
+                                instance = rolling_transition(tail,identity,generation)
+                                if not instance:
+                                    return False
+                                logs = domain_logs(tail,instance["asid"])
+                                return (boot_verdicts["service"] in logs or
+                                    ("[c-runtime] abort" in logs and re.search(
+                                        rf'Aborting user address space {instance["asid"]}\b',
+                                        complete_lines(tail)) is not None))
+                            started = wait_for(service_ready_or_aborted,max(0,case_deadline-time.monotonic()))
+                            instance = rolling_transition(started[before:],identity,generation)
+                            text = domain_logs(started[before:],instance["asid"])
+                            assert boot_verdicts["service"] in text,(name,"service aborted before ready")
+                            assert "[c-runtime] abort" not in text and "[erts] terminal exit" not in text,name
+                            assert "[log level=INFO id=erts.boot]" in text,name
+                            assert "removed_failing_handler" not in text,name
+                            for body in args.erts_service_record:
+                                assert text.count("] " + body + "\n") + int(text.endswith("] " + body)) == 1,body
+                            replacement_before = len(started)
+                            command([signer,"deployment-notify",output / "erts-service-successor.cdep",
+                                     "127.0.0.1:28081"],"erts-service-successor-admission",env=environment,timeout=40)
+                            admitted = json.loads((output / "erts-service-successor-admission.txt").read_text())
+                            assert admitted["generation"] == 2,admitted
+                            replaced = wait_for(lambda s: rolling_transition(
+                                s[replacement_before:],identity,2,instance),max(0,case_deadline-time.monotonic()))
+                            successor = rolling_transition(replaced[replacement_before:],identity,2,instance)
+                            old_logs = domain_logs(replaced[before:],instance["asid"])
+                            for forbidden in ("[c-runtime] abort","[erts] terminal exit","{knytos_beam_service_failed,"):
+                                assert forbidden not in old_logs,(name,forbidden)
+                            receipt = successor["previous_retirement"]
+                            assert receipt["forced"] and not receipt["acknowledged"],receipt
+                            completed = wait_for(lambda s: "CABI PASS case=0" in domain_logs(
+                                s[replacement_before:],successor["asid"]) and "[c-runtime] exit=0 " in domain_logs(
+                                s[replacement_before:],successor["asid"]),max(0,case_deadline-time.monotonic()))
+                            successor_text = domain_logs(completed[replacement_before:],successor["asid"])
+                            assert "remaining_blocks=0" in successor_text,name
+                            record["erts_boot_probe"].update(beam_module_executed=True,service={
+                                "application":package["application"],"asid":instance["asid"],
+                                "callback_autoloaded":True,"remained_live_until_replacement":True,
+                                "expected_records":args.erts_service_record,
+                                "retirement":receipt,"successor":successor})
+                            record["cases"].append({"name":name,"case":number,"passed":True,
+                                "observation":completed[before:]})
+                            save()
+                            continue
                         if number in performance_cases:
                             count = performance_cases[number]
                             launch = re.compile(rf'\[agent\] launched "{re.escape(name)}" generation=1 asid=(\d+)')

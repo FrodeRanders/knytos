@@ -1,0 +1,37 @@
+{
+  "command": [
+    "erlc",
+    "+deterministic",
+    "+no_debug_info",
+    "+no_line_info",
+    "-o",
+    "target/erts/counter/ebin",
+    "ports/erts/examples/counter/src/counter_service.erl",
+    "ports/erts/examples/counter/src/counter_worker.erl"
+  ],
+  "resource_copy": "ports/erts/examples/counter/src/counter_service.app.src",
+  "inputs_sha256": {
+    "ports/erts/examples/counter/src/counter_service.erl": "bb2cb3cc24c875b023833baeb86e16945530416ee17f502c41a832f0d20b1227",
+    "ports/erts/examples/counter/src/counter_worker.erl": "adb77fd7c92b39dd57c4a4579791f1887961e1227af16f8cf5c80761ae4dbefa",
+    "ports/erts/examples/counter/src/counter_service.app.src": "c3810a9ab56dcc503ccd7a559df6fa1db3b6a6979712038c75487ec8ad785b92",
+    "ports/erts/tests/test-package-ebin.py": "bd693420a3a7c0f5ccd78cfa194e57fc959aa84ea29f0435bfdc49211e03a84b"
+  },
+  "erlc": {
+    "path": "/opt/local/lib/erlang/bin/erlc",
+    "sha256": "89297ef909af5378497c88ce3e524cabf8d63a7c5878c84fad143f4df83dc751"
+  },
+  "captured_files": {
+    "counter_service.app": {
+      "sha256": "c3810a9ab56dcc503ccd7a559df6fa1db3b6a6979712038c75487ec8ad785b92",
+      "bytes": 281
+    },
+    "counter_service.beam": {
+      "sha256": "b2b6bd4e25549867374193af6712521f6b258a19a0df6736f51fcb23f18e10e7",
+      "bytes": 1612
+    },
+    "counter_worker.beam": {
+      "sha256": "2b72680e976f8646a642d48e22a48555093ac8dba3d86ff458ce5eba7fdcf40a",
+      "bytes": 904
+    }
+  }
+}

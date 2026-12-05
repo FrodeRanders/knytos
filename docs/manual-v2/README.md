@@ -64,6 +64,6 @@ The [resource-policy reference](../reference/resource-policy.md) inventories exa
 units and default values.
 
 The **Erlang Applications on Native BEAM** chapter follows the current signed
-`release` example from OTP source/resource files through bytecode compilation,
+`service` packaging workflow and finite `release` probe from OTP source/resource files through bytecode compilation,
 native image building, development deployment and log inspection. It separates
-the executable M5 recipe from general packaging and lifecycle work still open.
+the bounded single-application recipe from broader dependency packaging and lifecycle work still open.

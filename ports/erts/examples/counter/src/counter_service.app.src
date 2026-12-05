@@ -1,0 +1,8 @@
+{application,counter_service,
+ [{description,"Native BEAM counter service"},
+  {vsn,"1.0"},
+  {modules,[counter_service,counter_worker]},
+  {registered,[counter_service_sup,counter_worker]},
+  {applications,[kernel,stdlib]},
+  {mod,{counter_service,[]}},
+  {env,[{initial,21}]}]}.

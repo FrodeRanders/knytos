@@ -20,7 +20,8 @@ runs real OTP file services over an authenticated read-only release image.
 The `kernel` workload combines those services under the actual minimal kernel
 application and supervisor trees. The `release` workload starts stdlib and
 autoloads a supervised application from signed `.app`/BEAM files. All twelve
-end with `erlang:halt(abort)`.
+end with `erlang:halt(abort)`. A separate `service` workload packages a supplied
+application and remains running after boot.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
@@ -603,6 +604,46 @@ selects a fixed example, with no arbitrary application-directory or rebar releas
 import. Full release boot, a general packager and persistent-service lifecycle
 remain open. See the [release results](../reports/milestones/2026-12-05-erts-release-application.md).
 
+## Packaged persistent service
+
+`--workload service --application-dir EBIN` packages one precompiled application
+without editing the builder or writing a probe. The directory must contain one
+`.app` resource and 1..47 matching BEAM modules, at most 900 KiB in total and
+64 KiB for the resource. Only kernel/stdlib dependencies are supported. Filenames,
+versions, duplicate resource keys, module sets/identities and callback exports
+are checked. OTP modules and runtime prefixes cannot be shadowed. Included
+applications and start phases reject. Each bounded regular input is captured
+once; host validation, guest embedding and hashes use that copy. The host validator
+parses metadata and BEAM exports without executing application callbacks.
+
+The output retains the captured `application-inputs` and per-file identities
+under `packaged_application` in its manifest. Actual init starts the minimal
+kernel, stdlib and the supplied application. The callback autoloads from its
+versioned image path. A 1..60000 ms boot watchdog (default 5000) covers this
+Erlang boot sequence after native construction/preloading, then ends normally.
+One monotonic deadline spans the boot checks and watchdog preparation;
+readiness rechecks that deadline before stopping the watchdog. The root blocks on exact init/master terminal monitors. Normal execution stays
+running; timeout or critical-process death diagnoses and aborts the domain.
+It supplies no periodic polling or cooperative lifecycle acknowledgement.
+
+The runner accepts repeated `--erts-service-env NAME=VALUE` signed environment
+entries and `--erts-service-record BODY` ASID-correlated expected records.
+Service qualification uses its own signed replacement control: both versions
+remain in the content-addressed image cache; a new descriptor generation replaces
+the zero-grace service with a separately signed C successor under the same
+principal. The exact kernel retirement receipt must precede successor publication
+and report `acknowledged=false forced=true`. No native VM terminal failure may
+precede that replacement. A successful C successor and the full campaign's
+survivor qualify that finite idle-service retirement, not native joins, orderly
+application stop, active-I/O cleanup or sustained service operation.
+
+The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),
+[manual chapter](../manual-v2/chapters/23-erlang-applications.tex) and
+[packaging report](../reports/milestones/2026-12-05-erts-service-package.md)
+record the supported recipe and remaining scope. General multi-application
+release packaging, transitive dependency resolution and the native orderly
+shutdown bridge remain open. The previous rollback signal-queue fault stays open.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
@@ -620,7 +661,7 @@ remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.
-The next execution work is complete kernel/stdlib release boot and coordinated
+The next execution work is full release boot, broader dependency packaging and coordinated
 native VM shutdown, alongside general process
 retirement and the interface/lifecycle gates.
 Multiple-normal-scheduler workloads and sustained timer pressure remain open.
