@@ -49,6 +49,16 @@ retaining the qualified SDK's public header and C bridge, and uses the supported
 extended heap. Full release boot and general failure/shutdown cleanup remain open.
 See the [kernel results](../../docs/reports/milestones/2026-12-05-erts-kernel-boot.md).
 
+Select `--workload release` with the same policy for actual kernel + stdlib and
+an image-loaded supervised application. The normal controller parses signed
+`.app` resources and the upstream error handler autoloads the two demo modules.
+Two application cycles, 200 calls, stop callbacks, timer cancellation and
+unload/reload execute; missing dependencies/resources reject. This remains a
+fixed experimental example with deliberate terminal abort, not a general release
+packager or persistent-service lifecycle. See the
+[manual chapter](../../docs/manual-v2/chapters/23-erlang-applications.tex) and
+[release results](../../docs/reports/milestones/2026-12-05-erts-release-application.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

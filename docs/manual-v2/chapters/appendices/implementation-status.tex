@@ -109,6 +109,18 @@ storage readiness and does not synthesise a self-test verdict. See
 \section{Verified scope}
 
 \begin{itemize}
+    \item \textbf{Native Erlang/OTP, 5 December 2026:} the AArch64 M5
+        profile runs official OTP 29.1.2 with one normal scheduler. Actual
+        minimal kernel and stdlib application startup, signed image resource
+        parsing and module autoload, two supervised application cycles,
+        200 calls, headless output and logger proxy execute together. The
+        final signed campaign passes twelve fixtures and three controls.
+        Full release boot, general packaging, broader library/failure cleanup
+        and coordinated native shutdown remain open; the observed
+        startup-rollback signal-queue fault is unresolved. See
+        \autoref{chap:erlang-applications} and
+        \repofile|docs/reports/milestones/2026-12-05-erts-release-application.md|.
+
     \item \textbf{AArch64:} boots and the synchronous self-tests pass. The EL0
         service suite starts one shared node name service, and Raft peers, echo,
         the service manager, NVMe/object store, UART, and their clients receive
@@ -311,8 +323,9 @@ storage readiness and does not synthesise a self-test verdict. See
         HVF remains unsuitable for direct EL0 device MMIO. Broader hardware
         qualification, buffer-pool and batching optimisation remain open.
     \item \textbf{General process loader:} the ELF loader is fixed-address for
-        reference service images. General argv/env/auxv-style setup is not
-        implemented.
+        reference service images. Signed deployment environment entries reach the
+        read-only launch manifest and native C runtime environment; general
+        argv/auxv-style setup remains open.
     \item \textbf{Resource accounting:} memory-object backing pages and counts
         have generation-scoped sponsorship budgets, node-wide admission and
         platform progress reserves. Completion-backed timer events have

@@ -290,6 +290,7 @@ def main():
         "io": "{knytos_beam_io,40,40,logs_pass}",
         "file": "{knytos_beam_file,1024,handles_pass}",
         "kernel": "{knytos_beam_kernel,minimal,1764,boot_pass}",
+        "release": "{knytos_beam_release,2,200,10214,applications_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -302,7 +303,7 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file", "kernel") and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file", "kernel", "release") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -322,16 +323,18 @@ def main():
                                     or boot_build.get("embedded_init_script") is not True
                                     or boot_build.get("embedded_application_config") is not False):
         parser.error("file workload requires read-only image and embedded init selections")
-    if boot_workload == "kernel" and not all(boot_build.get(k) is True for k in
+    if boot_workload in ("kernel", "release") and not all(boot_build.get(k) is True for k in
             ("kernel_application", "native_log_io", "readonly_file_image", "embedded_init_script",
              "logger_service", "embedded_code_image", "native_system_logger_pid")):
         parser.error("kernel workload requires native kernel, log I/O, release image and init selections")
-    if boot_workload == "kernel" and (boot_build.get("kernel_profile") != "minimal"
+    if boot_workload in ("kernel", "release") and (boot_build.get("kernel_profile") != "minimal"
             or boot_build.get("shared_allocators") != ["long_lived"]
             or boot_build.get("kernel_carrier_kib") != 16
             or (boot_build.get("refreshed_c_runtime") or {}).get("profile") != "aarch64-static-c11-service-worker-no-tls"
             or not re.fullmatch(r"[0-9a-f]{64}", boot_build.get("runtime_archive_sha256") or "")):
         parser.error("kernel workload requires the minimal profile, selected pools and refreshed native C runtime")
+    if boot_workload == "release" and boot_build.get("release_application_image") is not True:
+        parser.error("release workload requires signed application resources")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2845,6 +2848,33 @@ def main():
                                     "code_start_wrapper":True, "release_files":True,
                                     "headless_io":True, "logger_proxy":True,
                                     "native_log_records":5, "process_local_cleanups":len(cleaned),
+                                    "kernel_and_native_cohort_retained":True,
+                                }
+                            if boot_workload == "release":
+                                for phase in ("kernel_started","services_pass"):
+                                    assert "{beam_release_phase," + phase + "}" in text,name
+                                for route,body in (
+                                    ("INFO id=erts.stdout","beam_release_stdout 42"),
+                                    ("ERROR id=erts.stderr","beam_release_stderr 43"),
+                                    ("INFO id=erts.stdout","warning: beam_release_logger 44"),
+                                    ("ERROR id=erts.stderr","error: beam_release_logger_error 45"),
+                                    ("INFO id=erts.stdout","warning: beam_release_proxy 46"),
+                                    ("INFO id=erts.stdout","warning: beam_release_cycle 41 5091"),
+                                    ("INFO id=erts.stdout","warning: beam_release_cycle 73 5123")):
+                                    assert text.count("[log level=" + route + "] " + body) == 1,name
+                                assert text.count("[log level=INFO id=erts.stdout]") == 5,name
+                                assert text.count("[log level=ERROR id=erts.stderr]") == 2,name
+                                assert "{beam_release_phase,cycle_pass,41,5091}" in text,name
+                                assert "{beam_release_phase,cycle_pass,73,5123}" in text,name
+                                assert "removed_failing_handler" not in text,name
+                                cleaned = re.findall(r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)",text)
+                                assert len(cleaned) == len(set(cleaned)) == 21,name
+                                record["erts_boot_probe"]["release_boot"] = {
+                                    "applications":["kernel","stdlib","knytos_application_demo"],
+                                    "application_cycles":2,"calls":200,
+                                    "autoloaded_application_modules":2, "native_log_records":7,
+                                    "missing_dependency_rejected":True,"missing_resource_rejected":True,
+                                    "process_local_cleanups":len(cleaned),
                                     "kernel_and_native_cohort_retained":True,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True

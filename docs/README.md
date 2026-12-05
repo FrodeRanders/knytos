@@ -13,6 +13,10 @@ For knowledge from the security work, start with
 milestones and incidents; the [audit archive](reports/audits/README.md) is for
 historical investigations.
 
+The manual's [Erlang application chapter](manual-v2/chapters/23-erlang-applications.tex)
+follows the current native BEAM example through source preparation, build and signed
+development deployment, with explicit packaging and lifecycle limits.
+
 ## Which documents are authoritative?
 
 Use this order when two documents disagree:

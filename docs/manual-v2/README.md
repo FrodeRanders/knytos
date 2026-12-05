@@ -62,3 +62,8 @@ describe current configuration inputs, central compile-time resource profiles,
 related capacity choices, qualification, and the boundary to future boot resources.
 The [resource-policy reference](../reference/resource-policy.md) inventories exact
 units and default values.
+
+The **Erlang Applications on Native BEAM** chapter follows the current signed
+`release` example from OTP source/resource files through bytecode compilation,
+native image building, development deployment and log inspection. It separates
+the executable M5 recipe from general packaging and lifecycle work still open.

@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM image-loaded application under kernel and stdlib](milestones/2026-12-05-erts-release-application.md)
 - [Official BEAM minimal kernel boot](milestones/2026-12-05-erts-kernel-boot.md) — actual kernel supervision with integrated code, file and logging services; extended heap and aligned ownership qualification.
 
 - [Official BEAM read-only release files](milestones/2026-12-05-erts-file-image.md) — actual file services, cursor ownership and provider-loss checks over signed image bytes.

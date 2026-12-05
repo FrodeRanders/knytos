@@ -18,7 +18,9 @@ bytes through public code APIs. The `io` workload adapts standard output/error
 to structured log records and rejects interactive input. The `file` workload
 runs real OTP file services over an authenticated read-only release image.
 The `kernel` workload combines those services under the actual minimal kernel
-application and supervisor trees. All eleven end with `erlang:halt(abort)`.
+application and supervisor trees. The `release` workload starts stdlib and
+autoloads a supervised application from signed `.app`/BEAM files. All twelve
+end with `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
@@ -569,13 +571,46 @@ unresolved. Quiet startup and successful boot do not qualify that failure path.
 Full kernel/stdlib/release startup, general report/formatter behavior, process/GC
 failure cleanup and coordinated native shutdown remain open.
 
+## Headless application release
+
+Select `--workload release` with the same trusted ERTS kernel policy for actual
+kernel + stdlib + supervised application boot. It uses the minimal kernel branch,
+not full `erl_start` release startup. The image adds the pinned kernel/stdlib
+application resources and the demo's `.app` and two compiled modules. The normal
+controller reads `.app` files through code/primitive-loader APIs and runs the
+upstream encoding, scanner and term parser. The actual error handler autoloads
+the demo modules from image paths; they are not preloaded.
+
+The embedded init script checks that demo startup rejects before stdlib starts,
+without publishing a master, supervisor, worker or module. It then loads/starts
+stdlib and starts the demo. Two application cycles perform 200 calls, contextual
+environment checks, ordered prep_stop/worker-terminate/stop callbacks and exact
+master/supervisor/worker terminal monitors. Exited workers' timers are cancelled.
+Unload clears environment; reloading the same image resource restores its default.
+An absent `.app` returns an ordinary error without a master or loaded entry.
+
+The host requires both cycle markers, seven exact output/logger records and
+21 unique process-local cleanup records, plus the same-ASID verdict/terminal
+abort. The live kernel/stdlib, code, controllers, image and native cohort retain
+domain lifetime. This supplies no native join or physical-release receipt.
+Startup-rollback failure cleanup remains unqualified, including the earlier
+signal-queue incident. No new native backend or Unix input source is added.
+
+The [manual chapter](../manual-v2/chapters/23-erlang-applications.tex) describes
+source/resource preparation, host compilation, native prerequisites, image
+building, signed development deployment and log inspection. The builder currently
+selects a fixed example, with no arbitrary application-directory or rebar release
+import. Full release boot, a general packager and persistent-service lifecycle
+remain open. See the [release results](../reports/milestones/2026-12-05-erts-release-application.md).
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local
 cleanup, embedded application lifecycle APIs and image-backed code-server
 loading, headless standard-I/O log routing and read-only release-image file
-services and minimal kernel application boot. It does not qualify full
+services, minimal kernel application boot and an image-loaded supervised
+application under kernel/stdlib. It does not qualify full
 `erl_start`/release boot, general
 module replacement/purge or live-process cleanup, managed GC failure paths,
 native stack bound reporting, driver/NIF/socket dispatch, writable storage,
