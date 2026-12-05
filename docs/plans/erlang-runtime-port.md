@@ -7,15 +7,18 @@ semantics and fixed native SMP are demonstrated; M4 passed for the
 single-scheduler service profile. M5 remains in progress. Isolated signed
 capsules run official AArch64 BEAM and exercise messaging/timers, supervision
 and restart, application lifecycle, init scripts, logger configuration and
-code-server loading. The headless I/O profile maps stdout to INFO `erts.stdout`
-and stderr to ERROR `erts.stderr`; input and terminal requests reject.
+code-server loading. Real OTP file services now read an authenticated release
+image with cursor ownership and provider-loss checks. The headless I/O profile
+maps stdout to INFO `erts.stdout` and stderr to ERROR `erts.stderr`; input and
+terminal requests reject.
 
-Full kernel/stdlib boot, general process/GC and heap qualification, file/driver
-integration and orderly VM/native shutdown remain open. Native log capture,
+Full kernel/stdlib boot, general process/GC and heap qualification, writable
+storage, driver integration and orderly VM/native shutdown remain open. Native log capture,
 subscriptions, persistent sinks and network publication are separate remaining
 work. See the [execution contract](../reference/erts-boot-probe.md),
-[M5 gates](#1212-acceptance-criteria) and
-[headless I/O results](../reports/milestones/2026-12-05-erts-log-io.md).
+[M5 gates](#1212-acceptance-criteria),
+[headless I/O results](../reports/milestones/2026-12-05-erts-log-io.md) and
+[file-image results](../reports/milestones/2026-12-05-erts-file-image.md).
 
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
@@ -2635,8 +2638,9 @@ Do not report full OTP compatibility at the completion of M5.
 
 Current checkpoint: M5 is in progress. Signed official BEAM capsules exercise
 managed messaging/timers, OTP supervision and application/init lifecycle,
-logger services, code-server loading and headless output-to-log routing. These
-component profiles retain bounded qualification scopes; full OTP boot, broader
+logger services, code-server loading, headless output-to-log routing and
+read-only release-image file services. These component profiles retain bounded
+qualification scopes; full OTP boot, broader
 workload coverage and lifecycle/cleanup qualification remain open.
 
 | Gate | Current disposition |
@@ -2683,6 +2687,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Native OTP logger service | Real logger_server and public configuration APIs: 60 events from four producers route to three independent sinks, with aggregate console retention, live level update, invalid-update preservation, removal callbacks and normal server/ETS teardown. Seventeen local cleanups execute; file/network sinks, formatter/proxy pressure and full kernel startup remain open; [results](../reports/milestones/2026-12-04-erts-logger-service.md) |
 | Native code server and immutable image loading | Real upstream code server starts through init; bounded image backend supplies signed module bytes, public load_file/load_binary execute real loader BIFs, and 32 monitored workers in groups of four verify both modules. Thirty-five local cleanups cover workers and boot/watchdog helpers; full code startup wrapper, filesystem loading, replacement/purge, nonempty on-load and kernel boot remain open; [results](../reports/milestones/2026-12-05-erts-code-server.md) |
 | Headless standard-I/O log routing | Actual OTP I/O protocol/formatting and supervised output loops route stdout to INFO erts.stdout and stderr to ERROR erts.stderr; input/terminal requests reject. Four producers complete 40 formatted records per route, Unicode/Latin-1 and bounded framing checks; eight local cleanups execute. Full kernel backend/group-leader wiring, general I/O failure recovery and file/network sinks remain open; [results](../reports/milestones/2026-12-05-erts-log-io.md) |
+| Read-only release-image file services | Real file_server and file_io_server retain public file/I/O dispatch over a signed immutable image. Binary/text/raw reads, metadata/listing, EOF/seek/pread, exact close, owner death, missing provider and surviving open snapshots execute; twenty local cleanups. Writable storage, general file behavior and full kernel wiring remain open; [results](../reports/milestones/2026-12-05-erts-file-image.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.

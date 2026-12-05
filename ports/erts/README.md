@@ -35,6 +35,12 @@ with bounded UTF-8 record framing. This supplies no interactive console, file
 sink or network log export. See the
 [headless I/O results](../../docs/reports/milestones/2026-12-05-erts-log-io.md).
 
+Select `--workload file` to run actual OTP file services over a signed read-only
+release image. Public reads, binary/text/raw handles, seek/pread, metadata,
+owner cleanup and provider loss execute without a Unix descriptor namespace.
+Writable storage and full kernel integration remain open. See the
+[file-image results](../../docs/reports/milestones/2026-12-05-erts-file-image.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

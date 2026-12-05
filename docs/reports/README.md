@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM read-only release files](milestones/2026-12-05-erts-file-image.md) — actual file services, cursor ownership and provider-loss checks over signed image bytes.
+
 - [Official BEAM headless standard I/O](milestones/2026-12-05-erts-log-io.md) — stdout/stderr compatibility routes to named native log streams, with no stdin or terminal.
 
 - [Official BEAM code server and immutable module image](milestones/2026-12-05-erts-code-server.md) — real code-server startup, public module-loading APIs and bounded managed execution from signed image bytes.

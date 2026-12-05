@@ -288,6 +288,7 @@ def main():
         "logger": "{knytos_beam_logger,60,20,30,routing_pass}",
         "code": "{knytos_beam_code,32,11440,752,loading_pass}",
         "io": "{knytos_beam_io,40,40,logs_pass}",
+        "file": "{knytos_beam_file,1024,handles_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -300,7 +301,7 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init", "logger", "code", "io") and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -316,6 +317,10 @@ def main():
         parser.error("code workload requires immutable embedded image selection")
     if boot_workload == "io" and boot_build.get("native_log_io") is not True:
         parser.error("I/O workload requires native structured log selection")
+    if boot_workload == "file" and (boot_build.get("readonly_file_image") is not True
+                                    or boot_build.get("embedded_init_script") is not True
+                                    or boot_build.get("embedded_application_config") is not False):
+        parser.error("file workload requires read-only image and embedded init selections")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2783,6 +2788,21 @@ def main():
                                     "unicode_and_latin1":True,"control_escaping":True,
                                     "long_write_chunks":[128,128,44],
                                     "process_local_cleanups":len(cleaned),
+                                }
+                            if boot_workload == "file":
+                                for phase in ("service_started", "namespace_pass", "handles_pass", "service_stopped", "peer_loss_pass"):
+                                    assert "{beam_file_phase," + phase + "}" in text,name
+                                assert "{beam_file_content,1024,130560}" in text,name
+                                cleaned = re.findall(
+                                    r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)",text)
+                                assert len(cleaned) == len(set(cleaned)) == 20,name
+                                record["erts_boot_probe"]["file_image"] = {
+                                    "upstream_file_server":True,"upstream_file_io_loop":True,
+                                    "read_only":True,"data_bytes":1024,"data_sum":130560,
+                                    "raw_cursor":True,"owner_death":True,
+                                    "missing_provider_rejected":True,"snapshot_after_peer_loss":True,
+                                    "process_local_cleanups":len(cleaned),
+                                    "file_server_stopped":True,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,

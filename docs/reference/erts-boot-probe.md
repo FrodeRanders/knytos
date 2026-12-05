@@ -15,8 +15,9 @@ workload starts the real OTP logger service and routes independent log-ID
 streams beside an aggregate console stream. The `code` workload starts the
 actual code server and loads two previously unloaded modules from signed image
 bytes through public code APIs. The `io` workload adapts standard output/error
-to structured log records and rejects interactive input. All nine end with
-`erlang:halt(abort)`.
+to structured log records and rejects interactive input. The `file` workload
+runs real OTP file services over an authenticated read-only release image.
+All ten end with `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
@@ -34,7 +35,9 @@ records public handler configuration and separate/aggregate event routing. The
 [code-server report](../reports/milestones/2026-12-05-erts-code-server.md)
 records immutable-image acquisition and managed module loading. The
 [headless I/O report](../reports/milestones/2026-12-05-erts-log-io.md) records
-standard-I/O compatibility over native log streams.
+standard-I/O compatibility over native log streams. The
+[file-image report](../reports/milestones/2026-12-05-erts-file-image.md) records
+public file APIs, cursor ownership and provider-loss behavior.
 
 ## Build and run
 
@@ -67,7 +70,8 @@ kernel abort of that exact launched ASID must also appear.
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
 `workload` as `boot`, `messages`, `otp`, `restart`, `application`, `init`,
-`logger`, `code` or `io`; missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
+`logger`, `code`, `io` or `file`; missing or unknown selections reject before
+campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
 
@@ -458,16 +462,62 @@ remain owned through explicit abort. Full kernel startup must still select this
 headless backend and wire its group leader; general I/O failure recovery and VM
 shutdown remain open.
 
+## Read-only release-image file services
+
+Add `--workload file` for actual upstream `file_server` and `file_io_server`.
+The manifest requires `readonly_file_image: true`, embedded init, process exit
+and small memory; embedded application configuration must be false. The native
+adapter replaces primitive file acquisition while retaining public `file` API
+dispatch and the upstream file-I/O request, buffering and owner-monitor loop.
+This capsule starts the file server after init reaches started status; it does
+not yet wire it into a complete kernel supervision tree.
+
+The existing bounded primitive-loader image supplies signed bytes: a 1024-byte
+binary, a release configuration file and a compiled BEAM file. Its canonical
+absolute ASCII paths retain the image's 64-file, 1 MiB and 256-byte path limits.
+Directories and metadata derive from that immutable map. Read/list/info and
+virtual cwd `/` work; missing files, traversal, directory reads and listing a
+regular file reject explicitly. There is no host filesystem or Unix descriptor
+namespace. Writes return `erofs`; cwd changes, links, nondefault metadata options
+and unsupported operations return `enotsup`.
+
+`knytos_erts_file` captures bytes and metadata atomically from the exact monitored
+loader process. Each successful open publishes a descriptor with a fresh token,
+one cursor process and its monitor, after that cursor is ready. The cursor
+monitors its exact opener. Normal file handles retain the upstream file-I/O
+process; that process owns its cursor and monitors its client. Raw descriptors
+accept operations only from their opener. These are Erlang API ownership rules
+inside one trusted VM, not isolation between mutually untrusted Erlang processes.
+
+Read, position, scalar positional read and handle metadata use correlated
+requests. Positional reads preserve the cursor; rejected seeks preserve its
+position. Close waits for the exact cursor's terminal monitor before success;
+closed handles reject without replay. Owner death terminates the cursor,
+including the nested file-I/O/cursor graph. No operation uses polling. A missing
+or lost image provider returns `enodev` for new requests; an already-open cursor
+retains its immutable snapshot and remains readable. No name-based retry occurs.
+
+The probe exercises binary and text handles, `io:get_line(FilePid)` over image
+bytes, raw cursor ownership, EOF, seek/pread, explicit close, owner death,
+read-only failures and provider loss. Reading a named file introduces no stdin
+producer or interactive console. Twenty unique local cleanup records cover the
+finite scenario, with exact monitor checks. They do not prove native thread
+join, final process refcount release or physical-frame retirement. The root VM,
+code and native cohort retain domain lifetime through explicit abort. Writable
+storage, general file/encoding/error coverage, complete kernel boot and ordered
+VM shutdown remain open.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local
 cleanup, embedded application lifecycle APIs and image-backed code-server
-loading, plus headless standard-I/O log routing. It does not qualify full
-`erl_start`/kernel application boot, general
-module replacement/purge or live-process cleanup, managed GC failure paths, native stack
-bound reporting, driver/NIF/socket/file dispatch or general I/O recovery, periodic time correction or
-ordered shutdown. Unsupported memory-accounting and debugger/Unix-port paths
+loading, headless standard-I/O log routing and read-only release-image file
+services. It does not qualify full `erl_start`/kernel application boot, general
+module replacement/purge or live-process cleanup, managed GC failure paths,
+native stack bound reporting, driver/NIF/socket dispatch, writable storage,
+general I/O recovery, periodic time correction or ordered shutdown. Unsupported
+memory-accounting and debugger/Unix-port paths
 remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental

@@ -1,0 +1,123 @@
+--- a/lib/kernel/src/file_server.erl
++++ b/lib/kernel/src/file_server.erl
+@@ -45,7 +45,7 @@
+ 
+ -define(FILE_SERVER, file_server_2).      % Registered name
+ -define(FILE_IO_SERVER, file_io_server).  % Module
+--define(PRIM_FILE, prim_file).            % Module
++-define(PRIM_FILE, knytos_erts_file).            % Module
+ 
+ %%%----------------------------------------------------------------------
+ %%% API
+@@ -81,7 +81,10 @@
+ 
+ init([]) ->
+     process_flag(trap_exit, true),
+-    {ok, undefined}.
++    case ?PRIM_FILE:get_cwd() of
++        {ok,"/"} -> {ok,undefined};
++        {error,Reason} -> {stop,Reason}
++    end.
+ 
+ %%----------------------------------------------------------------------
+ %% Func: handle_call/3
+--- a/lib/kernel/src/file_io_server.erl
++++ b/lib/kernel/src/file_io_server.erl
+@@ -75,7 +75,7 @@
+ 		  case parse_options(ModeList) of
+                       {ReadMode, UnicodeMode, Opts0} ->
+                           Opts = maybe_add_read_ahead(ReadMode, Opts0),
+-			  case raw_file_io:open(FileName, [raw | Opts]) of
++			  case knytos_erts_file:open(FileName, [raw | Opts]) of
+ 			      {error, Reason} = Error ->
+ 				  Self ! {Ref, Error},
+ 				  exit(Reason);
+--- a/lib/kernel/src/file.erl
++++ b/lib/kernel/src/file.erl
+@@ -1490,9 +1490,9 @@
+                     Error
+             end;
+         {true, false} ->
+-            raw_file_io:open(file_name(Item), ModeList);
++            knytos_erts_file:open(file_name(Item), ModeList);
+         {false, true} ->
+-            ram_file:open(Item, ModeList);
++            {error,enotsup};
+         {true, true} ->
+             erlang:error(badarg, [Item, ModeList])
+     end;
+--- a/erts/preloaded/src/erl_prim_loader.erl
++++ b/erts/preloaded/src/erl_prim_loader.erl
+@@ -82,7 +82,7 @@
+ -include("inet_boot.hrl").
+ 
+ %% Public
+--export([start_embedded/1]).
++-export([start_embedded/1, knytos_image_request/1]).
+ -export([start/0, set_path/1, get_path/0, get_file/1, read_file/1,
+          list_dir/1, read_file_info/1, read_link_info/1, get_cwd/0, get_cwd/1]).
+ 
+@@ -174,6 +174,20 @@
+         loop(#state{loader={knytos_embedded, Files}, data=noport,
+                     timeout=infinity}, Parent, [])
+     end).
++
++%% Native file adapters retain the exact image peer while a request is live.
++%% A peer death reports unavailability; it never replays to a replacement name.
++knytos_image_request(Request) ->
++    case {persistent_term:get(?MODULE,undefined),whereis(erl_prim_loader)} of
++        {knytos_embedded,Pid} when is_pid(Pid) ->
++            Ref = monitor(process,Pid),
++            Pid ! {self(),{knytos_file,Request}},
++            receive
++                {Pid,Reply} -> demonitor(Ref,[flush]), Reply;
++                {'DOWN',Ref,process,Pid,_} -> {error,enodev}
++            end;
++        _ -> {error,enodev}
++    end.
+ 
+ start_loader(Start) ->
+     Self = self(),
+@@ -534,6 +548,8 @@
+             loop(St1, Parent, Paths)
+     end.
+ 
++handle_request({knytos_file,Request}, _, #state{loader={knytos_embedded,Files}}=St) ->
++    {knytos_file_request(Request, St, Files),St};
+ handle_request({get_path,_}, Paths, #state{loader={knytos_embedded,_}}=St) ->
+     {{ok,Paths},St};
+ handle_request(Req, Paths, #state{loader={knytos_embedded,Files}}=St) ->
+@@ -1872,3 +1888,33 @@
+ 	Error ->
+ 	    Error
+     end.
++
++%% Each file open captures bytes and metadata from this exact image state.
++knytos_file_request({open,File}, _, Files) ->
++    case embedded_read(File,Files) of
++        {ok,Bin} -> {ok,Bin,embedded_info(regular,byte_size(Bin))};
++        {error,enoent}=Error ->
++            case embedded_list(File,Files) of
++                {ok,_} -> {error,eisdir};
++                _ -> Error
++            end;
++        Error -> Error
++    end;
++knytos_file_request({read_file,File}, St, Files) ->
++    case knytos_file_request({open,File},St,Files) of
++        {ok,Bin,_} -> {ok,Bin};
++        Error -> Error
++    end;
++knytos_file_request({list_dir,Dir}, _, Files) ->
++    case embedded_list(Dir,Files) of
++        {error,enoent}=Error ->
++            case maps:is_key(Dir,Files) of
++                true -> {error,enotdir};
++                false -> Error
++            end;
++        Result -> Result
++    end;
++knytos_file_request({read_file_info,_}=Request, St, Files) ->
++    embedded_request(Request,[],St,Files);
++knytos_file_request({get_cwd,[]}, _, _) -> {ok,"/"};
++knytos_file_request(_, _, _) -> {error,enotsup}.
