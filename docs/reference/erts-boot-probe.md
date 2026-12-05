@@ -606,23 +606,31 @@ remain open. See the [release results](../reports/milestones/2026-12-05-erts-rel
 
 ## Packaged persistent service
 
-`--workload service --application-dir EBIN` packages one precompiled application
-without editing the builder or writing a probe. The directory must contain one
-`.app` resource and 1..47 matching BEAM modules, at most 900 KiB in total and
-64 KiB for the resource. Only kernel/stdlib dependencies are supported. Filenames,
+`--workload service --application-dir EBIN` packages a precompiled root application
+without editing the builder or writing a probe. Repeat `--dependency-dir EBIN`
+for its supplied dependencies. The bundle admits 1..8 applications, at most
+48 files and 900 KiB in total. Each directory must contain one `.app` resource
+(at most 64 KiB) and at least one matching BEAM module. Each application must
+declare kernel and stdlib plus any supplied dependencies, and have a callback.
+Missing, duplicate, cyclic and unreachable applications reject. Filenames,
 versions, duplicate resource keys, module sets/identities and callback exports
-are checked. OTP modules and runtime prefixes cannot be shadowed. Included
+are checked. Module and registered-name collisions across the bundle reject;
+OTP modules and runtime prefixes cannot be shadowed. Included
 applications and start phases reject. Each bounded regular input is captured
 once; host validation, guest embedding and hashes use that copy. The host validator
 parses metadata and BEAM exports without executing application callbacks.
 
 The output retains the captured `application-inputs` and per-file identities
-under `packaged_application` in its manifest. Actual init starts the minimal
-kernel, stdlib and the supplied application. The callback autoloads from its
-versioned image path. A 1..60000 ms boot watchdog (default 5000) covers this
+under `packaged_application.applications` in dependency startup order in its
+manifest. Input directories are keyed by application name in `application-inputs`.
+Actual init starts the minimal kernel, stdlib and supplied applications in that
+order; shared transitive dependencies start once. Callbacks autoload from their
+versioned image paths. A 1..60000 ms boot watchdog (default 5000) covers this
 Erlang boot sequence after native construction/preloading, then ends normally.
 One monotonic deadline spans the boot checks and watchdog preparation;
-readiness rechecks that deadline before stopping the watchdog. The root blocks on exact init/master terminal monitors. Normal execution stays
+readiness rechecks that deadline before stopping the watchdog. Every application's
+master and callback path are checked before readiness. The root blocks on exact
+init and all supplied application-master terminal monitors. Normal execution stays
 running; timeout or critical-process death diagnoses and aborts the domain.
 It supplies no periodic polling or cooperative lifecycle acknowledgement.
 
@@ -640,8 +648,13 @@ application stop, active-I/O cleanup or sustained service operation.
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),
 [manual chapter](../manual-v2/chapters/23-erlang-applications.tex) and
 [packaging report](../reports/milestones/2026-12-05-erts-service-package.md)
-record the supported recipe and remaining scope. General multi-application
-release packaging, transitive dependency resolution and the native orderly
+record the original single-application checkpoint. The
+[counter client](../../ports/erts/examples/counter-client/src/counter_client.erl)
+adds a separately packaged dependency example. Supply the complete dependency
+closure explicitly; this does not fetch packages or import a rebar release.
+The [dependency-bundle report](../reports/milestones/2026-12-06-erts-service-dependencies.md)
+records native execution of both applications and the host graph controls.
+Library-only applications, broader OTP dependencies and the native orderly
 shutdown bridge remain open. The previous rollback signal-queue fault stays open.
 
 ## Remaining work
@@ -661,7 +674,7 @@ remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.
-The next execution work is full release boot, broader dependency packaging and coordinated
+The next execution work is full release boot, broader library coverage and coordinated
 native VM shutdown, alongside general process
 retirement and the interface/lifecycle gates.
 Multiple-normal-scheduler workloads and sustained timer pressure remain open.

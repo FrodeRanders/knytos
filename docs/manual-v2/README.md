@@ -66,4 +66,4 @@ units and default values.
 The **Erlang Applications on Native BEAM** chapter follows the current signed
 `service` packaging workflow and finite `release` probe from OTP source/resource files through bytecode compilation,
 native image building, development deployment and log inspection. It separates
-the bounded single-application recipe from broader dependency packaging and lifecycle work still open.
+the bounded root/dependency bundle recipe from broader OTP library and lifecycle work still open.

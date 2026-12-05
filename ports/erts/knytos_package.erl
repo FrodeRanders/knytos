@@ -5,7 +5,33 @@
 
 validate() ->
     try
-        [Dir,Kernel,Stdlib,Output] = init:get_plain_arguments(),
+        [Dir,Kernel,Stdlib,Output|Dependencies] = init:get_plain_arguments(),
+        Directories = [Dir|Dependencies],
+        true = length(Directories) =< 8,
+        Apps = [validate_application(D,Kernel,Stdlib) || D <- Directories],
+        [Root|_] = Apps,
+        Names = [maps:get(application,A) || A <- Apps],
+        true = length(Names) =:= length(lists:usort(Names)),
+        unique_across(Apps,modules),
+        unique_across(Apps,registered),
+        Known = [<<"kernel">>,<<"stdlib">>|Names],
+        lists:foreach(fun(A) ->
+            [] = [D || D <- maps:get(dependencies,A),not lists:member(D,Known)]
+        end,Apps),
+        Order = visit(maps:get(application,Root),Apps,[],[]),
+        true = length(Order) =:= length(Apps), % Reject unused supplied applications.
+        ByName = maps:from_list([{maps:get(application,A),A} || A <- Apps]),
+        % JSON objects contain metadata only; no callback is executed by this tool.
+        Result = #{application => maps:get(application,Root),
+                   applications => [maps:get(N,ByName) || N <- Order]},
+        ok = file:write_file(Output,json:encode(Result)),
+        halt(0)
+    catch Class:Reason ->
+        io:format(standard_error,"Invalid native application resource/BEAM set: ~p:~p~n",[Class,Reason]),
+        halt(2)
+    end.
+
+validate_application(Dir,Kernel,Stdlib) ->
         [Resource] = filelib:wildcard(filename:join(Dir,"*.app")),
         Name = filename:basename(Resource,".app"),
         {ok,[{application,App,Props}]} = file:consult(Resource),
@@ -21,7 +47,9 @@ validate() ->
              (C >= $A andalso C =< $Z) orelse (C >= $0 andalso C =< $9)
              orelse lists:member(C,"._+-") end,Version),
         Dependencies = proplists:get_value(applications,Props),
-        [kernel,stdlib] = lists:sort(Dependencies),
+        true = is_list(Dependencies) andalso lists:all(fun is_atom/1,Dependencies),
+        true = length(Dependencies) =:= length(lists:usort(Dependencies)),
+        true = lists:member(kernel,Dependencies) andalso lists:member(stdlib,Dependencies),
         [] = proplists:get_value(included_applications,Props,[]),
         [] = proplists:get_value(start_phases,Props,[]),
         Env = proplists:get_value(env,Props,[]),
@@ -56,12 +84,24 @@ validate() ->
         end,Modules),
         Data = #{application => list_to_binary(Name), version => list_to_binary(Version),
                  callback => atom_to_binary(Callback),
-                 modules => [list_to_binary(N) || N <- Names]},
-        ok = file:write_file(Output,json:encode(Data)),
-        halt(0)
-    catch Class:Reason ->
-        io:format(standard_error,"Invalid native application resource/BEAM set: ~p:~p~n",[Class,Reason]),
-        halt(2)
+                 modules => [list_to_binary(N) || N <- Names],
+                 registered => [atom_to_binary(N) || N <- Registered],
+                 dependencies => [atom_to_binary(N) || N <- Dependencies]},
+        Data.
+
+unique_across(Apps,Key) ->
+    Values = lists:append([maps:get(Key,A) || A <- Apps]),
+    true = length(Values) =:= length(lists:usort(Values)).
+
+visit(Name,Apps,Stack,Done) ->
+    case lists:member(Name,Done) of
+        true -> Done;
+        false ->
+            false = lists:member(Name,Stack),
+            [App] = [A || A <- Apps,maps:get(application,A) =:= Name],
+            Dependencies = lists:sort(maps:get(dependencies,App) -- [<<"kernel">>,<<"stdlib">>]),
+            Before = lists:foldl(fun(D,Acc) -> visit(D,Apps,[Name|Stack],Acc) end,Done,Dependencies),
+            Before ++ [Name]
     end.
 
 resource_modules(Path) -> resource_names(Path,modules).

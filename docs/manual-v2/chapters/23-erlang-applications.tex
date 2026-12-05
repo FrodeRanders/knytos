@@ -11,8 +11,9 @@ admitted capabilities; they do not each acquire an OS address space.
 The current \texttt{service} builder accepts a precompiled \path{ebin} directory
 and produces a self-contained executable that keeps the application running
 after boot. It uses official OTP 29.1.2, the real minimal kernel and stdlib
-applications, and native headless logging. The supported input is one
-application whose dependencies are kernel and stdlib. Full \texttt{erl\_start}
+applications, and native headless logging. The supported input is a root
+application and its explicitly supplied dependency applications, all declaring
+kernel and stdlib. Full \texttt{erl\_start}
 release boot, broader OTP compatibility and cooperative native VM shutdown
 remain open M5 gates. See \repofile|docs/reference/erts-boot-probe.md|.
 
@@ -53,20 +54,23 @@ cp ports/erts/examples/counter/src/counter_service.app.src \
 For your own application, put exactly one resolved \path{.app} resource and
 its declared \path{.beam} files in the input directory. A compatible build
 system may produce this directory; the packager does not import an arbitrary
-\texttt{rebar3 release} or resolve transitive dependencies. The resource's
+\texttt{rebar3 release} or fetch transitive dependencies. The resource's
 application name must match its filename, every declared module must have the
 matching BEAM identity, and the callback must export \texttt{start/2} and
 \texttt{stop/1}. Application resources are parsed as data; packaging never starts
 the application on the host.
 
-The bounded profile accepts 1--47 BEAM files and one resource, at most 900~KiB
-in total, with a 64~KiB resource limit. Inputs must be ordinary nonsymlink files;
+The bounded profile accepts 1--8 applications, at most 48 files and 900~KiB
+across the bundle, with a 64~KiB limit per resource. Each application needs one
+resource, at least one BEAM file and its own callback. Inputs must be ordinary nonsymlink files;
 subdirectories, special files and extra file types reject. Names use an ASCII
 lowercase initial followed by letters, digits or underscores, with at most
 64 characters. OTP module names and the \texttt{knytos\_}, \texttt{erts\_} and
 \texttt{prim\_} namespaces are reserved. Versions are 1--32 ASCII letters,
-digits or \texttt{.\_+-}. Dependencies must be exactly kernel and stdlib;
-included applications and start phases are outside this first profile. Declaring
+digits or \texttt{.\_+-}. Dependencies must include kernel and stdlib;
+every other dependency must be supplied in the bundle. Missing, cyclic, duplicate
+or unused applications reject, as do shared module or registered names.
+Included applications, library-only applications and start phases are outside this profile. Declaring
 stdlib does not install every stdlib module: the reviewed bootstrap subset is
 still the available library set.
 
@@ -141,34 +145,72 @@ python3 ports/erts/build-boot-probe.py \
 This command consumes the compiled directory. You do not edit the builder or
 write a probe module to package your own supported application. The tool
 captures each bounded input once; validation, embedding and hashes use that
-captured copy. The output retains \path{application-inputs}, parsed application
+captured copy. The output retains \path{application-inputs} directories keyed by
+application name, parsed application
 metadata, build commands and a \path{result.json} ledger with each input's byte
 length and SHA-256. A changed input therefore requires a new build and signature.
 
 The native executable embeds the application under a logical path such as
 \path{/capsule/lib/counter_service-1.0/ebin}. Upstream kernel and stdlib
 application resources accompany it. Actual init starts the image loader, logger
-and controller, boots kernel/stdlib, and loads/starts the named application.
+and controller, boots kernel/stdlib, and loads/starts supplied applications in
+dependency order. Shared transitive dependencies start once.
 The normal controller parses the \path{.app} file; upstream error handling and
 the code server autoload the callback from the signed image. Guest paths refer
 to image entries, not host paths. File access is read-only.
 
 The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
 boot sequence after native interpreter construction/preloading. It stops only
-after init reaches started, the application master and kernel are live, and the
+after init reaches started, every application master and kernel are live, and each
 callback is loaded from its expected image path. One monotonic deadline spans
 these checks and is rechecked before stopping the watchdog. The root then blocks on exact
-init/application-master termination monitors. There is no whole-service timeout
+init and all supplied application-master termination monitors. There is no whole-service timeout
 or periodic readiness polling. A boot timeout or later critical-process death
 is terminal failure with diagnostics; it is not a cooperative shutdown receipt.
 
 The entire signed executable must fit the current 4~MiB artifact limit; this
 example is already close to that ceiling. The image backend also limits file
-count and bytes. Extra dependencies may need packaging work before they fit;
+count and bytes. Extra dependencies must also fit the complete executable;
 keep these admission checks intact. Use the trusted
 \repofile|crates/catten/src/resource_policy/erts_kernel.rs| build profile and
 fresh runtimes for its 16~MiB heap floor and per-domain heap backing ceiling.
 An application resource or launch environment cannot enlarge kernel capacity.
+
+
+\subsection{Bundle another application as a dependency}
+
+The \repodir|ports/erts/examples/counter-client/src| example declares
+\texttt{counter\_service} in its \texttt{applications} list. Its callback checks
+its dependency's startup result, makes 100 more counter calls and starts its own
+server. Compile it after preparing the counter's \path{ebin} directory above:
+\begin{lstlisting}[style=rustCode,numbers=none]
+mkdir -p target/erts/counter-client/ebin
+erlc +deterministic +no_debug_info +no_line_info \
+  -o target/erts/counter-client/ebin \
+  ports/erts/examples/counter-client/src/counter_client.erl
+cp ports/erts/examples/counter-client/src/counter_client.app.src \
+  target/erts/counter-client/ebin/counter_client.app
+python3 ports/erts/build-boot-probe.py \
+  --platform-build "$BASE" --workload service \
+  --application-dir target/erts/counter-client/ebin \
+  --dependency-dir target/erts/counter/ebin \
+  --output target/erts/counter-client-service
+\end{lstlisting}
+
+Repeat \texttt{-{}-dependency-dir} for the complete custom dependency closure.
+Directory order does not determine startup order; the validated resources do.
+The host validates metadata and exports without executing any callback. This
+does not add the rest of OTP or resolve packages from a registry.
+
+To qualify this bundle, use its executable in the runner command below. Add
+these two bodies with \texttt{-{}-erts-service-record}:
+\begin{lstlisting}[style=rustCode,numbers=none]
+counter_client ready dependency=5088 total=6088
+warning: counter_client started
+\end{lstlisting}
+The root ready marker names
+\texttt{counter\_client}. Both application masters remain monitored during
+service lifetime; termination of either is terminal for this profile.
 
 \section{Qualify the signed service deployment}
 

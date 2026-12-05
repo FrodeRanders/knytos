@@ -39,11 +39,15 @@ def main():
     parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger", "code", "io", "file", "kernel", "release", "service"), default="boot")
     parser.add_argument("--application-dir", type=Path,
                         help="captured precompiled ebin input for --workload service")
+    parser.add_argument("--dependency-dir", type=Path, action="append", default=[],
+                        help="repeat for each dependency ebin directory; service only, at most 8 applications total")
     parser.add_argument("--boot-timeout-ms", type=int, default=5000,
                         help="finite service boot watchdog, 1..60000 ms")
     args = parser.parse_args()
     if (args.workload == "service") != (args.application_dir is not None):
         parser.error("--application-dir is required only with --workload service")
+    if args.dependency_dir and args.workload != "service":
+        parser.error("--dependency-dir requires --workload service")
     if not 1 <= args.boot_timeout_ms <= 60000:
         parser.error("--boot-timeout-ms must be 1..60000")
     otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code", "io", "file", "kernel", "release", "service")
@@ -77,27 +81,31 @@ def main():
     package = None
     package_files = {}
     if args.workload == "service":
-        from package_ebin import capture
+        from package_ebin import capture_bundle
         try:
-            app_name, package_files = capture(args.application_dir)
+            app_name, package_files = capture_bundle(args.application_dir, args.dependency_dir)
         except (ValueError,OSError) as error:
             parser.error(str(error))
         snapshot = out / "application-inputs"
         snapshot.mkdir()
-        for name,data in package_files.items():
-            (snapshot / name).write_bytes(data)
+        for app, files in package_files.items():
+            (snapshot / app).mkdir()
+            for name,data in files.items():
+                (snapshot / app / name).write_bytes(data)
         helper = ROOT / "ports/erts/knytos_package.erl"
         run("application-validator-build", [args.erlc,"+deterministic","-o",out,helper])
         erl = Path(shutil.which("erl")).resolve()
         run("application-validator", [erl,"+S1","+SDcpu1","+SDio1","-noshell","-pa",out,
-            "-s","knytos_package","validate","-extra",snapshot,
+            "-s","knytos_package","validate","-extra",snapshot / app_name,
             base / "otp/lib/kernel/src/kernel.app.src",base / "otp/lib/stdlib/src/stdlib.app.src",
-            out / "application.json"], timeout=30)
+            out / "application.json",
+            *[snapshot / name for name in sorted(package_files) if name != app_name]], timeout=30)
         package = json.loads((out / "application.json").read_text())
         if package["application"] != app_name:
             raise ValueError("application validator name mismatch")
-        package["files"] = {name:{"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data)}
-                            for name,data in package_files.items()}
+        for app in package["applications"]:
+            app["files"] = {name:{"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data)}
+                            for name,data in package_files[app["application"]].items()}
         package["validator_erl"] = {"path":str(erl),"sha256":digest(erl)}
         package["boot_timeout_ms"] = args.boot_timeout_ms
 
@@ -241,8 +249,10 @@ def main():
                 resources.append(("/capsule/lib/knytos-1/ebin/knytos_application_demo.app",
                     (ROOT / "ports/erts/tests/knytos_application_demo.app").read_bytes()))
             else:
-                application_path = "/capsule/lib/" + package["application"] + "-" + package["version"] + "/ebin"
-                resources += [(application_path + "/" + name,data) for name,data in package_files.items()]
+                for app in package["applications"]:
+                    app["image_path"] = "/capsule/lib/" + app["application"] + "-" + app["version"] + "/ebin"
+                    resources += [(app["image_path"] + "/" + name,data)
+                                  for name,data in package_files[app["application"]].items()]
             for name, data in resources:
                 entries.append('"' + name + '" => <<' + ','.join(str(x) for x in data) + '>>')
         image_module = out / (image_name + ".erl")
@@ -254,12 +264,14 @@ def main():
                 "-export([files/0]).", "-export([files/0,kernel_spec/0]).") +
                 "\nkernel_spec() ->\n" + app)
         if args.workload == "service":
-            exports = "-export([application/0,callback/0,application_path/0,paths/0,boot_timeout/0]).\n"
+            exports = "-export([application/0,applications/0,paths/0,boot_timeout/0]).\n"
+            applications = "[" + ",".join("{" + app["application"] + "," + app["callback"] + "," +
+                json.dumps(app["image_path"]) + "}" for app in package["applications"]) + "]"
+            paths = [app["image_path"] for app in package["applications"]] + [
+                "/capsule/lib/stdlib-8.1.1/ebin", "/capsule/lib/kernel-11.0.4/ebin"]
             functions = ("application() -> " + package["application"] + ".\n"
-                         "callback() -> " + package["callback"] + ".\n"
-                         "application_path() -> " + json.dumps(application_path) + ".\n"
-                         "paths() -> [application_path(),\"/capsule/lib/stdlib-8.1.1/ebin\","
-                         "\"/capsule/lib/kernel-11.0.4/ebin\"].\n"
+                         "applications() -> " + applications + ".\n"
+                         "paths() -> " + json.dumps(paths) + ".\n"
                          "boot_timeout() -> " + str(args.boot_timeout_ms) + ".\n")
             generated = image_module.read_text().replace(
                 "-export([files/0,kernel_spec/0]).", "-export([files/0,kernel_spec/0]).\n" + exports.rstrip())

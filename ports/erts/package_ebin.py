@@ -7,6 +7,7 @@ from pathlib import Path
 MAX_FILES = 48
 MAX_BYTES = 900 * 1024
 MAX_APP_BYTES = 64 * 1024
+MAX_APPLICATIONS = 8
 NAME = re.compile(r"[a-z][A-Za-z0-9_]{0,63}\Z")
 
 
@@ -42,3 +43,24 @@ def capture(directory):
     if len(applications) != 1:
         raise ValueError("application directory requires exactly one .app resource")
     return applications[0][:-4], files
+
+
+def capture_bundle(application, dependencies):
+    directories = [application, *dependencies]
+    if len(directories) > MAX_APPLICATIONS:
+        raise ValueError("application bundle exceeds 8 applications")
+    bundle = {}
+    root = None
+    count = total = 0
+    for directory in directories:
+        name, files = capture(directory)
+        if name in bundle:
+            raise ValueError("duplicate application: " + name)
+        count += len(files)
+        total += sum(map(len, files.values()))
+        if count > MAX_FILES or total > MAX_BYTES:
+            raise ValueError("application bundle exceeds 48 files or 900 KiB")
+        bundle[name] = files
+        if root is None:
+            root = name
+    return root, bundle

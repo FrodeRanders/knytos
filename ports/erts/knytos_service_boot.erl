@@ -27,6 +27,10 @@ boot() ->
         lists:keystore(logger,1,lists:keystore(logger_level,1,Env,
             {logger_level,none}),{logger,[{handler,default,knytos_erts_logger,#{}}]})})},
     App = knytos_service_image:application(),
+    Applications = knytos_service_image:applications(),
+    Start = lists:append([[{apply,{application,load,[A]}},
+                           {apply,{application,start_boot,[A,temporary]}}]
+                          || {A,_,_} <- Applications]),
     Script = {script,{"Knytos native application","1"},
         [{preLoaded,[init,application,kernel,code,file,logger]},
          {kernelProcess,erl_prim_loader,
@@ -37,9 +41,7 @@ boot() ->
          {apply,{application,start_boot,[kernel,permanent]}},
          {apply,{application,load,[stdlib]}},
          {apply,{application,start_boot,[stdlib,permanent]}},
-         {apply,{logger,set_primary_config,[level,warning]}},
-         {apply,{application,load,[App]}},
-         {apply,{application,start_boot,[App,temporary]}},
+         {apply,{logger,set_primary_config,[level,warning]}}] ++ Start ++ [
          {apply,{?MODULE,boot_ready,[Parent]}},{progress,started}]},
     Init = spawn_link(fun() ->
         group_leader(self(),self()),
@@ -55,14 +57,18 @@ boot() ->
     ok = init:wait_until_started(),
     receive {'DOWN',BootRef,process,Boot,normal} -> ok end,
     {started,started} = init:get_status(),
-    true = lists:keymember(App,1,application:which_applications()),
-    Master = application_controller:get_master(App), true = is_pid(Master),
-    MasterRef = monitor(process,Master),
+    Running = application:which_applications(),
+    Masters = [begin
+        true = lists:keymember(A,1,Running),
+        Master = application_controller:get_master(A), true = is_pid(Master),
+        Ref = monitor(process,Master),
+        true = is_process_alive(Master),
+        Path = Directory ++ "/" ++ atom_to_list(Callback) ++ ".beam",
+        Path = code:which(Callback),
+        {Ref,A,Master}
+    end || {A,Callback,Directory} <- Applications],
     true = is_process_alive(whereis(kernel_sup)),
     true = is_process_alive(Init),
-    Callback = knytos_service_image:callback(),
-    Path = knytos_service_image:application_path() ++ "/" ++ atom_to_list(Callback) ++ ".beam",
-    Path = code:which(Callback),
     case erlang:monotonic_time(millisecond) =< Deadline of
         true -> ok;
         false -> error(boot_timeout)
@@ -80,7 +86,9 @@ boot() ->
     %% termination wakes this root; no timer polling or synthetic shutdown ack.
     receive
         {'DOWN',InitRef,process,Init,Reason} -> error({init_terminated,Reason});
-        {'DOWN',MasterRef,process,Master,Reason} -> error({application_terminated,Reason})
+        {'DOWN',Ref,process,Master,Reason} ->
+            {Ref,FailedApp,Master} = lists:keyfind(Ref,1,Masters),
+            error({application_terminated,FailedApp,Reason})
     end.
 
 boot_ready(Parent) ->

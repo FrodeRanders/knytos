@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native BEAM application dependency bundles](milestones/2026-12-06-erts-service-dependencies.md)
 - [Native BEAM application packaging and persistent service](milestones/2026-12-05-erts-service-package.md)
 - [Official BEAM image-loaded application under kernel and stdlib](milestones/2026-12-05-erts-release-application.md)
 - [Official BEAM minimal kernel boot](milestones/2026-12-05-erts-kernel-boot.md) — actual kernel supervision with integrated code, file and logging services; extended heap and aligned ownership qualification.

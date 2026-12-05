@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Host file-boundary and real OTP resource/BEAM validation controls."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -49,6 +50,7 @@ class Capture(unittest.TestCase):
     def test_missing_duplicate_resource_count_and_byte_limits_reject(self):
         (self.path/'app.app').unlink()
         with self.assertRaises(ValueError):package.capture(self.path)
+
         (self.path/'app.app').write_bytes(b'app')
         (self.path/'extra.app').write_bytes(b'extra')
         with self.assertRaises(ValueError):package.capture(self.path)
@@ -62,6 +64,25 @@ class Capture(unittest.TestCase):
         for n in range(47):(self.path/f'extra{n}.beam').write_bytes(b'beam')
         with self.assertRaises(ValueError):package.capture(self.path)
 
+    def test_bundle_limits_and_duplicate_identity_reject(self):
+        root, files = package.capture_bundle(self.path, [])
+        self.assertEqual(root,'app')
+        self.assertEqual(len(files),1)
+        with self.assertRaises(ValueError):package.capture_bundle(self.path,[self.path])
+        with self.assertRaises(ValueError):package.capture_bundle(self.path,[self.path]*8)
+        with tempfile.TemporaryDirectory() as td:
+            other=Path(td)
+            (other/'other.app').write_bytes(b'app')
+            (other/'other.beam').write_bytes(b'x'*(package.MAX_BYTES//2))
+            (self.path/'app.beam').write_bytes(b'x'*(package.MAX_BYTES//2))
+            with self.assertRaises(ValueError):package.capture_bundle(self.path,[other])
+            (other/'other.beam').write_bytes(b'beam')
+            (self.path/'app.beam').write_bytes(b'beam')
+            for n in range(23):
+                (other/f'extra{n}.beam').write_bytes(b'beam')
+                (self.path/f'extra{n}.beam').write_bytes(b'beam')
+            with self.assertRaises(ValueError):package.capture_bundle(self.path,[other])
+
 
 class Resource(unittest.TestCase):
     @classmethod
@@ -74,6 +95,18 @@ class Resource(unittest.TestCase):
             str(ROOT/'ports/erts/knytos_package.erl'),
             *map(str,sorted((ROOT/'ports/erts/examples/counter/src').glob('*.erl')))],check=True)
         cls.resource=(ROOT/'ports/erts/examples/counter/src/counter_service.app.src').read_text()
+        for name in ('root_app','left_app','right_app','leaf_app'):
+            source=cls.path/(name+'.erl')
+            source.write_text(f'-module({name}).\n-export([start/2,stop/1]).\n'
+                'start(_,_) -> error(host_callback_executed).\nstop(_) -> ok.\n')
+            subprocess.run(['erlc','+deterministic','-o',str(cls.beams),str(source)],check=True)
+
+    def run_validator(self,path,dependencies=()):
+        return subprocess.run(['erl','+S1','+SDcpu1','+SDio1','-noshell','-pa',str(self.beams),
+            '-s','knytos_package','validate','-extra',str(path),
+            str(ROOT/'.dependencies/otp-29.1.2/lib/kernel/src/kernel.app.src'),
+            str(ROOT/'.dependencies/otp-29.1.2/lib/stdlib/src/stdlib.app.src'),str(path/'metadata.json'),
+            *map(str,dependencies)],capture_output=True,text=True,timeout=20)
 
     def validate(self,resource,change=None):
         with tempfile.TemporaryDirectory() as td:
@@ -82,11 +115,53 @@ class Resource(unittest.TestCase):
             for name in ('counter_service','counter_worker'):
                 shutil.copyfile(self.beams/(name+'.beam'),path/(name+'.beam'))
             if change:change(path)
-            return subprocess.run(['erl','+S1','+SDcpu1','+SDio1','-noshell','-pa',str(self.beams),
-                '-s','knytos_package','validate','-extra',str(path),
-                str(ROOT/'.dependencies/otp-29.1.2/lib/kernel/src/kernel.app.src'),
-                str(ROOT/'.dependencies/otp-29.1.2/lib/stdlib/src/stdlib.app.src'),str(path/'metadata.json')],
-                capture_output=True,text=True,timeout=20)
+            return self.run_validator(path)
+
+    def graph(self,edges,*,shared_module=False,shared_registration=False,duplicate=False):
+        with tempfile.TemporaryDirectory() as td:
+            paths=[]
+            for name,deps in edges:
+                path=Path(td)/name;path.mkdir();paths.append(path)
+                module='leaf_app' if shared_module and name=='left_app' else name
+                registration='shared' if shared_registration else name
+                resource=(f'{{application,{name},[{{vsn,"1"}},{{modules,[{module}]}},'
+                    f'{{registered,[{registration}]}},{{applications,[kernel,stdlib'
+                    + ''.join(','+d for d in deps)
+                    + f']}},{{mod,{{{module},[]}}}}]}}.\n')
+                (path/(name+'.app')).write_text(resource)
+                shutil.copyfile(self.beams/(module+'.beam'),path/(module+'.beam'))
+            dependencies=paths[1:]+([paths[0]] if duplicate else [])
+            result=self.run_validator(paths[0],dependencies)
+            data=json.loads((paths[0]/'metadata.json').read_text()) if result.returncode==0 else None
+            return result,data
+
+    def test_dependency_diamond_order_is_independent_of_directory_order(self):
+        edges=[('root_app',['right_app','left_app']),('right_app',['leaf_app']),
+               ('leaf_app',[]),('left_app',['leaf_app'])]
+        result,data=self.graph(edges)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertEqual(data['application'],'root_app')
+        self.assertEqual([a['application'] for a in data['applications']],
+                         ['leaf_app','left_app','right_app','root_app'])
+        result,reversed_data=self.graph([edges[0],*reversed(edges[1:])])
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertEqual(data,reversed_data)
+
+    def test_missing_cyclic_unused_and_ambiguous_dependencies_reject(self):
+        valid=[('root_app',['left_app']),('left_app',['leaf_app']),('leaf_app',[])]
+        controls=[([('root_app',['missing_app'])],{}),
+                  ([('root_app',['root_app'])],{}),
+                  ([('root_app',['left_app']),('left_app',['root_app'])],{}),
+                  ([('root_app',[]),('leaf_app',[])],{}),
+                  ([('root_app',['leaf_app','leaf_app']),('leaf_app',[])],{}),
+                  (valid,{'duplicate':True}),
+                  (valid,{'shared_module':True}),
+                  (valid,{'shared_registration':True})]
+        for edges,options in controls:
+            with self.subTest(edges=edges,options=options):
+                result,_=self.graph(edges,**options)
+                self.assertEqual(result.returncode,2,result.stdout+result.stderr)
+                self.assertIn('Invalid native application',result.stderr)
 
     def test_real_resources_and_module_identity(self):
         self.assertEqual(self.validate(self.resource).returncode,0)

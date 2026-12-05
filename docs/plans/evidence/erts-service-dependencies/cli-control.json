@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "ports/erts/build-boot-probe.py",
+    "--platform-build",
+    "/nonexistent",
+    "--output",
+    "/nonexistent",
+    "--workload",
+    "release",
+    "--dependency-dir",
+    "/nonexistent"
+  ],
+  "returncode": 2,
+  "stderr": "usage: build-boot-probe.py [-h] --platform-build PLATFORM_BUILD --output\n                           OUTPUT [--erlc ERLC]\n                           [--workload {boot,messages,otp,restart,application,init,logger,code,io,file,kernel,release,service}]\n                           [--application-dir APPLICATION_DIR]\n                           [--dependency-dir DEPENDENCY_DIR]\n                           [--boot-timeout-ms BOOT_TIMEOUT_MS]\nbuild-boot-probe.py: error: --dependency-dir requires --workload service\n",
+  "output_created": false
+}

@@ -109,16 +109,16 @@ storage readiness and does not synthesise a self-test verdict. See
 \section{Verified scope}
 
 \begin{itemize}
-    \item \textbf{Native Erlang/OTP, 5 December 2026:} the AArch64 M5
+    \item \textbf{Native Erlang/OTP, 6 December 2026:} the AArch64 M5
         profile runs official OTP 29.1.2 with one normal scheduler. Actual
         minimal kernel and stdlib application startup, signed image resource
         parsing and module autoload, two supervised application cycles,
         200 calls, headless output and logger proxy execute together. The
         final signed campaign passes twelve fixtures and three controls.
-        A bounded precompiled-application service packager also supports
-        monitored persistent lifetime and signed zero-grace forced replacement
+        A bounded precompiled-application service packager supports up to eight
+        explicitly supplied applications in dependency order, monitored persistent lifetime and signed zero-grace forced replacement
         with an exact kernel retirement receipt before a C successor.
-        Full release boot, multi-application/dependency packaging, broader library/failure cleanup
+        Full release boot, library-only applications, broader library/failure cleanup
         and coordinated native shutdown remain open; the observed
         startup-rollback signal-queue fault is unresolved. See
         \autoref{chap:erlang-applications} and

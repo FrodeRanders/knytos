@@ -61,15 +61,20 @@ packager or persistent-service lifecycle. See the
 
 Select `--workload service --application-dir EBIN` to package a supported
 precompiled application as a service that stays running. The tool captures and
-validates one `.app` plus its exact BEAM module set; kernel/stdlib dependencies,
-bounded names/files/bytes and callback exports are checked without running host
-application code. It boots through the native image loader and monitors init and
-the application master. Qualification replaces the live service through a signed
+validates one `.app` plus its exact BEAM module set per directory. Repeat
+`--dependency-dir EBIN` for every custom dependency: up to eight applications
+share the 48-file/900-KiB bundle bound. Missing/cyclic/unused dependencies and
+cross-application module/registered-name collisions reject. Every application
+declares kernel/stdlib and exports its callback; host validation never runs it.
+It boots through the native image loader in dependency order and monitors init
+and every application master. Qualification replaces the live service through a signed
 zero-grace deployment and requires its exact forced-retirement receipt before a
 C successor. This is separate from the still-unimplemented cooperative VM stop.
 See the [counter example](examples/counter/src/counter_service.erl),
+[dependent client](examples/counter-client/src/counter_client.erl),
 [manual](../../docs/manual-v2/chapters/23-erlang-applications.tex) and
-[packaging results](../../docs/reports/milestones/2026-12-05-erts-service-package.md).
+[packaging results](../../docs/reports/milestones/2026-12-05-erts-service-package.md)
+and [dependency-bundle results](../../docs/reports/milestones/2026-12-06-erts-service-dependencies.md).
 
 ## Configure probe
 
