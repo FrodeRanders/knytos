@@ -28,6 +28,13 @@ backend whose bytes are covered by the signed capsule. Filesystem loading,
 module purge and full kernel startup remain open. See the
 [code-server results](../../docs/reports/milestones/2026-12-05-erts-code-server.md).
 
+Select `--workload io` to route OTP standard I/O to native structured logs:
+stdout is INFO `erts.stdout`, stderr is ERROR `erts.stderr`, and input/terminal
+requests reject. It uses actual OTP I/O formatting and supervised output loops,
+with bounded UTF-8 record framing. This supplies no interactive console, file
+sink or network log export. See the
+[headless I/O results](../../docs/reports/milestones/2026-12-05-erts-log-io.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

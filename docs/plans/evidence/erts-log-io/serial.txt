@@ -1,0 +1,312 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FDB6000 start failed: 00000001
+Error: Image at 0005FD6D000 start failed: Not Found
+Error: Image at 0005FCBA000 start failed: Unsupported
+Error: Image at 0005FC3F000 start failed: Not Found
+Error: Image at 0005FB65000 start failed: Aborted
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+ConvertPages: Incompatible memory types, the pages to allocate have been allocated
+[01;01H[01;01H[01;01Hl[01;02Hi[01;03Hm[01;04Hi[01;05Hn[01;06He[01;07H:[01;08H [01;09HL[01;10Ho[01;11Ha[01;12Hd[01;13Hi[01;14Hn[01;15Hg[01;16H [01;17He[01;18Hx[01;19He[01;20Hc[01;21Hu[01;22Ht[01;23Ha[01;24Hb[01;25Hl[01;26He[01;27H [01;28H`[01;29Hb[01;30Ho[01;31Ho[01;32Ht[01;33H([01;34H)[01;35H:[01;36H/[01;37Hk[01;38Hn[01;39Hy[01;40Ht[01;41Ho[01;42Hs[01;43H`[01;44H.[01;45H.[01;46H.[01;47H[01;01H[02;01H[2J[H[+     0.004738] Knytos Kernel Version 0.8.1
+[+     0.004980] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.005316] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.005740] Resource policy: deployment-campaign-256 (compile-time)
+[+     0.006066] Kernel heap: usable=471 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.015148] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.015528] KNYTOS_BOOT_MODE=minimal
+[+     0.016086] [boot validation] memory passed: usable=471 MiB, free=102310 frames, heap reserve=64 MiB
+[+     0.017448] [boot trust] artifact authority selected before platform services
+[+     0.019474] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.020426] Logical Processor with local interrupt controller ID = 1 has been designated LP 1.
+[+     0.020730] [MPIDR] LP1 mpidr=2147483649 aff=0.0.0.1
+[+     0.025898] [bootstrap storage] all 2 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.078118] [node] name service started (asid=1, tid=2)
+[+     0.084938] [node] capability grant controller started (asid=2, tid=3)
+[+     0.090056] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.090908] [node] observability service started (asid=3, tid=4)
+[+     0.094952] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.104360] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.114608] CPU Vendor: ARM
+[+     0.114762] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.115176] Physical Address bits implemented: 40
+[+     0.115348] Virtual Address bits implemented: 48
+[+     0.115510] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.115720] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.116922] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.118298] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.143140] [boot trust] admission policy published: revision=1
+[+     0.144274] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.144512] [launch] NVMe controller at BAR0=0x800000c000 intid=80
+[+     0.154806] [launch] virtio-rng at BAR4=0x8000008000 requester=0x20
+[+     0.159658] [net] virtio cap type=5 bar=0 offset=0x0 length=0x0
+[+     0.159902] [net] virtio cap type=2 bar=4 offset=0x3000 length=0x1000
+[+     0.160100] [net] virtio cap type=4 bar=4 offset=0x2000 length=0x1000
+[+     0.160296] [net] virtio cap type=3 bar=4 offset=0x1000 length=0x1000
+[+     0.160490] [net] virtio cap type=1 bar=4 offset=0x0 length=0x1000
+[+     0.161132] [net] MSI-X vector 0: address=0x8020040 data=81 intid=81
+[+     0.161364] [launch] net controller at BAR0=0x8000000000 (interrupt 81, requester 0x8)
+[+     0.165704] [launch] driver grant batch prepared before threads: storage=true entropy=true network=true
+[+     0.187554] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     0.544420] [store] bootstrap seed complete: retained=8 written=0
+[+     0.661346] [launch] cluster services spawned: disco=9 relmsg=10 dns=11 (single Raft owner)
+[+     0.729514] [EL0 LOG] lp=0 asid=12 [tcpip] NIC MAC 52:54:00:12:34:56
+[+     0.845844] [EL0 LOG] lp=0 asid=14 [time] serving; NTP 162.159.200.1:123 persistence=true
+[+     0.924524] [launch] deployment plane spawned: clusterctl=15 agent=16 ingress=17 port=7444
+[+     0.924832] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     0.925198] [launch] steady-state service set published.
+[+     0.925598] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     3.932080] [node] boot-done marker registered (generation 1).
+[+     3.932340] BOOT COMPLETE: validation passed; local storage ready; services submitted
+[+     3.941448] [EL0 LOG] lp=0 asid=12 [tcpip] socket policy requested_slots=64 effective_slots=64 per_owner=16 buffer_quota=2048 KiB heap=4096 KiB
+[+     3.954296] [EL0 LOG] lp=0 asid=13 [http] listening port=443; bounded client reactor
+[+     3.970320] [EL0 LOG] lp=0 asid=17 [deployd] listening port=7444
+[+     3.973138] [EL0 LOG] lp=0 asid=12 [tcpip] DHCP assigned 10.0.2.15/24
+[+     4.562406] [EL0 LOG] lp=0 asid=11 [dns] MEMBERSHIP epoch=0 joint=false members=1 commit=0 last=0 finalize_pending=false term=0 leader=false
+[+     4.563614] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Follower term=0 leader=None millis=437 pending=0 queued=0
+[+     4.954296] [EL0 LOG] lp=0 asid=14 [time] requesting NTP sample
+[+     5.980102] [EL0 LOG] lp=0 asid=14 [time] synchronized unix_s=1796483113 utc=2026-12-05T15:05:13.940047713Z stratum=3 uncertainty_ms=512 drift_ppb=0
+[+     7.136414] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2832 pending=0 queued=0
+[+     9.134648] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 0000000042e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
+[+     9.190138] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 0000000042e21edb
+[+     9.381684] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483117
+[+     9.382590] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483117
+[+     9.761562] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+     9.776792] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+     9.792242] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos
+[+     9.793034] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.hello] CABI structured ordinary profile
+[+     9.793532] [EL0 LOG] lp=0 asid=18 CABI PASS case=0
+[+     9.793772] [EL0 LOG] lp=0 asid=18 CABI FINI
+[+     9.794078] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672
+[+     9.794858] [EL0 LOG] lp=0 asid=16 [agent] launched "c-hello" generation=1 asid=18 principal=0x9fa51c8c1729c981
+[+     9.887264] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483118
+[+     9.887896] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483118
+[+    10.316206] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.338068] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.358642] [EL0 LOG] lp=0 asid=19 CABI PASS case=1
+[+    10.359496] [EL0 LOG] lp=0 asid=16 [agent] launched "c-memory" generation=1 asid=19 principal=0xdb10e383201b2fdd
+[+    10.360348] [EL0 LOG] lp=0 asid=19 CABI FINI
+[+    10.361172] [EL0 LOG] lp=0 asid=19 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=4133241 sampled_stack=1456
+[+    10.439794] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483118
+[+    10.440404] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483118
+[+    10.880110] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    10.902056] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    10.921782] [EL0 LOG] lp=0 asid=16 [agent] launched "c-format" generation=1 asid=20 principal=0xf7f4c69301d2d5f1
+[+    10.922874] [EL0 LOG] lp=0 asid=20 CABI formatting: value -42 123456789abcdef0 2.50
+[+    10.923164] [EL0 LOG] lp=0 asid=20 CABI PASS case=2
+[+    10.923520] [EL0 LOG] lp=0 asid=20 CABI FINI
+[+    10.924396] [EL0 LOG] lp=0 asid=20 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=768
+[+    11.101924] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483119
+[+    11.102666] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483119
+[+    11.442190] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    11.460796] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    11.478122] [EL0 LOG] lp=0 asid=21 CABI PASS case=3
+[+    11.478490] [EL0 LOG] lp=0 asid=21 CABI FINI
+[+    11.479278] [EL0 LOG] lp=0 asid=21 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=736
+[+    11.481162] [EL0 LOG] lp=0 asid=16 [agent] launched "c-clock" generation=1 asid=21 principal=0xaf4f6db8e06497de
+[+    11.659242] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483120
+[+    11.659984] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483120
+[+    12.007390] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.031816] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.048954] [EL0 LOG] lp=0 asid=22 CABI PASS case=4
+[+    12.049380] [EL0 LOG] lp=0 asid=22 CABI ATEXIT
+[+    12.050048] [EL0 LOG] lp=0 asid=16 [agent] launched "c-startup" generation=1 asid=22 principal=0xe7ee06b52ba3c6f0
+[+    12.050946] [EL0 LOG] lp=0 asid=22 CABI FINI
+[+    12.051912] [EL0 LOG] lp=0 asid=22 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=624
+[+    12.154306] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483120
+[+    12.155002] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483120
+[+    12.581074] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    12.595234] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    12.611512] [EL0 LOG] lp=0 asid=23 CABI explicit exit
+[+    12.611870] [EL0 LOG] lp=0 asid=23 CABI ATEXIT
+[+    12.612032] [EL0 LOG] lp=0 asid=23 CABI FINI
+[+    12.613036] [EL0 LOG] lp=0 asid=23 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=528
+[+    12.614026] [EL0 LOG] lp=0 asid=16 [agent] launched "c-exit" generation=1 asid=23 principal=0xe2a0103d8db38dad
+[+    12.708602] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483121
+[+    12.709238] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483121
+[+    13.142196] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    13.156150] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    13.171524] [EL0 LOG] lp=0 asid=24 CABI expected nonzero
+[+    13.171836] [EL0 LOG] lp=0 asid=24 CABI FINI
+[+    13.172716] [EL0 LOG] lp=0 asid=24 [log level=INFO id=c.runtime] [c-runtime] exit=17 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=432
+[+    13.173168] Aborting user address space 24
+[+    13.174486] [EL0 LOG] lp=0 asid=16 [agent] launched "c-error" generation=1 asid=24 principal=0xfc308c0aaf227d00
+[+    13.252126] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483121
+[+    13.252748] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483121
+[+    13.710330] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    13.725456] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    13.741318] [EL0 LOG] lp=0 asid=25 CABI expected abort
+[+    13.742030] [EL0 LOG] lp=0 asid=25 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    13.742280] Aborting user address space 25
+[+    13.742716] [EL0 LOG] lp=0 asid=16 [agent] launched "c-abort" generation=1 asid=25 principal=0xcd9ce8ba4aa82ab6
+[+    13.924078] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483122
+[+    13.924762] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483122
+[+    14.281888] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.302576] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.317994] [EL0 LOG] lp=0 asid=26 CABI PASS case=8
+[+    14.318890] [EL0 LOG] lp=0 asid=26 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=320
+[+    14.321280] [EL0 LOG] lp=0 asid=16 [agent] launched "c-empty" generation=1 asid=26 principal=0xb1cf7a43eb83ed84
+[+    14.400022] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483122
+[+    14.400650] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483122
+[+    14.850194] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    14.859910] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    14.871658] [EL0 LOG] lp=0 asid=27 CABI shutdown without request
+[+    14.872044] [EL0 LOG] lp=0 asid=27 [c-runtime] shutdown completion without a request
+[+    14.872522] [EL0 LOG] lp=0 asid=16 [agent] launched "c-shutdown-without-request" generation=1 asid=27 principal=0xff796389ca63da99
+[+    14.873344] [EL0 LOG] lp=0 asid=27 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    14.873546] Aborting user address space 27
+[+    15.050518] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483123
+[+    15.051244] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483123
+[+    15.412294] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    15.563688] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    15.808068] [EL0 LOG] lp=0 asid=16 [agent] launched "erts-boot-probe" generation=1 asid=28 principal=0xa4497f1c63450bbf
+[+    15.826062] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: early startup complete
+[+    15.851038] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: constructors complete; initializing actual interpreter
+[+    15.861110] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: actual interpreter initialized
+[+    15.865984] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.runtime] official BEAM native formatted log bridge
+[+    15.866242] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: loading signed embedded module
+[+    15.866660] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erlang blocks=3321 bytes=1906619 peak=1906619
+[+    15.894468] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload lists blocks=3512 bytes=2050005 peak=2400305
+[+    15.907154] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload group blocks=3806 bytes=2187009 peak=2496129
+[+    15.919266] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload io_lib blocks=4080 bytes=2272768 peak=2496129
+[+    15.927744] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gen_server blocks=4287 bytes=2352794 peak=2496866
+[+    15.936146] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload ets blocks=4478 bytes=2429091 peak=2581651
+[+    15.945472] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload io_lib_format blocks=4697 bytes=2510178 peak=2661906
+[+    15.951464] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger blocks=4781 bytes=2575693 peak=2724261
+[+    15.959366] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload proc_lib blocks=5030 bytes=2637852 peak=2785461
+[+    15.966266] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload unicode blocks=5147 bytes=2693091 peak=2821683
+[+    15.971442] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erts_internal blocks=5264 bytes=2743875 peak=2880227
+[+    15.975120] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gen blocks=5297 bytes=2772319 peak=2880227
+[+    15.978222] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload sys blocks=5340 bytes=2802294 peak=2881510
+[+    15.981592] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload io blocks=5421 bytes=2837997 peak=2910597
+[+    15.985044] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload maps blocks=5494 bytes=2872996 peak=2934852
+[+    15.987684] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload supervisor_bridge blocks=5547 bytes=2899100 peak=2964340
+[+    15.990052] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload standard_error blocks=5578 bytes=2915642 peak=2964340
+[+    15.992802] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload proplists blocks=5616 bytes=2931836 peak=2973492
+[+    15.995216] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_config blocks=5673 bytes=2950195 peak=2988899
+[+    15.996924] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_backend blocks=5699 bytes=2962474 peak=3000730
+[+    15.998134] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload persistent_term blocks=5713 bytes=2968849 peak=3000730
+[+    15.998636] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_erts_io blocks=5717 bytes=2970763 peak=3000730
+[+    15.999422] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_io_probe blocks=5727 bytes=2974743 peak=3000730
+[+    16.001152] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: actual loader accepted module
+[+    16.001576] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: module published
+[+    16.002712] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: runnable Erlang process published; starting real ERTS cohort
+[+    16.021692] [EL0 LOG] lp=1 asid=28 {beam_io_phase,services_started}
+[+    16.033730] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_unicode λ
+[+    16.036536] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_latin1 é
+[+    16.037648] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_controls\u{9}X\u{D}Y\\Z
+[+    16.039114] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+[+    16.040270] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+[+    16.041074] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+[+    16.043378] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 1
+[+    16.044336] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 1
+[+    16.045158] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 2
+[+    16.046010] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 2
+[+    16.046822] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 3
+[+    16.047674] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 3
+[+    16.048434] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 4
+[+    16.049226] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 4
+[+    16.050028] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 5
+[+    16.050854] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 5
+[+    16.051634] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 6
+[+    16.052698] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 6
+[+    16.053514] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 7
+[+    16.054400] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 7
+[+    16.055260] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 8
+[+    16.056076] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 8
+[+    16.056852] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 9
+[+    16.057662] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 9
+[+    16.058470] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 1 10
+[+    16.059266] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 1 10
+[+    16.061092] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.5.0>
+[+    16.062452] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 1
+[+    16.063252] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 1
+[+    16.064022] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 2
+[+    16.065048] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 2
+[+    16.066148] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 3
+[+    16.067004] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 3
+[+    16.067788] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 4
+[+    16.068600] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 4
+[+    16.069460] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 5
+[+    16.070668] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 5
+[+    16.071430] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 6
+[+    16.072230] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 6
+[+    16.072990] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 7
+[+    16.073796] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 7
+[+    16.074546] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 8
+[+    16.075334] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 8
+[+    16.076174] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 9
+[+    16.077154] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 9
+[+    16.077932] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 2 10
+[+    16.078802] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 2 10
+[+    16.079308] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.6.0>
+[+    16.080004] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 1
+[+    16.080832] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 1
+[+    16.081628] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 2
+[+    16.082448] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 2
+[+    16.083238] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 3
+[+    16.084058] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 3
+[+    16.084900] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 4
+[+    16.085782] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 4
+[+    16.086684] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 5
+[+    16.087670] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 5
+[+    16.088562] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 6
+[+    16.089454] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 6
+[+    16.090218] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 7
+[+    16.091036] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 7
+[+    16.091814] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 8
+[+    16.092622] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 8
+[+    16.093372] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 9
+[+    16.094160] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 9
+[+    16.094930] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 3 10
+[+    16.095814] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 3 10
+[+    16.097186] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.7.0>
+[+    16.098098] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 1
+[+    16.099066] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 1
+[+    16.099860] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 2
+[+    16.100798] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 2
+[+    16.101614] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 3
+[+    16.102448] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 3
+[+    16.103246] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 4
+[+    16.104064] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 4
+[+    16.104854] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 5
+[+    16.105690] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 5
+[+    16.106464] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 6
+[+    16.107300] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 6
+[+    16.108074] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 7
+[+    16.109232] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 7
+[+    16.110006] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 8
+[+    16.110818] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 8
+[+    16.111574] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 9
+[+    16.112376] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 9
+[+    16.113126] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] beam_io_stdout 4 10
+[+    16.114112] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=erts.stderr] beam_io_stderr 4 10
+[+    16.114608] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.8.0>
+[+    16.115302] [EL0 LOG] lp=1 asid=28 {beam_io_phase,routing_pass}
+[+    16.118622] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.1.0>
+[+    16.120500] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.2.0>
+[+    16.120962] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.3.0>
+[+    16.121604] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.4.0>
+[+    16.122412] [EL0 LOG] lp=1 asid=28 {beam_io_phase,services_stopped}
+[+    16.123100] [EL0 LOG] lp=1 asid=28 {knytos_beam_io,40,40,logs_pass}
+[+    16.123524] [EL0 LOG] lp=1 asid=28 [erts] terminal exit code=-2 flush=0 initialized=1 message=
+[+    16.123748] [EL0 LOG] lp=1 asid=28 [log level=ERROR id=c.runtime] [c-runtime] abort
+[+    16.123922] Aborting user address space 28
+[+    16.225690] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483124
+[+    16.226270] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=3283567eac3329b392c48aad122f2b726acb818e9beeec3093217d12888dff87 role=Administrator permission=Mutate allowed=true credential_utc=1796483124
+[+    16.330026] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0
+[+    16.347456] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache
+[+    16.359396] [EL0 LOG] lp=0 asid=29 CABI hello: C on Knytos
+[+    16.360194] [EL0 LOG] lp=0 asid=29 [log level=INFO id=c.hello] CABI structured ordinary profile
+[+    16.360680] [EL0 LOG] lp=0 asid=29 CABI PASS case=0
+[+    16.360934] [EL0 LOG] lp=0 asid=29 CABI FINI
+[+    16.361256] [EL0 LOG] lp=0 asid=29 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672
+[+    16.362154] [EL0 LOG] lp=0 asid=16 [agent] launched "c-survivor" generation=1 asid=29 principal=0xd9b34b84697e2d4d

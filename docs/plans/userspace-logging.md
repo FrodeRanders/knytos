@@ -72,6 +72,19 @@ unit tests pass, including borrowed input/severity validation. The
 observes ordinary C records, two worker DEBUG records and marked UTF-8
 truncation in the full 133-case guest campaign.
 
+The experimental official BEAM headless I/O backend maps stdout compatibility
+to INFO `erts.stdout` and stderr to ERROR `erts.stderr`. There is no interactive
+stdin/terminal producer: input and terminal requests reject. Actual OTP I/O
+formatting feeds validated, escaped UTF-8 records through `knytos_log_event`,
+with 4096-byte request admission and 128-byte body framing to avoid truncation.
+The route comes from the logical Erlang stream, independent of the C runtime's
+shared stdout/stderr object. Acceptance means synchronous log copying, not sink
+delivery or durability; an error after partial output does not authorize replay.
+The [qualification](../reports/milestones/2026-12-05-erts-log-io.md) covers two
+supervised output services and four completed producers in one VM. Kernel source
+identity remains LP/ASID; no per-Erlang-PID subscription, file persistence or
+network log sink is added.
+
 C runtime termination now adds `c.runtime` fields: INFO for exit statistics and
 ERROR for abort/unclosed-pollset diagnostics. The existing message bodies and
 kernel source prefix remain available to console observers. This extends

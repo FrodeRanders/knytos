@@ -36,10 +36,10 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger", "code"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger", "code", "io"), default="boot")
     args = parser.parse_args()
-    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code")
-    process_exit = args.workload in ("restart", "application", "init", "logger", "code")
+    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code", "io")
+    process_exit = args.workload in ("restart", "application", "init", "logger", "code", "io")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -79,6 +79,18 @@ def main():
     exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
     if process_exit:
         run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
+    io_patch = ROOT / "ports/erts/otp-29.1.2-log-io-probe.patch"
+    io_source_blobs = {}
+    if args.workload == "io":
+        for path, expected in (
+                ("lib/kernel/src/standard_error.erl", "2a0f2df1aa84d727ec6e405d4e42b0611118d719"),
+                ("lib/kernel/include/logger.hrl", "e4e421176d2c5d0228eac2dcd6b86bf5824233a6")):
+            raw = (tree / path).read_bytes()
+            actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            if actual != expected:
+                raise ValueError("I/O source differs from pinned Git blob: " + path)
+            io_source_blobs[path] = actual
+        run("io-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", io_patch], cwd=tree)
     emu = tree / "erts/emulator"
     makefile = out / "boot.mk"
     makefile.write_text(f"include {TARGET}/Makefile\n.PHONY: boot-list\nboot-list:\n"
@@ -116,7 +128,7 @@ def main():
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
                    "otp": "knytos_otp_probe", "restart": "knytos_restart_probe",
                    "application": "knytos_application_probe", "init": "knytos_init_probe",
-                   "logger": "knytos_logger_probe", "code": "knytos_code_probe"}[args.workload]
+                   "logger": "knytos_logger_probe", "code": "knytos_code_probe", "io": "knytos_io_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
@@ -128,6 +140,8 @@ def main():
                    for n in ("knytos_application_demo", "knytos_application_counter")]
     if args.workload in ("logger", "code"):
         support = []
+    if args.workload == "io":
+        support = [ROOT / "ports/erts/knytos_erts_io.erl"]
     assets = []
     image_module = None
     if args.workload == "code":
@@ -168,12 +182,15 @@ def main():
         unused = {"gen", "proc_lib", "gen_server", "supervisor", "sys"}
         selected_preloads = [(path, blob) for path, blob in selected_preloads
                              if Path(path).stem not in unused]
+    if args.workload == "io":
+        selected_preloads = [(path, blob) for path, blob in selected_preloads
+                             if Path(path).stem != "supervisor"]
     if process_exit:
         selected_preloads += [
             ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
             ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
         ]
-    if args.workload in ("application", "init", "logger", "code"):
+    if args.workload in ("application", "init", "logger", "code", "io"):
         selected_preloads.append(("bootstrap/lib/stdlib/ebin/proplists.beam",
                                   "d83b4611fe2d3495a8eb3254dca71ac3ed678c5d"))
     if args.workload == "logger":
@@ -186,6 +203,15 @@ def main():
             ("bootstrap/lib/kernel/ebin/logger_formatter.beam", "9d12a77d47d43b46f12a525587d64b122f39a473"),
             ("bootstrap/lib/kernel/ebin/code.beam", "dbda10de92727e172703c6532348670a721f6c58"),
             ("bootstrap/lib/stdlib/ebin/queue.beam", "07162dffc755e48f8e88613cb1ef7a1b72c167ce"),
+        ]
+    if args.workload == "io":
+        selected_preloads += [
+            ("bootstrap/lib/kernel/ebin/group.beam", "59d0cadede0521aaf6b0c22963888f9364f8ac12"),
+            ("bootstrap/lib/stdlib/ebin/supervisor_bridge.beam", "d35ade5c8489a9bdd528dc4560e3c272ff562239"),
+            ("bootstrap/lib/stdlib/ebin/io.beam", "99ca45ab593a1c4502be19f80eddfdf9771f1920"),
+            ("bootstrap/lib/stdlib/ebin/io_lib.beam", "2a6cf0463f3f66f137ef2cd905d74d9c241d4bfd"),
+            ("bootstrap/lib/stdlib/ebin/io_lib_format.beam", "8b62c33522869a9e209bebdd24424a7d25c0b096"),
+            ("bootstrap/lib/stdlib/ebin/unicode.beam", "948c2986443c0cf82298bb576be60ed02500750e"),
         ]
     for path, expected in selected_preloads:
         payload = (tree / path).read_bytes()
@@ -232,16 +258,22 @@ def main():
             ("lib/kernel/src/inet_boot.hrl", "c2eb9110abcdcd40c84876fec68800ca411e7ad7"),
             ("lib/kernel/include/file.hrl", "f2c2bbed8398b378204e3816c8e96399b315af7a"),
         ]
-    if args.workload in ("application", "init", "code"):
+    if args.workload == "io":
+        application_sources = [
+            ("lib/kernel/src/standard_error.erl", "2a0f2df1aa84d727ec6e405d4e42b0611118d719"),
+            ("lib/kernel/include/logger.hrl", "e4e421176d2c5d0228eac2dcd6b86bf5824233a6"),
+        ]
+    if args.workload in ("application", "init", "code", "io"):
         for path, expected in application_sources:
             raw = (tree / path).read_bytes()
-            actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            actual = (io_source_blobs[path] if args.workload == "io" else
+                      hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest())
             if actual != expected:
                 raise ValueError("application source differs from pinned Git blob: " + path)
             application_inputs[path] = actual
         if args.workload == "application":
             run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
-        else:
+        elif args.workload in ("init", "code"):
             run("init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", init_patch], cwd=tree)
         if args.workload == "code":
             run("loader-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", loader_patch], cwd=tree)
@@ -306,6 +338,8 @@ def main():
         inputs.append(init_patch)
     if args.workload == "code":
         inputs.append(loader_patch)
+    if args.workload == "io":
+        inputs.append(io_patch)
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
@@ -318,6 +352,7 @@ def main():
                   embedded_init_script=args.workload in ("init", "code"),
                   logger_service=args.workload == "logger",
                   embedded_code_image=args.workload == "code",
+                  native_log_io=args.workload == "io",
                   code_image_assets=[dict(source=str(p.relative_to(ROOT)), source_sha256=digest(p),
                                           module=p.stem, sha256=digest(out / (p.stem + ".beam")))
                                      for p in assets],

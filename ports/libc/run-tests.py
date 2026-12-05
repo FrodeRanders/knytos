@@ -287,6 +287,7 @@ def main():
         "init": "{knytos_beam_init,init_script,5091,boot_pass}",
         "logger": "{knytos_beam_logger,60,20,30,routing_pass}",
         "code": "{knytos_beam_code,32,11440,752,loading_pass}",
+        "io": "{knytos_beam_io,40,40,logs_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -299,7 +300,7 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init", "logger", "code") and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application", "init", "logger", "code", "io") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -313,6 +314,8 @@ def main():
                                     or boot_build.get("embedded_init_script") is not True
                                     or boot_build.get("embedded_application_config") is not False):
         parser.error("code workload requires immutable embedded image selection")
+    if boot_workload == "io" and boot_build.get("native_log_io") is not True:
+        parser.error("I/O workload requires native structured log selection")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2755,6 +2758,31 @@ def main():
                                     "added": sum(row[2] for row in values),
                                     "process_local_cleanups": len(cleaned),
                                     "filesystem_backend": False, "purge_qualified": False,
+                                }
+                            if boot_workload == "io":
+                                for phase in ("services_started", "routing_pass", "services_stopped"):
+                                    assert "{beam_io_phase," + phase + "}" in text, name
+                                for stream, level in (("stdout","INFO"),("stderr","ERROR")):
+                                    events = re.findall(r"\[log level=" + level + r" id=erts\." + stream +
+                                                        r"\] beam_io_" + stream + r" (\d+) (\d+)",text)
+                                    assert sorted((int(n),int(i)) for n,i in events) == [
+                                        (n,i) for n in range(1,5) for i in range(1,11)],name
+                                assert text.count("[log level=INFO id=erts.stdout]") == 45,name
+                                assert text.count("[log level=ERROR id=erts.stderr]") == 41,name
+                                assert "[log level=INFO id=erts.stdout] beam_io_unicode λ" in text,name
+                                assert "[log level=ERROR id=erts.stderr] beam_io_latin1 é" in text,name
+                                assert r"beam_io_controls\u{9}X\u{D}Y\\Z" in text,name
+                                chunks = re.findall(r"\[log level=INFO id=erts\.stdout\] (L+)(?:\r?\n|$)",text)
+                                assert list(map(len,chunks)) == [128,128,44],name
+                                cleaned = re.findall(
+                                    r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)",text)
+                                assert len(cleaned) == len(set(cleaned)) == 8,name
+                                record["erts_boot_probe"]["log_io"] = {
+                                    "stdout_events":40,"stderr_events":40,
+                                    "producer_processes":4,"native_stdin":False,
+                                    "unicode_and_latin1":True,"control_escaping":True,
+                                    "long_write_chunks":[128,128,44],
+                                    "process_local_cleanups":len(cleaned),
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,

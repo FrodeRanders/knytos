@@ -2,7 +2,21 @@
 
 ## Implementation programme and architectural specification
 
-**Status:** M0–M2 complete within qualified scope. M3 single-scheduler semantics and fixed native SMP are demonstrated; M4 passed for the single-scheduler service profile. M5 now has authenticated official BEAM execution on AArch64 Knytos: an isolated experimental build loads upstream `erlang` and a signed probe, runs the actual managed scheduler/interpreter path, and prints `{knytos_beam_boot,500500}` before deliberate domain abort. A second authenticated workload now validates 1,000 Erlang parent/child payload round trips, selective receive, timer delivery/cancellation and a fixed receive deadline amid unrelated messages; see [message/timer results](../reports/milestones/2026-12-04-erts-message-timers.md). A third signed capsule runs a real upstream supervisor/gen_server through 1,000 calls, a cast, system-message suspension/resumption and a timer reply using the upstream small-memory profile; see [OTP service results](../reports/milestones/2026-12-04-erts-otp-service.md). A separate restart capsule now exercises ordinary monitored exits, permanent-child replacement, timer cleanup, supervisor-tree stop and dedicated OTP log-handler routing; see [process restart results](../reports/milestones/2026-12-04-erts-process-restart.md). An embedded application-controller capsule now runs two real application load/start/stop/unload cycles, contextual environment and lifecycle callbacks; see [application results](../reports/milestones/2026-12-04-erts-application.md). The real upstream init process now evaluates an authenticated embedded script, serves argument/status queries and starts the unmodified application controller through its kernel-process handshake; see [init-script results](../reports/milestones/2026-12-04-erts-init-script.md). A standalone upstream logger service now uses public handler APIs for separate alpha/beta sinks and a common console aggregate, with live level changes and normal service/ETS teardown; see [logger-service results](../reports/milestones/2026-12-04-erts-logger-service.md). Full kernel/stdlib application boot, general process/GC qualification, driver dispatch and orderly VM lifecycle cleanup remain open. Structured startup and native runtime text use `erts.boot` and `erts.runtime`; independent log sinks remain open. See the [execution contract](../reference/erts-boot-probe.md) and [first BEAM results](../reports/milestones/2026-12-04-erts-first-beam.md).\
+**Status:** M0–M2 are complete within qualified scope. M3 single-scheduler
+semantics and fixed native SMP are demonstrated; M4 passed for the
+single-scheduler service profile. M5 remains in progress. Isolated signed
+capsules run official AArch64 BEAM and exercise messaging/timers, supervision
+and restart, application lifecycle, init scripts, logger configuration and
+code-server loading. The headless I/O profile maps stdout to INFO `erts.stdout`
+and stderr to ERROR `erts.stderr`; input and terminal requests reject.
+
+Full kernel/stdlib boot, general process/GC and heap qualification, file/driver
+integration and orderly VM/native shutdown remain open. Native log capture,
+subscriptions, persistent sinks and network publication are separate remaining
+work. See the [execution contract](../reference/erts-boot-probe.md),
+[M5 gates](#1212-acceptance-criteria) and
+[headless I/O results](../reports/milestones/2026-12-05-erts-log-io.md).
+
 **Target platform:** Knytos, initially AArch64\
 **Implementation languages:** Rust, C, Erlang\
 **Initial runtime:** AtomVM\
@@ -2593,6 +2607,14 @@ Where ERTS requires file-like access to modules, investigate:
 
 Choose the least invasive approach compatible with upstream boot semantics.
 
+The native service profile is headless. Preserve standard-I/O names only as
+application compatibility: stdout becomes informational log output and stderr
+becomes error log output, with explicit record framing and rejection behavior.
+Do not introduce a terminal, shell or input producer to satisfy those names.
+Input requests return unsupported rather than waiting for a console user.
+The [headless I/O contract](../reference/erts-boot-probe.md#headless-standard-io-to-structured-logs)
+records the implemented subset and its remaining boot-integration work.
+
 ### 12.11. Unsupported functionality
 
 Explicitly document initial limitations concerning:
@@ -2611,11 +2633,11 @@ Do not report full OTP compatibility at the completion of M5.
 
 ### 12.12. Acceptance criteria
 
-Current checkpoint: M5 is in progress. An isolated experimental official BEAM
-executable now runs authenticated arithmetic, messaging/timers and a supervised
-OTP counter service. The component profiles
-below retain their bounded qualification scopes; general OTP startup, workload
-coverage and lifecycle/cleanup qualification remain open.
+Current checkpoint: M5 is in progress. Signed official BEAM capsules exercise
+managed messaging/timers, OTP supervision and application/init lifecycle,
+logger services, code-server loading and headless output-to-log routing. These
+component profiles retain bounded qualification scopes; full OTP boot, broader
+workload coverage and lifecycle/cleanup qualification remain open.
 
 | Gate | Current disposition |
 | --- | --- |
@@ -2660,6 +2682,7 @@ coverage and lifecycle/cleanup qualification remain open.
 | Actual init and embedded boot script | Pinned init with explicit embedded-script acquisition enters the real parser/boot loop/interpreter, starts the unmodified controller through kernelProcess, handles empty on-load completion and reaches started status after normal boot-worker exit. Demo application shutdown and seven local cleanups execute; full kernel/stdlib boot, loader/I/O and init stop/restart remain open; [results](../reports/milestones/2026-12-04-erts-init-script.md) |
 | Native OTP logger service | Real logger_server and public configuration APIs: 60 events from four producers route to three independent sinks, with aggregate console retention, live level update, invalid-update preservation, removal callbacks and normal server/ETS teardown. Seventeen local cleanups execute; file/network sinks, formatter/proxy pressure and full kernel startup remain open; [results](../reports/milestones/2026-12-04-erts-logger-service.md) |
 | Native code server and immutable image loading | Real upstream code server starts through init; bounded image backend supplies signed module bytes, public load_file/load_binary execute real loader BIFs, and 32 monitored workers in groups of four verify both modules. Thirty-five local cleanups cover workers and boot/watchdog helpers; full code startup wrapper, filesystem loading, replacement/purge, nonempty on-load and kernel boot remain open; [results](../reports/milestones/2026-12-05-erts-code-server.md) |
+| Headless standard-I/O log routing | Actual OTP I/O protocol/formatting and supervised output loops route stdout to INFO erts.stdout and stderr to ERROR erts.stderr; input/terminal requests reject. Four producers complete 40 formatted records per route, Unicode/Latin-1 and bounded framing checks; eight local cleanups execute. Full kernel backend/group-leader wiring, general I/O failure recovery and file/network sinks remain open; [results](../reports/milestones/2026-12-05-erts-log-io.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.

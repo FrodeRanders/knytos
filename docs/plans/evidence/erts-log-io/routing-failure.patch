@@ -1,0 +1,111 @@
+--- a/lib/kernel/src/standard_error.erl
++++ b/lib/kernel/src/standard_error.erl
+@@ -28,7 +28,7 @@
+ -include_lib("kernel/include/logger.hrl").
+ 
+ %% Basic standard i/o server for standard_error.
+--export([start_link/0, init/1, terminate/2]).
++-export([start_link/0, start_native_link/1, init/1, terminate/2]).
+ 
+ -define(NAME, standard_error).
+ -define(PROCNAME_SUP, standard_error_sup).
+@@ -45,14 +45,38 @@
+ start_link() ->
+     supervisor_bridge:start_link({local, ?PROCNAME_SUP}, ?MODULE, []).
+ 
++%% The native endpoints are compatibility names for log streams, not terminals.
++start_native_link(stdout) ->
++    supervisor_bridge:start_link({local, knytos_stdout_sup}, ?MODULE,
++                                 [{native_log, stdout, user}]);
++start_native_link(stderr) ->
++    supervisor_bridge:start_link({local, ?PROCNAME_SUP}, ?MODULE,
++                                 [{native_log, stderr, standard_error}]).
++
+ -spec terminate(term(), pid()) -> 'ok'.
+ 
+ terminate(_Reason,Pid) ->
+     (catch exit(Pid,kill)),
+     ok.
+ 
+--spec init([]) -> {'error','no_stderror'} | {'ok',pid(),pid()}.
+-
++-spec init([] | [{native_log, stdout | stderr, user | standard_error}]) ->
++    {'error',term()} | {'ok',pid(),pid()}.
++
++init([{native_log, Device, Name}]) ->
++    Parent = self(),
++    Pid = spawn_link(fun() ->
++        process_flag(trap_exit, true),
++        register(Name, self()),
++        put(encoding, unicode),
++        put(onlcr, false),
++        put(log, none),
++        Parent ! {self(), native_ready},
++        server_loop({native_log, Device})
++    end),
++    receive
++        {Pid, native_ready} -> {ok,Pid,Pid};
++        {'EXIT',Pid,Reason} -> {error,Reason}
++    end;
+ init([]) ->
+     case (catch start()) of
+         Pid when is_pid(Pid) ->
+@@ -101,12 +125,18 @@
+             server_loop(TTY)
+     end.
+ 
++get_fd_geometry({native_log, _}) -> error;
+ get_fd_geometry(TTY) ->
+     case prim_tty:window_size(TTY) of
+         {ok, {W, H}} -> {W, H};
+         _ -> error
+     end.
+ 
++%% There is no native stdin source. Never wait for a nonexistent terminal.
++io_request(Request, {native_log, _}) when
++  element(1, Request) =:= get_chars; element(1, Request) =:= get_line;
++  element(1, Request) =:= get_until; element(1, Request) =:= get_password ->
++    {reply,{error,enotsup}};
+ %% New in R13B
+ %% Encoding option (unicode/latin1)
+ io_request({put_chars,unicode,Chars}, TTY) ->
+@@ -198,6 +228,11 @@
+     ok.
+ 
+ %% put_chars
++put_chars(Chars, {native_log, Device}) when is_binary(Chars) ->
++    case knytos_erts_io:write(Device, Chars, get(encoding)) of
++        ok -> {reply,ok};
++        {error,Reason} -> {reply,{error,Reason}}
++    end;
+ put_chars(Chars, TTY) when is_binary(Chars) ->
+     {ok, MonitorRef} = prim_tty:write(TTY, Chars, self()),
+     #{ write := WriteRef } = prim_tty:handles(TTY),
+--- a/erts/emulator/beam/bif.c
++++ b/erts/emulator/beam/bif.c
+@@ -30,6 +30,9 @@
+ #endif
+ #define WANT_NONBLOCKING
+ #include "sys.h"
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++#include "knytos.h"
++#endif
+ #include "erl_vm.h"
+ #include "erl_sys_driver.h"
+ #include "global.h"
+@@ -4275,7 +4278,14 @@
+         }
+         written = (Sint)w;
+ #elif defined(ERTS_KNYTOS_BOOT_PROBE)
+-        if (fwrite(str, 1, len, fd) != (size_t)len) goto error;
++        /* Each native compatibility record is preframed UTF-8. Rejection
++         * emits nothing; success acknowledges copying into logging, not delivery. */
++        const char *id = fd == stderr ? "erts.stderr" : "erts.stdout";
++        uint32_t level = fd == stderr ? KNYTOS_LOG_EVENT_ERROR : KNYTOS_LOG_EVENT_INFO;
++        uint32_t truncated = 0;
++        if (len > 128) { errno = EMSGSIZE; goto error; }
++        if (knytos_log_event(level, id, strlen(id), str, len, &truncated) != KNYTOS_OK
++            || truncated) { errno = EINVAL; goto error; }
+         written = len;
+ #else
+         written = 0;

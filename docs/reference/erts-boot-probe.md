@@ -14,7 +14,8 @@ notification and the real kernel-process controller handshake. The `logger`
 workload starts the real OTP logger service and routes independent log-ID
 streams beside an aggregate console stream. The `code` workload starts the
 actual code server and loads two previously unloaded modules from signed image
-bytes through public code APIs. All eight end with
+bytes through public code APIs. The `io` workload adapts standard output/error
+to structured log records and rejects interactive input. All nine end with
 `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
@@ -31,7 +32,9 @@ records execution through the actual upstream init process. The
 [logger-service report](../reports/milestones/2026-12-04-erts-logger-service.md)
 records public handler configuration and separate/aggregate event routing. The
 [code-server report](../reports/milestones/2026-12-05-erts-code-server.md)
-records immutable-image acquisition and managed module loading.
+records immutable-image acquisition and managed module loading. The
+[headless I/O report](../reports/milestones/2026-12-05-erts-log-io.md) records
+standard-I/O compatibility over native log streams.
 
 ## Build and run
 
@@ -64,7 +67,7 @@ kernel abort of that exact launched ASID must also appear.
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
 `workload` as `boot`, `messages`, `otp`, `restart`, `application`, `init`,
-`logger` or `code`; missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
+`logger`, `code` or `io`; missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
 
@@ -97,7 +100,7 @@ Root VM state and the native roster have runtime lifetime. The experiment
 ends by explicit whole-domain abort, without attempting C graph teardown or
 claiming scheduler joins. In `boot`, `messages` and `otp`, unexpected Erlang
 process exit is diagnosed and rejected at entry to ordinary exit cleanup. The
-separate `restart`, `application`, `init`, `logger` and `code` selections enable upstream process-local
+separate `restart`, `application`, `init`, `logger`, `code` and `io` selections enable upstream process-local
 teardown. No
 snapshot, printed result or
 thread-progress value authorizes stack, literal, NIF or physical reclamation.
@@ -149,7 +152,7 @@ upstream `SMALL_MEMORY`. It disables alloc-util allocators by default, reduces
 timer preallocation and selects 12-bit timer wheels instead of 14-bit wheels.
 The reviewed native argument profile still applies. This is a finite workload
 within the existing 4 MiB launch heap, not a general heap-capacity solution or
-a throughput claim. The restart/application/init/logger/code selections share this profile; arithmetic and messaging
+a throughput claim. The restart/application/init/logger/code/io selections share this profile; arithmetic and messaging
 keep their original compiler profile.
 Per-module C allocation diagnostics use `erts.boot`; their requested-byte
 counters exclude allocation headers and other Rust heap users.
@@ -400,15 +403,70 @@ callback, server stop, native join or physical release is qualified. Full
 kernel/stdlib startup, filesystem-backed acquisition and orderly VM shutdown
 remain open.
 
+## Headless standard I/O to structured logs
+
+Add `--workload io` to select native log I/O. Its manifest requires
+`native_log_io: true`, process-exit and small-memory selections. Knytos supplies
+no interactive terminal or stdin producer. The compatibility names route text:
+`stdout` becomes INFO `erts.stdout`, and `stderr` becomes ERROR `erts.stderr`.
+The kernel still supplies LP/ASID identity. The IDs are stream metadata, not
+Erlang producer identity, storage paths or authority.
+
+The native entry added to upstream `standard_error` starts two output services
+through real `supervisor_bridge`/`gen_server` processes. The stdout instance
+registers `user` and serves as the program's group leader; its children inherit
+that group leader. The stderr instance registers `standard_error`. Both use the
+actual OTP I/O request loop, character conversion, callback formatting, replies
+and option validation. Input requests, geometry and terminal newline-mode
+activation return `enotsup`. Invalid option updates preserve the previous state.
+The ordinary prim_tty entry remains separate and unqualified by this workload.
+
+`knytos_erts_io` validates and prepares each put-chars request before emission. It
+accepts at most 4096 encoded bytes, converts the selected Unicode/Latin-1 input
+to Unicode, splits newlines into log records, and escapes backslashes, controls
+and Unicode line separators. Long lines split into UTF-8-safe bodies of at most
+128 bytes, leaving room for the structured header without truncation. An empty
+write emits no records; an empty line emits an empty record. Record boundaries
+follow each request and its framing; no partial-line buffer joins separate
+writes. Compound I/O batches retain upstream sequential behavior: earlier
+subrequests can already be logged when a later one fails. This is a logging
+policy, not a byte-preserving file or terminal stream.
+
+Only this capsule changes `erlang:display_string/2`'s native implementation to
+call `knytos_log_event`. It selects the route from the Erlang stream atom rather
+than the C `FILE *`: the existing C compatibility layer intentionally aliases
+stdout/stderr to one console object. The primitive rejects bodies over 128 bytes
+and relies on checked UTF-8/control validation. A successful I/O reply means the
+native logging call consumed the bytes, not that a remote reader received them
+or a file persisted them. An unexpected later write failure can follow earlier
+records from the same request; no automatic replay is supplied.
+
+The probe verifies four completed producers and 40 formatted records on each
+route, plus Unicode/Latin-1 output, escaped controls and a 300-byte write split
+128/128/44. Exactly 45 INFO stdout and 41 ERROR stderr records appear. Malformed
+Unicode, oversized output and input/geometry/terminal requests reject. All
+producer requests finish before group-leader restoration and bridge teardown.
+The upstream bridge terminates each output process with `kill`; monitors confirm
+two killed output processes and two normal bridges, alongside four normal
+producers. Eight local cleanup records cover that finite path.
+
+No new stdin device, descriptor namespace, terminal NIF, shell, file/network sink
+or retained logging subscription exists. Formatting qualification covers the
+tested integer/newline forms; term pretty-printing and the full format/error
+callback dialect remain open. Native participants and the root VM
+remain owned through explicit abort. Full kernel startup must still select this
+headless backend and wire its group leader; general I/O failure recovery and VM
+shutdown remain open.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local
 cleanup, embedded application lifecycle APIs and image-backed code-server
-loading. It does not qualify full
+loading, plus headless standard-I/O log routing. It does not qualify full
 `erl_start`/kernel application boot, general
 module replacement/purge or live-process cleanup, managed GC failure paths, native stack
-bound reporting, driver/NIF/socket/file dispatch, periodic time correction or
+bound reporting, driver/NIF/socket/file dispatch or general I/O recovery, periodic time correction or
 ordered shutdown. Unsupported memory-accounting and debugger/Unix-port paths
 remain explicit terminal rejections. No Unix signal backend is introduced.
 

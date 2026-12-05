@@ -1,0 +1,43 @@
+{
+  "build_manifest_sha256": "2baace04667d7da7175155ecea5d0e03c249fc8fe4b07e0f0ac2a34731c4522b",
+  "controls": [
+    {
+      "name": "missing-log-io",
+      "field": "native_log_io",
+      "value": null,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--picolibc-source",
+        "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-beam-log-io-control-missing-log-io/beam-boot.elf",
+        "--erts-boot-probe-only",
+        "--output",
+        "/private/tmp/knytos-beam-log-io-rejected-missing-log-io"
+      ],
+      "exit_code": 2,
+      "output_created": false,
+      "diagnostic": "manifest-missing-log-io.txt"
+    },
+    {
+      "name": "disabled-small-memory",
+      "field": "small_memory",
+      "value": false,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--picolibc-source",
+        "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-beam-log-io-control-disabled-small-memory/beam-boot.elf",
+        "--erts-boot-probe-only",
+        "--output",
+        "/private/tmp/knytos-beam-log-io-rejected-disabled-small-memory"
+      ],
+      "exit_code": 2,
+      "output_created": false,
+      "diagnostic": "manifest-disabled-small-memory.txt"
+    }
+  ]
+}
