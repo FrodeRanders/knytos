@@ -1,0 +1,43 @@
+{
+  "build_manifest_sha256": "82ceb995cbea0670ca42acb4adbe39648d4e95779b54819d46e430c129210c2a",
+  "controls": [
+    {
+      "name": "missing-image",
+      "field": "embedded_code_image",
+      "value": null,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--picolibc-source",
+        "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-beam-code-control-missing-image/beam-boot.elf",
+        "--erts-boot-probe-only",
+        "--output",
+        "/private/tmp/knytos-beam-code-rejected-missing-image"
+      ],
+      "exit_code": 2,
+      "output_created": false,
+      "diagnostic": "manifest-missing-image.txt"
+    },
+    {
+      "name": "disabled-init",
+      "field": "embedded_init_script",
+      "value": false,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--picolibc-source",
+        "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-beam-code-control-disabled-init/beam-boot.elf",
+        "--erts-boot-probe-only",
+        "--output",
+        "/private/tmp/knytos-beam-code-rejected-disabled-init"
+      ],
+      "exit_code": 2,
+      "output_created": false,
+      "diagnostic": "manifest-disabled-init.txt"
+    }
+  ]
+}

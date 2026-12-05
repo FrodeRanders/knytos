@@ -1,0 +1,182 @@
+--- a/erts/preloaded/src/erl_prim_loader.erl
++++ b/erts/preloaded/src/erl_prim_loader.erl
+@@ -82,6 +82,7 @@
+ -include("inet_boot.hrl").
+ 
+ %% Public
++-export([start_embedded/1]).
+ -export([start/0, set_path/1, get_path/0, get_file/1, read_file/1,
+          list_dir/1, read_file_info/1, read_link_info/1, get_cwd/0, get_cwd/1]).
+ 
+@@ -151,8 +152,32 @@
+       Pid :: pid(),
+       What :: term().
+ start() ->
++    start_loader(fun start_it/1).
++
++%% Experimental native image backend. All entries come from the signed capsule;
++%% there is no ambient filesystem, network fallback, or mutable file API.
++start_embedded(Files) when is_map(Files), map_size(Files) =< 64 ->
++    Entries = maps:to_list(Files),
++    true = lists:all(fun({Name, Bin}) ->
++        embedded_name(Name) andalso is_binary(Bin)
++    end, Entries),
++    true = lists:sum([byte_size(Bin) || {_, Bin} <- Entries]) =< 1048576,
++    true = lists:all(fun({Name, _}) ->
++        not lists:any(fun({Other, _}) -> lists:prefix(Name ++ "/", Other) end,
++                      Entries)
++    end, Entries),
++    start_loader(fun(Parent) ->
++        process_flag(trap_exit, true),
++        register(erl_prim_loader, self()),
++        set_loader_config(knytos_embedded),
++        init_ack(Parent),
++        loop(#state{loader={knytos_embedded, Files}, data=noport,
++                    timeout=infinity}, Parent, [])
++    end).
++
++start_loader(Start) ->
+     Self = self(),
+-    Pid = spawn_link(fun() -> start_it(Self) end),
++    Pid = spawn_link(fun() -> Start(Self) end),
+     receive
+         {Pid,ok} ->
+             {ok,Pid};
+@@ -345,6 +370,7 @@
+     Res =
+         case get_loader_config() of
+             {efile, _} -> prim_file:get_cwd();
++            knytos_embedded -> request({get_cwd,[]});
+             inet -> request({get_cwd,[]})
+         end,
+     check_file_result(get_cwd, [], Res).
+@@ -355,6 +381,7 @@
+     Res =
+         case get_loader_config() of
+             {efile, _} -> prim_file:get_cwd(Drive);
++            knytos_embedded -> request({get_cwd,[Drive]});
+             inet -> request({get_cwd,[Drive]})
+         end,
+     check_file_result(get_cwd, Drive, Res).
+@@ -417,6 +444,8 @@
+                 {file, SplitFile} -> prim_file:Fun(SplitFile);
+                 {archive, _, _} = Archive -> request({Fun,Archive})
+             end;
++        knytos_embedded ->
++            request({Fun,File});
+         inet ->
+             request({Fun,File})
+     end.
+@@ -505,6 +534,10 @@
+             loop(St1, Parent, Paths)
+     end.
+ 
++handle_request({get_path,_}, Paths, #state{loader={knytos_embedded,_}}=St) ->
++    {{ok,Paths},St};
++handle_request(Req, Paths, #state{loader={knytos_embedded,Files}}=St) ->
++    {embedded_request(Req, Paths, St, Files),St};
+ handle_request(Req, Paths, St0) ->
+     case Req of
+ 	{get_path,_} ->
+@@ -571,11 +604,15 @@
+ handle_get_cwd(State = #state{loader = inet}, Drive) ->
+     ?SAFE2(inet_get_cwd(State, Drive), State).
+     
++handle_stop(State = #state{loader = {knytos_embedded,_}}) ->
++    State;
+ handle_stop(State = #state{loader = efile}) ->
+     State;
+ handle_stop(State = #state{loader = inet}) ->
+     inet_stop_port(State).
+ 
++handle_exit(State = #state{loader = {knytos_embedded,_}}, _Who, _Reason) ->
++    State;
+ handle_exit(State = #state{loader = efile}, _Who, _Reason) ->
+     State;
+ handle_exit(State = #state{loader = inet}, Who, Reason) ->
+@@ -585,6 +622,85 @@
+     efile_timeout_handler(State, Parent);
+ handle_timeout(State = #state{loader = inet}, Parent) ->
+     inet_timeout_handler(State, Parent).
++
++%% Logical names are canonical absolute ASCII paths, bounded before publication.
++%% Metadata describes this immutable image, never a host or object-store file.
++embedded_name([$/|_] = Name) when length(Name) =< 256 ->
++    lists:all(fun(C) -> is_integer(C) andalso C >= 33 andalso C =< 126
++                       andalso C =/= $\\ end, Name) andalso
++    embedded_parts(tl(Name), []);
++embedded_name(_) -> false.
++
++embedded_parts([], Part) -> Part =/= [] andalso Part =/= "." andalso Part =/= "..";
++embedded_parts([$/|Rest], Part) ->
++    Part =/= [] andalso Part =/= "." andalso Part =/= ".." andalso
++        embedded_parts(Rest, []);
++embedded_parts([C|Rest], Part) -> embedded_parts(Rest, [C|Part]).
++
++embedded_request({read_file,File}, _, _, Files) -> embedded_read(File, Files);
++embedded_request({get_file,File}, Paths, St, _) ->
++    {Result,_} = embedded_get_file(St, File, Paths),
++    Result;
++embedded_request({list_dir,Dir}, _, _, Files) -> embedded_list(Dir, Files);
++embedded_request({Info,File}, _, _, Files)
++  when Info =:= read_file_info; Info =:= read_link_info ->
++    case embedded_read(File, Files) of
++        {ok,Bin} -> {ok,embedded_info(regular, byte_size(Bin))};
++        _ -> case embedded_list(File, Files) of
++                 {ok,_} -> {ok,embedded_info(directory, 0)};
++                 Error -> Error
++             end
++    end;
++embedded_request({get_cwd,[]}, _, _, _) -> {ok,"/"};
++embedded_request({get_modules,{Modules,Fun}}, Paths, St, _) ->
++    gm_get_mods(St, fun embedded_get_file/3, Modules, Fun, Paths);
++embedded_request({get_modules,{Modules,Fun,Paths}}, _, St, _) ->
++    gm_get_mods(St, fun embedded_get_file/3, Modules, Fun, Paths);
++embedded_request(_, _, _, _) -> {error,einval}.
++
++embedded_read(File, Files) ->
++    case embedded_name(File) of
++        true -> case maps:find(File, Files) of
++                    {ok,Bin} -> {ok,Bin};
++                    error -> {error,enoent}
++                end;
++        false -> {error,einval}
++    end.
++
++embedded_get_file(#state{loader={knytos_embedded,Files}}=St, [$/|_]=File, _) ->
++    Result = case embedded_read(File, Files) of
++                 {ok,Bin} -> {ok,Bin,File};
++                 Error -> Error
++             end,
++    {Result,St};
++embedded_get_file(St, File, [Path|Paths]) ->
++    case embedded_get_file(St, Path ++ "/" ++ File, []) of
++        {{ok,_,_},_}=Found -> Found;
++        _ -> embedded_get_file(St, File, Paths)
++    end;
++embedded_get_file(St, _, []) -> {{error,enoent},St}.
++
++embedded_list(Dir, Files) ->
++    case Dir =:= "/" orelse embedded_name(Dir) of
++        false -> {error,einval};
++        true ->
++            Prefix = case Dir of "/" -> "/"; _ -> Dir ++ "/" end,
++            Names = [embedded_child(lists:nthtail(length(Prefix), Name), [])
++                     || Name <- maps:keys(Files), lists:prefix(Prefix, Name)],
++            case lists:usort(Names) of
++                [] -> {error,enoent};
++                Children -> {ok,Children}
++            end
++    end.
++
++embedded_child([], Acc) -> lists:reverse(Acc);
++embedded_child([$/|_], Acc) -> lists:reverse(Acc);
++embedded_child([C|Rest], Acc) -> embedded_child(Rest, [C|Acc]).
++
++embedded_info(Type, Size) ->
++    Epoch = {{1970,1,1},{0,0,0}},
++    #file_info{size=Size,type=Type,access=read,atime=Epoch,mtime=Epoch,ctime=Epoch,
++               mode=8#444,links=1,major_device=0,minor_device=0,inode=0,uid=0,gid=0}.
+ 
+ %%% --------------------------------------------------------
+ %%% Functions which handle efile as prim_loader (default).

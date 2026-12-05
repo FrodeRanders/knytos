@@ -40,6 +40,8 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM code server and immutable module image](milestones/2026-12-05-erts-code-server.md) — real code-server startup, public module-loading APIs and bounded managed execution from signed image bytes.
+
 - [Official BEAM native logger service](milestones/2026-12-04-erts-logger-service.md) — public OTP handler configuration, independent log-ID sinks, a combined console stream and normal service/ETS teardown.
 
 - [Official BEAM actual init and embedded boot script](milestones/2026-12-04-erts-init-script.md) — real init parser/boot loop, script interpreter, kernel-process controller handshake and startup notification.

@@ -286,6 +286,7 @@ def main():
         "application": "{knytos_beam_application,2,100,callbacks_pass}",
         "init": "{knytos_beam_init,init_script,5091,boot_pass}",
         "logger": "{knytos_beam_logger,60,20,30,routing_pass}",
+        "code": "{knytos_beam_code,32,11440,752,loading_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -298,7 +299,7 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init", "logger") and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application", "init", "logger", "code") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -308,6 +309,10 @@ def main():
         parser.error("init workload requires embedded script and unmodified controller selections")
     if boot_workload == "logger" and boot_build.get("logger_service") is not True:
         parser.error("logger workload requires native logger service selection")
+    if boot_workload == "code" and (boot_build.get("embedded_code_image") is not True
+                                    or boot_build.get("embedded_init_script") is not True
+                                    or boot_build.get("embedded_application_config") is not False):
+        parser.error("code workload requires immutable embedded image selection")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -2732,6 +2737,24 @@ def main():
                                     "live_level_update": True, "invalid_update_preserved_config": True,
                                     "server_stopped": True, "ets_table_released": True,
                                     "process_local_cleanups": len(cleaned),
+                                }
+                            if boot_workload == "code":
+                                for phase in ("service_started", "modules_loaded", "execution_pass"):
+                                    assert "{beam_code_phase," + phase + "}" in text, name
+                                values = [tuple(map(int, row)) for row in re.findall(
+                                    r"\{beam_code_result,(\d+),(\d+),(\d+)\}", text)]
+                                assert sorted(values) == [(n, n*n, n+7) for n in range(1,33)], name
+                                cleaned = re.findall(
+                                    r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)", text)
+                                assert len(cleaned) == len(set(cleaned)) == 35, name
+                                record["erts_boot_probe"]["code_service"] = {
+                                    "upstream_code_server": True, "immutable_image": True,
+                                    "load_file": True, "load_binary": True,
+                                    "modules_loaded": 2, "worker_processes": 32,
+                                    "squares": sum(row[1] for row in values),
+                                    "added": sum(row[2] for row in values),
+                                    "process_local_cleanups": len(cleaned),
+                                    "filesystem_backend": False, "purge_qualified": False,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,

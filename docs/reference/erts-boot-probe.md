@@ -12,7 +12,9 @@ load/start/stop cycles with embedded configuration. The `init` workload adds
 upstream init argument parsing, an authenticated embedded boot script, startup
 notification and the real kernel-process controller handshake. The `logger`
 workload starts the real OTP logger service and routes independent log-ID
-streams beside an aggregate console stream. All seven end with
+streams beside an aggregate console stream. The `code` workload starts the
+actual code server and loads two previously unloaded modules from signed image
+bytes through public code APIs. All eight end with
 `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
@@ -27,7 +29,9 @@ records application-controller startup and lifecycle callbacks. The
 [init-script report](../reports/milestones/2026-12-04-erts-init-script.md)
 records execution through the actual upstream init process. The
 [logger-service report](../reports/milestones/2026-12-04-erts-logger-service.md)
-records public handler configuration and separate/aggregate event routing.
+records public handler configuration and separate/aggregate event routing. The
+[code-server report](../reports/milestones/2026-12-05-erts-code-server.md)
+records immutable-image acquisition and managed module loading.
 
 ## Build and run
 
@@ -59,8 +63,8 @@ kernel abort of that exact launched ASID must also appear.
 
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
-`workload` as `boot`, `messages`, `otp`, `restart`, `application`, `init` or
-`logger`; missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
+`workload` as `boot`, `messages`, `otp`, `restart`, `application`, `init`,
+`logger` or `code`; missing or unknown selections reject before campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
 
@@ -93,7 +97,7 @@ Root VM state and the native roster have runtime lifetime. The experiment
 ends by explicit whole-domain abort, without attempting C graph teardown or
 claiming scheduler joins. In `boot`, `messages` and `otp`, unexpected Erlang
 process exit is diagnosed and rejected at entry to ordinary exit cleanup. The
-separate `restart`, `application`, `init` and `logger` selections enable upstream process-local
+separate `restart`, `application`, `init`, `logger` and `code` selections enable upstream process-local
 teardown. No
 snapshot, printed result or
 thread-progress value authorizes stack, literal, NIF or physical reclamation.
@@ -145,7 +149,7 @@ upstream `SMALL_MEMORY`. It disables alloc-util allocators by default, reduces
 timer preallocation and selects 12-bit timer wheels instead of 14-bit wheels.
 The reviewed native argument profile still applies. This is a finite workload
 within the existing 4 MiB launch heap, not a general heap-capacity solution or
-a throughput claim. The restart/application/init/logger selections share this profile; arithmetic and messaging
+a throughput claim. The restart/application/init/logger/code selections share this profile; arithmetic and messaging
 keep their original compiler profile.
 Per-module C allocation diagnostics use `erts.boot`; their requested-byte
 counters exclude allocation headers and other Rust heap users.
@@ -339,13 +343,71 @@ standard formatter output, cross-ASID delivery, broader failure handling and
 full kernel/VM shutdown remain open. The kernel's minimal mode still requires
 code/file/console services; this real logger service is one prerequisite.
 
+## Actual code server and immutable module image
+
+Add `--workload code` to select the embedded-image capsule. Its manifest requires
+`embedded_code_image: true`, `embedded_init_script: true`, process-exit and
+small-memory selections, and no embedded application-controller patch. The
+builder verifies pinned upstream `code`, `code_server`, filename and support
+BEAM blobs. It compiles the pinned actual primitive-loader source with an
+explicit image backend and uses the existing init-script acquisition patch.
+The code server and public code API module are unmodified.
+
+Two separately compiled payload modules are bytes in an authenticated image
+module, not C preloads. Their source and BEAM hashes and the generated image
+source/BEAM identities are recorded. The image is covered by the signed ELF;
+the Erlang loader does not perform an independent signature check. Public
+`code:load_binary/3` remains an in-VM code API, not an external authentication
+boundary. Future externally supplied module bytes still require admission.
+
+`erl_prim_loader:start_embedded/1` accepts at most 64 immutable file entries and
+1 MiB of logical content, with canonical absolute ASCII names of at most 256
+characters. It rejects dot/traversal components, empty components, nonbinary
+content and file/directory collisions before publishing a process. Metadata and
+directory listings derive from those entries, with a fixed logical epoch and
+read-only access. No host files, object-store lookup, network fallback, writable
+files, archives or Unix ports are supplied. The ordinary efile/inet selection
+remains separate and is not qualified by this workload.
+
+The image backend reuses the upstream request protocol, main receive loop and
+batch-module helper. It waits indefinitely for requests rather than timer
+polling. This capsule exercises path setup, get/read, directory listing and
+missing/traversal rejection. It does not qualify every backend request, cache
+mode or stop path. Oversize and excessive-entry controls share a small binary
+so that image admission is tested without first exhausting the native heap.
+
+The real init boot loop starts `code_server:start_link([Root,embedded])` through
+its kernelProcess command. The observer subscribes before releasing the real
+boot worker, then confirms startup, its normal exit, the init-to-server link
+and the server's ownership of its named ETS table. This direct start does not
+exercise `code:start_link/0`'s larger prerequisite-loading wrapper or start the
+kernel application.
+
+Public `code` APIs confirm embedded mode, the image code path, preloaded-module
+identity, an unloaded module's location, missing-module rejection and embedded
+`ensure_loaded` refusal. `code:load_file/1` reads the first payload through the
+actual code server and primitive loader; `code:load_binary/3` installs the
+second. Both execute the real prepare/finish-loading BIFs and code publication.
+Thirty-two monitored workers, in eight groups of four, call both modules,
+producing checked totals 11440 and 752. The host independently verifies each worker's numeric result.
+
+A two-second fixture watchdog bounds startup observation and code execution;
+normal completion stops and monitors it. The 35 process-local cleanup records
+cover 32 workers, the boot worker, empty on-load handler and watchdog. Init,
+loader, code server, its ETS/name metadata, loaded code and native participants
+retain domain lifetime through explicit abort. No module purge, nonempty on-load
+callback, server stop, native join or physical release is qualified. Full
+kernel/stdlib startup, filesystem-backed acquisition and orderly VM shutdown
+remain open.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local
-cleanup and embedded application lifecycle APIs. It does not qualify full
+cleanup, embedded application lifecycle APIs and image-backed code-server
+loading. It does not qualify full
 `erl_start`/kernel application boot, general
-module loading/purge or live-process cleanup, managed GC failure paths, native stack
+module replacement/purge or live-process cleanup, managed GC failure paths, native stack
 bound reporting, driver/NIF/socket/file dispatch, periodic time correction or
 ordered shutdown. Unsupported memory-accounting and debugger/Unix-port paths
 remain explicit terminal rejections. No Unix signal backend is introduced.

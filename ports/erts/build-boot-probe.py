@@ -36,10 +36,10 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger", "code"), default="boot")
     args = parser.parse_args()
-    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger")
-    process_exit = args.workload in ("restart", "application", "init", "logger")
+    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code")
+    process_exit = args.workload in ("restart", "application", "init", "logger", "code")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -116,7 +116,7 @@ def main():
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
                    "otp": "knytos_otp_probe", "restart": "knytos_restart_probe",
                    "application": "knytos_application_probe", "init": "knytos_init_probe",
-                   "logger": "knytos_logger_probe"}[args.workload]
+                   "logger": "knytos_logger_probe", "code": "knytos_code_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
@@ -126,8 +126,25 @@ def main():
     if args.workload in ("application", "init"):
         support = [ROOT / "ports/erts/tests" / (n + ".erl")
                    for n in ("knytos_application_demo", "knytos_application_counter")]
-    if args.workload == "logger":
+    if args.workload in ("logger", "code"):
         support = []
+    assets = []
+    image_module = None
+    if args.workload == "code":
+        assets = [ROOT / "ports/erts/tests" / (n + ".erl")
+                  for n in ("knytos_code_payload", "knytos_code_second")]
+        run("image-payloads", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
+                               "-o", out, *assets])
+        entries = []
+        for asset in assets:
+            data = (out / (asset.stem + ".beam")).read_bytes()
+            entries.append('"/capsule/lib/knytos-1/ebin/' + asset.stem +
+                           '.beam" => <<' + ','.join(str(x) for x in data) + '>>')
+        image_module = out / "knytos_code_image.erl"
+        image_module.write_text("-module(knytos_code_image).\n-export([files/0]).\nfiles() -> #{" +
+                                ",\n".join(entries) + "}.\n")
+        run("image-module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
+                             "-o", out, image_module])
     run("module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, *support, module])
     beam = out / (module_name + ".beam")
     # Upstream's pinned erlang preload activates real BIF export stubs. Without
@@ -145,12 +162,18 @@ def main():
     preloads = []
     extra_entries = []
     selected_preloads = OTP_PRELOADS.copy() if otp_workload else []
+    if args.workload == "code":
+        # The direct code-server startup uses its own receive loop. Do not
+        # charge this fixed-heap capsule for unrelated OTP supervisor services.
+        unused = {"gen", "proc_lib", "gen_server", "supervisor", "sys"}
+        selected_preloads = [(path, blob) for path, blob in selected_preloads
+                             if Path(path).stem not in unused]
     if process_exit:
         selected_preloads += [
             ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
             ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
         ]
-    if args.workload in ("application", "init", "logger"):
+    if args.workload in ("application", "init", "logger", "code"):
         selected_preloads.append(("bootstrap/lib/stdlib/ebin/proplists.beam",
                                   "d83b4611fe2d3495a8eb3254dca71ac3ed678c5d"))
     if args.workload == "logger":
@@ -171,6 +194,24 @@ def main():
             raise ValueError("OTP preload differs from the pinned Git blob: " + path)
         preloads.append(dict(module=Path(path).stem, path=path, git_blob=actual,
                              sha256=digest(tree / path)))
+    if args.workload == "code":
+        selected = [
+            ("bootstrap/lib/kernel/ebin/code.beam", "dbda10de92727e172703c6532348670a721f6c58"),
+            ("bootstrap/lib/kernel/ebin/code_server.beam", "27371b6c0f55dc687e568443ec7b85334813b2f9"),
+            ("bootstrap/lib/stdlib/ebin/filename.beam", "16f672953d9d276f1880604862e81d1d2dc20d23"),
+            ("bootstrap/lib/kernel/ebin/os.beam", "9e985f12f82dc6f40365aa8d781f2a64bc159647"),
+            ("bootstrap/lib/stdlib/ebin/binary.beam", "ed21bb8791d18c6c44832fb9033bc4113bc20698"),
+        ]
+        for path, expected in selected:
+            payload = (tree / path).read_bytes()
+            actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
+            if actual != expected:
+                raise ValueError("code-server preload differs from pinned Git blob: " + path)
+            preloads.append(dict(module=Path(path).stem, path=path, git_blob=actual,
+                                 sha256=digest(tree / path)))
+        preloads.append(dict(module="knytos_code_image", path=str(out / "knytos_code_image.beam"),
+                             source=str(image_module), source_sha256=digest(image_module),
+                             sha256=digest(out / "knytos_code_image.beam")))
     application_patch = ROOT / "ports/erts/otp-29.1.2-application-probe.patch"
     application_sources = [
         ("lib/kernel/src/application.erl", "ccef5f79830f39e2b3b5b59479ff2839e838cb5e"),
@@ -181,9 +222,17 @@ def main():
     ]
     application_inputs = {}
     init_patch = ROOT / "ports/erts/otp-29.1.2-init-probe.patch"
-    if args.workload == "init":
+    if args.workload in ("init", "code"):
         application_sources.append(("erts/preloaded/src/init.erl", "d09a1ed23bf1da13c76180230ef357d0a14e90ba"))
-    if args.workload in ("application", "init"):
+    loader_patch = ROOT / "ports/erts/otp-29.1.2-embedded-loader-probe.patch"
+    if args.workload == "code":
+        application_sources = [
+            ("erts/preloaded/src/init.erl", "d09a1ed23bf1da13c76180230ef357d0a14e90ba"),
+            ("erts/preloaded/src/erl_prim_loader.erl", "0c472fa9e30cccc74d9ca448d0355d1059389462"),
+            ("lib/kernel/src/inet_boot.hrl", "c2eb9110abcdcd40c84876fec68800ca411e7ad7"),
+            ("lib/kernel/include/file.hrl", "f2c2bbed8398b378204e3816c8e96399b315af7a"),
+        ]
+    if args.workload in ("application", "init", "code"):
         for path, expected in application_sources:
             raw = (tree / path).read_bytes()
             actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
@@ -194,6 +243,8 @@ def main():
             run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
         else:
             run("init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", init_patch], cwd=tree)
+        if args.workload == "code":
+            run("loader-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", loader_patch], cwd=tree)
         compiled_sources = [tree / path for path, _ in application_sources if path.endswith(".erl")]
         run("application-modules", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
                                    "-I", tree / "lib/kernel/src", "-I", tree / "lib/kernel/include",
@@ -246,13 +297,15 @@ def main():
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     builder.check_elf(elf)
-    inputs = [Path(__file__), patch, module, *support, source, ROOT / "ports/libc/run-tests.py"]
+    inputs = [Path(__file__), patch, module, *support, *assets, source, ROOT / "ports/libc/run-tests.py"]
     if process_exit:
         inputs.append(exit_patch)
     if args.workload == "application":
         inputs.append(application_patch)
-    if args.workload == "init":
+    if args.workload in ("init", "code"):
         inputs.append(init_patch)
+    if args.workload == "code":
+        inputs.append(loader_patch)
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
@@ -262,8 +315,12 @@ def main():
                   process_exit=process_exit,
                   application_source_blobs=application_inputs,
                   embedded_application_config=args.workload == "application",
-                  embedded_init_script=args.workload == "init",
+                  embedded_init_script=args.workload in ("init", "code"),
                   logger_service=args.workload == "logger",
+                  embedded_code_image=args.workload == "code",
+                  code_image_assets=[dict(source=str(p.relative_to(ROOT)), source_sha256=digest(p),
+                                          module=p.stem, sha256=digest(out / (p.stem + ".beam")))
+                                     for p in assets],
                   extra_preloads=preloads,
                   otp_revision=OTP_PIN, baseline_result_sha256=digest(base / "result.json"),
                   baseline_sources_sha256=source_inputs, dependencies_sha256=dependencies,

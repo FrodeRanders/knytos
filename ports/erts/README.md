@@ -21,6 +21,13 @@ timer workload. It checks 1,000 payload round trips, selective receive, timed
 delivery/cancellation and a fixed receive deadline amid unrelated messages.
 See the [message/timer results](../../docs/reports/milestones/2026-12-04-erts-message-timers.md).
 
+Select `--workload code` to start the actual OTP code server from the embedded
+init script and load two modules through public `code:load_file/1` and
+`code:load_binary/3`. The primitive loader has an explicit read-only image
+backend whose bytes are covered by the signed capsule. Filesystem loading,
+module purge and full kernel startup remain open. See the
+[code-server results](../../docs/reports/milestones/2026-12-05-erts-code-server.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts
