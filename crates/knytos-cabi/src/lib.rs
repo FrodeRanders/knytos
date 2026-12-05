@@ -1,6 +1,7 @@
 //! C application boundary. C pointers are borrowed within this native domain;
 //! they are not kernel capabilities. The initial profile is single-threaded.
 #![cfg_attr(target_os = "none", no_std)]
+#![feature(allocator_ext)]
 
 extern crate alloc;
 
@@ -71,8 +72,10 @@ pub extern "C" fn knytos_calloc(count: usize, size: usize) -> *mut u8 {
 }
 
 #[unsafe(no_mangle)]
+/// Native aligned byte allocation. The C11 bridge separately enforces its
+/// size-multiple rule; native adapters may request an arbitrary byte count.
 pub extern "C" fn knytos_aligned_alloc(alignment: usize, size: usize) -> *mut u8 {
-    if !alignment.is_power_of_two() || !size.is_multiple_of(alignment) {
+    if !alignment.is_power_of_two() {
         return ptr::null_mut();
     }
     ALLOCATIONS.allocate(size, alignment.max(16))
@@ -136,6 +139,27 @@ pub unsafe extern "C" fn knytos_allocation_stats(output: *mut AllocationStats) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_aligned_bytes_accept_arbitrary_lengths_and_keep_alignment_on_resize() {
+        assert!(knytos_aligned_alloc(0, 137).is_null());
+        assert!(knytos_aligned_alloc(3, 137).is_null());
+        let pointer = knytos_aligned_alloc(4096, 137);
+        assert!(!pointer.is_null());
+        assert_eq!(pointer as usize % 4096, 0);
+        unsafe {
+            pointer.write_bytes(0x5a, 137);
+            assert!(knytos_realloc(pointer, usize::MAX).is_null());
+            let grown = knytos_realloc(pointer, 513);
+            assert!(!grown.is_null());
+            assert_eq!(grown as usize % 4096, 0);
+            assert!((0..137).all(|offset| *grown.add(offset) == 0x5a));
+            knytos_free(grown);
+            let empty = knytos_aligned_alloc(4096, 0);
+            assert!(!empty.is_null());
+            knytos_free(empty);
+        }
+    }
 
     #[test]
     fn counter_conversion_handles_fraction_zero_and_overflow() {

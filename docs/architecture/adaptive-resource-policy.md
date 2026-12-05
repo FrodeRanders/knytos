@@ -255,17 +255,25 @@ no frames; the first touch of each heap page faults, commits one zeroed frame
 owned by the address space, and retries the access. Teardown releases those
 frames with the domain's other owned frames. On the default boot this drops
 per-domain owned frames from 1024 reserved heap pages plus metadata to tens of
-pages, while the full 4 MiB capacity stays available — so a service can never
-fail an allocation because a capacity policy guessed too small.
+pages, while the full configured virtual capacity stays available. A workload
+can still exhaust that capacity or its independent physical backing budget.
 
 Capacity sizing is implemented alongside it. The loader chooses the capacity
 with `knytos_lifecycle::adaptive_heap_bytes` — twice the principal's
-previous heap peak plus 256 KiB, clamped to `[HEAP_SIZE, HEAP_VA_LIMIT]` —
+previous heap peak plus 256 KiB, clamped between the trusted policy floor and
+the policy heap-page ceiling and supported 64 MiB maximum —
 writes it into the launch header, registers it so faults beyond the claim stay
 domain errors, and `knytos-rt` claims exactly that size through a lazy arena
-initialization. A cold boot and a lightly loaded restart keep the historical
-4 MiB capacity; evidence may grow a later generation but never shrink it below
-that compatibility floor. Demand commitment, rather than a guessed smaller
+initialization. `memory.heap_initial_pages` selects the floor in 4096-byte
+pages, bounded by the policy's domain heap-page ceiling and supported layout. The
+default remains 4 MiB; the dedicated ERTS kernel campaign selects a 16 MiB floor
+and per-domain heap backing ceiling. A lightly loaded restart keeps its
+configured floor; evidence may grow a later generation within those limits.
+Larger heaps use a separate contiguous reserved window
+at `0x10000000`; the default base stays `0x300000`. The launch header identifies
+the selected base and size, which current runtimes honor. ELF admission excludes
+both windows; existing heap accounts retain exact-generation frame ownership.
+Demand commitment, rather than a guessed smaller
 virtual limit, supplies the physical-memory saving. A signed per-deployment
 heap limit would still need a descriptor field.
 

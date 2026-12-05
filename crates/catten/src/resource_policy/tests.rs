@@ -76,6 +76,7 @@ fn default_selected_and_larger_profiles_preserve_counter_admission() {
     exercise(larger::POLICY);
     exercise(deployment_campaign::POLICY);
     exercise(deployment_campaign_256::POLICY);
+    exercise(erts_kernel::POLICY);
     assert!(larger::POLICY.mapping_nodes.total[1] > DEFAULT.mapping_nodes.total[1]);
 }
 
@@ -101,6 +102,20 @@ fn deployment_registry_capacity_is_bounded_and_independent_of_image_cache() {
     for capacity in [1, 64, 128, 1024] {
         policy.local.deployed_domains = capacity;
         assert_eq!(policy.validate(), Ok(()));
+    }
+}
+
+#[test]
+fn initial_heap_floor_is_policy_selected_and_layout_bounded() {
+    assert_eq!(DEFAULT.memory.initial_heap_bytes(0x4f0000), 4 * 1024 * 1024);
+    assert_eq!(erts_kernel::POLICY.memory.initial_heap_bytes(0x4f0000), 0x4f0000);
+    assert_eq!(erts_kernel::POLICY.memory.initial_heap_bytes(64 * 1024 * 1024), 16 * 1024 * 1024);
+    assert_eq!(DEFAULT.memory.initial_heap_bytes(3 * 1024 * 1024 + 17), 3 * 1024 * 1024);
+    assert_eq!(DEFAULT.memory.initial_heap_bytes(usize::MAX), 4 * 1024 * 1024);
+    let mut policy = DEFAULT;
+    for pages in [0, policy.memory.heap_domain_pages as usize + 1, usize::MAX] {
+        policy.memory.heap_initial_pages = pages;
+        assert_eq!(policy.validate(), Err("backing ceilings"));
     }
 }
 #[test]

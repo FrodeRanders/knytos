@@ -1,0 +1,38 @@
+--- a/lib/kernel/src/kernel.erl
++++ b/lib/kernel/src/kernel.erl
+@@ -35,7 +35,7 @@
+ start(_, []) ->
+     %% Setup the logger and configure the kernel logger environment
+     ok = logger:internal_init_logger(),
+-    ok = os:internal_init_cmd_shell(),
++    %% Native headless profile supplies no command shell.
+     case supervisor:start_link({local, kernel_sup}, kernel, []) of
+ 	{ok, Pid} ->
+             ok = erl_signal_handler:start(),
+@@ -51,7 +51,7 @@
+ %% Some configuration parameters for kernel are changed
+ %%-------------------------------------------------------------------
+ config_change(Changed, New, Removed) ->
+-    ok = os:internal_init_cmd_shell(),
++    %% Native headless profile supplies no command shell.
+     do_distribution_change(Changed, New, Removed),
+     do_global_groups_change(Changed, New, Removed),
+     ok.
+@@ -122,7 +122,7 @@
+              modules => [file, file_server, file_io_server, prim_file]},
+ 
+     StdError = #{id => standard_error,
+-                 start => {standard_error, start_link, []},
++                 start => {standard_error, start_native_link, [stderr]},
+                  restart => temporary,
+                  shutdown => 2000,
+                  type => supervisor,
+@@ -146,7 +146,7 @@
+                modules => dynamic},
+ 
+     User = #{id => user,
+-             start => {user_sup, start, []},
++             start => {standard_error, start_native_link, [stdout]},
+              restart => temporary,
+              shutdown => 2000,
+              type => supervisor,

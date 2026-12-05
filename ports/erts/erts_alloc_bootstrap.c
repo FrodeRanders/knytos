@@ -36,10 +36,24 @@ int erts_sys_explicit_host_getenv(const char *key, char *value, size_t *size)
 
 static const char *const native_arguments[] = {
     "beam.knytos", "-S1:1", "-SDcpu1:1", "-SDio1", "-A0",
-    "-Mutfalse", "-Muacul0", "-Muacful0", "-Muatagsfalse", "-Muasbf", "-Muramvfalse", "-MFefalse",
+    "-Mutfalse", "-Muacul0", "-Muacful0", "-Muatagsfalse", "-Muasbf", "-Muramvfalse",
+#ifdef ERTS_KNYTOS_KERNEL_PROBE
+    /* Pool permanent atoms and metadata with the real shared long-lived
+     * allocator. All existing native profile guards remain in force. */
+    "-MLetrue",
+#endif
+    "-MFefalse",
+#ifdef ERTS_KNYTOS_KERNEL_PROBE
+    "-Mummbcs16", "-Musmbcs16", "-Mulmbcs16", "-Muycs4",
+#else
     "-Mummbcs64", "-Musmbcs64", "-Mulmbcs64", "-Muycs4",
+#endif
     "-MTtfalse", "-MTmmbcs64", "-MTsmbcs64", "-MTlmbcs64",
+#ifdef ERTS_KNYTOS_KERNEL_PROBE
+    "-MImmbcs16", "-MIsmbcs16", "-MIlmbcs16",
+#else
     "-MImmbcs64", "-MIsmbcs64", "-MIlmbcs64",
+#endif
     "-IOt", "1", "-IOp", "1", "-IOs", "false", NULL
 };
 _Static_assert(sizeof(native_arguments)/sizeof(native_arguments[0]) - 1 <= ERTS_KNYTOS_ARGUMENT_CAPACITY,

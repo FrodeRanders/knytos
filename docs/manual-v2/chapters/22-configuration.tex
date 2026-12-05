@@ -289,6 +289,17 @@ and aligned ceiling. It clamps before alignment rounding, including extreme
 reported RAM. The current launch ABI still bounds heap virtual capacity, and the
 kernel checks policy against that contract and the actual allocator arena.
 
+\texttt{memory.heap\_initial\_pages} selects the cold-launch virtual heap floor
+in 4096-byte pages. The default remains 1024 pages (4 MiB); the extended
+ERTS kernel campaign selects 4096 pages (16 MiB), with a matching per-domain
+backing ceiling. Normal campaign and default limits remain unchanged. The value
+must be nonzero and fit the domain ceiling; the loader also enforces a 64 MiB
+layout maximum. Larger heaps use a separate contiguous reserved window whose
+base and size are supplied in the existing launch header. Rebuild userspace
+runtimes before selecting it. Physical pages still commit on first touch against
+their original generation's heap account, aggregate RAM and principal admission.
+This setting supplies no cleanup authority.
+
 Capacity changes do not alter sponsorship or cleanup. A move keeps its original
 charge, and root retirement, ASID reuse or later platform promotion cannot refund
 live backing. Failed physical cleanup retains the original complete owner and

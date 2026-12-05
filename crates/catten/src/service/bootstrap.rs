@@ -144,6 +144,7 @@ pub fn write_launch_header(config_frame: PAddr, heap_bytes: usize) {
     unsafe {
         let mut header = LaunchHeader::new();
         header.heap_size = heap_bytes as u64;
+        header.heap_base = knytos_launch::heap_base_for_size(heap_bytes) as u64;
         core::ptr::write_volatile(base.add(LAUNCH_HEADER_OFFSET) as *mut LaunchHeader, header);
         core::ptr::write_volatile(
             base.add(knytos_launch::lifecycle::CONTROL_MAGIC_OFFSET) as *mut u64,

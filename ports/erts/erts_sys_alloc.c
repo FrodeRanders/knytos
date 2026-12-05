@@ -6,6 +6,10 @@
 #include "global.h"
 #include "erl_alloc.h"
 
+/* Native C-allocation boundary: owned by the same Rust allocation list.
+ * Unlike C11 aligned_alloc, this primitive accepts an arbitrary byte count. */
+extern void *knytos_aligned_alloc(size_t alignment, size_t size);
+
 #if !defined(ERTS_KNYTOS_SYS_ALLOC) || !defined(KNYTOS_WORKER_LIBC)
 #error "Native ERTS system allocation requires the selected worker-libc backend"
 #endif
@@ -42,19 +46,19 @@ void erts_sys_free(ErtsAlcType_t type, void *extra, void *pointer)
 
 void *erts_sys_aligned_alloc(UWord alignment, UWord size)
 {
-    /* ERTS permits an arbitrary byte count. The C11 backend requires an exact
-     * alignment multiple; prepare that size without changing the caller's
-     * logical byte count or publishing a partial allocation. */
+    /* ERTS permits arbitrary byte counts. Retain exactly those bytes rather
+     * than rounding every carrier up to an additional alignment unit. */
     if (!alignment || (alignment & (alignment - 1))) {
         errno = EINVAL;
         return NULL;
     }
-    if (size > SIZE_MAX - (alignment - 1)) {
+    if (size > (UWord)PTRDIFF_MAX - (alignment - 1)) {
         errno = ENOMEM;
         return NULL;
     }
-    size_t rounded = ((size_t)size + alignment - 1) & ~(alignment - 1);
-    return aligned_alloc((size_t)alignment, rounded);
+    void *result = knytos_aligned_alloc((size_t)alignment, (size_t)size);
+    if (!result) errno = ENOMEM;
+    return result;
 }
 
 void erts_sys_aligned_free(UWord alignment, void *pointer)

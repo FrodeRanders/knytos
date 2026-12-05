@@ -41,6 +41,14 @@ owner cleanup and provider loss execute without a Unix descriptor namespace.
 Writable storage and full kernel integration remain open. See the
 [file-image results](../../docs/reports/milestones/2026-12-05-erts-file-image.md).
 
+Select `--workload kernel` with the dedicated
+[ERTS kernel policy](../../crates/catten/src/resource_policy/erts_kernel.rs) to
+boot the actual minimal kernel application, code/file services, native output
+bridges and logger supervision/proxy together. It refreshes the C runtime while
+retaining the qualified SDK's public header and C bridge, and uses the supported
+extended heap. Full release boot and general failure/shutdown cleanup remain open.
+See the [kernel results](../../docs/reports/milestones/2026-12-05-erts-kernel-boot.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts
@@ -398,16 +406,24 @@ nonzero resize and consuming nonnull zero-size resize. Initialization is a
 no-op because the C entry point already initialized that heap. Type/context
 arguments retain the upstream system allocator's unused semantics.
 
-Aligned allocation requires a nonzero power of two. It checks rounding before
-calling C11 `aligned_alloc`, since ERTS permits a logical size that is not an
-alignment multiple. Invalid alignment returns null with `EINVAL`; overflow or
-allocation failure returns null with `ENOMEM`. The heap accounts the rounded
-requested bytes and retains its original actual layout. Aligned resize allocates
-first, copies the smaller logical size and frees the original only on success.
-Failure leaves that original live. A zero-size aligned replacement remains a
-freeable allocation, following the upstream allocate/copy/free operation.
-Release uses the C heap's retained layout rather than reconstructing an owner
-from the caller's alignment scalar. Ordinary C pointer/size validity applies.
+Aligned allocation requires a nonzero power of two and an admissible byte
+count. It calls the native aligned-byte primitive directly; C11
+`aligned_alloc` keeps its separate size-multiple rule. Invalid alignment returns
+null with `EINVAL`; overflow or allocation failure returns null with `ENOMEM`.
+The C heap accounts the exact requested bytes. Large alignments retain one
+Rust-owned data allocation and separate fallibly prepared metadata, avoiding an
+alignment-sized retained prefix. Publication follows both preparations;
+metadata failure drops the unexposed data owner. Release detaches the exact
+owner before data/metadata destruction outside the C-list guard.
+
+Aligned resize allocates first, copies the smaller logical size and frees the
+original only on success. Failure leaves that original live. A zero-size aligned
+replacement remains a freeable allocation. Release uses the retained layout
+rather than reconstructing an owner from the caller's alignment scalar.
+Ordinary C pointer/size validity applies; freeing C bytes does not prove physical
+heap-frame retirement. Frozen historical SDK capsules retain their recorded
+allocator binding; the native kernel profile refreshes the runtime and system
+allocator explicitly.
 
 This real aligned backend enables the common allocator's 16 KiB native carrier
 layout and header-offset checks. The only common source adjustment marks a

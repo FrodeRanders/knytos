@@ -1,0 +1,78 @@
+--- a/lib/kernel/src/kernel.erl
++++ b/lib/kernel/src/kernel.erl
+@@ -35,7 +35,7 @@
+ start(_, []) ->
+     %% Setup the logger and configure the kernel logger environment
+     ok = logger:internal_init_logger(),
+-    ok = os:internal_init_cmd_shell(),
++    %% Native headless profile supplies no command shell.
+     case supervisor:start_link({local, kernel_sup}, kernel, []) of
+ 	{ok, Pid} ->
+             ok = erl_signal_handler:start(),
+@@ -51,7 +51,7 @@
+ %% Some configuration parameters for kernel are changed
+ %%-------------------------------------------------------------------
+ config_change(Changed, New, Removed) ->
+-    ok = os:internal_init_cmd_shell(),
++    %% Native headless profile supplies no command shell.
+     do_distribution_change(Changed, New, Removed),
+     do_global_groups_change(Changed, New, Removed),
+     ok.
+@@ -122,7 +122,7 @@
+              modules => [file, file_server, file_io_server, prim_file]},
+ 
+     StdError = #{id => standard_error,
+-                 start => {standard_error, start_link, []},
++                 start => {standard_error, start_native_link, [stderr]},
+                  restart => temporary,
+                  shutdown => 2000,
+                  type => supervisor,
+@@ -146,7 +146,7 @@
+                modules => dynamic},
+ 
+     User = #{id => user,
+-             start => {user_sup, start, []},
++             start => {standard_error, start_native_link, [stdout]},
+              restart => temporary,
+              shutdown => 2000,
+              type => supervisor,
+@@ -167,9 +167,11 @@
+                   type => supervisor,
+                   modules => [logger_sup]},
+ 
+-    Peer = case peer:supervision_child_spec() of
+-               {ok, PeerSpec} -> [PeerSpec];
+-               none -> []
++    %% Native domains cannot spawn Unix peer processes or select a terminal user.
++    %% Keep the optional peer absent; reject unsupported user flags explicitly.
++    Peer = case init:get_argument(user) of
++               error -> [];
++               _ -> erlang:error(enotsup)
+            end,
+ 
+     %% Start the file server early, if possible, so on_load functions
+--- a/lib/kernel/src/standard_error.erl
++++ b/lib/kernel/src/standard_error.erl
+@@ -114,7 +114,11 @@
+ server_loop(TTY) ->
+     receive
+         {io_request,From,ReplyAs,Request} = IoReq when is_pid(From) ->
+-            group:log_io_request(IoReq, get(log), ?MODULE),
++            %% Avoid a terminal-group dependency when request tracing is off.
++            case get(log) of
++                none -> ok;
++                Log -> group:log_io_request(IoReq, Log, ?MODULE)
++            end,
+             case io_request(Request, TTY) of
+                 {stop, Reason} ->
+                     io_reply(From, ReplyAs, {error, Reason}),
+@@ -136,7 +140,8 @@
+ 
+ %% There is no native stdin source. Never wait for a nonexistent terminal.
+ io_request({setopts,Opts}, {native_log, _}) when is_list(Opts) ->
+-    case lists:member({onlcr,true}, Opts) of
++    case lists:member({onlcr,true}, Opts) orelse
++         lists:any(fun({log,Value}) -> Value =/= none; (_) -> false end,Opts) of
+         true -> {reply,{error,enotsup}};
+         false -> setopts(Opts)
+     end;

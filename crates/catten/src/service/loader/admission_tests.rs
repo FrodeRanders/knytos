@@ -237,6 +237,10 @@ fn test_validation() {
     image[24..32].copy_from_slice(&gap.to_le_bytes());
     image[80..88].copy_from_slice(&gap.to_le_bytes());
     assert!(!validate_user_elf(&image), "ELF cannot occupy the adaptive heap extension");
+    let extended = knytos_launch::EXTENDED_HEAP_VADDR as u64;
+    image[24..32].copy_from_slice(&extended.to_le_bytes());
+    image[80..88].copy_from_slice(&extended.to_le_bytes());
+    assert!(!validate_user_elf(&image), "ELF cannot occupy the extended heap window");
     let stack = knytos_launch::user_address::STACK_BASE as u64;
     image[24..32].copy_from_slice(&stack.to_le_bytes());
     image[80..88].copy_from_slice(&stack.to_le_bytes());

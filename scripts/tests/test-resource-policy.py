@@ -14,6 +14,7 @@ DEFAULT = POLICY.parent / "resource_policy/defaults.rs"
 LARGER = POLICY.parent / "resource_policy/larger.rs"
 DEPLOYMENT_CAMPAIGN = POLICY.parent / "resource_policy/deployment_campaign.rs"
 EXTENDED_CAMPAIGN = POLICY.parent / "resource_policy/deployment_campaign_256.rs"
+ERTS_KERNEL = POLICY.parent / "resource_policy/erts_kernel.rs"
 
 
 class ResourcePolicy(unittest.TestCase):
@@ -48,7 +49,7 @@ class ResourcePolicy(unittest.TestCase):
                               cwd=ROOT, env=env, capture_output=True, text=True)
 
     def test_default_and_larger_profiles_execute_actual_policy_and_counter_tests(self):
-        profiles = [DEFAULT, LARGER, DEPLOYMENT_CAMPAIGN, EXTENDED_CAMPAIGN]
+        profiles = [DEFAULT, LARGER, DEPLOYMENT_CAMPAIGN, EXTENDED_CAMPAIGN, ERTS_KERNEL]
         if selected := os.environ.get("KNYTOS_RESOURCE_POLICY"):
             selection = self.selector(selected)
             self.assertEqual(selection.returncode, 0, selection.stderr)
@@ -88,6 +89,9 @@ class ResourcePolicy(unittest.TestCase):
             "principal-buffers-range": "p.memory.principal_kernel_buffer_bytes = u64::MAX;",
             "queue": "p.local.endpoint_capacity = usize::MAX;",
             "heap-alignment": "p.kernel_heap.initial_bytes = 1;",
+            "initial-heap-zero": "p.memory.heap_initial_pages = 0;",
+            "initial-heap-ceiling": "p.memory.heap_initial_pages = p.memory.heap_domain_pages as usize + 1;",
+            "initial-heap-overflow": "p.memory.heap_initial_pages = usize::MAX;",
             "heap-overflow": "p.kernel_heap.growth_max_bytes = usize::MAX;",
             "unknown-field": "p.unknown_limit = 1;",
         }

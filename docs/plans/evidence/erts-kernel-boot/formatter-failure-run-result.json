@@ -1,0 +1,107 @@
+{
+  "schema": "knytos.c-runtime-m1.v1",
+  "cases": [
+    {
+      "name": "erts-boot-probe",
+      "case": 551,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+     9.301539] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=a689576f88d16318c69d18169c1be369ae62885f048e3883a621adb06f3d0b7f role=Administrator permission=Mutate allowed=true credential_utc=1796502829\n[+     9.302431] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=a689576f88d16318c69d18169c1be369ae62885f048e3883a621adb06f3d0b7f role=Administrator permission=Mutate allowed=true credential_utc=1796502829\n[+     9.820651] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+     9.989043] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    10.281134] [loader] adaptive heap: principal=11838132855421340607 capacity_bytes=16777216\n[+    10.289778] [EL0 LOG] lp=0 asid=16 [agent] launched \"erts-boot-probe\" generation=1 asid=18 principal=0xa4497f1c63450bbf\n[+    10.309365] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: early startup complete\n[+    10.341779] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: constructors complete; initializing actual interpreter\n[+    10.354111] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: actual interpreter initialized\n[+    10.359231] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.runtime] official BEAM native formatted log bridge\n[+    10.359515] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: loading signed embedded module\n[+    10.360018] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erlang blocks=1532 bytes=1900024 peak=1900024\n[+    10.390682] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload application_controller blocks=1534 bytes=2061816 peak=2367476\n[+    10.413871] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload lists blocks=1536 bytes=2233848 peak=2444180\n[+    10.427232] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload init blocks=1537 bytes=2381304 peak=2645688\n[+    10.440106] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload file blocks=1540 bytes=2455311 peak=2645688\n[+    10.448133] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload supervisor blocks=1541 bytes=2524943 peak=2647323\n[+    10.461015] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erl_prim_loader blocks=1543 bytes=2684687 peak=2870511\n[+    10.472741] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload code_server blocks=1544 bytes=2828047 peak=3034011\n[+    10.483161] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload io_lib blocks=1545 bytes=2844431 peak=3034011\n[+    10.493127] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gen_server blocks=1546 bytes=2918159 peak=3050535\n[+    10.501638] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload ets blocks=1548 bytes=3004175 peak=3125919\n[+    10.512118] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload beam_lib blocks=1550 bytes=3094287 peak=3235799\n[+    10.522401] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload code blocks=1552 bytes=3184399 peak=3308711\n[+    10.530816] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload io_lib_format blocks=1554 bytes=3274511 peak=3407159\n[+    10.537151] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gen_event blocks=1555 bytes=3344143 peak=3465871\n[+    10.544723] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger blocks=1557 bytes=3430159 peak=3535447\n[+    10.554022] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload proc_lib blocks=1559 bytes=3520271 peak=3640103\n[+    10.560905] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload file_io_server blocks=1560 bytes=3589903 peak=3663463\n[+    10.566102] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload unicode blocks=1561 bytes=3659535 peak=3736703\n[+    10.572209] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload filename blocks=1562 bytes=3729167 peak=3812503\n[+    10.577193] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload application blocks=1563 bytes=3798799 peak=3884399\n[+    10.580303] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_server blocks=1563 bytes=3798799 peak=3884399\n[+    10.585449] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erl_features blocks=1563 bytes=3798799 peak=3884399\n[+    10.591026] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erts_internal blocks=1564 bytes=3823375 peak=3884399\n[+    10.594488] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gen blocks=1564 bytes=3823375 peak=3885223\n[+    10.598309] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gb_sets blocks=1566 bytes=3876623 peak=3934039\n[+    10.603690] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload sys blocks=1567 bytes=3913487 peak=3986703\n[+    10.607432] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_formatter blocks=1568 bytes=3950351 peak=4019879\n[+    10.611469] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload binary blocks=1569 bytes=3987215 peak=4061383\n[+    10.614309] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload queue blocks=1570 bytes=4007695 peak=4061383\n[+    10.617776] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_olp blocks=1571 bytes=4044559 peak=4113391\n[+    10.621924] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload kernel blocks=1572 bytes=4081423 peak=4140551\n[+    10.626772] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload io blocks=1573 bytes=4097807 peak=4140551\n[+    10.630456] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload maps blocks=1574 bytes=4134671 peak=4197599\n[+    10.633434] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload os blocks=1575 bytes=4171535 peak=4231591\n[+    10.636473] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload application_master blocks=1575 bytes=4171535 peak=4231591\n[+    10.639234] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload gb_trees blocks=1576 bytes=4208399 peak=4261531\n[+    10.642006] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload standard_error blocks=1577 bytes=4245263 peak=4280871\n[+    10.644683] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload supervisor_bridge blocks=1577 bytes=4245263 peak=4280871\n[+    10.646916] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_simple_h blocks=1578 bytes=4265743 peak=4296879\n[+    10.649634] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload file_server blocks=1579 bytes=4286223 peak=4312959\n[+    10.652520] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload proplists blocks=1581 bytes=4323087 peak=4344923\n[+    10.655024] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_kernel_image blocks=1582 bytes=4343567 peak=4375327\n[+    10.657868] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_config blocks=1585 bytes=4345372 peak=4379540\n[+    10.660029] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_proxy blocks=1586 bytes=4365852 peak=4395404\n[+    10.661824] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_backend blocks=1586 bytes=4365852 peak=4405436\n[+    10.663160] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload kernel_config blocks=1586 bytes=4365852 peak=4405436\n[+    10.664742] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload kernel_refc blocks=1587 bytes=4386332 peak=4405436\n[+    10.666110] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_filters blocks=1587 bytes=4386332 peak=4421068\n[+    10.667299] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_handler_watcher blocks=1587 bytes=4386332 peak=4422036\n[+    10.668222] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload erl_signal_handler blocks=1588 bytes=4406812 peak=4422036\n[+    10.669000] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload logger_sup blocks=1588 bytes=4406812 peak=4422036\n[+    10.669652] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload persistent_term blocks=1589 bytes=4427292 peak=4434844\n[+    10.670265] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_erts_io blocks=1589 bytes=4427292 peak=4457448\n[+    10.671134] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_erts_file blocks=1590 bytes=4447772 peak=4460280\n[+    10.673959] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_erts_logger blocks=1590 bytes=4447772 peak=4503264\n[+    10.674636] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM preload knytos_kernel_probe blocks=1590 bytes=4447772 peak=4503264\n[+    10.677185] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: actual loader accepted module\n[+    10.677664] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: module published\n[+    10.679361] [EL0 LOG] lp=0 asid=18 [log level=INFO id=erts.boot] BEAM probe: runnable Erlang process published; starting real ERTS cohort\n[+    10.711478] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.11.0>\n[+    10.722688] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.3.0>\n[+    10.723417] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.17.0>\n[+    10.732750] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.27.0>\n[+    10.733910] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.7.0>\n[+    10.734279] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.28.0>\n[+    10.735743] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.4.0>\n[+    10.738551] [EL0 LOG] lp=1 asid=18 {beam_kernel_phase,kernel_started}\n[+    10.741992] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.stdout] beam_kernel_stdout 42\n[+    10.743278] [EL0 LOG] lp=1 asid=18 [log level=ERROR id=erts.stderr] beam_kernel_stderr 43\n[+    10.744481] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.29.0>\n[+    10.745492] [EL0 LOG] lp=1 asid=18 [log level=ERROR id=erts.stderr] Logger - error: \n[+    10.746391] [EL0 LOG] lp=1 asid=18 {removed_failing_handler,default}\n[+    10.749019] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.31.0>\n[+    10.749662] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.30.0>\n[+    10.753829] [EL0 LOG] lp=1 asid=18 {beam_kernel_phase,services_pass}\n[+    10.754132] [EL0 LOG] lp=1 asid=18 [log level=INFO id=erts.process] BEAM process resources released pid=<0.1.0>\n[+    10.755022] [EL0 LOG] lp=1 asid=18 {knytos_beam_kernel,minimal,1764,boot_pass}\n[+    10.755524] [EL0 LOG] lp=1 asid=18 [erts] terminal exit code=-2 flush=0 initialized=1 message=\n[+    10.755751] [EL0 LOG] lp=1 asid=18 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    10.755976] Aborting user address space 18\n"
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "signature-rejected",
+      "passed": true
+    }
+  ],
+  "outcome": "passed",
+  "selected_profile_cases": null,
+  "disk_size_mib": 64,
+  "erts_boot_probe": {
+    "workload": "kernel",
+    "build_manifest_sha256": "1d0b1d9dd0ad6735c3f1a4a9496b8bb31f4d6fd3552598626e33f5f2ef0c2ec6",
+    "unsigned_elf_sha256": "0eddff6338fce70357736044a8423447cc07121c702aabc62713aa11c3a22af5",
+    "module_sha256": "b376e7cad1f2ef08546fbca8eb531ca624473bc1ffb6ab8ffd953a219ad590cb",
+    "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+    "beam_module_executed": true,
+    "orderly_shutdown_qualified": false
+  },
+  "rolling_deployment": {
+    "enabled": false,
+    "identity": null
+  },
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+    "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+  },
+  "kernel_sha256": "b3f295587baae70d6fa656394937d08c06e651ef3b0b7f4d983cfc55e005476f",
+  "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+  "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+  "initial_disk_sha256": "5736989b18aa68c29a932685963118b01a1d83075e8541f2d5ee48492a6bef3f",
+  "boot_image_sha256": "13d0002e49f3dcfabc302201a92d27280164cd14cfa1c40c0f01d167e1ae31e8",
+  "images_sha256": {
+    "agent.elf": "4ba4bad338430b21764c79eddb67382d6baf016a506c3bda560aee75a95ca266",
+    "clusterctl.elf": "70d179d1e0bede05b7366e1540de7f292c8c6f4ddeb85a84daa84fe251e6e361",
+    "deployd.elf": "15e2d962b83211425bb8072d61fb8191219fb9cc5f19302a05a1973c50a704eb",
+    "disco.elf": "33e84eaaae42be3c16543b196d6e4176ae4accbf7882b1ff8d2ed28b0a799b73",
+    "dns.elf": "a6aa57f3fe22429bb6defae2286ddbb75e6f187b9ed3160d6f0778d86250fd56",
+    "erts-boot-probe.elf": "13247d63672ab1d13d748b71e7d7741581268176ac75c10eef2ca85b30326dd9",
+    "frouter.elf": "3a185202b55551cc80163907aefb2a0cd0582a217c19cf2940c8b20d144d0df8",
+    "fs.elf": "d8f8422e74ffdf258456c99fbf18babc633a2bb47b876caf115ccd85b8716ae8",
+    "grantctl.elf": "f813c83c18fe5ac7daff0aef6be3dcdd3a02fad19e76e5d5316c55faae9a515f",
+    "httpd.elf": "121fcecb75f344482107cdc7247f05712885604712c9203a991bf5dd3d2b6bd0",
+    "kafka.elf": "e00b6b91d7fde8ec2b225eeffda6641b7978f353b4eee0a7011b5604dcbd66c0",
+    "kafka_step.elf": "5e478a1e81c1817efb9aeefe69f5b88fb86bdfed92e28890fb6952edd3f09f07",
+    "net.elf": "7308336aa13635acb2e93e5c82bbebef024f23d99639d0c3c271b789ea273fbd",
+    "ns.elf": "c6487f79f9b070d3cbd753e61a56dfff4d8689b8f29dd57080e1a00b3f078be8",
+    "nvme.elf": "63d2827bd35a0fed7e84de17bb27b372928b40fd04b6c7b524cb99e9d5e1c1fb",
+    "objstore.elf": "c7f77261178bb23d12ecd77f56fef5cb6855dfa6ab37c9012f5ecff9385ec544",
+    "observe.elf": "c405767834a5461f22a9f11f309fca077eeb531e196851ef1d2b49ba464539b1",
+    "otlp.elf": "f4cb3ad7fd8884c6121d58139f5d46e3856a0dff2d657736729233fe2042c331",
+    "relmsg.elf": "e221401aaab84664b94d41cc64d9aba0050cf7be0b18f1ddb06c26622e0ac33a",
+    "rng.elf": "fbb55ad8675ab5a20b0d9e74bf1273d2044fccf839b70bfd78ee5f09647cae6b",
+    "s3.elf": "c105281c05372a85df2d28ae750d6f7459f6b22290f7a3ad0c640f115682e26e",
+    "tcpip.elf": "7696df4c191fd840fb857175c3fbcf1b4d77d0a8926ce2d8e570ff1eda7b4684",
+    "time.elf": "38b22f810b688fafedd1b9b95c1506ff8377be3ca605e475c58a1b743c7dc971",
+    "uart.elf": "bf2d3529f3ae6d223089ef97dab864b6e1e07aeef19dca2bf007a42a15046439"
+  },
+  "qemu_arguments": [
+    "-M",
+    "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+    "-m",
+    "512M",
+    "-bios",
+    "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+    "-cpu",
+    "cortex-a710",
+    "-smp",
+    "2",
+    "-drive",
+    "file=/private/tmp/knytos-beam-kernel-run13/boot.img,format=raw,if=none,id=boot0",
+    "-device",
+    "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+    "-object",
+    "rng-random,filename=/dev/urandom,id=knytos-rng",
+    "-device",
+    "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+    "-drive",
+    "if=none,file=/private/tmp/knytos-beam-kernel-run13/disk.img,format=raw,id=nvme0",
+    "-device",
+    "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+    "-nic",
+    "none",
+    "-netdev",
+    "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+    "-device",
+    "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+    "-display",
+    "none",
+    "-serial",
+    "file:/private/tmp/knytos-beam-kernel-run13/serial.txt",
+    "-qmp",
+    "unix:/tmp/cabi-qmp-r6_k567a/qmp.sock,server=on,wait=off",
+    "-gdb",
+    "unix:/tmp/cabi-qmp-r6_k567a/gdb.sock,server=on,wait=off"
+  ]
+}

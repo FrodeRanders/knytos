@@ -1,0 +1,111 @@
+{
+  "schema": "knytos.c-runtime-m1.v1",
+  "cases": [],
+  "negative_controls": [
+    {
+      "name": "signature-rejected",
+      "passed": true
+    }
+  ],
+  "outcome": "failed",
+  "selected_profile_cases": null,
+  "disk_size_mib": 64,
+  "erts_boot_probe": {
+    "workload": "kernel",
+    "build_manifest_sha256": "229634a7bbace32c3466cab28dbad34632926d84d361f87130f4e334f2f589f9",
+    "unsigned_elf_sha256": "44a306b7f71ba132bbdf09bc404fb257d659a7408a51155d59a1682975dc0d55",
+    "module_sha256": "1e7a7319c92452ee5e2cdcd454917a4b68234e7e1cd1796b43a452e94fa9750d",
+    "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+    "beam_module_executed": false,
+    "orderly_shutdown_qualified": false
+  },
+  "rolling_deployment": {
+    "enabled": false,
+    "identity": null
+  },
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/deployment_campaign_256.rs",
+    "sha256": "332a45d20154961cd7a931c6db408c5a436eeaaaa9e927edc781bb34708bc998"
+  },
+  "kernel_sha256": "31486a1cf5428054c1aa55c975594076d4ed5e55004a926968f22412ed00a323",
+  "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+  "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+  "initial_disk_sha256": "094c1b82d2081619b670e23d1c97b12e74f5c8fc1b3c31d01b84f8ef303f39ca",
+  "boot_image_sha256": "bd6e4ec0531f118239e4b30cf95fb9ad76dd40bbe3071dc877f0cd5d43c55233",
+  "images_sha256": {
+    "agent.elf": "ad93d2725786b43f6b7575c164da7a5f8fac945d4866a49d14d06b349bb21a75",
+    "clusterctl.elf": "0947f64c96d6955e2cd216f23a2d43f5fa8e385e2e5ff1bf06fba56a100dba0e",
+    "deployd.elf": "71f9e292faa7f6543ab82d180b2478aa23da65ec771e5bd3633dd35ce2452428",
+    "disco.elf": "d75f720d9e0d3b6bb66d2bf7f16bd6c338c21a5e1dcbc1cf52cc4b6865ecb832",
+    "dns.elf": "59b716622123bcbefa2e2e55e4399f7cc1912d9d309e76adee5aead1cce16b51",
+    "erts-boot-probe.elf": "be72f39cbb104935148944bdafcdda36ae764d2916feb397f4768583547456de",
+    "frouter.elf": "44684f6f2088719f410e76ae3aff98c037073e1dd72cf91d33ac4c5cefa1c657",
+    "fs.elf": "205de62985a2ce9568f9ce6d729e305deafde7960b1dcda34da4d4a82865dbcc",
+    "grantctl.elf": "b7f3ac3b6f591f55f85d9b9f2f5f45e56f116393fb676c839bd43c7c7ec558b0",
+    "httpd.elf": "9572b82b478a9cd7befe148110a68a8ef0c104e9fb0a89639839da9049918556",
+    "kafka.elf": "bce231a63cfc9751b246535c1930ab4d6d20798e2389b0436e18ce3658f6e710",
+    "kafka_step.elf": "b1b4ca28645e9fb2480c4f19c5d3685f6e89a15b8fbc6d86b59e852eb42e3096",
+    "net.elf": "949fa2c74dd8812d1ac736e9173f201ef1378dad110ca340e50c10a06411e44d",
+    "ns.elf": "b75c2126d29f19051d6e3d1c3557f224ff49687446155dacf12402503c9f11f9",
+    "nvme.elf": "4f69707d6b7b117363d66997c7dc1e8e9c62b6c762f8cd8c8f3596ca9dd6a04e",
+    "objstore.elf": "8822a8667f7ffbea128dd77c82295d1d8f37a026fff97a64b05dc72804dba30c",
+    "observe.elf": "4d716fbd48dd6843645ca093bb56f219f27c9e0a2eacc86c6d2d8fc7ed08297d",
+    "otlp.elf": "15523df8de085160704999643245c4c8679d6767ad47c75a4a3bf47229990dde",
+    "relmsg.elf": "a2eabc7c8dda54bc2660f409915611ceac0a8c246e217bbfa4997438bfbd4bc6",
+    "rng.elf": "7b0af311ecbf4baa4c4462e7e3feb084522ea4b8eff09081619c30826db7fa8b",
+    "s3.elf": "19d10ab85c1252e4505112d4b4cbb81036e792e83afe1c1e78e3a28103e81912",
+    "tcpip.elf": "65b65eeab27ab7c8e8761403f7284e0bf1b54a4e15592c03d63958dc3dd9e036",
+    "time.elf": "1604af6b9dd7f537f59404d0df5c8b4c045f8dff11f700b7c8ce3094e15c6aef",
+    "uart.elf": "6ffdb79cdc98e2d6acea17b041b77655d3051203849b7a345b082c5d2590c735"
+  },
+  "qemu_arguments": [
+    "-M",
+    "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+    "-m",
+    "512M",
+    "-bios",
+    "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+    "-cpu",
+    "cortex-a710",
+    "-smp",
+    "2",
+    "-drive",
+    "file=/private/tmp/knytos-beam-kernel-run2/boot.img,format=raw,if=none,id=boot0",
+    "-device",
+    "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+    "-object",
+    "rng-random,filename=/dev/urandom,id=knytos-rng",
+    "-device",
+    "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+    "-drive",
+    "if=none,file=/private/tmp/knytos-beam-kernel-run2/disk.img,format=raw,id=nvme0",
+    "-device",
+    "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+    "-nic",
+    "none",
+    "-netdev",
+    "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+    "-device",
+    "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+    "-display",
+    "none",
+    "-serial",
+    "file:/private/tmp/knytos-beam-kernel-run2/serial.txt",
+    "-qmp",
+    "unix:/tmp/cabi-qmp-tsi8gnuu/qmp.sock,server=on,wait=off",
+    "-gdb",
+    "unix:/tmp/cabi-qmp-tsi8gnuu/gdb.sock,server=on,wait=off"
+  ],
+  "snapshot": {
+    "reason": "C-runtime-fixture-failure",
+    "errors": [],
+    "qmp": "captured",
+    "lldb": {
+      "exit_code": 0,
+      "reported_errors": false
+    },
+    "cpu_count": 2,
+    "snapshot": "captured"
+  },
+  "error": "TimeoutError('native C observation deadline')"
+}

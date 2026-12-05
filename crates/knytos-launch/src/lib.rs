@@ -30,6 +30,50 @@ pub const STATUS_VADDR: usize = 0x0000_0000_007f_0000;
 pub const STATUS_PAGE_SIZE: u32 = 4096;
 /// Largest heap capacity the fixed virtual layout can hold.
 pub const HEAP_VA_LIMIT: usize = STATUS_VADDR - HEAP_VADDR;
+/// Optional larger contiguous heap window, selected by trusted launch policy.
+/// Keep the legacy window reserved too; existing images cannot occupy either.
+pub const EXTENDED_HEAP_VADDR: usize = 0x1000_0000;
+pub const EXTENDED_HEAP_VA_LIMIT: usize = 64 * 1024 * 1024;
+
+pub const fn heap_base_for_size(bytes: usize) -> usize {
+    if bytes > HEAP_VA_LIMIT {
+        EXTENDED_HEAP_VADDR
+    } else {
+        HEAP_VADDR
+    }
+}
+
+pub const fn valid_heap_layout(base: usize, bytes: usize) -> bool {
+    bytes != 0
+        && bytes % 4096 == 0
+        && bytes <= EXTENDED_HEAP_VA_LIMIT
+        && base == heap_base_for_size(bytes)
+}
+
+#[cfg(test)]
+mod heap_layout_tests {
+    use super::*;
+
+    #[test]
+    fn heap_windows_are_contiguous_bounded_and_disjoint_from_stacks() {
+        assert!(valid_heap_layout(HEAP_VADDR, HEAP_SIZE));
+        assert!(valid_heap_layout(HEAP_VADDR, HEAP_VA_LIMIT));
+        assert!(!valid_heap_layout(HEAP_VADDR, HEAP_VA_LIMIT + 4096));
+        assert!(valid_heap_layout(EXTENDED_HEAP_VADDR, 16 * 1024 * 1024));
+        assert!(valid_heap_layout(EXTENDED_HEAP_VADDR, EXTENDED_HEAP_VA_LIMIT));
+        assert!(!valid_heap_layout(EXTENDED_HEAP_VADDR, EXTENDED_HEAP_VA_LIMIT + 4096));
+        assert!(!valid_heap_layout(EXTENDED_HEAP_VADDR, 0));
+        assert!(!valid_heap_layout(EXTENDED_HEAP_VADDR, usize::MAX));
+        assert!(!valid_heap_layout(EXTENDED_HEAP_VADDR + 4096, 16 * 1024 * 1024));
+        assert!(!user_address::overlaps_stack(HEAP_VADDR, HEAP_VA_LIMIT));
+        assert!(!user_address::overlaps_stack(EXTENDED_HEAP_VADDR, EXTENDED_HEAP_VA_LIMIT));
+        let mut header = LaunchHeader::new();
+        header.heap_size = (16 * 1024 * 1024) as u64;
+        assert!(!header.is_compatible());
+        header.heap_base = EXTENDED_HEAP_VADDR as u64;
+        assert!(header.is_compatible());
+    }
+}
 const _: () = assert!(HEAP_SIZE <= HEAP_VA_LIMIT);
 const _: () = assert!(MIN_HEAP_SIZE <= HEAP_SIZE);
 
@@ -861,8 +905,7 @@ impl LaunchHeader {
             && manifest_end <= MANIFEST_DATA_OFFSET
             && manifest_data_end <= LAUNCH_HEADER_OFFSET
             && capabilities_end <= CONFIG_PAGE_SIZE as usize
-            && self.heap_base != 0
-            && self.heap_size != 0
+            && valid_heap_layout(self.heap_base as usize, self.heap_size as usize)
             && self.input_size as usize <= INPUT_CAPACITY
             && self.cq_entries != 0
             && self.status_base != 0

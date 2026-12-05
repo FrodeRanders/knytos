@@ -18,7 +18,7 @@ use super::{
 
 const _: () = assert!(
     crate::resource_policy::POLICY.memory.heap_domain_pages
-        <= (knytos_launch::HEAP_VA_LIMIT / 4096) as u64
+        <= (knytos_launch::EXTENDED_HEAP_VA_LIMIT / 4096) as u64
 );
 
 pub(crate) const IMAGE_DOMAIN_PAGES: u64 = crate::resource_policy::POLICY.memory.image_domain_pages; // 64 MiB, including runtime pages.

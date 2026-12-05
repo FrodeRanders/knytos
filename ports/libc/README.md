@@ -85,7 +85,20 @@ return null with `ENOMEM`. `aligned_alloc` requires a nonzero power-of-two
 alignment and a size divisible by it, otherwise `EINVAL`; successful realloc
 preserves the original alignment. Only live pointers from this allocator may
 be freed or resized, exactly once. The private list retains each allocation's
-original Rust layout until release. It owns heap bytes, not capabilities.
+original Rust layout until release. It owns heap bytes, not capabilities. Large
+alignments use separate fallibly prepared metadata and an exactly sized Rust
+data allocation, rather than a retained alignment-sized prefix. Both are owned
+before pointer publication. Header preparation failure drops the unexposed data
+owner. Explicit free detaches metadata before destruction outside the list guard;
+bulk exit cleanup drains collision chains iteratively after C borrows and workers
+have ended. Resize copies header fields under that same guard, then prepares
+replacement storage before consuming the original.
+
+The native `knytos_aligned_alloc` boundary accepts arbitrary byte counts for
+adapters such as ERTS; the C11 wrapper retains its size-multiple check. No second
+heap or capability owner is created. Current runtimes honor the base and size
+in the launch header, including the optional extended heap window. The default
+remains 4 MiB; historical SDK capsules require the legacy layout.
 
 `stdout` and `stderr` share a bounded console buffer, flushed on newline,
 capacity or explicit flush into length-delimited Knytos log records. There

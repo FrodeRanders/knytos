@@ -36,10 +36,10 @@ def main():
     parser.add_argument("--platform-build", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--erlc", default="erlc")
-    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger", "code", "io", "file"), default="boot")
+    parser.add_argument("--workload", choices=("boot", "messages", "otp", "restart", "application", "init", "logger", "code", "io", "file", "kernel"), default="boot")
     args = parser.parse_args()
-    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code", "io", "file")
-    process_exit = args.workload in ("restart", "application", "init", "logger", "code", "io", "file")
+    otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code", "io", "file", "kernel")
+    process_exit = args.workload in ("restart", "application", "init", "logger", "code", "io", "file", "kernel")
     base = args.platform_build.resolve()
     out = args.output.resolve()
     record = json.loads((base / "result.json").read_text())
@@ -66,6 +66,26 @@ def main():
         with (out / (label + ".txt")).open("w") as log:
             subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, check=True)
 
+    runtime_archive = None
+    runtime_control = None
+    if args.workload == "kernel":
+        # Keep the qualified platform export immutable. Refresh only the C
+        # runtime archive through its normal builder and require the public
+        # header and C bridge to remain byte-identical to the captured SDK.
+        control = out / "runtime-control.elf"
+        run("runtime-control", ["python3", ROOT / "ports/libc/build.py",
+            ROOT / "ports/libc/tests/empty.c", "--service-worker",
+            "--picolibc-source", ROOT / ".dependencies/picolibc", "--output", control])
+        runtime_control = json.loads(control.with_suffix(".build.json").read_text())
+        if runtime_control["profile"] != "aarch64-static-c11-service-worker-no-tls":
+            raise ValueError("requires the service-worker C runtime")
+        if digest(ROOT / "ports/libc/include/knytos.h") != digest(base / "sdk/include/knytos.h"):
+            raise ValueError("refreshed C runtime changed the qualified public ABI header")
+        if digest(control.with_suffix(".build") / "bridge.o") != digest(base / "sdk/bridge.o"):
+            raise ValueError("refreshed C runtime changed the qualified C bridge")
+        runtime_archive = out / "libknytos_cabi.a"
+        shutil.copyfile(ROOT / "target/aarch64-unknown-none/release/libknytos_cabi.a", runtime_archive)
+
     # Never patch or rebuild the earlier qualified export in place.
     tree = out / "otp"
     if sys.platform == "darwin":
@@ -81,7 +101,7 @@ def main():
         run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
     io_patch = ROOT / "ports/erts/otp-29.1.2-log-io-probe.patch"
     io_source_blobs = {}
-    if args.workload == "io":
+    if args.workload in ("io", "kernel"):
         for path, expected in (
                 ("lib/kernel/src/standard_error.erl", "2a0f2df1aa84d727ec6e405d4e42b0611118d719"),
                 ("lib/kernel/include/logger.hrl", "e4e421176d2c5d0228eac2dcd6b86bf5824233a6")):
@@ -91,6 +111,9 @@ def main():
                 raise ValueError("I/O source differs from pinned Git blob: " + path)
             io_source_blobs[path] = actual
         run("io-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", io_patch], cwd=tree)
+    system_logger_patch = ROOT / "ports/erts/otp-29.1.2-system-logger-probe.patch"
+    if args.workload == "kernel":
+        run("system-logger-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", system_logger_patch], cwd=tree)
     emu = tree / "erts/emulator"
     makefile = out / "boot.mk"
     makefile.write_text(f"include {TARGET}/Makefile\n.PHONY: boot-list\nboot-list:\n"
@@ -128,7 +151,7 @@ def main():
     module_name = {"boot": "knytos_boot_probe", "messages": "knytos_message_probe",
                    "otp": "knytos_otp_probe", "restart": "knytos_restart_probe",
                    "application": "knytos_application_probe", "init": "knytos_init_probe",
-                   "logger": "knytos_logger_probe", "code": "knytos_code_probe", "io": "knytos_io_probe", "file": "knytos_file_probe"}[args.workload]
+                   "logger": "knytos_logger_probe", "code": "knytos_code_probe", "io": "knytos_io_probe", "file": "knytos_file_probe", "kernel": "knytos_kernel_probe"}[args.workload]
     module = ROOT / "ports/erts/tests" / (module_name + ".erl")
     erlc = Path(shutil.which(args.erlc) or args.erlc).resolve()
     support = ([ROOT / "ports/erts/tests" / (n + ".erl")
@@ -140,13 +163,16 @@ def main():
                    for n in ("knytos_application_demo", "knytos_application_counter")]
     if args.workload in ("logger", "code"):
         support = []
-    if args.workload == "io":
+    if args.workload in ("io", "kernel"):
         support = [ROOT / "ports/erts/knytos_erts_io.erl"]
     if args.workload == "file":
         support = [ROOT / "ports/erts/knytos_erts_file.erl"]
+    if args.workload == "kernel":
+        support = [ROOT / "ports/erts" / (n + ".erl") for n in
+                   ("knytos_erts_io", "knytos_erts_file", "knytos_erts_logger")]
     assets = []
     image_module = None
-    if args.workload in ("code", "file"):
+    if args.workload in ("code", "file", "kernel"):
         names = ("knytos_code_payload", "knytos_code_second") if args.workload == "code" else ("knytos_code_payload",)
         assets = [ROOT / "ports/erts/tests" / (n + ".erl")
                   for n in names]
@@ -158,7 +184,7 @@ def main():
             entries.append('"/capsule/lib/knytos-1/ebin/' + asset.stem +
                            '.beam" => <<' + ','.join(str(x) for x in data) + '>>')
         image_name = "knytos_" + args.workload + "_image"
-        if args.workload == "file":
+        if args.workload in ("file", "kernel"):
             for name, data in (
                     ("/capsule/data.bin", bytes(range(256)) * 4),
                     ("/capsule/config/sys.config", b"%% Knytos authenticated release configuration\n[{knytos_demo,[{mode,headless}]}].\n")):
@@ -166,9 +192,14 @@ def main():
         image_module = out / (image_name + ".erl")
         image_module.write_text("-module(" + image_name + ").\n-export([files/0]).\nfiles() -> #{" +
                                 ",\n".join(entries) + "}.\n")
+        if args.workload == "kernel":
+            app = (tree / "lib/kernel/src/kernel.app.src").read_text().replace("%VSN%", "11.0.4")
+            image_module.write_text(image_module.read_text().replace(
+                "-export([files/0]).", "-export([files/0,kernel_spec/0]).") +
+                "\nkernel_spec() ->\n" + app)
         run("image-module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
                              "-o", out, image_module])
-    module_includes = ["-I", tree / "lib/kernel/include"] if args.workload == "file" else []
+    module_includes = ["-I", tree / "lib/kernel/include"] if args.workload in ("file", "kernel") else []
     run("module", [erlc, *module_includes, "+deterministic", "+no_debug_info", "+no_line_info", "-o", out, *support, module])
     beam = out / (module_name + ".beam")
     # Upstream's pinned erlang preload activates real BIF export stubs. Without
@@ -200,10 +231,10 @@ def main():
             ("bootstrap/lib/stdlib/ebin/ets.beam", "ee191aeb2f8281be913217382db07ce0670b9a87"),
             ("bootstrap/lib/kernel/ebin/logger_backend.beam", "ba030c6c6f4d1a5f405787b9804ca8bc540d7897"),
         ]
-    if args.workload in ("application", "init", "logger", "code", "io", "file"):
+    if args.workload in ("application", "init", "logger", "code", "io", "file", "kernel"):
         selected_preloads.append(("bootstrap/lib/stdlib/ebin/proplists.beam",
                                   "d83b4611fe2d3495a8eb3254dca71ac3ed678c5d"))
-    if args.workload == "logger":
+    if args.workload in ("logger", "kernel"):
         selected_preloads += [
             ("bootstrap/lib/kernel/ebin/logger_server.beam", "8ba1b3a5023d9b13a81d99e7172dd57c3aa6e399"),
             ("bootstrap/lib/kernel/ebin/logger_simple_h.beam", "212ceb94bcd8f2a990c5b7ad90dac7bcac23267e"),
@@ -214,7 +245,7 @@ def main():
             ("bootstrap/lib/kernel/ebin/code.beam", "dbda10de92727e172703c6532348670a721f6c58"),
             ("bootstrap/lib/stdlib/ebin/queue.beam", "07162dffc755e48f8e88613cb1ef7a1b72c167ce"),
         ]
-    if args.workload == "io":
+    if args.workload in ("io", "kernel"):
         selected_preloads += [
             ("bootstrap/lib/kernel/ebin/group.beam", "59d0cadede0521aaf6b0c22963888f9364f8ac12"),
             ("bootstrap/lib/stdlib/ebin/supervisor_bridge.beam", "d35ade5c8489a9bdd528dc4560e3c272ff562239"),
@@ -223,6 +254,21 @@ def main():
             ("bootstrap/lib/stdlib/ebin/io_lib_format.beam", "8b62c33522869a9e209bebdd24424a7d25c0b096"),
             ("bootstrap/lib/stdlib/ebin/unicode.beam", "948c2986443c0cf82298bb576be60ed02500750e"),
         ]
+    if args.workload == "kernel":
+        selected_preloads += [
+            ("bootstrap/lib/kernel/ebin/kernel_config.beam", "34b38db8f5105d88ab1b4aa5fc4f69b906012b6c"),
+            ("bootstrap/lib/kernel/ebin/kernel_refc.beam", "15ab9a5699171fe840c25d5474f673ac51c8d938"),
+            ("bootstrap/lib/kernel/ebin/logger_sup.beam", "58168c1f527b355be885d32cb3a3197a9bf05042"),
+            ("bootstrap/lib/kernel/ebin/logger_handler_watcher.beam", "a699182cf6d0629f62d8720c972696f9d8f44ac7"),
+            ("bootstrap/lib/kernel/ebin/erl_signal_handler.beam", "eb11f5acf76ff3962396bfd00e8e7694d9aebc15"),
+            ("bootstrap/lib/stdlib/ebin/gen_event.beam", "40302819f22f05f7a8ef5c6c9bb7595e41d0b751"),
+            ("bootstrap/lib/stdlib/ebin/beam_lib.beam", "b01ed755724687fd4036b6fcc54e7e394617839b"),
+            ("bootstrap/lib/stdlib/ebin/gb_sets.beam", "8ba825f777c33ee930f4edc7b0557c541ee701ef"),
+            ("bootstrap/lib/stdlib/ebin/gb_trees.beam", "85a5a82411504634033cb80183a94e1313fd6780"),
+            ("bootstrap/lib/stdlib/ebin/erl_features.beam", "16e585fd3f4933d90480908aa699c260e389cc80"),
+        ]
+        selected_preloads = list(dict.fromkeys((path,blob) for path,blob in selected_preloads
+                                                if Path(path).stem != "group"))
     for path, expected in selected_preloads:
         payload = (tree / path).read_bytes()
         actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
@@ -230,7 +276,7 @@ def main():
             raise ValueError("OTP preload differs from the pinned Git blob: " + path)
         preloads.append(dict(module=Path(path).stem, path=path, git_blob=actual,
                              sha256=digest(tree / path)))
-    if args.workload in ("code", "file"):
+    if args.workload in ("code", "file", "kernel"):
         selected = [
             ("bootstrap/lib/kernel/ebin/code.beam", "dbda10de92727e172703c6532348670a721f6c58"),
             ("bootstrap/lib/kernel/ebin/code_server.beam", "27371b6c0f55dc687e568443ec7b85334813b2f9"),
@@ -266,18 +312,18 @@ def main():
     ]
     application_inputs = {}
     init_patch = ROOT / "ports/erts/otp-29.1.2-init-probe.patch"
-    if args.workload in ("init", "code", "file"):
+    if args.workload in ("init", "code", "file", "kernel"):
         application_sources.append(("erts/preloaded/src/init.erl", "d09a1ed23bf1da13c76180230ef357d0a14e90ba"))
     loader_patch = ROOT / "ports/erts/otp-29.1.2-embedded-loader-probe.patch"
     file_patch = ROOT / "ports/erts/otp-29.1.2-file-image-probe.patch"
-    if args.workload in ("code", "file"):
+    if args.workload in ("code", "file", "kernel"):
         application_sources = [
             ("erts/preloaded/src/init.erl", "d09a1ed23bf1da13c76180230ef357d0a14e90ba"),
             ("erts/preloaded/src/erl_prim_loader.erl", "0c472fa9e30cccc74d9ca448d0355d1059389462"),
             ("lib/kernel/src/inet_boot.hrl", "c2eb9110abcdcd40c84876fec68800ca411e7ad7"),
             ("lib/kernel/include/file.hrl", "f2c2bbed8398b378204e3816c8e96399b315af7a"),
         ]
-    if args.workload == "file":
+    if args.workload in ("file", "kernel"):
         application_sources += [
             ("lib/kernel/src/file.erl", "bac83444cf5974b3f9a14057f5b4f4ec8c792001"),
             ("lib/kernel/src/file_server.erl", "d11bdd6ef68b910cd1f51ad46125313fd72a9df6"),
@@ -290,22 +336,36 @@ def main():
             ("lib/kernel/src/standard_error.erl", "2a0f2df1aa84d727ec6e405d4e42b0611118d719"),
             ("lib/kernel/include/logger.hrl", "e4e421176d2c5d0228eac2dcd6b86bf5824233a6"),
         ]
-    if args.workload in ("application", "init", "code", "io", "file"):
+    kernel_patch = ROOT / "ports/erts/otp-29.1.2-kernel-probe.patch"
+    if args.workload == "kernel":
+        application_sources += [
+            ("lib/kernel/src/application.erl", "ccef5f79830f39e2b3b5b59479ff2839e838cb5e"),
+            ("lib/kernel/src/application_controller.erl", "108d7c0d8e14ee191546a77bea0738482b5149ba"),
+            ("lib/kernel/src/application_master.erl", "b8c0cf7fe81e9e55e1503291960f17058c301879"),
+            ("lib/kernel/src/application_master.hrl", "7eb1bc781e52c26ece9352bf47b21fe104a03a1a"),
+            ("lib/kernel/src/kernel.erl", "09281afbf76067aaa18646baa4c17877e678ebb3"),
+            ("lib/kernel/src/kernel.app.src", "54d288387fbc6377c12749dffe308f74bdcfd408"),
+            ("lib/kernel/vsn.mk", "5bd2992a27a64aa39fb7c5ee9de8f2c92589e88e"),
+            ("lib/kernel/src/standard_error.erl", "2a0f2df1aa84d727ec6e405d4e42b0611118d719"),
+        ]
+    if args.workload in ("application", "init", "code", "io", "file", "kernel"):
         for path, expected in application_sources:
             raw = (tree / path).read_bytes()
-            actual = (io_source_blobs[path] if args.workload == "io" else
+            actual = (io_source_blobs[path] if path in io_source_blobs else
                       hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest())
             if actual != expected:
                 raise ValueError("application source differs from pinned Git blob: " + path)
             application_inputs[path] = actual
         if args.workload == "application":
             run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
-        elif args.workload in ("init", "code", "file"):
+        elif args.workload in ("init", "code", "file", "kernel"):
             run("init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", init_patch], cwd=tree)
-        if args.workload in ("code", "file"):
+        if args.workload in ("code", "file", "kernel"):
             run("loader-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", loader_patch], cwd=tree)
-        if args.workload == "file":
+        if args.workload in ("file", "kernel"):
             run("file-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", file_patch], cwd=tree)
+        if args.workload == "kernel":
+            run("kernel-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", kernel_patch], cwd=tree)
         compiled_sources = [tree / path for path, _ in application_sources if path.endswith(".erl")]
         run("application-modules", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
                                    "-I", tree / "lib/kernel/src", "-I", tree / "lib/kernel/include",
@@ -316,6 +376,9 @@ def main():
                                  source=str(path.relative_to(tree)),
                                  source_git_blob=application_inputs[str(path.relative_to(tree))],
                                  source_sha256=digest(path), sha256=digest(module_beam)))
+
+    if args.workload == "kernel":
+        preloads = list({info["module"]: info for info in preloads}.values())
 
     # Decode larger modules while the heap has its largest free spans. Their
     # imports retain real export entries and are resolved before process entry.
@@ -344,12 +407,20 @@ def main():
     i = next(i for i, x in enumerate(link) if x.endswith("/consumer.c"))
     source = ROOT / "ports/erts/tests/boot-probe.c"
     link[i] = str(source)
+    kernel_allocators = ROOT / "ports/erts/erts_alloc_bootstrap.c"
+    kernel_sys_alloc = ROOT / "ports/erts/erts_sys_alloc.c"
+    if args.workload == "kernel":
+        link[i:i] = ["-DERTS_KNYTOS_KERNEL_PROBE", str(kernel_allocators), str(kernel_sys_alloc)]
     link[1:1] = ["-DERTS_KNYTOS_BOOT_PROBE", "-I", str(out)]
     if otp_workload:
         link[1:1] = ["-DERTS_KNYTOS_OTP_PROBE", "-DSMALL_MEMORY"]
     a = link.index("-Wl,--start-group") + 1
     b = link.index("-Wl,--end-group", a)
     link[a:b] = [str(archive), *dependencies]
+    kernel_linker = ROOT / "ports/erts/kernel-probe-link.x"
+    if args.workload == "kernel":
+        link = [arg.replace(str(sdk / "link.x"), str(kernel_linker)) for arg in link]
+        link = [str(runtime_archive) if arg == str(sdk / "libknytos_cabi.a") else arg for arg in link]
     elf = out / "beam-boot.elf"
     link[link.index("-o") + 1] = str(elf)
     link += ["-Wl,-Map=" + str(out / "link-map.txt")]
@@ -363,13 +434,15 @@ def main():
         inputs.append(exit_patch)
     if args.workload == "application":
         inputs.append(application_patch)
-    if args.workload in ("init", "code", "file"):
+    if args.workload in ("init", "code", "file", "kernel"):
         inputs.append(init_patch)
-    if args.workload in ("code", "file"):
+    if args.workload in ("code", "file", "kernel"):
         inputs.append(loader_patch)
-    if args.workload == "file":
+    if args.workload in ("file", "kernel"):
         inputs.append(file_patch)
-    if args.workload == "io":
+    if args.workload == "kernel":
+        inputs += [kernel_patch, kernel_linker, kernel_allocators, kernel_sys_alloc, system_logger_patch]
+    if args.workload in ("io", "kernel"):
         inputs.append(io_patch)
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
@@ -380,11 +453,18 @@ def main():
                   process_exit=process_exit,
                   application_source_blobs=application_inputs,
                   embedded_application_config=args.workload == "application",
-                  embedded_init_script=args.workload in ("init", "code", "file"),
-                  logger_service=args.workload == "logger",
-                  embedded_code_image=args.workload == "code",
-                  native_log_io=args.workload == "io",
-                  readonly_file_image=args.workload == "file",
+                  embedded_init_script=args.workload in ("init", "code", "file", "kernel"),
+                  logger_service=args.workload in ("logger", "kernel"),
+                  embedded_code_image=args.workload in ("code", "kernel"),
+                  native_log_io=args.workload in ("io", "kernel"),
+                  readonly_file_image=args.workload in ("file", "kernel"),
+                  kernel_application=args.workload == "kernel",
+                  kernel_profile="minimal" if args.workload == "kernel" else None,
+                  native_system_logger_pid=args.workload == "kernel",
+                  shared_allocators=["long_lived"] if args.workload == "kernel" else [],
+                  kernel_carrier_kib=16 if args.workload == "kernel" else None,
+                  refreshed_c_runtime=runtime_control,
+                  runtime_archive_sha256=digest(runtime_archive) if runtime_archive else None,
                   code_image_assets=[dict(source=str(p.relative_to(ROOT)), source_sha256=digest(p),
                                           module=p.stem, sha256=digest(out / (p.stem + ".beam")))
                                      for p in assets],

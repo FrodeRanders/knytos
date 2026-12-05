@@ -33,6 +33,28 @@ fixed application requirements or workload sizing guarantees.
 
 ## Fixed-pool inventory
 
+`memory.heap_initial_pages` selects the cold-launch virtual heap floor in
+4096-byte pages. The default remains 1024 pages (4 MiB). Validation rejects
+zero, overflow and a floor above `memory.heap_domain_pages`. The loader caps
+both floor and peak-based adaptation to that physical page ceiling and the
+64 MiB supported layout maximum. Capacity is fixed for the domain's lifetime.
+
+Heaps up to `0x4f0000` bytes retain the legacy base `0x300000`. Larger heaps
+use a separate contiguous window at `0x10000000`, capped at 64 MiB. Both windows
+are reserved against ELF segments and remain disjoint from launch/status/CQ
+pages, stacks and the memory-object scratch arena. The existing launch-header
+heap base and size identify the selected window; current runtimes honor both.
+Using the extended window requires rebuilt userspace runtimes. Historical SDK
+capsules remain reproducible with the default layout.
+
+The [ERTS kernel campaign](../../crates/catten/src/resource_policy/erts_kernel.rs)
+selects a 16 MiB floor and per-domain heap backing ceiling, alongside the
+256-domain/CQ campaign bounds. Default and ordinary deployment-campaign
+policies retain their previous limits. No frames are precommitted: exact-root
+heap-account admission, aggregate RAM fractions, principal sponsorship and
+physical-release rules still apply. The setting is trusted kernel build policy,
+with no application-name, manifest or upload override.
+
 Counts and requested bytes are independent dimensions. Multi-value cells label
 each quantity and separate dimensions with semicolons. Integer counts have no
 thousands separators. No comma is used as a decimal separator in this inventory.

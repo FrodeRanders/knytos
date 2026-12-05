@@ -44,9 +44,12 @@ int main(int argc, char **argv) {
         assert(calloc(huge, 2) == NULL);
         volatile size_t invalid_alignment = 3;
         assert(aligned_alloc(invalid_alignment, 9) == NULL && errno == EINVAL);
-        void *blocks[96]; size_t n = 0;
-        while (n < 96 && (blocks[n] = malloc(65536))) ++n;
-        assert(n > 0 && n < 96 && errno == ENOMEM);
+        /* Bound exhaustion by the maximum supported 64 MiB heap window,
+           including profiles larger than the ordinary 4 MiB floor. */
+        enum { MAX_BLOCKS = 1025 };
+        void *blocks[MAX_BLOCKS]; size_t n = 0;
+        while (n < MAX_BLOCKS && (blocks[n] = malloc(65536))) ++n;
+        assert(n > 0 && n < MAX_BLOCKS && errno == ENOMEM);
         while (n) free(blocks[--n]);
         struct knytos_allocation_stats stats;
         assert(knytos_allocation_stats(&stats) == 0 && stats.blocks == 0 && stats.requested_bytes == 0);

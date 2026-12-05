@@ -63,6 +63,8 @@ pub(crate) struct Memory {
     pub objects: Scoped<1>,
     pub principal_pages: u64,
     pub principal_objects: u64,
+    /// Cold-launch virtual heap floor; backing remains demand-admitted.
+    pub heap_initial_pages: usize,
     pub heap_domain_pages: u64,
     pub image_domain_pages: u64,
     pub private_table_domain_pages: u64,
@@ -242,6 +244,9 @@ impl Policy {
             || m.principal_objects < m.objects.domain[0]
             || m.heap_domain_pages == 0
             || m.heap_domain_pages > m.principal_pages
+            || m.heap_initial_pages == 0
+            || m.heap_initial_pages > isize::MAX as usize / 4096
+            || m.heap_initial_pages as u64 > m.heap_domain_pages
             || m.image_domain_pages == 0
             || m.image_domain_pages > m.principal_pages
             || m.private_table_domain_pages == 0
@@ -352,6 +357,17 @@ const _: () = assert!(
 );
 
 impl Memory {
+    /// The fixed launch layout can impose a smaller virtual window than policy.
+    pub const fn initial_heap_bytes(self, layout_limit: usize) -> usize {
+        let layout_pages = layout_limit / 4096;
+        let pages = if self.heap_initial_pages < layout_pages {
+            self.heap_initial_pages
+        } else {
+            layout_pages
+        };
+        pages * 4096
+    }
+
     pub const fn frames_available(self, free: u64, usable: u64, request: u64) -> bool {
         let reserve = self.physical_reserve.of(usable);
         let reserve = if reserve == 0 {
@@ -384,3 +400,7 @@ mod deployment_campaign;
 #[cfg(test)]
 #[path = "resource_policy/deployment_campaign_256.rs"]
 mod deployment_campaign_256;
+
+#[cfg(test)]
+#[path = "resource_policy/erts_kernel.rs"]
+mod erts_kernel;

@@ -564,7 +564,7 @@ static HEAP_ALLOCATIONS: AtomicU64 = AtomicU64::new(0);
 static HEAP_TOTAL_ALLOCATED: AtomicU64 = AtomicU64::new(0);
 static HEAP_STATUS_PUBLISHED: AtomicBool = AtomicBool::new(false);
 
-/// Construct the heap arena at the canonical heap virtual address.
+/// Construct the heap arena using the kernel's captured launch layout.
 pub const fn heap() -> HeapLock {
     HeapLock {
         arena: UnsafeCell::new(MaybeUninit::uninit()),
@@ -575,13 +575,19 @@ pub const fn heap() -> HeapLock {
 /// virtual layout window.
 fn configured_heap_bytes() -> usize {
     const PAGE: usize = 4096;
-    let requested = crate::config::launch_layout().heap_size as usize;
+    let header = crate::config::launch_layout();
+    let requested = header.heap_size as usize;
     let candidate = if requested == 0 {
         knytos_launch::HEAP_SIZE
     } else {
         requested
     };
-    candidate.clamp(PAGE, knytos_launch::HEAP_VA_LIMIT) & !(PAGE - 1)
+    let limit = if header.heap_base as usize == knytos_launch::EXTENDED_HEAP_VADDR {
+        knytos_launch::EXTENDED_HEAP_VA_LIMIT
+    } else {
+        knytos_launch::HEAP_VA_LIMIT
+    };
+    candidate.clamp(PAGE, limit) & !(PAGE - 1)
 }
 
 impl HeapLock {
@@ -604,7 +610,7 @@ impl HeapLock {
             Ok(_) => {
                 let capacity = configured_heap_bytes();
                 let arena = TalcLock::new(unsafe {
-                    Claim::new(knytos_launch::HEAP_VADDR as *mut u8, capacity)
+                    Claim::new(crate::config::launch_layout().heap_base as *mut u8, capacity)
                 });
                 // SAFETY: this thread won the initializing transition, so no
                 // other thread can observe the arena before the publish below.

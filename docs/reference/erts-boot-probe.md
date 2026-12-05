@@ -17,7 +17,8 @@ actual code server and loads two previously unloaded modules from signed image
 bytes through public code APIs. The `io` workload adapts standard output/error
 to structured log records and rejects interactive input. The `file` workload
 runs real OTP file services over an authenticated read-only release image.
-All ten end with `erlang:halt(abort)`.
+The `kernel` workload combines those services under the actual minimal kernel
+application and supervisor trees. All eleven end with `erlang:halt(abort)`.
 The [first execution report](../reports/milestones/2026-12-04-erts-first-beam.md)
 records the signed run and preceding failures. M5 remains in progress.
 The [message/timer report](../reports/milestones/2026-12-04-erts-message-timers.md)
@@ -70,7 +71,7 @@ kernel abort of that exact launched ASID must also appear.
 Add `--workload messages` to the build command to select
 `knytos_message_probe`. The current build manifest must explicitly identify
 `workload` as `boot`, `messages`, `otp`, `restart`, `application`, `init`,
-`logger`, `code`, `io` or `file`; missing or unknown selections reject before
+`logger`, `code`, `io`, `file` or `kernel`; missing or unknown selections reject before
 campaign creation. The runner selects the corresponding fixed Erlang verdict
 and records the workload in its result. The default build still produces the
 original byte-identical arithmetic executable.
@@ -458,8 +459,8 @@ No new stdin device, descriptor namespace, terminal NIF, shell, file/network sin
 or retained logging subscription exists. Formatting qualification covers the
 tested integer/newline forms; term pretty-printing and the full format/error
 callback dialect remain open. Native participants and the root VM
-remain owned through explicit abort. Full kernel startup must still select this
-headless backend and wire its group leader; general I/O failure recovery and VM
+remain owned through explicit abort. The kernel profile below now selects this
+headless backend and wires its group leader; general I/O failure recovery and VM
 shutdown remain open.
 
 ## Read-only release-image file services
@@ -507,13 +508,75 @@ code and native cohort retain domain lifetime through explicit abort. Writable
 storage, general file/encoding/error coverage, complete kernel boot and ordered
 VM shutdown remain open.
 
+## Native minimal kernel application
+
+Add `--workload kernel` and run with the trusted
+[ERTS kernel campaign](../../crates/catten/src/resource_policy/erts_kernel.rs).
+It selects a 16 MiB cold heap and per-domain heap backing ceiling in the reserved
+extended window. Default and ordinary deployment-campaign limits remain unchanged.
+Current runtimes honor the launch header's heap base; historical SDK capsules
+must use the legacy heap layout. Frames still commit on demand with their
+original generation, principal and aggregate RAM admission.
+
+The builder refreshes the C runtime through its normal service-worker build,
+checks that its public header and C bridge match the qualified SDK byte for byte,
+and captures the archive and complete runtime-source identities. It leaves the
+qualified export untouched. The larger ELF starts at `0x900000`, with distinct
+RX/R/RW segments and unchanged loader W^X, signature and reserved-range checks.
+Native aligned allocation now retains exact requested bytes without C11 rounding
+or an alignment-sized metadata prefix. A real shared long-lived allocator uses
+16 KiB carriers; thread specialization, tagging, migration and fixed pools remain
+disabled by the existing native guards.
+
+Actual init executes a signed embedded script, starts the image loader, logger
+server and unmodified application controller as kernel processes, and invokes
+`application:start_boot(kernel,permanent)` using the pinned full kernel application
+specification. The actual kernel supervisor's minimal branch retains all ten
+child specifications: code, stderr, files, on-load, signal manager, user, logger
+supervision, configuration, reference counts and safe supervision. Nine essential
+children remain live; the empty on-load helper completes normally. The real
+`code:start_link/0` wrapper and its prerequisites execute, alongside both logger
+supervisor children, the internal signal handler and native file-I/O loops.
+
+Native child entries select the tested stdout/stderr log bridges. There is no
+command shell, interactive stdin or Unix signal producer. Optional Unix peer/user
+selection and terminal request tracing reject explicitly. The native trace-ready
+guard remains; this isolated profile permits the actual upstream internal-PID
+system-logger registration used by `logger_proxy`.
+
+Kernel startup uses primary log level `none`; bounded native boot diagnostics
+remain available. Once started, the probe enables warning level and verifies the
+stateless native default handler. Its published fixed formatter uses depth 20,
+multiline framing and an explicit time offset, without legacy error_logger defaults
+or regex newline folding. Unsupported formatter replacement rejects and preserves
+configuration. Stream severity follows the compatibility route (INFO stdout,
+ERROR stderr); the original OTP level remains in the formatted body. This is not
+a complete mapping of OTP levels to native severities or a persistent/network sink.
+
+The probe confirms all kernel children, the proxy's system-logger PID, public
+file reads/close, loading a previously unloaded module through public code APIs,
+stdout, stderr, logger warning/error and asynchronous proxy delivery. A correlated
+proxy query confirms processing before termination. The host requires exactly
+three stdout and two stderr records, no removed handler, both phases, eleven
+unique local cleanup PIDs, the exact verdict and same-ASID ERTS/kernel abort.
+Code, immutable image, controllers, live supervision trees and native participants
+retain domain lifetime. No kernel application stop or native worker join is claimed.
+
+The [kernel report](../reports/milestones/2026-12-05-erts-kernel-boot.md) preserves
+preceding failures and passing qualification. Startup rollback with logging enabled
+previously faulted in the native signal-queue path; its causal mechanism remains
+unresolved. Quiet startup and successful boot do not qualify that failure path.
+Full kernel/stdlib/release startup, general report/formatter behavior, process/GC
+failure cleanup and coordinated native shutdown remain open.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local
 cleanup, embedded application lifecycle APIs and image-backed code-server
 loading, headless standard-I/O log routing and read-only release-image file
-services. It does not qualify full `erl_start`/kernel application boot, general
+services and minimal kernel application boot. It does not qualify full
+`erl_start`/release boot, general
 module replacement/purge or live-process cleanup, managed GC failure paths,
 native stack bound reporting, driver/NIF/socket dispatch, writable storage,
 general I/O recovery, periodic time correction or ordered shutdown. Unsupported
@@ -522,7 +585,7 @@ remain explicit terminal rejections. No Unix signal backend is introduced.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.
-The next execution work is kernel/stdlib application boot, real loader/I/O
-integration and coordinated native VM shutdown, alongside general process
+The next execution work is complete kernel/stdlib release boot and coordinated
+native VM shutdown, alongside general process
 retirement and the interface/lifecycle gates.
 Multiple-normal-scheduler workloads and sustained timer pressure remain open.

@@ -1,0 +1,12 @@
+--- a/erts/emulator/beam/erl_trace.c
++++ b/erts/emulator/beam/erl_trace.c
+@@ -2529,7 +2529,9 @@
+ {
+ #ifdef ERTS_KNYTOS
+     native_trace_require_ready();
++#if !defined(ERTS_KNYTOS_BOOT_PROBE)
+     if (logger != am_logger && logger != am_undefined) return THE_NON_VALUE;
++#endif
+ #endif
+     if (logger != am_logger && logger != am_undefined && !is_internal_pid(logger))
+         return THE_NON_VALUE;

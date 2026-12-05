@@ -24,10 +24,10 @@ static int fail_malloc, fail_resize, fail_aligned;
 static unsigned malloc_calls, resize_calls, aligned_calls;
 void *__real_malloc(size_t);
 void *__real_realloc(void *, size_t);
-void *__real_aligned_alloc(size_t, size_t);
+void *__real_knytos_aligned_alloc(size_t, size_t);
 void *__wrap_malloc(size_t);
 void *__wrap_realloc(void *, size_t);
-void *__wrap_aligned_alloc(size_t, size_t);
+void *__wrap_knytos_aligned_alloc(size_t, size_t);
 
 void *__wrap_malloc(size_t size)
 {
@@ -43,11 +43,11 @@ void *__wrap_realloc(void *pointer, size_t size)
     return __real_realloc(pointer, size);
 }
 
-void *__wrap_aligned_alloc(size_t alignment, size_t size)
+void *__wrap_knytos_aligned_alloc(size_t alignment, size_t size)
 {
     ++aligned_calls;
     if (fail_aligned) { fail_aligned = 0; errno = ENOMEM; return NULL; }
-    return __real_aligned_alloc(alignment, size);
+    return __real_knytos_aligned_alloc(alignment, size);
 }
 
 static struct knytos_allocation_stats stats(void)
@@ -87,7 +87,7 @@ static void exercise(void)
     assert(!erts_sys_aligned_alloc(64, SIZE_MAX) && errno == ENOMEM);
     assert(aligned_calls == before && stats().blocks == 0);
     p = erts_sys_aligned_alloc(64, 17);
-    assert(p && !((UWord)p & 63) && stats().requested_bytes == 64);
+    assert(p && !((UWord)p & 63) && stats().requested_bytes == 17);
     memset(p, 0x5a, 17);
     fail_aligned = 1;
     assert(!erts_sys_aligned_realloc(64, p, 139, 17) && !fail_aligned && stats().blocks == 1);
@@ -95,7 +95,7 @@ static void exercise(void)
     before = aligned_calls;
     assert(!erts_sys_aligned_realloc(64, p, SIZE_MAX, 17) && aligned_calls == before && stats().blocks == 1);
     p = erts_sys_aligned_realloc(64, p, 139, 17);
-    assert(p && !((UWord)p & 63) && stats().blocks == 1 && stats().requested_bytes == 192);
+    assert(p && !((UWord)p & 63) && stats().blocks == 1 && stats().requested_bytes == 139);
     for (unsigned i=0; i<17; ++i) assert(p[i] == 0x5a);
     p = erts_sys_aligned_realloc(64, p, 5, 139);
     assert(p && !((UWord)p & 63));
@@ -128,7 +128,7 @@ int main(void)
     exercise();
     if (CASE == 117) {
         assert(erts_sys_alloc(0, NULL, 17) && erts_sys_aligned_alloc(64, 17));
-        assert(stats().blocks == 2 && stats().requested_bytes == 81);
+        assert(stats().blocks == 2 && stats().requested_bytes == 34);
         puts("ERTS SYS ALLOC retained ordinary and aligned C owners until exit PASS");
         return 0;
     }

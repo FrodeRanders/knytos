@@ -56,6 +56,16 @@ Ordinary rejected preparation cancels only its exact reservation. The field acce
 its source hash. Review static table bytes and aggregate root/backing demand when
 sizing a cohort; the profile adds no eviction, cleanup authority or live resize.
 
+`memory.heap_initial_pages` sets the cold-launch heap floor in 4096-byte pages.
+The default is 1024 pages (4 MiB). It must be nonzero and fit the policy's heap
+page ceiling. The loader caps both to the supported 64 MiB maximum. Larger
+heaps use the separate reserved window identified by the launch header; rebuild
+userspace runtimes before selecting it. The dedicated
+[ERTS kernel campaign](../../crates/catten/src/resource_policy/erts_kernel.rs)
+selects a 16 MiB floor and per-domain heap backing ceiling. The normal campaign
+and default policy are unchanged. Pages still commit on demand with their
+original generation's backing charges and aggregate RAM/principal admission.
+
 For example, copy that profile to `ops/resource-policy.rs`, review its settings,
 then run:
 

@@ -385,7 +385,7 @@ pub fn domain_limits(asid: AddressSpaceId) -> DomainLimits {
     DOMAIN_LIMITS.lock().get(&asid).map(|(_, limits)| *limits).unwrap_or_default()
 }
 
-/// Commit one zeroed page on demand inside the fixed user heap window.
+/// Commit one zeroed page on demand inside the launch-selected heap window.
 ///
 /// The loader reserves the heap's virtual range but does not back it with
 /// frames; the first touch of each page faults, commits a frame owned by the
@@ -497,8 +497,8 @@ pub(crate) fn commit_user_heap_page_with_mapper(
     }
     let asid = handle.id();
     let page_size = crate::cpu::isa::memory::paging::PAGE_SIZE;
-    let start = knytos_launch::HEAP_VADDR;
     let capacity = usage::domain_heap_capacity(asid).unwrap_or(knytos_launch::HEAP_SIZE);
+    let start = knytos_launch::heap_base_for_size(capacity);
     let end = start + capacity;
     if !(start..end).contains(&fault_addr) {
         return false;

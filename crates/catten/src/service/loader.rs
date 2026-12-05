@@ -230,6 +230,10 @@ pub fn validate_user_elf(image: &[u8]) -> bool {
             (CQ_VADDR, CQ_VADDR + PAGE_SIZE),
             (INPUT_VADDR, INPUT_VADDR + PAGE_SIZE),
             (HEAP_VADDR, HEAP_VADDR + knytos_launch::HEAP_VA_LIMIT),
+            (
+                knytos_launch::EXTENDED_HEAP_VADDR,
+                knytos_launch::EXTENDED_HEAP_VADDR + knytos_launch::EXTENDED_HEAP_VA_LIMIT,
+            ),
             (STATUS_VADDR, STATUS_VADDR + PAGE_SIZE),
             (SHARD_CQ_VADDR_BASE, SHARD_CQ_VADDR_BASE + SHARD_CQ_COUNT * PAGE_SIZE),
         ];
@@ -612,15 +616,19 @@ fn try_load_domain_with_capacity(
     let asid = address_space.id();
     let entry_vaddr = load_user_elf_with_key(address_space, image, key)?;
 
-    // Size the heap claim from the principal's previous peak without reducing
-    // the historical default. Demand commitment already saves physical frames;
-    // shrinking virtual capacity would only turn a workload change into an
-    // avoidable allocation failure.
+    // Trusted kernel policy selects the cold-launch floor and ceiling. The
+    // captured capacity selects one reserved contiguous heap window per root.
+    // Physical pages retain their independent demand admission.
+    let heap_floor = crate::resource_policy::POLICY
+        .memory
+        .initial_heap_bytes(knytos_launch::EXTENDED_HEAP_VA_LIMIT);
     let heap_bytes = knytos_lifecycle::adaptive_heap_bytes(
         usage::principal_heap_peak(principal),
-        knytos_launch::HEAP_SIZE,
-        knytos_launch::HEAP_SIZE,
-        knytos_launch::HEAP_VA_LIMIT,
+        heap_floor,
+        heap_floor,
+        (crate::resource_policy::POLICY.memory.heap_domain_pages as usize)
+            .saturating_mul(PAGE_SIZE)
+            .min(knytos_launch::EXTENDED_HEAP_VA_LIMIT),
     );
     if heap_bytes != knytos_launch::HEAP_SIZE {
         crate::logln!(

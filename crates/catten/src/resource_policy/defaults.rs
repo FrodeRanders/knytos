@@ -196,6 +196,7 @@ pub(super) const POLICY: Policy = Policy {
         },
         principal_pages: 16_384,
         principal_objects: 1024,
+        heap_initial_pages: 1024,
         heap_domain_pages: 1264,
         image_domain_pages: 16_384,
         private_table_domain_pages: 1024,

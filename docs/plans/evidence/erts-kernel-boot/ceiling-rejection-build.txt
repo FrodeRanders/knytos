@@ -1,0 +1,62 @@
+>>> Limine 12.9.6: checked-in files verified
+exported public development fixture policy; not production enrollment
+wrote private management profile: private-profile.bin (mode 0600)
+sealed management resource resource.bin policy=583617b13b9ee7927776df6f1970d9b1592dd198ed4dac783ef89ecbcb7c57ef sha256=2478da37b63f1565c6a7f7f1441cbf1396f0d22be32efa7ba6404cd9ceed2483
+management signature/context verified against supplied public policy; no installation or custody proof
+>>> Rebuilding embedded EL0 service bundle...
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling knytos-protocol-kafka v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-kafka)
+   Compiling knytos-rt v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-rt)
+   Compiling knytos-protocol-grant v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-grant)
+   Compiling knytos-s3 v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-s3)
+   Compiling knytos-kafka v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-kafka)
+   Compiling knytos-management-tls v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-management-tls)
+   Compiling knytos-kafka-step v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-kafka-step)
+   Compiling knytos-app v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-app)
+   Compiling knytos-services v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-services)
+    Finished `release` profile [optimized] target(s) in 22.20s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none-minimal.
+>>> Building Knytos kernel (aarch64, release, headless)...
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+   Compiling knytos-protocol-kafka v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-kafka)
+   Compiling knytos-kafka-step v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-kafka-step)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error[E0080]: evaluation panicked: assertion failed: crate::resource_policy::POLICY.memory.heap_domain_pages <=
+                  (knytos_launch::HEAP_VA_LIMIT / 4096) as u64
+  --> crates/catten/src/memory/backing_budget.rs:19:15
+   |
+19 |   const _: () = assert!(
+   |  _______________^
+20 | |     crate::resource_policy::POLICY.memory.heap_domain_pages
+21 | |         <= (knytos_launch::HEAP_VA_LIMIT / 4096) as u64
+22 | | );
+   | |_^ evaluation of `memory::backing_budget::_` failed here
+
+For more information about this error, try `rustc --explain E0080`.
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error: could not compile `catten` (bin "knytos") due to 1 previous error

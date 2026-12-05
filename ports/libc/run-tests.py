@@ -289,6 +289,7 @@ def main():
         "code": "{knytos_beam_code,32,11440,752,loading_pass}",
         "io": "{knytos_beam_io,40,40,logs_pass}",
         "file": "{knytos_beam_file,1024,handles_pass}",
+        "kernel": "{knytos_beam_kernel,minimal,1764,boot_pass}",
     }
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
@@ -301,7 +302,7 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
-    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file") and (boot_build.get("process_exit") is not True
+    if boot_workload in ("restart", "application", "init", "logger", "code", "io", "file", "kernel") and (boot_build.get("process_exit") is not True
                                         or boot_build.get("small_memory") is not True):
         parser.error("process lifecycle workload requires process-exit and small-memory build selections")
     if boot_workload == "application" and boot_build.get("embedded_application_config") is not True:
@@ -321,6 +322,16 @@ def main():
                                     or boot_build.get("embedded_init_script") is not True
                                     or boot_build.get("embedded_application_config") is not False):
         parser.error("file workload requires read-only image and embedded init selections")
+    if boot_workload == "kernel" and not all(boot_build.get(k) is True for k in
+            ("kernel_application", "native_log_io", "readonly_file_image", "embedded_init_script",
+             "logger_service", "embedded_code_image", "native_system_logger_pid")):
+        parser.error("kernel workload requires native kernel, log I/O, release image and init selections")
+    if boot_workload == "kernel" and (boot_build.get("kernel_profile") != "minimal"
+            or boot_build.get("shared_allocators") != ["long_lived"]
+            or boot_build.get("kernel_carrier_kib") != 16
+            or (boot_build.get("refreshed_c_runtime") or {}).get("profile") != "aarch64-static-c11-service-worker-no-tls"
+            or not re.fullmatch(r"[0-9a-f]{64}", boot_build.get("runtime_archive_sha256") or "")):
+        parser.error("kernel workload requires the minimal profile, selected pools and refreshed native C runtime")
     if args.rolling_deployment and not args.erts_time_init:
         parser.error("--rolling-deployment requires --erts-time-init")
     if not 16 <= args.disk_size_mib <= 1024:
@@ -1801,7 +1812,7 @@ def main():
                                  "--define", "USE_THREADS", "--define", "_GNU_SOURCE"]
                     for include in sys_alloc["include_directories"]:
                         libraries.extend(("--include", include))
-                    for symbol in ("malloc", "realloc", "aligned_alloc"):
+                    for symbol in ("malloc", "realloc", "knytos_aligned_alloc"):
                         libraries.append("--linker-argument=--wrap=" + symbol)
                     command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/erts/tests/sys-alloc.c",
                              "--service-worker", "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
@@ -2239,6 +2250,13 @@ def main():
                             successor_asid = published_hold_service(replaced[len(waiting):], 2)
                         def complete(text):
                             domain_lines = observation(text)
+                            # An aborted BEAM domain cannot produce its verdict
+                            # later. Observe that exact launched ASID's terminal
+                            # abort now; validation below still rejects the run.
+                            if number == 551 and expected not in domain_lines and "[c-runtime] abort" in domain_lines:
+                                asid = re.search(r'\[EL0 LOG\] lp=\d+ asid=(\d+) ', domain_lines)[1]
+                                return re.search(r'Aborting user address space ' + asid + r'\b',
+                                                 complete_lines(text[before:])) is not None
                             terminal = "[c-runtime] abort" if number in abort_cases else f"[c-runtime] exit={17 if number == 6 else 0} "
                             if number == 15:
                                 terminal = "[c-runtime] exit with an unjoined worker"
@@ -2268,6 +2286,8 @@ def main():
                             return True
                         serial_text = wait_for(complete, max(0, case_deadline-time.monotonic()) if args.rolling_deployment else 60)
                         text = observation(serial_text)
+                        if number == 551:
+                            assert expected in text, (name, "BEAM aborted before its expected verdict")
                         if number not in (7, 8, 9) and number not in vm_cases and number not in worker_cases:
                             assert "CABI FINI" in text, name
                         if number == 9:
@@ -2803,6 +2823,29 @@ def main():
                                     "missing_provider_rejected":True,"snapshot_after_peer_loss":True,
                                     "process_local_cleanups":len(cleaned),
                                     "file_server_stopped":True,
+                                }
+                            if boot_workload == "kernel":
+                                for phase in ("kernel_started", "services_pass"):
+                                    assert "{beam_kernel_phase," + phase + "}" in text,name
+                                for route,body in (
+                                    ("INFO id=erts.stdout", "beam_kernel_stdout 42"),
+                                    ("ERROR id=erts.stderr", "beam_kernel_stderr 43"),
+                                    ("INFO id=erts.stdout", "warning: beam_kernel_logger 44"),
+                                    ("ERROR id=erts.stderr", "error: beam_kernel_logger_error 45"),
+                                    ("INFO id=erts.stdout", "warning: beam_kernel_proxy 46")):
+                                    assert text.count("[log level=" + route + "] " + body) == 1,name
+                                assert text.count("[log level=INFO id=erts.stdout]") == 3,name
+                                assert text.count("[log level=ERROR id=erts.stderr]") == 2,name
+                                assert "removed_failing_handler" not in text,name
+                                cleaned = re.findall(r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)",text)
+                                assert len(cleaned) == len(set(cleaned)) == 11,name
+                                record["erts_boot_probe"]["kernel_boot"] = {
+                                    "profile":"minimal", "kernel_application_booted":True,
+                                    "kernel_children":10, "live_essential_children":9,
+                                    "code_start_wrapper":True, "release_files":True,
+                                    "headless_io":True, "logger_proxy":True,
+                                    "native_log_records":5, "process_local_cleanups":len(cleaned),
+                                    "kernel_and_native_cohort_retained":True,
                                 }
                             record["erts_boot_probe"]["beam_module_executed"] = True
                         record["cases"].append({"name": name, "case": number, "passed": True,
