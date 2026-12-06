@@ -773,6 +773,46 @@ cross-scheduler execution, not a scaling benchmark, arbitrary scheduler counts,
 unbound balancing, sustained GC/allocator pressure or coordinated VM shutdown.
 See [the checkpoint report](../reports/milestones/2026-12-06-erts-two-schedulers.md).
 
+## Shared ETS and managed table ownership
+
+The [ETS service](../../ports/erts/tests/ets_service.erl) qualifies a bounded
+shared-state workload through the existing service packager. Compile the native
+input with `erlc -DKNYTOS_ERTS_NATIVE +deterministic +no_debug_info +no_line_info`,
+copy its [resource](../../ports/erts/tests/ets_service.app) to the same `ebin`
+directory, and select `--normal-schedulers 2 --boot-timeout-ms 10000`.
+The compile definition enables normal-context LP markers in this test module;
+it changes no native runtime selection. The stock OTP reference compiles the
+same body without that definition.
+
+Two writer processes bound to normal schedulers 1 and 2 insert 2,000 distinct
+128-byte binary rows and perform 2,000 atomic counter updates in one public set
+with read/write concurrency enabled. The workload checks every row, total
+1001000, exact size 2001 including the counter, and `select_count` result 2000.
+Each writer performs ten explicit collections and owns a private table with a
+16-KiB binary. Non-owner reads reject; exact normal terminal monitors precede
+checks that both private tables disappeared.
+
+A protected table transfers to its declared heir on its owner's normal exit.
+A separate private table is explicitly given away and returned, with a handshake
+keeping the recipient in control while former-owner read/write rejection is
+checked. Data and exact owners are checked after each transfer. Every helper
+wait consumes one original five-second workload deadline; the unchanged service
+boot watchdog retains its separate ten-second budget.
+
+The [checker](../../ports/erts/tests/check-ets-service.py) binds the run to its
+build manifest, requires normal scheduler 1/LP1 and 2/LP0 observations, and
+correlates four distinct managed PIDs with exactly one native process-local
+cleanup record each before their role records and readiness. It rejects missing
+cleanup/readiness, duplicate roles, an incorrect counter total, wrong PID
+correlation and shared-LP markers. The one-normal-scheduler selection runs the
+same semantics with both writers on scheduler 1 and no extra marker API calls.
+
+The shared, inherited and returned tables remain owned by the live application
+server until forced domain retirement. This adds no native joins, general table
+destruction receipt, VM stop, allocation-failure qualification or sustained SMP
+pressure claim. The earlier startup-rollback signal-queue incident remains open.
+See the [ETS checkpoint](../reports/milestones/2026-12-06-erts-shared-ets.md).
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded

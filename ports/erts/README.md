@@ -96,6 +96,15 @@ from the signed deployment thread limit and from Erlang process count. Raising
 the native capacity needs coordinated queue/storage/bitmap changes, not only a
 manifest value. See [two normal schedulers](../../docs/reference/erts-boot-probe.md#two-normal-schedulers).
 
+The [ETS workload](tests/ets_service.erl), packaged as an ordinary service,
+qualifies shared sets/counters, private-table cleanup, heir inheritance and an
+explicit ownership round trip. Compile it with `-DKNYTOS_ERTS_NATIVE` for the
+native LP observations, and use [its checker](tests/check-ets-service.py) with
+the run result and matching `--build-manifest`. The stock OTP reference uses
+the same source without the definition. See the
+[shared ETS contract](../../docs/reference/erts-boot-probe.md#shared-ets-and-managed-table-ownership)
+and [results](../../docs/reports/milestones/2026-12-06-erts-shared-ets.md).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

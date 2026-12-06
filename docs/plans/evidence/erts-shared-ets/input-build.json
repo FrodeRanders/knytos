@@ -1,0 +1,68 @@
+{
+  "sources": {
+    "ports/erts/tests/ets_service.erl": "ab32d8153c722de97073fcf3673f089af269c3eab0f51d488610e0c016f59ddb",
+    "ports/erts/tests/ets_service.app": "51cf486d7cffb4fd3ce330fc4b22f9c38b64250de2db9f1e52646d276132ea8c"
+  },
+  "commands": [
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-ets-input-v2/host",
+        "/private/tmp/knytos-erts-ets-input-v2/source/ets_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-ets-input-v2/host",
+        "-s",
+        "ets_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-ets-input-v2/host",
+        "-s",
+        "ets_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "-DKNYTOS_ERTS_NATIVE",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-ets-input-v2/ebin",
+        "/private/tmp/knytos-erts-ets-input-v2/source/ets_service.erl"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "native_files": {
+    "ets_service.app": "51cf486d7cffb4fd3ce330fc4b22f9c38b64250de2db9f1e52646d276132ea8c",
+    "ets_service.beam": "0e58134915e8897466cc29b1421c9c86eb1741886b09df1a83013507af4739ea"
+  },
+  "host_beam_sha256": "ac5f4582afa94cf0a11b76b76657dbc5e1bdaace00590483c67a7c9186adfbc1"
+}

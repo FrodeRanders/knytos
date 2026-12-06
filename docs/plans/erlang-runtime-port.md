@@ -20,7 +20,9 @@ maps stdout to INFO `erts.stdout` and stderr to ERROR `erts.stderr`; input and
 terminal requests reject. Native OTP handlers preserve event severity and accept
 per-handler diagnostic IDs with public OTP filters beside an explicit aggregate. An opt-in
 two-normal-scheduler service profile verifies cross-scheduler messages and GC
-with normal-scheduler LP1/LP0 observations.
+with normal-scheduler LP1/LP0 observations. A shared ETS workload additionally
+checks atomic updates, binary rows, table ownership transfer and four exact
+managed process-local cleanups on the fixed scheduler profiles.
 
 Full kernel/stdlib/release boot, general process/GC and heap qualification, writable
 storage, driver integration and orderly VM/native shutdown remain open. The observed
@@ -2705,6 +2707,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Image-loaded application under kernel/stdlib | Actual controller parses signed `.app` resources and real error handler autoloads the two demo modules. Dependency rejection, two application cycles, 200 calls, ordered stop callbacks, timer cancellation, unload/reload and missing-resource rejection execute; seven exact log records and 21 local cleanups. Full release boot, general packaging and persistent/native lifecycle remain open; [results](../reports/milestones/2026-12-05-erts-release-application.md), [manual](../manual-v2/chapters/23-erlang-applications.tex) |
 | Packaged persistent service | Bounded root plus up to seven supplied dependency `ebin` inputs; host graph/resource/module validation, actual kernel/stdlib/application startup in dependency order, library-only dependencies without synthetic masters, and exact monitoring of every supplied active master. Signed zero-grace replacement requires the exact forced retirement receipt before the C successor; this is idle service-domain retirement, not native joins or cooperative VM stop. Wider OTP libraries, sustained operation and busy/native shutdown remain open; [packaging](../reports/milestones/2026-12-05-erts-service-package.md), [dependency bundle](../reports/milestones/2026-12-06-erts-service-dependencies.md), [library dependencies](../reports/milestones/2026-12-06-erts-library-dependencies.md) |
 | Two normal schedulers | Opt-in service build initializes the full fixed two-scheduler profile, places normal threads on LP1/LP0 and verifies 2,000 cross-scheduler map/binary messages, checksums and per-lane GC. Exact normal-context markers establish native placement; log BIFs run dirty and provide no normal LP proof. Native capacity remains eight; arbitrary counts, balancing/pressure and general SMP failure cleanup remain open; [results](../reports/milestones/2026-12-06-erts-two-schedulers.md) |
+| Shared ETS and managed table ownership | Two bound writers verify 2,000 binary rows, atomic total 1001000 and 20 explicit collections; two private tables disappear after their owners exit, protected heir inheritance and two private give-away transitions preserve data/ownership, and four managed PIDs correlate with native local cleanup. Stock OTP and native fixed profiles retain separate evidence. General ETS APIs, failure cleanup, sustained pressure and native/VM shutdown remain open; [results](../reports/milestones/2026-12-06-erts-shared-ets.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.
