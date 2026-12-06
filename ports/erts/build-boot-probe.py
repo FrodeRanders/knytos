@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -25,6 +26,26 @@ OTP_PRELOADS = [
     ("bootstrap/lib/kernel/ebin/logger.beam", "7a2ba6ecd6404b0478153901fcd3b0ef16d329db"),
     ("bootstrap/lib/kernel/ebin/logger_config.beam", "13d95c41812cdb5489d6a342e8d6f0dae48c7749"),
 ]
+
+BOOT_TOOLS = [
+    ("lib/sasl/src/systools_make.erl", "6853dd0dbb745d9da9d5febfa2c259203815f04b"),
+    ("lib/sasl/src/systools_lib.erl", "10c369a0fe70073b138712ab2afd2c555cb1054e"),
+    ("lib/sasl/src/systools.hrl", "3b920edbe35e1293747f6bd14287d31ff1beaf14"),
+]
+
+
+def load_segments(path):
+    """Identity of every loaded byte, address, extent and permission."""
+    data = path.read_bytes()
+    header = struct.unpack_from("<16sHHIQQQIHHHHHH",data)
+    assert header[0][:6] == b"\x7fELF\x02\x01" and header[2] == 183
+    result = []
+    for i in range(header[10]):
+        ph = struct.unpack_from("<IIQQQQQQ",data,header[5]+i*header[9])
+        if ph[0] == 1:
+            assert ph[2]+ph[5] <= len(data)
+            result.append((ph[1:],data[ph[2]:ph[2]+ph[5]]))
+    return result
 
 
 def digest(path):
@@ -89,6 +110,7 @@ def main():
     package = None
     package_files = {}
     boot_image = None
+    boot_tools = {}
     if args.workload == "service":
         from package_ebin import capture_bundle
         try:
@@ -102,7 +124,14 @@ def main():
             for name,data in files.items():
                 (snapshot / app / name).write_bytes(data)
         helper = ROOT / "ports/erts/knytos_package.erl"
-        run("application-validator-build", [args.erlc,"+deterministic","-o",out,helper])
+        for name,expected in BOOT_TOOLS:
+            payload = (base / "otp" / name).read_bytes()
+            actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
+            if actual != expected:
+                raise ValueError("boot tool differs from pinned OTP Git blob: " + name)
+            boot_tools[name] = dict(git_blob=actual,sha256=hashlib.sha256(payload).hexdigest())
+        run("application-validator-build", [args.erlc,"+deterministic","-I",base / "otp/lib/sasl/src",
+            "-o",out,helper,*[base / "otp" / name for name,_ in BOOT_TOOLS if name.endswith(".erl")]])
         erl = Path(shutil.which("erl")).resolve()
         run("application-validator", [erl,"+S1","+SDcpu1","+SDio1","-noshell","-pa",out,
             "-s","knytos_package","validate","-extra",snapshot / app_name,
@@ -274,14 +303,20 @@ def main():
                                   for name,data in package_files[app["application"]].items()]
                 kernel_resource = out / "kernel.app"
                 kernel_resource.write_bytes(resources[0][1])
+                stdlib_resource = out / "stdlib.app"
+                stdlib_resource.write_bytes(resources[1][1])
                 generated_boot = out / "start.boot"
                 run("boot-script", [erl,"+S1","+SDcpu1","+SDio1","-noshell","-pa",out,
-                    "-s","knytos_package","make_boot","-extra",kernel_resource,
-                    out / "application.json",generated_boot], timeout=30)
+                    "-s","knytos_package","make_boot","-extra",kernel_resource,stdlib_resource,
+                    out / "application.json",out / "application-inputs",generated_boot], timeout=30)
+                resources[0] = (resources[0][0],
+                    (out / "boot-inputs/kernel-11.0.4/ebin/kernel.app").read_bytes())
                 boot_bytes = generated_boot.read_bytes()
                 embedded = b"\x83a\x07" if args.boot_image_control == "malformed" else boot_bytes
                 boot_path = "/capsule/releases/1/start.boot"
-                boot_image = dict(path=boot_path,generated_sha256=hashlib.sha256(boot_bytes).hexdigest(),
+                boot_image = dict(path=boot_path,generator="otp_systools_make",
+                    release_sha256=digest(out / "start.rel"),script_sha256=digest(out / "start.script"),
+                    generated_sha256=hashlib.sha256(boot_bytes).hexdigest(),
                     generated_bytes=len(boot_bytes),control=args.boot_image_control,
                     embedded_sha256=None if args.boot_image_control == "missing" else hashlib.sha256(embedded).hexdigest(),
                     embedded_bytes=0 if args.boot_image_control == "missing" else len(embedded))
@@ -332,6 +367,10 @@ def main():
     selected_preloads = OTP_PRELOADS.copy() if otp_workload else []
     if args.workload == "service":
         selected_preloads += [
+            ("bootstrap/lib/stdlib/ebin/erl_eval.beam", "9cbdb712bf9a8a6a1be0362e1b6241cfde12920f"),
+            ("bootstrap/lib/stdlib/ebin/erl_lint.beam", "5e5213c483fd8578f06b97920554a2790da990e5"),
+            ("bootstrap/lib/kernel/ebin/error_logger.beam", "654c2d0282b6364edfa353c27487669c12f262f2"),
+            ("bootstrap/lib/kernel/ebin/heart.beam", "61afc28079a70bcb69145d7f159ff39dfc1c20ee"),
             ("erts/preloaded/ebin/erts_code_purger.beam", "363e1a0e78f0c0ce51845a3a740c36cfdb686617"),
             ("erts/preloaded/ebin/erts_literal_area_collector.beam", "3f056e35b03d9f4e3b720ea1acd633007834b7c2"),
             ("erts/preloaded/ebin/erts_dirty_process_signal_handler.beam", "77935cf98df63006899adc94fde65b5554962d75"),
@@ -497,6 +536,8 @@ def main():
         if args.workload == "service":
             run("image-boot-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
                 ROOT / "ports/erts/otp-29.1.2-image-boot.patch"], cwd=tree)
+            run("release-startup-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+                ROOT / "ports/erts/otp-29.1.2-release-startup.patch"], cwd=tree)
         if args.workload in ("code", "file", "kernel", "release", "service"):
             run("loader-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", loader_patch], cwd=tree)
         if args.workload in ("file", "kernel", "release", "service"):
@@ -568,6 +609,13 @@ def main():
     link[link.index("-o") + 1] = str(elf)
     link += ["-Wl,-Map=" + str(out / "link-map.txt")]
     run("link", link)
+    debug_elf = None
+    if args.workload == "service":
+        debug_elf = out / "beam-boot.debug.elf"
+        elf.rename(debug_elf)
+        run("link-stripped", [*link,"-Wl,--strip-all"])
+        if load_segments(debug_elf) != load_segments(elf):
+            raise ValueError("stripping changed loaded ELF bytes or segment layout")
     spec = importlib.util.spec_from_file_location("c_build", ROOT / "ports/libc/build.py")
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
@@ -592,6 +640,7 @@ def main():
     if args.workload == "service":
         inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl",
                    ROOT / "ports/erts/otp-29.1.2-image-boot.patch",
+                   ROOT / "ports/erts/otp-29.1.2-release-startup.patch",
                    ROOT / "ports/erts/otp-29.1.2-system-processes.patch"]
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
@@ -616,6 +665,10 @@ def main():
                   release_application_image=args.workload in ("release","service"),
                   packaged_application=package,
                   service_boot_image=boot_image,
+                  boot_tools=boot_tools,
+                  diagnostic_elf=None if debug_elf is None else dict(
+                      path=str(debug_elf),sha256=digest(debug_elf),bytes=debug_elf.stat().st_size,
+                      load_segments_identical=True),
                   native_system_processes=args.workload == "service",
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,

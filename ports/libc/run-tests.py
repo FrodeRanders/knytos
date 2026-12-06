@@ -322,8 +322,9 @@ def main():
             parser.error("service workload requires a validated application package")
         boot_image = boot_build.get("service_boot_image")
         if (not isinstance(boot_image,dict) or boot_image.get("path") != "/capsule/releases/1/start.boot"
+                or boot_image.get("generator") != "otp_systools_make"
                 or boot_image.get("control") not in (None,"missing","malformed")):
-            parser.error("service workload requires its explicit image boot-file manifest")
+            parser.error("service workload requires its explicit OTP systools boot-file manifest")
         if boot_build.get("native_system_processes") is not True:
             parser.error("service workload requires the native OTP system-process startup")
         boot_verdicts["service"] = "{knytos_beam_service," + package["application"] + ",started}"

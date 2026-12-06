@@ -1,6 +1,6 @@
 %% SPDX-License-Identifier: Apache-2.0
 -module(knytos_service_boot).
--export([run/0, start_application/1]).
+-export([run/0]).
 
 run() ->
     try boot()
@@ -44,7 +44,10 @@ boot() ->
     erlang:display({knytos_beam_boot_file,ExpectedBoot,init:script_id()}),
     Running = application:which_applications(),
     Masters = lists:append([begin
-        true = lists:keymember(A,1,Running),
+        case lists:keymember(A,1,Running) of
+            true -> ok;
+            false -> error({application_not_running,A})
+        end,
         case Kind of
             library ->
                 undefined = application_controller:get_master(A),
@@ -82,17 +85,3 @@ boot() ->
             {Ref,FailedApp,Master} = lists:keyfind(Ref,1,Masters),
             error({application_terminated,FailedApp,Reason})
     end.
-
-start_application(App) ->
-    case application:load(App) of
-        ok -> ok;
-        LoadError -> application_failed(load,App,LoadError)
-    end,
-    case application:start_boot(App,temporary) of
-        ok -> ok;
-        StartError -> application_failed(start,App,StartError)
-    end.
-
-application_failed(Phase,App,Reason) ->
-    erlang:display({knytos_beam_service_failed,application,Phase,App,Reason}),
-    erlang:halt(abort).

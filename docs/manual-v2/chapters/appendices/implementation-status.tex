@@ -114,7 +114,8 @@ storage readiness and does not synthesise a self-test verdict. See
         two-normal-scheduler profile verifies LP1/LP0 execution, 2,000 cross-scheduler
         messages and GC on each lane within the existing native capacity. Actual
         minimal kernel and stdlib application startup, managed OTP system processes,
-        nonempty on-load success/rejection, signed-image boot-file decoding, resource
+        nonempty on-load success/rejection, standard OTP release-script generation
+        and signed-image boot-file decoding, resource
         parsing and module autoload, two supervised application cycles,
         200 calls, headless output and logger proxy execute together. The
         final signed campaign passes twelve fixtures and three controls.
@@ -127,7 +128,7 @@ storage readiness and does not synthesise a self-test verdict. See
         and coordinated native shutdown remain open; the observed
         startup-rollback signal-queue fault is unresolved. See
         \autoref{chap:erlang-applications} and
-        \repofile|docs/reports/milestones/2026-12-06-erts-system-processes.md|.
+        \repofile|docs/reports/milestones/2026-12-06-erts-systools-boot.md|.
 
     \item \textbf{AArch64:} boots and the synchronous self-tests pass. The EL0
         service suite starts one shared node name service, and Raft peers, echo,

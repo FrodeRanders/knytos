@@ -82,14 +82,19 @@ The [library client](examples/library-client/src/library_client.erl) and
 a dependency that starts without an application master and autoloads on first use.
 See the [library results](../../docs/reports/milestones/2026-12-06-erts-library-dependencies.md).
 
-Service startup now reads a generated, signed-image `.boot` file through normal
+Service startup now reads a standard OTP-generated, signed-image `.boot` file through normal
 init acquisition/decoding and checks its script ID/name before readiness.
 `service_boot_image` identifies the exact boot bytes and source; no ambient
 filesystem or injected-script fallback is used. This retains the minimal kernel
-profile and does not import arbitrary `systools`/rebar releases. Experimental
+profile. Pinned unmodified `systools_make`/`systools_lib` generate the retained
+`.rel`, `.script` and `.boot`; arbitrary external rebar releases are not imported.
+The builder keeps `beam-boot.debug.elf` and links a stripped deployment image,
+requiring identical PT_LOAD metadata/bytes and the existing 4-MiB admission limit.
+Experimental
 `--boot-image-control missing` or `malformed` builds deliberately failing service
 images for qualification. See the
 [boot-file results](../../docs/reports/milestones/2026-12-06-erts-image-boot.md).
+See the [standard-script results](../../docs/reports/milestones/2026-12-06-erts-systools-boot.md).
 
 Service startup now also publishes the six upstream managed system processes:
 code purger, literal collector, three dirty-signal handlers and trace cleaner.

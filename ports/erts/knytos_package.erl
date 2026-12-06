@@ -3,34 +3,36 @@
 -module(knytos_package).
 -export([validate/0, make_boot/0]).
 
-%% Host-only construction of an ordinary .boot term from validated metadata.
+%% Host-only release generation with the pinned, unmodified systools_make.
 %% The input application modules are never loaded or called by this helper.
 make_boot() ->
     try
-        [KernelResource,Metadata,Output] = init:get_plain_arguments(),
+        [KernelResource,StdlibResource,Metadata,Inputs,Output] = init:get_plain_arguments(),
         {ok,[{application,kernel,Props}]} = file:consult(KernelResource),
         Env = proplists:get_value(env,Props),
         Kernel = {application,kernel,lists:keyreplace(env,1,Props,{env,
             lists:keystore(logger,1,lists:keystore(logger_level,1,Env,
-                {logger_level,none}),{logger,[{handler,default,knytos_erts_logger,#{}}]})})},
+                {logger_level,warning}),{logger,[{handler,default,knytos_erts_logger,#{}}]})})},
         {ok,Json} = file:read_file(Metadata),
         #{<<"applications">> := Apps} = json:decode(Json),
-        Names = [binary_to_atom(maps:get(<<"application">>,App)) || App <- Apps],
-        Paths = ["/capsule/lib/" ++ binary_to_list(maps:get(<<"application">>,App)) ++
-                 "-" ++ binary_to_list(maps:get(<<"version">>,App)) ++ "/ebin" || App <- Apps] ++
-                ["/capsule/lib/stdlib-8.1.1/ebin","/capsule/lib/kernel-11.0.4/ebin"],
-        Commands = [{preLoaded,[init,application,kernel,code,file,logger]},
-            {path,Paths},
-            {kernelProcess,logger,{logger_server,start_link,[]}},
-            {kernelProcess,application_controller,{application_controller,start,[Kernel]}},
-            {apply,{application,start_boot,[kernel,permanent]}},
-            {apply,{application,load,[stdlib]}},
-            {apply,{application,start_boot,[stdlib,permanent]}},
-            {apply,{logger,set_primary_config,[level,warning]}}] ++
-            [{apply,{knytos_service_boot,start_application,[App]}} || App <- Names] ++
-            [{progress,started}],
-        Script = {script,{"Knytos native application","1"},Commands},
-        ok = file:write_file(Output,term_to_binary(Script)),
+        Library = filename:join(filename:dirname(Output),"boot-inputs"),
+        KernelDir = filename:join([Library,"kernel-11.0.4","ebin"]),
+        StdlibDir = filename:join([Library,"stdlib-8.1.1","ebin"]),
+        ok = filelib:ensure_dir(filename:join(KernelDir,"kernel.app")),
+        ok = filelib:ensure_dir(filename:join(StdlibDir,"stdlib.app")),
+        ok = file:write_file(filename:join(KernelDir,"kernel.app"),
+                             io_lib:format("~tp.~n",[Kernel])),
+        {ok,_} = file:copy(StdlibResource,filename:join(StdlibDir,"stdlib.app")),
+        Paths = [KernelDir,StdlibDir] ++
+            [filename:join(Inputs,binary_to_list(maps:get(<<"application">>,A))) || A <- Apps],
+        RelApps = [{kernel,"11.0.4"},{stdlib,"8.1.1"}] ++
+            [{binary_to_atom(maps:get(<<"application">>,A)),
+              binary_to_list(maps:get(<<"version">>,A)),temporary} || A <- Apps],
+        Release = {release,{"Knytos native application","1"},{erts,"17.1.1"},RelApps},
+        Stem = filename:rootname(Output,".boot"),
+        ok = file:write_file(Stem ++ ".rel",io_lib:format("~tp.~n",[Release])),
+        {ok,systools_make,[]} = systools_make:make_script(Stem,Stem,
+            [silent,no_warn_sasl,no_dot_erlang,{path,Paths}]),
         halt(0)
     catch Class:Reason ->
         io:format(standard_error,"Invalid native boot image: ~p:~p~n",[Class,Reason]),

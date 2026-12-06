@@ -91,8 +91,11 @@ class Resource(unittest.TestCase):
         cls.addClassCleanup(cls.temp.cleanup)
         cls.path=Path(cls.temp.name)
         cls.beams=cls.path/'compiled';cls.beams.mkdir()
-        subprocess.run(['erlc','+deterministic','-o',str(cls.beams),
+        subprocess.run(['erlc','+deterministic','-I',str(ROOT/'.dependencies/otp-29.1.2/lib/sasl/src'),
+            '-o',str(cls.beams),
             str(ROOT/'ports/erts/knytos_package.erl'),
+            str(ROOT/'.dependencies/otp-29.1.2/lib/sasl/src/systools_make.erl'),
+            str(ROOT/'.dependencies/otp-29.1.2/lib/sasl/src/systools_lib.erl'),
             *map(str,sorted((ROOT/'ports/erts/examples/counter/src').glob('*.erl')))],check=True)
         cls.resource=(ROOT/'ports/erts/examples/counter/src/counter_service.app.src').read_text()
         for name in ('root_app','left_app','right_app','leaf_app'):
@@ -200,13 +203,23 @@ class Resource(unittest.TestCase):
             kernel=path/'kernel.app'
             kernel.write_text((ROOT/'.dependencies/otp-29.1.2/lib/kernel/src/kernel.app.src')
                               .read_text().replace('%VSN%','11.0.4'))
+            stdlib=path/'stdlib.app'
+            stdlib.write_text((ROOT/'.dependencies/otp-29.1.2/lib/stdlib/src/stdlib.app.src')
+                              .read_text().replace('%VSN%','8.1.1'))
+            inputs=path/'inputs';inputs.mkdir()
+            for name,deps in [('leaf_app','kernel,stdlib'),('root_app','kernel,stdlib,leaf_app')]:
+                app=inputs/name;app.mkdir()
+                (app/(name+'.app')).write_text('{application,'+name+',[{description,"test"},'
+                    '{vsn,"1"},{modules,['+name+']},{registered,[]},{applications,['+deps+']},'
+                    '{mod,{'+name+',[]}}]}.')
             metadata=path/'applications.json'
             metadata.write_text(json.dumps({'applications':[
                 {'application':'leaf_app','version':'1'},
                 {'application':'root_app','version':'1'}]}))
             boot=path/'start.boot'
             command=['erl','+S1','+SDcpu1','+SDio1','-noshell','-pa',str(self.beams),
-                     '-s','knytos_package','make_boot','-extra',str(kernel),str(metadata),str(boot)]
+                     '-s','knytos_package','make_boot','-extra',str(kernel),str(stdlib),
+                     str(metadata),str(inputs),str(boot)]
             result=subprocess.run(command,capture_output=True,text=True,timeout=20)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             # Synthetic application callbacks deliberately fail if executed.
@@ -214,14 +227,26 @@ class Resource(unittest.TestCase):
             expression=('[Path]=init:get_plain_arguments(),'
                 '{ok,Bin}=file:read_file(Path),'
                 '{script,{"Knytos native application","1"},Commands}=binary_to_term(Bin),'
-                '[leaf_app,root_app]=[A || {apply,{knytos_service_boot,start_application,[A]}} <- Commands],'
-                'true=lists:member({path,["/capsule/lib/leaf_app-1/ebin",'
-                '"/capsule/lib/root_app-1/ebin","/capsule/lib/stdlib-8.1.1/ebin",'
-                '"/capsule/lib/kernel-11.0.4/ebin"]},Commands),'
-                'false=lists:keymember(erl_prim_loader,2,Commands),halt(0).')
+                '[kernel,stdlib,leaf_app,root_app]=[A || {apply,{application,start_boot,[A,_]}} <- Commands],'
+                'true=lists:member({path,["$ROOT/lib/kernel-11.0.4/ebin",'
+                '"$ROOT/lib/stdlib-8.1.1/ebin","$ROOT/lib/leaf_app-1/ebin",'
+                '"$ROOT/lib/root_app-1/ebin"]},Commands),'
+                'true=lists:member({kernel_load_completed},Commands),'
+                'true=lists:member({kernelProcess,heart,{heart,start,[]}},Commands),'
+                '{ok,[Term]}=file:consult(filename:rootname(Path,".boot")++".script"),'
+                'Term=binary_to_term(Bin),halt(0).')
             result=subprocess.run(['erl','+S1','+SDcpu1','+SDio1','-noshell','-eval',expression,
                                    '-extra',str(boot)],capture_output=True,text=True,timeout=20)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+            # Release tooling also enforces its standard application metadata.
+            # It must reject without producing a boot file or running callbacks.
+            resource=inputs/'root_app/root_app.app'
+            resource.write_text(resource.read_text().replace('{description,"test"},',''))
+            rejected=path/'rejected.boot'
+            result=subprocess.run([*command[:-1],str(rejected)],capture_output=True,text=True,timeout=20)
+            self.assertEqual(result.returncode,2,result.stdout+result.stderr)
+            self.assertFalse(rejected.exists())
 
     def test_real_resources_and_module_identity(self):
         self.assertEqual(self.validate(self.resource).returncode,0)

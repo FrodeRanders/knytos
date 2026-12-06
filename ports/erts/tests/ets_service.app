@@ -1,5 +1,6 @@
 {application,ets_service,
- [{vsn,"1.0"},
+ [{description,"Concurrent ETS ownership service"},
+  {vsn,"1.0"},
   {modules,[ets_service]},
   {registered,[ets_service]},
   {applications,[kernel,stdlib]},

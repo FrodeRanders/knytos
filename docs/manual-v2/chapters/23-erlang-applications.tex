@@ -157,17 +157,20 @@ The native executable embeds the application under a logical path such as
 application resources accompany it. Actual init starts the image loader, logger
 and controller, boots kernel/stdlib, and loads/starts supplied applications in
 dependency order. Shared transitive dependencies start once.
-The normal controller parses the \path{.app} file; upstream error handling and
+Standard OTP release tooling parses the captured \path{.app} files into boot
+specifications loaded by the normal controller; upstream error handling and
 the code server autoload the callback from the signed image. Guest paths refer
 to image entries, not host paths. File access is read-only.
 
-The builder also generates \path{/capsule/releases/1/start.boot} from the
-validated dependency order and embeds its bytes in the signed image. Normal
+The builder writes a standard \path{.rel} from the validated dependency order.
+Pinned, unmodified OTP \texttt{systools\_make} generates \path{start.script} and
+\path{/capsule/releases/1/start.boot}; its boot bytes enter the signed image. Normal
 init boot-file acquisition and decoding execute through the immutable image
 loader. Before readiness, the service checks the script identity and absolute
 boot path. The manifest's \texttt{service\_boot\_image} records the byte counts
-and hashes. This still uses the minimal kernel profile; it does not import an
-arbitrary \texttt{systools}/rebar release.
+and hashes, including the release and script identities. Standard \path{$ROOT}
+paths resolve to \path{/capsule}. This still uses the minimal kernel profile;
+it does not import an arbitrary external rebar release.
 
 The service entry also starts OTP's six managed system processes, including
 the code purger and literal collector, using the upstream startup sequence.
@@ -185,11 +188,17 @@ these checks and is rechecked before stopping the watchdog. The root then blocks
 init and all supplied application-master termination monitors. There is no whole-service timeout
 or periodic readiness polling. A boot timeout or later critical-process death
 is terminal failure with diagnostics; it is not a cooperative shutdown receipt.
-Application load/start rejection reports its application and phase before
-aborting; it does not publish service readiness.
+The standard script starts supplied applications with temporary type. The
+native boot adapter emits the application, start phase and exact returned error
+synchronously before abort; it does not wait for an asynchronous logger report.
+The root additionally rejects an application absent from the running set before
+readiness.
 
-The entire signed executable must fit the current 4~MiB artifact limit; this
-example is already close to that ceiling. The image backend also limits file
+The entire deployment executable must fit the current 4~MiB artifact limit.
+The builder retains \path{beam-boot.debug.elf} with symbols and links a stripped
+\path{beam-boot.elf} for signing. It verifies identical loadable segments and
+bytes; removing nonloaded symbol metadata does not reduce runtime memory needs.
+The image backend also limits file
 count and bytes. Extra dependencies must also fit the complete executable;
 keep these admission checks intact. Use the trusted
 \repofile|crates/catten/src/resource_policy/erts_kernel.rs| build profile and
@@ -223,6 +232,8 @@ The \repodir|ports/erts/examples/counter-client/src| example declares
 \texttt{counter\_service} in its \texttt{applications} list. Its callback checks
 its dependency's startup result, makes 100 more counter calls and starts its own
 server. Compile it after preparing the counter's \path{ebin} directory above:
+
+\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=rustCode,numbers=none]
 mkdir -p target/erts/counter-client/ebin
 erlc +deterministic +no_debug_info +no_line_info \
@@ -236,6 +247,7 @@ python3 ports/erts/build-boot-probe.py \
   --dependency-dir target/erts/counter/ebin \
   --output target/erts/counter-client-service
 \end{lstlisting}
+\end{minipage}
 
 Repeat \texttt{-{}-dependency-dir} for the complete custom dependency closure.
 Directory order does not determine startup order; the validated resources do.
@@ -279,6 +291,8 @@ library-only service root.
 The development runner builds the normal AArch64 service bundle and a
 matching kernel/disk, signs a copy of the BEAM executable and submits its
 signed descriptor through authenticated management. For this example:
+
+\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[style=rustCode,numbers=none]
 python3 ports/libc/run-tests.py \
   --erts-boot-probe-elf target/erts/counter-service/beam-boot.elf \
@@ -290,6 +304,7 @@ python3 ports/libc/run-tests.py \
   --resource-policy crates/catten/src/resource_policy/erts_kernel.rs \
   --output target/erts/counter-service-run
 \end{lstlisting}
+\end{minipage}
 
 The example's application default is 21; adding launch offset 17 and
 1+2+\ldots+100 produces 5088. A running service emits

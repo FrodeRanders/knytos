@@ -1,0 +1,13 @@
+--- a/lib/kernel/src/application.erl
++++ b/lib/kernel/src/application.erl
+@@ -604 +604,9 @@
+-    application_controller:start_boot_application(Application, RestartType).
++    case application_controller:start_boot_application(Application, RestartType) of
++        ok -> ok;
++        Error ->
++            %% Native service boot requires every supplied application. Emit
++            %% its terminal result synchronously before domain abort; a queued
++            %% logger report is not a confirmed diagnostic or shutdown receipt.
++            erlang:display({knytos_beam_service_failed,application,start,Application,Error}),
++            erlang:halt(abort)
++    end.

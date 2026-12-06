@@ -1,0 +1,318 @@
+{
+  "earlier-library": {
+    "load_segments": [
+      {
+        "program_header_fields": [
+          5,
+          65536,
+          9437184,
+          9437184,
+          1870856,
+          1870856,
+          65536
+        ],
+        "payload_sha256": "5ee2502844e535cbf227e77e557862240652c7f1213ddfc324e3f5fe4e474aab"
+      },
+      {
+        "program_header_fields": [
+          4,
+          1937408,
+          11309056,
+          11309056,
+          1598784,
+          1598784,
+          65536
+        ],
+        "payload_sha256": "3fcb0c98bb0ff9db0f3dcb6e524e5698a35b2ee1a61a8733c2e184739bd09e5f"
+      },
+      {
+        "program_header_fields": [
+          6,
+          3538944,
+          12910592,
+          12910592,
+          308904,
+          308904,
+          65536
+        ],
+        "payload_sha256": "f07e90ca48b11d3aca31a10673e04cdadca746f9aa61cc1f3bdd6a409ae01ea2"
+      }
+    ],
+    "loaded_bytes_identical": true,
+    "stripped_bytes": 3848704,
+    "diagnostic_bytes": 4293168,
+    "corrupted_loaded_byte_rejected": true,
+    "corrupted_permissions_rejected": true,
+    "script_inspection": {
+      "command": [
+        "erl",
+        "+S1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-eval",
+        "[Path]=init:get_plain_arguments(),{ok,[Script]}=file:consult(Path++\".script\"),{ok,Boot}=file:read_file(Path++\".boot\"),Script=binary_to_term(Boot),{script,{\"Knytos native application\",\"1\"},Commands}=Script,true=lists:member({kernel_load_completed},Commands),true=lists:member({kernelProcess,heart,{heart,start,[]}},Commands),true=lists:any(fun({path,P})->lists:member(\"$ROOT/lib/kernel-11.0.4/ebin\",P);(_)->false end,Commands),false=lists:any(fun({apply,{knytos_service_boot,_,_}})->true;(_)->false end,Commands),Apps=[{A,T}||{apply,{application,start_boot,[A,T]}}<-Commands],io:format(\"~s~n\",[json:encode(#{applications=>[#{name=>A,type=>T}||{A,T}<-Apps]})]),halt(0).",
+        "-extra",
+        "/private/tmp/knytos-erts-systools-build-v1/start"
+      ],
+      "exit_code": 0,
+      "result": {
+        "applications": [
+          {
+            "name": "kernel",
+            "type": "permanent"
+          },
+          {
+            "name": "stdlib",
+            "type": "permanent"
+          },
+          {
+            "name": "value_library",
+            "type": "temporary"
+          },
+          {
+            "name": "library_client",
+            "type": "temporary"
+          }
+        ]
+      }
+    }
+  },
+  "earlier-active": {
+    "load_segments": [
+      {
+        "program_header_fields": [
+          5,
+          65536,
+          9437184,
+          9437184,
+          1870228,
+          1870228,
+          65536
+        ],
+        "payload_sha256": "63695ee0e4d708cd4bbe506dd8b169129aebd9328a8e58afc05ce08aa91f50ca"
+      },
+      {
+        "program_header_fields": [
+          4,
+          1937408,
+          11309056,
+          11309056,
+          1600480,
+          1600480,
+          65536
+        ],
+        "payload_sha256": "a628502f652dc04a3e0bb8b5e9dc78713f185775c4e779cc6ac10d90cc2880be"
+      },
+      {
+        "program_header_fields": [
+          6,
+          3538944,
+          12910592,
+          12910592,
+          308888,
+          308888,
+          65536
+        ],
+        "payload_sha256": "5261cf7048127729ed2374fabb7223911ec5c9ce01380fa281e50d980642fe37"
+      }
+    ],
+    "loaded_bytes_identical": true,
+    "stripped_bytes": 3848688,
+    "diagnostic_bytes": 4292872,
+    "corrupted_loaded_byte_rejected": true,
+    "corrupted_permissions_rejected": true,
+    "script_inspection": {
+      "command": [
+        "erl",
+        "+S1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-eval",
+        "[Path]=init:get_plain_arguments(),{ok,[Script]}=file:consult(Path++\".script\"),{ok,Boot}=file:read_file(Path++\".boot\"),Script=binary_to_term(Boot),{script,{\"Knytos native application\",\"1\"},Commands}=Script,true=lists:member({kernel_load_completed},Commands),true=lists:member({kernelProcess,heart,{heart,start,[]}},Commands),true=lists:any(fun({path,P})->lists:member(\"$ROOT/lib/kernel-11.0.4/ebin\",P);(_)->false end,Commands),false=lists:any(fun({apply,{knytos_service_boot,_,_}})->true;(_)->false end,Commands),Apps=[{A,T}||{apply,{application,start_boot,[A,T]}}<-Commands],io:format(\"~s~n\",[json:encode(#{applications=>[#{name=>A,type=>T}||{A,T}<-Apps]})]),halt(0).",
+        "-extra",
+        "/private/tmp/knytos-erts-systools-counter-build-v1/start"
+      ],
+      "exit_code": 0,
+      "result": {
+        "applications": [
+          {
+            "name": "kernel",
+            "type": "permanent"
+          },
+          {
+            "name": "stdlib",
+            "type": "permanent"
+          },
+          {
+            "name": "counter_service",
+            "type": "temporary"
+          },
+          {
+            "name": "counter_client",
+            "type": "temporary"
+          }
+        ]
+      }
+    }
+  },
+  "library": {
+    "load_segments": [
+      {
+        "program_header_fields": [
+          5,
+          65536,
+          9437184,
+          9437184,
+          1870856,
+          1870856,
+          65536
+        ],
+        "payload_sha256": "8224b018d2b33adc6d0294d42af18288e2fd394640ab5c3591bd917f38305a9d"
+      },
+      {
+        "program_header_fields": [
+          4,
+          1937408,
+          11309056,
+          11309056,
+          1598904,
+          1598904,
+          65536
+        ],
+        "payload_sha256": "841fa26405de5520e464fe5e247b6387561e2e3d4243342e25d61498981e3227"
+      },
+      {
+        "program_header_fields": [
+          6,
+          3538944,
+          12910592,
+          12910592,
+          308904,
+          308904,
+          65536
+        ],
+        "payload_sha256": "14b2a3306ea7d992bdfa40d804b0dc7b26355bc9da0837450e356d85ee5ab82e"
+      }
+    ],
+    "loaded_bytes_identical": true,
+    "stripped_bytes": 3848704,
+    "diagnostic_bytes": 4293168,
+    "corrupted_loaded_byte_rejected": true,
+    "corrupted_permissions_rejected": true,
+    "script_inspection": {
+      "command": [
+        "erl",
+        "+S1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-eval",
+        "[Path]=init:get_plain_arguments(),{ok,[Script]}=file:consult(Path++\".script\"),{ok,Boot}=file:read_file(Path++\".boot\"),Script=binary_to_term(Boot),{script,{\"Knytos native application\",\"1\"},Commands}=Script,true=lists:member({kernel_load_completed},Commands),true=lists:member({kernelProcess,heart,{heart,start,[]}},Commands),true=lists:any(fun({path,P})->lists:member(\"$ROOT/lib/kernel-11.0.4/ebin\",P);(_)->false end,Commands),false=lists:any(fun({apply,{knytos_service_boot,_,_}})->true;(_)->false end,Commands),Apps=[{A,T}||{apply,{application,start_boot,[A,T]}}<-Commands],io:format(\"~s~n\",[json:encode(#{applications=>[#{name=>A,type=>T}||{A,T}<-Apps]})]),halt(0).",
+        "-extra",
+        "/private/tmp/knytos-erts-systools-build-v3/start"
+      ],
+      "exit_code": 0,
+      "result": {
+        "applications": [
+          {
+            "name": "kernel",
+            "type": "permanent"
+          },
+          {
+            "name": "stdlib",
+            "type": "permanent"
+          },
+          {
+            "name": "value_library",
+            "type": "temporary"
+          },
+          {
+            "name": "library_client",
+            "type": "temporary"
+          }
+        ]
+      }
+    }
+  },
+  "active": {
+    "load_segments": [
+      {
+        "program_header_fields": [
+          5,
+          65536,
+          9437184,
+          9437184,
+          1870228,
+          1870228,
+          65536
+        ],
+        "payload_sha256": "4d986cbeae730a24348e3972707f2d509c35b7f4010360a5f14e44721b4afaea"
+      },
+      {
+        "program_header_fields": [
+          4,
+          1937408,
+          11309056,
+          11309056,
+          1600608,
+          1600608,
+          65536
+        ],
+        "payload_sha256": "4a6a0013ad45b5b628222795efe536165db2b71b7f22a4d859e7c493d0bef644"
+      },
+      {
+        "program_header_fields": [
+          6,
+          3538944,
+          12910592,
+          12910592,
+          308888,
+          308888,
+          65536
+        ],
+        "payload_sha256": "1404fe6a97ffe2df1af84aa179c1a00cdcb2c20a6e39c7445a5e96bc7ebd8d52"
+      }
+    ],
+    "loaded_bytes_identical": true,
+    "stripped_bytes": 3848688,
+    "diagnostic_bytes": 4292872,
+    "corrupted_loaded_byte_rejected": true,
+    "corrupted_permissions_rejected": true,
+    "script_inspection": {
+      "command": [
+        "erl",
+        "+S1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-eval",
+        "[Path]=init:get_plain_arguments(),{ok,[Script]}=file:consult(Path++\".script\"),{ok,Boot}=file:read_file(Path++\".boot\"),Script=binary_to_term(Boot),{script,{\"Knytos native application\",\"1\"},Commands}=Script,true=lists:member({kernel_load_completed},Commands),true=lists:member({kernelProcess,heart,{heart,start,[]}},Commands),true=lists:any(fun({path,P})->lists:member(\"$ROOT/lib/kernel-11.0.4/ebin\",P);(_)->false end,Commands),false=lists:any(fun({apply,{knytos_service_boot,_,_}})->true;(_)->false end,Commands),Apps=[{A,T}||{apply,{application,start_boot,[A,T]}}<-Commands],io:format(\"~s~n\",[json:encode(#{applications=>[#{name=>A,type=>T}||{A,T}<-Apps]})]),halt(0).",
+        "-extra",
+        "/private/tmp/knytos-erts-systools-counter-build-v2/start"
+      ],
+      "exit_code": 0,
+      "result": {
+        "applications": [
+          {
+            "name": "kernel",
+            "type": "permanent"
+          },
+          {
+            "name": "stdlib",
+            "type": "permanent"
+          },
+          {
+            "name": "counter_service",
+            "type": "temporary"
+          },
+          {
+            "name": "counter_client",
+            "type": "temporary"
+          }
+        ]
+      }
+    }
+  }
+}
