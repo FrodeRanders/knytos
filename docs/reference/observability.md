@@ -18,6 +18,11 @@ aggregation. Its first producer increment adds Rust `log_event!` with bounded
 level/log-ID fields and UTF-8-safe marked truncation. The `observe` startup
 announcement uses it. Log capture, subscriptions, routing and log export remain
 proposed; the metric-export service described here supplies no log stream.
+The experimental native BEAM logger can select diagnostic IDs per OTP handler
+and preserves severity through the C producer API. Public OTP filters separate
+application domains beside an explicit aggregate; the common console retains
+all accepted records. This adds no capture/storage/export service. See
+[native OTP event routing](erts-boot-probe.md#native-otp-event-routing).
 
 Kernel capture now uses [bounded, fallible snapshot scratch](telemetry-snapshots.md)
 outside source registry guards and generation-qualified status-page reads.

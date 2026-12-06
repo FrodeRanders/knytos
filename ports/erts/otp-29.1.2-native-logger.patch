@@ -1,0 +1,60 @@
+--- a/erts/emulator/beam/bif.c
++++ b/erts/emulator/beam/bif.c
+@@ -32,6 +32,7 @@
+ #include "sys.h"
+ #ifdef ERTS_KNYTOS_BOOT_PROBE
+ #include "knytos.h"
++#include "erl_iolist.h"
+ #endif
+ #include "erl_vm.h"
+ #include "erl_sys_driver.h"
+@@ -4209,10 +4210,32 @@
+         fd = GetStdHandle(STD_ERROR_HANDLE);
+     }
+ #elif defined(ERTS_KNYTOS_BOOT_PROBE)
+-    /* Compatibility labels select log routes; no descriptor or tty exists. */
+-    int native_stderr;
+-    if (ERTS_IS_ATOM_STR("stdout", BIF_ARG_1)) native_stderr = 0;
+-    else if (ERTS_IS_ATOM_STR("stderr", BIF_ARG_1)) native_stderr = 1;
++    /* Native records borrow bounded bytes through one synchronous log call.
++     * stdout/stderr are compatibility routes, not descriptors or terminals. */
++    char native_id_buffer[48];
++    const char *native_id = "erts.stdout";
++    size_t native_id_length = sizeof("erts.stdout") - 1;
++    uint32_t native_level = KNYTOS_LOG_EVENT_INFO;
++    if (ERTS_IS_ATOM_STR("stdout", BIF_ARG_1)) { }
++    else if (ERTS_IS_ATOM_STR("stderr", BIF_ARG_1)) {
++        native_id = "erts.stderr";
++        native_id_length = sizeof("erts.stderr") - 1;
++        native_level = KNYTOS_LOG_EVENT_ERROR;
++    }
++    else if (is_tuple(BIF_ARG_1)) {
++        Eterm *route = tuple_val(BIF_ARG_1);
++        ErlDrvSizeT unused;
++        if (arityval(route[0]) != 3 || !ERTS_IS_ATOM_STR("knytos_log", route[1])
++            || !is_small(route[2]) || signed_val(route[2]) < KNYTOS_LOG_EVENT_TRACE
++            || signed_val(route[2]) > KNYTOS_LOG_EVENT_FATAL || !is_bitstring(route[3]))
++            BIF_ERROR(p, BADARG);
++        unused = erts_iolist_to_buf(route[3], native_id_buffer, sizeof(native_id_buffer));
++        if (ERTS_IOLIST_TO_BUF_FAILED(unused) || unused == sizeof(native_id_buffer))
++            BIF_ERROR(p, BADARG);
++        native_id = native_id_buffer;
++        native_id_length = sizeof(native_id_buffer) - unused;
++        native_level = (uint32_t) signed_val(route[2]);
++    }
+ #else
+     int fd;
+     if (ERTS_IS_ATOM_STR("stdout", BIF_ARG_1)) {
+@@ -4280,11 +4303,9 @@
+ #elif defined(ERTS_KNYTOS_BOOT_PROBE)
+         /* Each native compatibility record is preframed UTF-8. Rejection
+          * emits nothing; success acknowledges copying into logging, not delivery. */
+-        const char *id = native_stderr ? "erts.stderr" : "erts.stdout";
+-        uint32_t level = native_stderr ? KNYTOS_LOG_EVENT_ERROR : KNYTOS_LOG_EVENT_INFO;
+         uint32_t truncated = 0;
+         if (len > 128) { errno = EMSGSIZE; goto error; }
+-        if (knytos_log_event(level, id, strlen(id), str, len, &truncated) != KNYTOS_OK
++        if (knytos_log_event(native_level, native_id, native_id_length, str, len, &truncated) != KNYTOS_OK
+             || truncated) { errno = EINVAL; goto error; }
+         written = len;
+ #else

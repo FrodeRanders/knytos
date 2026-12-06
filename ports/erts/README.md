@@ -76,6 +76,13 @@ See the [counter example](examples/counter/src/counter_service.erl),
 [packaging results](../../docs/reports/milestones/2026-12-05-erts-service-package.md)
 and [dependency-bundle results](../../docs/reports/milestones/2026-12-06-erts-service-dependencies.md).
 
+The native OTP logger handler now preserves event severity and defaults to ID
+`erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,
+with normal OTP domain filters, for independent diagnostic namespaces alongside
+an aggregate. Stdout/stderr retain their compatibility routes. All records keep
+the kernel's ASID/LP context and common console output; file/network sinks and
+retained capture remain open. See [native event routing](../../docs/reference/erts-boot-probe.md#native-otp-event-routing).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

@@ -85,6 +85,19 @@ supervised output services and four completed producers in one VM. Kernel source
 identity remains LP/ASID; no per-Erlang-PID subscription, file persistence or
 network log sink is added.
 
+The native OTP `knytos_erts_logger` handler now sends events directly with native
+severity and a configurable diagnostic ID, default `erts.otp`. Emergency/alert/
+critical map to FATAL, error to ERROR, warning to WARN, notice/info to INFO and
+debug to DEBUG; the body retains the original OTP level. Each handler accepts
+`config => #{log_id => <<"myapp.orders">>}` with the same bounded ID grammar.
+Public OTP domain/level filters and handler updates separate logical streams.
+An explicit aggregate uses `filters => []` and `filter_default => log`, because
+OTP's default handler filters custom domains. Every stream still reaches the
+common console with kernel-supplied identity. This is producer-side routing,
+not retained capture, independent files or network publication. See
+[the native routing contract](../reference/erts-boot-probe.md#native-otp-event-routing)
+and [qualification](../reports/milestones/2026-12-06-erts-native-logger.md).
+
 C runtime termination now adds `c.runtime` fields: INFO for exit statistics and
 ERROR for abort/unclosed-pollset diagnostics. The existing message bodies and
 kernel source prefix remain available to console observers. This extends

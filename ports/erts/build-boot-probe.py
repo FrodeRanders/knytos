@@ -154,6 +154,8 @@ def main():
                 raise ValueError("I/O source differs from pinned Git blob: " + path)
             io_source_blobs[path] = actual
         run("io-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", io_patch], cwd=tree)
+        run("native-logger-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-native-logger.patch"], cwd=tree)
     system_logger_patch = ROOT / "ports/erts/otp-29.1.2-system-logger-probe.patch"
     if args.workload in ("kernel", "release", "service"):
         run("system-logger-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", system_logger_patch], cwd=tree)
@@ -536,7 +538,7 @@ def main():
     if args.workload in ("kernel", "release", "service"):
         inputs += [kernel_patch, kernel_linker, kernel_allocators, kernel_sys_alloc, system_logger_patch]
     if args.workload in ("io", "kernel", "release", "service"):
-        inputs.append(io_patch)
+        inputs += [io_patch, ROOT / "ports/erts/otp-29.1.2-native-logger.patch"]
     if args.workload == "release":
         inputs.append(ROOT / "ports/erts/tests/knytos_application_demo.app")
     if args.workload == "service":
@@ -554,6 +556,7 @@ def main():
                   logger_service=args.workload in ("logger", "kernel", "release", "service"),
                   embedded_code_image=args.workload in ("code", "kernel", "release", "service"),
                   native_log_io=args.workload in ("io", "kernel", "release", "service"),
+                  native_logger_routing=args.workload in ("kernel", "release", "service"),
                   readonly_file_image=args.workload in ("file", "kernel", "release", "service"),
                   release_application_image=args.workload in ("release","service"),
                   packaged_application=package,

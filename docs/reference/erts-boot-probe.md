@@ -552,15 +552,16 @@ remain available. Once started, the probe enables warning level and verifies the
 stateless native default handler. Its published fixed formatter uses depth 20,
 multiline framing and an explicit time offset, without legacy error_logger defaults
 or regex newline folding. Unsupported formatter replacement rejects and preserves
-configuration. Stream severity follows the compatibility route (INFO stdout,
-ERROR stderr); the original OTP level remains in the formatted body. This is not
-a complete mapping of OTP levels to native severities or a persistent/network sink.
+configuration. OTP events use native severity and log ID `erts.otp`; the original
+OTP level also remains in the formatted body. The handler's `config.log_id`
+selects a checked diagnostic namespace. See [native event routing](#native-otp-event-routing).
 
 The probe confirms all kernel children, the proxy's system-logger PID, public
 file reads/close, loading a previously unloaded module through public code APIs,
 stdout, stderr, logger warning/error and asynchronous proxy delivery. A correlated
 proxy query confirms processing before termination. The host requires exactly
-three stdout and two stderr records, no removed handler, both phases, eleven
+one stdout, one stderr, two WARN `erts.otp` and one ERROR `erts.otp` records,
+no removed handler, both phases, eleven
 unique local cleanup PIDs, the exact verdict and same-ASID ERTS/kernel abort.
 Code, immutable image, controllers, live supervision trees and native participants
 retain domain lifetime. No kernel application stop or native worker join is claimed.
@@ -603,6 +604,60 @@ building, signed development deployment and log inspection. The builder currentl
 selects a fixed example, with no arbitrary application-directory or rebar release
 import. Full release boot, a general packager and persistent-service lifecycle
 remain open. See the [release results](../reports/milestones/2026-12-05-erts-release-application.md).
+
+## Native OTP event routing
+
+The native `knytos_erts_logger` handler emits OTP events directly through the
+checked C structured-logging API. Its default ID is `erts.otp`. Set a handler's
+`config` to `#{log_id => <<"myapp.orders">>}` to choose another namespace.
+IDs are 1..48 ASCII letters/digits/dots/underscores/hyphens, beginning with a
+letter/digit; they supply diagnostic metadata, never file paths or authority.
+Unknown handler-specific options and invalid IDs reject before configuration
+publication. The fixed native formatter remains enforced.
+
+| OTP level | Knytos severity |
+| --- | --- |
+| emergency, alert, critical | FATAL |
+| error | ERROR |
+| warning | WARN |
+| notice, info | INFO |
+| debug | DEBUG |
+
+The original OTP level stays in the formatted body, distinguishing levels that
+share a native severity. FATAL is a diagnostic level, not a VM termination
+request. Stdout/stderr retain their independent INFO `erts.stdout` / ERROR
+`erts.stderr` compatibility routes. All accepted records still reach the common
+console with the kernel-supplied ASID/LP/timestamp. Configuring several handlers
+can deliberately duplicate an event into aggregate and filtered namespaces.
+
+Use public OTP logger levels and filters to select streams. OTP's default
+handler filters custom domains; an explicit aggregate uses `filters => []` and
+`filter_default => log`. Keep a filtered handler's `filter_default => stop` and
+install `logger_filters:domain/2` for its selected domain. Updating/removing a
+handler follows the actual logger server's normal API and validation path.
+
+The experimental native `erlang:display_string/2` backend accepts the internal
+selector `{knytos_log,Severity,IdBinary}` in addition to stdout/stderr. Severity
+uses the C API's integers 1..6. It copies at most 48 ID bytes into stack storage,
+retains body borrows through one synchronous C call and rejects malformed
+selectors, IDs, non-byte binaries, UTF-8/control violations and bodies over 128
+bytes without emission. No descriptor, syscall register ABI or new capability
+owner is introduced. Application code should use `logger`, which handles
+severity conversion and the shared 4096-byte input/128-byte escaped framing.
+Acceptance supplies neither remote delivery nor durability, and partial output
+failure permits no replay of a previously accepted prefix.
+
+The [native logger service](../../ports/erts/tests/native_logger_service.erl)
+is packaged through the normal service builder. Four producers exercise all
+eight OTP levels, two domain-filtered namespaces and an explicit aggregate,
+live ID changes, rejected updates and removal. The
+[exact-record checker](../../ports/erts/tests/check-native-logger.py) verifies
+severity, ID, body, count and launched ASID, including escaped controls,
+Unicode framing, unaligned binary IDs and lower/upper ID-length bounds. Read
+[the qualification report](../reports/milestones/2026-12-06-erts-native-logger.md)
+for results and preceding failed controls. File/network sinks, retained log
+capture, subscriptions, overload/failure recovery and per-Erlang-PID routing
+remain separate work.
 
 ## Packaged persistent service
 

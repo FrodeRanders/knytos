@@ -341,7 +341,7 @@ def main():
                                     or boot_build.get("embedded_application_config") is not False):
         parser.error("file workload requires read-only image and embedded init selections")
     if boot_workload in ("kernel", "release", "service") and not all(boot_build.get(k) is True for k in
-            ("kernel_application", "native_log_io", "readonly_file_image", "embedded_init_script",
+            ("kernel_application", "native_log_io", "native_logger_routing", "readonly_file_image", "embedded_init_script",
              "logger_service", "embedded_code_image", "native_system_logger_pid")):
         parser.error("kernel workload requires native kernel, log I/O, release image and init selections")
     if boot_workload in ("kernel", "release", "service") and (boot_build.get("kernel_profile") != "minimal"
@@ -2911,12 +2911,14 @@ def main():
                                 for route,body in (
                                     ("INFO id=erts.stdout", "beam_kernel_stdout 42"),
                                     ("ERROR id=erts.stderr", "beam_kernel_stderr 43"),
-                                    ("INFO id=erts.stdout", "warning: beam_kernel_logger 44"),
-                                    ("ERROR id=erts.stderr", "error: beam_kernel_logger_error 45"),
-                                    ("INFO id=erts.stdout", "warning: beam_kernel_proxy 46")):
+                                    ("WARN id=erts.otp", "warning: beam_kernel_logger 44"),
+                                    ("ERROR id=erts.otp", "error: beam_kernel_logger_error 45"),
+                                    ("WARN id=erts.otp", "warning: beam_kernel_proxy 46")):
                                     assert text.count("[log level=" + route + "] " + body) == 1,name
-                                assert text.count("[log level=INFO id=erts.stdout]") == 3,name
-                                assert text.count("[log level=ERROR id=erts.stderr]") == 2,name
+                                assert text.count("[log level=INFO id=erts.stdout]") == 1,name
+                                assert text.count("[log level=ERROR id=erts.stderr]") == 1,name
+                                assert text.count("[log level=WARN id=erts.otp]") == 2,name
+                                assert text.count("[log level=ERROR id=erts.otp]") == 1,name
                                 assert "removed_failing_handler" not in text,name
                                 cleaned = re.findall(r"\[log level=INFO id=erts\.process\] BEAM process resources released pid=(<[^>]+>)",text)
                                 assert len(cleaned) == len(set(cleaned)) == 11,name
@@ -2934,14 +2936,16 @@ def main():
                                 for route,body in (
                                     ("INFO id=erts.stdout","beam_release_stdout 42"),
                                     ("ERROR id=erts.stderr","beam_release_stderr 43"),
-                                    ("INFO id=erts.stdout","warning: beam_release_logger 44"),
-                                    ("ERROR id=erts.stderr","error: beam_release_logger_error 45"),
-                                    ("INFO id=erts.stdout","warning: beam_release_proxy 46"),
-                                    ("INFO id=erts.stdout","warning: beam_release_cycle 41 5091"),
-                                    ("INFO id=erts.stdout","warning: beam_release_cycle 73 5123")):
+                                    ("WARN id=erts.otp","warning: beam_release_logger 44"),
+                                    ("ERROR id=erts.otp","error: beam_release_logger_error 45"),
+                                    ("WARN id=erts.otp","warning: beam_release_proxy 46"),
+                                    ("WARN id=erts.otp","warning: beam_release_cycle 41 5091"),
+                                    ("WARN id=erts.otp","warning: beam_release_cycle 73 5123")):
                                     assert text.count("[log level=" + route + "] " + body) == 1,name
-                                assert text.count("[log level=INFO id=erts.stdout]") == 5,name
-                                assert text.count("[log level=ERROR id=erts.stderr]") == 2,name
+                                assert text.count("[log level=INFO id=erts.stdout]") == 1,name
+                                assert text.count("[log level=ERROR id=erts.stderr]") == 1,name
+                                assert text.count("[log level=WARN id=erts.otp]") == 4,name
+                                assert text.count("[log level=ERROR id=erts.otp]") == 1,name
                                 assert "{beam_release_phase,cycle_pass,41,5091}" in text,name
                                 assert "{beam_release_phase,cycle_pass,73,5123}" in text,name
                                 assert "removed_failing_handler" not in text,name

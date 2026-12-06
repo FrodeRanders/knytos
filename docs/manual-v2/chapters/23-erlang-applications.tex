@@ -289,13 +289,43 @@ become OTP environment. Arbitrary \path{sys.config} import is not implemented
 by the service packager; its current input is only the application's resource
 and BEAM files.
 
-Use \texttt{logger} for operational events. Stdout becomes INFO records with
-ID \texttt{erts.stdout}. The named stderr device produces ERROR records with
-ID \texttt{erts.stderr}. The native default logger preserves the original OTP
-level in the body and starts the application with primary level warning.
-Records retain ASID context in the aggregate console stream. Input and terminal
-requests reject; there is no console user or stdin producer. Per-process files,
-network publication and complete severity translation remain separate work.
+\subsection{Native logger severity and separate streams}
+
+Use \texttt{logger} for operational events. The native default handler emits
+ID \texttt{erts.otp} and maps OTP emergency/alert/critical to FATAL, error to
+ERROR, warning to WARN, notice/info to INFO and debug to DEBUG. The body retains
+the original OTP level. FATAL is a diagnostic level, not a shutdown request.
+Primary and handler level filters still apply; service boot enables warning.
+Stdout remains INFO \texttt{erts.stdout}; the named stderr device remains ERROR
+\texttt{erts.stderr}. Input and terminal requests reject.
+
+Each native handler can select a diagnostic namespace through
+\texttt{config.log\_id}, a binary of 1--48 ASCII letters/digits/dots/underscores/
+hyphens, beginning with a letter or digit. The ID supplies no file path or
+capability authority. Invalid IDs and unknown handler options reject; a rejected
+update preserves the installed configuration. Normal OTP filters can select an
+application domain. For an explicit aggregate alongside an orders stream:
+\begin{lstlisting}[style=rustCode,numbers=none]
+ok = logger:set_handler_config(default,filters,[]),
+ok = logger:set_handler_config(default,filter_default,log),
+ok = logger:add_handler(orders,knytos_erts_logger,
+    #{level=>warning,config=>#{log_id=><<"myapp.orders">>},
+      filter_default=>stop,
+      filters=>[{orders,{fun logger_filters:domain/2,
+                        {log,equal,[orders]}}}]}),
+ok = logger:warning("order accepted",#{domain=>[orders]}).
+\end{lstlisting}
+
+OTP's default domain filter excludes custom domains; the first two calls
+explicitly include them in the aggregate. This example deliberately emits the
+event under both \texttt{erts.otp} and \texttt{myapp.orders}. All native records
+retain the kernel's ASID/LP/timestamp in the common console. Update an ID with
+\texttt{logger:update\_handler\_config} or remove a stream with
+\texttt{logger:remove\_handler}. The fixed native formatter validates complete
+requests up to 4096 bytes, escapes controls and frames bodies to 128 UTF-8 bytes.
+Log acceptance confirms synchronous copying; it supplies no delivery or durability
+receipt. Per-Erlang-PID routing, retained capture, files and network sinks remain
+separate work. See \repofile|docs/reference/erts-boot-probe.md|.
 
 The finite \texttt{release} workload remains available as an independent
 lifecycle probe. It runs two application cycles, 200 calls, ordered
