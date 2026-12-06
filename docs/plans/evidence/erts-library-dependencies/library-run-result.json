@@ -1,0 +1,239 @@
+{
+  "schema": "knytos.c-runtime-m1.v1",
+  "cases": [
+    {
+      "name": "c-hello",
+      "case": 0,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+     9.374684] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558903\n[+     9.375644] [EL0 LOG] lp=0 asid=17 [management] connection=1 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558903\n[+     9.769030] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+     9.793182] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+     9.807378] [loader] adaptive heap: principal=11503632211197413761 capacity_bytes=16777216\n[+     9.809752] [EL0 LOG] lp=0 asid=18 CABI hello: C on Knytos\n[+     9.810568] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.hello] CABI structured ordinary profile\n[+     9.811092] [EL0 LOG] lp=0 asid=18 CABI PASS case=0\n[+     9.811354] [EL0 LOG] lp=0 asid=18 CABI FINI\n[+     9.811700] [EL0 LOG] lp=0 asid=18 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672\n[+     9.812858] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-hello\" generation=1 asid=18 principal=0x9fa51c8c1729c981\n"
+    },
+    {
+      "name": "c-memory",
+      "case": 1,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+     9.978942] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558903\n[+     9.979644] [EL0 LOG] lp=0 asid=17 [management] connection=2 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558903\n[+    10.332160] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    10.357164] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    10.374240] [loader] adaptive heap: principal=15785366846252462045 capacity_bytes=16777216\n[+    10.382344] [EL0 LOG] lp=0 asid=19 CABI PASS case=1\n[+    10.382732] [EL0 LOG] lp=0 asid=19 CABI FINI\n[+    10.383584] [EL0 LOG] lp=0 asid=19 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=16729785 sampled_stack=8896\n[+    10.384396] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-memory\" generation=1 asid=19 principal=0xdb10e383201b2fdd\n"
+    },
+    {
+      "name": "c-format",
+      "case": 2,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    10.490962] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558904\n[+    10.491668] [EL0 LOG] lp=0 asid=17 [management] connection=3 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558904\n[+    10.906352] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    10.924208] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    10.939430] [loader] adaptive heap: principal=17867123956378686961 capacity_bytes=16777216\n[+    10.942248] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-format\" generation=1 asid=20 principal=0xf7f4c69301d2d5f1\n[+    10.944260] [EL0 LOG] lp=0 asid=20 CABI formatting: value -42 123456789abcdef0 2.50\n[+    10.945022] [EL0 LOG] lp=0 asid=20 CABI PASS case=2\n[+    10.945394] [EL0 LOG] lp=0 asid=20 CABI FINI\n[+    10.946276] [EL0 LOG] lp=0 asid=20 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=768\n"
+    },
+    {
+      "name": "c-clock",
+      "case": 3,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    11.100802] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558904\n[+    11.101540] [EL0 LOG] lp=0 asid=17 [management] connection=4 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558904\n[+    11.467008] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    11.482788] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    11.496714] [loader] adaptive heap: principal=12632436120603629534 capacity_bytes=16777216\n[+    11.499394] [EL0 LOG] lp=0 asid=21 CABI PASS case=3\n[+    11.499782] [EL0 LOG] lp=0 asid=21 CABI FINI\n[+    11.500614] [EL0 LOG] lp=0 asid=21 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=736\n[+    11.501816] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-clock\" generation=1 asid=21 principal=0xaf4f6db8e06497de\n"
+    },
+    {
+      "name": "c-startup",
+      "case": 4,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    11.583222] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558905\n[+    11.583906] [EL0 LOG] lp=0 asid=17 [management] connection=5 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558905\n[+    12.029972] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    12.044650] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    12.059086] [loader] adaptive heap: principal=16712302642409490160 capacity_bytes=16777216\n[+    12.062076] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-startup\" generation=1 asid=22 principal=0xe7ee06b52ba3c6f0\n[+    12.063544] [EL0 LOG] lp=0 asid=22 CABI PASS case=4\n[+    12.063958] [EL0 LOG] lp=0 asid=22 CABI ATEXIT\n[+    12.064156] [EL0 LOG] lp=0 asid=22 CABI FINI\n[+    12.065166] [EL0 LOG] lp=0 asid=22 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=624\n"
+    },
+    {
+      "name": "c-exit",
+      "case": 5,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    12.235020] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558906\n[+    12.235768] [EL0 LOG] lp=0 asid=17 [management] connection=6 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558906\n[+    12.592638] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    12.613372] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    12.627160] [loader] adaptive heap: principal=16330070105401822637 capacity_bytes=16777216\n[+    12.629960] [EL0 LOG] lp=0 asid=23 CABI explicit exit\n[+    12.630356] [EL0 LOG] lp=0 asid=23 CABI ATEXIT\n[+    12.630538] [EL0 LOG] lp=0 asid=23 CABI FINI\n[+    12.631494] [EL0 LOG] lp=0 asid=23 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=1 remaining_blocks=0 heap_peak=103 sampled_stack=480\n[+    12.632206] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-exit\" generation=1 asid=23 principal=0xe2a0103d8db38dad\n"
+    },
+    {
+      "name": "c-error",
+      "case": 6,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    12.782678] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558906\n[+    12.783422] [EL0 LOG] lp=0 asid=17 [management] connection=7 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558906\n[+    13.162862] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    13.178664] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    13.191666] [loader] adaptive heap: principal=18172178473955785984 capacity_bytes=16777216\n[+    13.194298] [EL0 LOG] lp=0 asid=24 CABI expected nonzero\n[+    13.194656] [EL0 LOG] lp=0 asid=24 CABI FINI\n[+    13.195632] [EL0 LOG] lp=0 asid=24 [log level=INFO id=c.runtime] [c-runtime] exit=17 released_blocks=1 remaining_blocks=0 heap_peak=135 sampled_stack=384\n[+    13.196130] Aborting user address space 24\n[+    13.197138] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-error\" generation=1 asid=24 principal=0xfc308c0aaf227d00\n"
+    },
+    {
+      "name": "c-abort",
+      "case": 7,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    13.273058] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558907\n[+    13.273738] [EL0 LOG] lp=0 asid=17 [management] connection=8 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558907\n[+    13.730218] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    13.743488] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    13.756474] [loader] adaptive heap: principal=14815972760956185270 capacity_bytes=16777216\n[+    13.758548] [EL0 LOG] lp=0 asid=25 CABI expected abort\n[+    13.759212] [EL0 LOG] lp=0 asid=25 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    13.759470] Aborting user address space 25\n[+    13.760476] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-abort\" generation=1 asid=25 principal=0xcd9ce8ba4aa82ab6\n"
+    },
+    {
+      "name": "c-empty",
+      "case": 8,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    13.839096] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558907\n[+    13.839768] [EL0 LOG] lp=0 asid=17 [management] connection=9 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558907\n[+    14.295334] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    14.315534] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    14.328058] [loader] adaptive heap: principal=12812593897025039748 capacity_bytes=16777216\n[+    14.330044] [EL0 LOG] lp=0 asid=26 CABI PASS case=8\n[+    14.331026] [EL0 LOG] lp=0 asid=26 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=272\n[+    14.332122] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-empty\" generation=1 asid=26 principal=0xb1cf7a43eb83ed84\n"
+    },
+    {
+      "name": "c-shutdown-without-request",
+      "case": 9,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    14.435168] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558908\n[+    14.435862] [EL0 LOG] lp=0 asid=17 [management] connection=10 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558908\n[+    14.870884] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    14.885546] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    14.898298] [loader] adaptive heap: principal=18408854395310824089 capacity_bytes=16777216\n[+    14.900310] [EL0 LOG] lp=0 asid=27 CABI shutdown without request\n[+    14.901538] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-shutdown-without-request\" generation=1 asid=27 principal=0xff796389ca63da99\n[+    14.902046] [EL0 LOG] lp=0 asid=27 [c-runtime] shutdown completion without a request\n[+    14.902634] [EL0 LOG] lp=0 asid=27 [log level=ERROR id=c.runtime] [c-runtime] abort\n[+    14.902890] Aborting user address space 27\n"
+    },
+    {
+      "name": "erts-boot-probe",
+      "case": 551,
+      "passed": true,
+      "observation": "[+    14.966460] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558908\n[+    14.967112] [EL0 LOG] lp=0 asid=17 [management] connection=11 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558908\n[+    15.447720] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    15.632788] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    15.912896] [loader] adaptive heap: principal=11838132855421340607 capacity_bytes=16777216\n[+    15.920430] [EL0 LOG] lp=0 asid=16 [agent] launched \"erts-boot-probe\" generation=1 asid=28 principal=0xa4497f1c63450bbf\n[+    15.939002] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: early startup complete\n[+    15.971156] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: constructors complete; initializing actual interpreter\n[+    15.983658] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: actual interpreter initialized\n[+    15.988956] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.runtime] official BEAM native formatted log bridge\n[+    15.989240] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: loading signed embedded module\n[+    15.989678] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erlang blocks=1538 bytes=2031643 peak=2031643\n[+    16.018980] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_parse blocks=1540 bytes=2193435 peak=2499095\n[+    16.077658] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_scan blocks=1546 bytes=2721819 peak=4035771\n[+    16.090362] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload application_controller blocks=1548 bytes=2877467 peak=4035771\n[+    16.108860] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload epp blocks=1551 bytes=3065883 peak=4035771\n[+    16.123528] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload lists blocks=1553 bytes=3209340 peak=4035771\n[+    16.135626] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload init blocks=1554 bytes=3356796 peak=4035771\n[+    16.147146] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload file blocks=1558 bytes=3447187 peak=4035771\n[+    16.153754] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload supervisor blocks=1560 bytes=3479955 peak=4035771\n[+    16.165752] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_prim_loader blocks=1562 bytes=3639699 peak=4035771\n[+    16.176792] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload code_server blocks=1563 bytes=3783059 peak=4035771\n[+    16.186134] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload io_lib blocks=1564 bytes=3799443 peak=4035771\n[+    16.194312] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gen_server blocks=1565 bytes=3873171 peak=4035771\n[+    16.202560] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload ets blocks=1567 bytes=3959187 peak=4080931\n[+    16.211700] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload beam_lib blocks=1569 bytes=4049299 peak=4190811\n[+    16.222236] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload code blocks=1571 bytes=4139411 peak=4263723\n[+    16.230170] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload io_lib_format blocks=1572 bytes=4213139 peak=4345787\n[+    16.236204] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gen_event blocks=1573 bytes=4282771 peak=4404499\n[+    16.242630] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger blocks=1575 bytes=4368787 peak=4474075\n[+    16.252402] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload proc_lib blocks=1577 bytes=4458899 peak=4578731\n[+    16.259400] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload file_io_server blocks=1578 bytes=4528531 peak=4602091\n[+    16.264204] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload unicode blocks=1579 bytes=4598163 peak=4675331\n[+    16.270110] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload filename blocks=1580 bytes=4667795 peak=4751131\n[+    16.275824] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_service_image blocks=1581 bytes=4737427 peak=4823027\n[+    16.279684] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload application blocks=1588 bytes=4763856 peak=4823027\n[+    16.282960] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_server blocks=1588 bytes=4763856 peak=4823027\n[+    16.288114] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_features blocks=1588 bytes=4763856 peak=4823027\n[+    16.292708] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erts_internal blocks=1589 bytes=4788432 peak=4848360\n[+    16.296552] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gen blocks=1590 bytes=4825296 peak=4887144\n[+    16.300420] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gb_sets blocks=1591 bytes=4862160 peak=4915880\n[+    16.304974] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload sys blocks=1592 bytes=4899024 peak=4952768\n[+    16.309016] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_formatter blocks=1593 bytes=4935888 peak=4987160\n[+    16.312802] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload binary blocks=1595 bytes=4989136 peak=5038600\n[+    16.315654] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload queue blocks=1595 bytes=4989136 peak=5038600\n[+    16.319632] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_olp blocks=1596 bytes=5026000 peak=5094832\n[+    16.323820] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload kernel blocks=1597 bytes=5062864 peak=5121992\n[+    16.328380] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload io blocks=1598 bytes=5079248 peak=5121992\n[+    16.332056] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_posix_msg blocks=1599 bytes=5116112 peak=5179040\n[+    16.336570] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload maps blocks=1599 bytes=5116112 peak=5191960\n[+    16.339622] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload os blocks=1600 bytes=5152976 peak=5213032\n[+    16.342654] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload application_master blocks=1600 bytes=5152976 peak=5213032\n[+    16.345080] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload gb_trees blocks=1601 bytes=5189840 peak=5242972\n[+    16.347612] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload standard_error blocks=1602 bytes=5226704 peak=5282600\n[+    16.350262] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload supervisor_bridge blocks=1602 bytes=5226704 peak=5282600\n[+    16.352510] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_simple_h blocks=1603 bytes=5247184 peak=5282600\n[+    16.355766] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload file_server blocks=1604 bytes=5267664 peak=5294400\n[+    16.358182] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload proplists blocks=1606 bytes=5304528 peak=5326364\n[+    16.360646] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_config blocks=1607 bytes=5325008 peak=5356768\n[+    16.362430] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_anno blocks=1608 bytes=5345488 peak=5375040\n[+    16.364196] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_proxy blocks=1608 bytes=5345488 peak=5395864\n[+    16.366052] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_backend blocks=1608 bytes=5345488 peak=5395864\n[+    16.367368] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload kernel_config blocks=1609 bytes=5365968 peak=5395864\n[+    16.369104] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload kernel_refc blocks=1609 bytes=5365968 peak=5404072\n[+    16.370342] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_filters blocks=1609 bytes=5365968 peak=5404072\n[+    16.371448] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload error_handler blocks=1610 bytes=5386448 peak=5404072\n[+    16.372510] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_handler_watcher blocks=1611 bytes=5406928 peak=5419912\n[+    16.373468] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload erl_signal_handler blocks=1611 bytes=5406928 peak=5419912\n[+    16.374248] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload logger_sup blocks=1611 bytes=5406928 peak=5419912\n[+    16.374854] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload persistent_term blocks=1611 bytes=5406928 peak=5419912\n[+    16.375416] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_erts_io blocks=1611 bytes=5406928 peak=5419912\n[+    16.376638] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_erts_file blocks=1611 bytes=5406928 peak=5423536\n[+    16.379876] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_erts_logger blocks=1612 bytes=5423312 peak=5462420\n[+    16.380974] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM preload knytos_service_boot blocks=1613 bytes=5443792 peak=5462420\n[+    16.383136] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: actual loader accepted module\n[+    16.383630] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: module published\n[+    16.384970] [EL0 LOG] lp=0 asid=28 [log level=INFO id=erts.boot] BEAM probe: runnable Erlang process published; starting real ERTS cohort\n[+    16.420182] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.11.0>\n[+    16.440260] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.3.0>\n[+    16.441328] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.17.0>\n[+    16.451214] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.27.0>\n[+    16.453106] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.7.0>\n[+    16.453734] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.28.0>\n[+    16.490276] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.stdout] library_client ready sum=10100 calls=100 checksum=343400 master=none\n[+    16.491764] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.4.0>\n[+    16.492804] [EL0 LOG] lp=1 asid=28 [log level=INFO id=erts.process] BEAM process resources released pid=<0.1.0>\n[+    16.494152] [EL0 LOG] lp=1 asid=28 {knytos_beam_service,library_client,started}\n[+    16.573174] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558910\n[+    16.573796] [EL0 LOG] lp=0 asid=17 [management] connection=12 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558910\n[+    17.032890] [supervisor] deployment retirement completed asid=28 generation=1 principal=0xa4497f1c63450bbf acknowledged=false forced=true\n[+    17.036972] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    17.075700] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    17.085884] [loader] adaptive heap: principal=11838132855421340607 capacity_bytes=16777216\n[+    17.087900] [EL0 LOG] lp=0 asid=28 CABI hello: C on Knytos\n[+    17.088646] [EL0 LOG] lp=0 asid=28 [log level=INFO id=c.hello] CABI structured ordinary profile\n[+    17.089132] [EL0 LOG] lp=0 asid=28 CABI PASS case=0\n[+    17.089370] [EL0 LOG] lp=0 asid=28 CABI FINI\n[+    17.089696] [EL0 LOG] lp=0 asid=28 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672\n[+    17.090646] [EL0 LOG] lp=0 asid=16 [agent] launched \"erts-boot-probe\" generation=2 asid=28 principal=0xa4497f1c63450bbf\n"
+    },
+    {
+      "name": "c-survivor",
+      "case": 0,
+      "passed": true,
+      "deployment": null,
+      "observation": "[+    17.227508] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558911\n[+    17.228178] [EL0 LOG] lp=0 asid=17 [management] connection=13 certificate=54aa4d3d2a3fb9f3de5c3c3f726a99be2c31f7d520b1e4c29788162cb8244e36 role=Administrator permission=Mutate allowed=true credential_utc=1796558911\n[+    17.635556] [EL0 LOG] lp=0 asid=16 [agent] selected variant=0 architecture=Aarch64 abi=4 required_features=0x0\n[+    17.669802] [EL0 LOG] lp=0 asid=16 [agent] verified selected variant in local artifact cache\n[+    17.680750] [loader] adaptive heap: principal=15686964959139212621 capacity_bytes=16777216\n[+    17.682572] [EL0 LOG] lp=0 asid=29 CABI hello: C on Knytos\n[+    17.683424] [EL0 LOG] lp=0 asid=29 [log level=INFO id=c.hello] CABI structured ordinary profile\n[+    17.683956] [EL0 LOG] lp=0 asid=29 CABI PASS case=0\n[+    17.684216] [EL0 LOG] lp=0 asid=29 CABI FINI\n[+    17.684744] [EL0 LOG] lp=0 asid=16 [agent] launched \"c-survivor\" generation=1 asid=29 principal=0xd9b34b84697e2d4d\n[+    17.685656] [EL0 LOG] lp=0 asid=29 [log level=INFO id=c.runtime] [c-runtime] exit=0 released_blocks=0 remaining_blocks=0 heap_peak=0 sampled_stack=672\n"
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "tls-rejected",
+      "expected_diagnostic": "TLS is unsupported",
+      "passed": true
+    },
+    {
+      "name": "unsupported-rejected",
+      "expected_diagnostic": "undefined symbol: open",
+      "passed": true
+    },
+    {
+      "name": "signature-rejected",
+      "passed": true
+    }
+  ],
+  "outcome": "passed",
+  "selected_profile_cases": null,
+  "disk_size_mib": 64,
+  "erts_boot_probe": {
+    "workload": "service",
+    "build_manifest_sha256": "d74dfc23b1e4e5bd893acef211f20319c89b673e1266a1d3e97548c905d97c11",
+    "unsigned_elf_sha256": "fa95f2eeb2954150f585200ddfb35818e611c03feebdfd849de72f69744757bc",
+    "module_sha256": "87d0317fe86d41a321ad9204f3215dbeda456bc90a696a4ed153771a9a033ef3",
+    "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+    "beam_module_executed": true,
+    "orderly_shutdown_qualified": false,
+    "service": {
+      "application": "library_client",
+      "asid": 28,
+      "callback_autoloaded": true,
+      "remained_live_until_replacement": true,
+      "active_applications": [
+        "library_client"
+      ],
+      "library_applications": [
+        "value_library"
+      ],
+      "expected_records": [
+        "library_client ready sum=10100 calls=100 checksum=343400 master=none"
+      ],
+      "retirement": {
+        "asid": 28,
+        "root_generation": 1,
+        "principal": 11838132855421340607,
+        "acknowledged": false,
+        "forced": true
+      },
+      "successor": {
+        "asid": 28,
+        "principal": 11838132855421340607,
+        "generation": 2,
+        "previous_retirement": {
+          "asid": 28,
+          "root_generation": 1,
+          "principal": 11838132855421340607,
+          "acknowledged": false,
+          "forced": true
+        }
+      }
+    }
+  },
+  "rolling_deployment": {
+    "enabled": false,
+    "identity": null
+  },
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+    "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+  },
+  "kernel_sha256": "9afd70e8b09b465f49f41aed3bde14f8d4609fb3378c5d7a9eef215d493e1ba1",
+  "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+  "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+  "initial_disk_sha256": "580fde4d9327b05482e74139aae72fd208f07bf4dba49b8db445372d21988dae",
+  "boot_image_sha256": "be97bc6437b76ffda7f0b67c72420cca634d9b2d2264ff41780483a71a22f225",
+  "images_sha256": {
+    "agent.elf": "4ba4bad338430b21764c79eddb67382d6baf016a506c3bda560aee75a95ca266",
+    "c-abort.elf": "1930acb4b51ea4dfcd91169c89a791f0567593735e068247075ce7d42fb9dabc",
+    "c-clock.elf": "a1965f5b9bb991adf6fad588cb9ac39ee8305d6a42fb21a7cf1f54bcc8d7683b",
+    "c-empty.elf": "b348919ba7f2af087726eb4af3cf31a7839c6d34ee5a6a8c8e080d55e4421231",
+    "c-error.elf": "b09fbaf8ba01e954cd52febe61d455f51cd52c44fda68dc70370f329c114021a",
+    "c-exit.elf": "8987ca01ebcd23e7aef9020bb0a3665210083cefbc673d66e9dfe5b084ed8ff9",
+    "c-format.elf": "e2238d9644aa6910048863ee971c661282c7b8f28e8d7a4d347db6ec12e9595b",
+    "c-hello.elf": "1b9d3006348eeb2b96b2b096c8d3ed9fc691cf95708cfd9abc09d86f00f8876f",
+    "c-memory.elf": "30cb501ed10fa41328c3c1d3103eb529e030b6fa1d7c2c1768a29f699672ba8c",
+    "c-shutdown-without-request.elf": "ce56e548b539b6a65016c5cc90937a340d76dd43d957901ff76a329eb9f2c536",
+    "c-startup.elf": "43ea4cfcf0d8d98d7e842c987aeaeaa0e6b0dfa2fc79f2a9e2cc73f1d4818259",
+    "c-survivor.elf": "8717b5a1f6417594403da2a07b943b7a0c6d1c83d0ee7a7d581f1a30bc5e357b",
+    "clusterctl.elf": "70d179d1e0bede05b7366e1540de7f292c8c6f4ddeb85a84daa84fe251e6e361",
+    "deployd.elf": "15e2d962b83211425bb8072d61fb8191219fb9cc5f19302a05a1973c50a704eb",
+    "disco.elf": "33e84eaaae42be3c16543b196d6e4176ae4accbf7882b1ff8d2ed28b0a799b73",
+    "dns.elf": "a6aa57f3fe22429bb6defae2286ddbb75e6f187b9ed3160d6f0778d86250fd56",
+    "erts-boot-probe.elf": "69b7a7c2182f56241f4d9029f67db971f36021ba14922d7ef2cd8c024639a19c",
+    "erts-service-successor.elf": "331ee8a222a1054dacf1dab3467d35d0765f35cf5b9e2c82eee946173bbb60da",
+    "frouter.elf": "3a185202b55551cc80163907aefb2a0cd0582a217c19cf2940c8b20d144d0df8",
+    "fs.elf": "d8f8422e74ffdf258456c99fbf18babc633a2bb47b876caf115ccd85b8716ae8",
+    "grantctl.elf": "f813c83c18fe5ac7daff0aef6be3dcdd3a02fad19e76e5d5316c55faae9a515f",
+    "httpd.elf": "121fcecb75f344482107cdc7247f05712885604712c9203a991bf5dd3d2b6bd0",
+    "kafka.elf": "e00b6b91d7fde8ec2b225eeffda6641b7978f353b4eee0a7011b5604dcbd66c0",
+    "kafka_step.elf": "5e478a1e81c1817efb9aeefe69f5b88fb86bdfed92e28890fb6952edd3f09f07",
+    "net.elf": "7308336aa13635acb2e93e5c82bbebef024f23d99639d0c3c271b789ea273fbd",
+    "ns.elf": "c6487f79f9b070d3cbd753e61a56dfff4d8689b8f29dd57080e1a00b3f078be8",
+    "nvme.elf": "63d2827bd35a0fed7e84de17bb27b372928b40fd04b6c7b524cb99e9d5e1c1fb",
+    "objstore.elf": "c7f77261178bb23d12ecd77f56fef5cb6855dfa6ab37c9012f5ecff9385ec544",
+    "observe.elf": "c405767834a5461f22a9f11f309fca077eeb531e196851ef1d2b49ba464539b1",
+    "otlp.elf": "f4cb3ad7fd8884c6121d58139f5d46e3856a0dff2d657736729233fe2042c331",
+    "relmsg.elf": "e221401aaab84664b94d41cc64d9aba0050cf7be0b18f1ddb06c26622e0ac33a",
+    "rng.elf": "fbb55ad8675ab5a20b0d9e74bf1273d2044fccf839b70bfd78ee5f09647cae6b",
+    "s3.elf": "c105281c05372a85df2d28ae750d6f7459f6b22290f7a3ad0c640f115682e26e",
+    "tcpip.elf": "7696df4c191fd840fb857175c3fbcf1b4d77d0a8926ce2d8e570ff1eda7b4684",
+    "time.elf": "38b22f810b688fafedd1b9b95c1506ff8377be3ca605e475c58a1b743c7dc971",
+    "uart.elf": "bf2d3529f3ae6d223089ef97dab864b6e1e07aeef19dca2bf007a42a15046439"
+  },
+  "qemu_arguments": [
+    "-M",
+    "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+    "-m",
+    "512M",
+    "-bios",
+    "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+    "-cpu",
+    "cortex-a710",
+    "-smp",
+    "2",
+    "-drive",
+    "file=/private/tmp/knytos-erts-library-run3/boot.img,format=raw,if=none,id=boot0",
+    "-device",
+    "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+    "-object",
+    "rng-random,filename=/dev/urandom,id=knytos-rng",
+    "-device",
+    "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+    "-drive",
+    "if=none,file=/private/tmp/knytos-erts-library-run3/disk.img,format=raw,id=nvme0",
+    "-device",
+    "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+    "-nic",
+    "none",
+    "-netdev",
+    "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+    "-device",
+    "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+    "-display",
+    "none",
+    "-serial",
+    "file:/private/tmp/knytos-erts-library-run3/serial.txt",
+    "-qmp",
+    "unix:/tmp/cabi-qmp-owhuw3na/qmp.sock,server=on,wait=off",
+    "-gdb",
+    "unix:/tmp/cabi-qmp-owhuw3na/gdb.sock,server=on,wait=off"
+  ]
+}

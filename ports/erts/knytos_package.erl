@@ -10,6 +10,7 @@ validate() ->
         true = length(Directories) =< 8,
         Apps = [validate_application(D,Kernel,Stdlib) || D <- Directories],
         [Root|_] = Apps,
+        true = is_binary(maps:get(callback,Root)), % The service root must be active.
         Names = [maps:get(application,A) || A <- Apps],
         true = length(Names) =:= length(lists:usort(Names)),
         unique_across(Apps,modules),
@@ -71,19 +72,23 @@ validate_application(Dir,Kernel,Stdlib) ->
         Names = lists:sort([atom_to_list(M) || M <- Modules]),
         Names = lists:sort([filename:basename(P,".beam") ||
             P <- filelib:wildcard(filename:join(Dir,"*.beam"))]),
-        {Callback,Args} = proplists:get_value(mod,Props),
-        true = is_atom(Callback) andalso is_list(Args) andalso lists:member(Callback,Modules),
+        Callback = case proplists:get_value(mod,Props,[]) of
+            [] -> [] = Registered, library;
+            {Module,Args} when is_atom(Module), is_list(Args) ->
+                true = lists:member(Module,Modules), {callback,Module}
+        end,
         lists:foreach(fun(M) ->
             {ok,{M,[{exports,Exports}]}} = beam_lib:chunks(
                 filename:join(Dir,atom_to_list(M) ++ ".beam"),[exports]),
-            case M of
-                Callback -> true = lists:member({start,2},Exports),
-                            true = lists:member({stop,1},Exports);
+            case Callback of
+                {callback,M} -> true = lists:member({start,2},Exports),
+                                true = lists:member({stop,1},Exports);
                 _ -> ok
             end
         end,Modules),
         Data = #{application => list_to_binary(Name), version => list_to_binary(Version),
-                 callback => atom_to_binary(Callback),
+                 callback => case Callback of library -> null;
+                                 {callback,C} -> atom_to_binary(C) end,
                  modules => [list_to_binary(N) || N <- Names],
                  registered => [atom_to_binary(N) || N <- Registered],
                  dependencies => [atom_to_binary(N) || N <- Dependencies]},

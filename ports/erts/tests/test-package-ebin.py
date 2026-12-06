@@ -117,17 +117,21 @@ class Resource(unittest.TestCase):
             if change:change(path)
             return self.run_validator(path)
 
-    def graph(self,edges,*,shared_module=False,shared_registration=False,duplicate=False):
+    def graph(self,edges,*,shared_module=False,shared_registration=False,duplicate=False,
+              libraries=(),explicit_empty_mod=False,registered_library=False):
         with tempfile.TemporaryDirectory() as td:
             paths=[]
             for name,deps in edges:
                 path=Path(td)/name;path.mkdir();paths.append(path)
                 module='leaf_app' if shared_module and name=='left_app' else name
                 registration='shared' if shared_registration else name
+                registered=registration if name not in libraries or registered_library else ''
+                mod=(f',{{mod,{{{module},[]}}}}' if name not in libraries else
+                     ',{mod,[]}' if explicit_empty_mod else '')
                 resource=(f'{{application,{name},[{{vsn,"1"}},{{modules,[{module}]}},'
-                    f'{{registered,[{registration}]}},{{applications,[kernel,stdlib'
+                    f'{{registered,[{registered}]}},{{applications,[kernel,stdlib'
                     + ''.join(','+d for d in deps)
-                    + f']}},{{mod,{{{module},[]}}}}]}}.\n')
+                    + ']}' + mod + ']}.\n')
                 (path/(name+'.app')).write_text(resource)
                 shutil.copyfile(self.beams/(module+'.beam'),path/(module+'.beam'))
             dependencies=paths[1:]+([paths[0]] if duplicate else [])
@@ -162,6 +166,33 @@ class Resource(unittest.TestCase):
                 result,_=self.graph(edges,**options)
                 self.assertEqual(result.returncode,2,result.stdout+result.stderr)
                 self.assertIn('Invalid native application',result.stderr)
+
+    def test_library_dependency_is_explicit_null_and_keeps_dependency_order(self):
+        edges=[('root_app',['right_app','leaf_app']),('right_app',['leaf_app']),('leaf_app',[])]
+        for explicit in (False,True):
+            with self.subTest(explicit_empty_mod=explicit):
+                result,data=self.graph(edges,libraries=('leaf_app',),explicit_empty_mod=explicit)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                self.assertEqual([a['application'] for a in data['applications']],
+                                 ['leaf_app','right_app','root_app'])
+                self.assertIsNone(data['applications'][0]['callback'])
+                self.assertEqual(data['applications'][-1]['callback'],'root_app')
+
+    def test_library_root_and_registered_library_reject(self):
+        edges=[('root_app',['leaf_app']),('leaf_app',[])]
+        for options in ({'libraries':('root_app',)},
+                        {'libraries':('leaf_app',),'registered_library':True}):
+            with self.subTest(options=options):
+                result,_=self.graph(edges,**options)
+                self.assertEqual(result.returncode,2,result.stdout+result.stderr)
+                self.assertIn('Invalid native application',result.stderr)
+
+    def test_malformed_callback_never_becomes_a_library(self):
+        for mod in ('{mod,undefined}','{mod,{counter_service}}','{mod,{counter_service,bad_args}}',
+                    '{mod,[counter_service]}'):
+            with self.subTest(mod=mod):
+                result=self.validate(self.resource.replace('{mod,{counter_service,[]}}',mod))
+                self.assertEqual(result.returncode,2,result.stdout+result.stderr)
 
     def test_real_resources_and_module_identity(self):
         self.assertEqual(self.validate(self.resource).returncode,0)

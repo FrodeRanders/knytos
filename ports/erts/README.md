@@ -65,7 +65,9 @@ validates one `.app` plus its exact BEAM module set per directory. Repeat
 `--dependency-dir EBIN` for every custom dependency: up to eight applications
 share the 48-file/900-KiB bundle bound. Missing/cyclic/unused dependencies and
 cross-application module/registered-name collisions reject. Every application
-declares kernel/stdlib and exports its callback; host validation never runs it.
+declares kernel/stdlib. The active root exports its callback; dependencies may
+omit `mod` or use `{mod,[]}` for a library with no registered names. Host
+validation checks metadata and exports without executing module code.
 It boots through the native image loader in dependency order and monitors init
 and every application master. Qualification replaces the live service through a signed
 zero-grace deployment and requires its exact forced-retirement receipt before a
@@ -75,6 +77,10 @@ See the [counter example](examples/counter/src/counter_service.erl),
 [manual](../../docs/manual-v2/chapters/23-erlang-applications.tex) and
 [packaging results](../../docs/reports/milestones/2026-12-05-erts-service-package.md)
 and [dependency-bundle results](../../docs/reports/milestones/2026-12-06-erts-service-dependencies.md).
+The [library client](examples/library-client/src/library_client.erl) and
+[library resource](examples/value-library/src/value_library.app.src) demonstrate
+a dependency that starts without an application master and autoloads on first use.
+See the [library results](../../docs/reports/milestones/2026-12-06-erts-library-dependencies.md).
 
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,

@@ -276,7 +276,8 @@ def main():
                 "\nkernel_spec() ->\n" + app)
         if args.workload == "service":
             exports = "-export([application/0,applications/0,paths/0,boot_timeout/0]).\n"
-            applications = "[" + ",".join("{" + app["application"] + "," + app["callback"] + "," +
+            applications = "[" + ",".join("{" + app["application"] + "," +
+                ("library" if app["callback"] is None else "{callback," + app["callback"] + "}") + "," +
                 json.dumps(app["image_path"]) + "}" for app in package["applications"]) + "]"
             paths = [app["image_path"] for app in package["applications"]] + [
                 "/capsule/lib/stdlib-8.1.1/ebin", "/capsule/lib/kernel-11.0.4/ebin"]

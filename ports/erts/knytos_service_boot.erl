@@ -1,6 +1,6 @@
 %% SPDX-License-Identifier: Apache-2.0
 -module(knytos_service_boot).
--export([run/0, boot_ready/1]).
+-export([run/0, boot_ready/1, start_application/1]).
 
 run() ->
     try boot()
@@ -28,9 +28,7 @@ boot() ->
             {logger_level,none}),{logger,[{handler,default,knytos_erts_logger,#{}}]})})},
     App = knytos_service_image:application(),
     Applications = knytos_service_image:applications(),
-    Start = lists:append([[{apply,{application,load,[A]}},
-                           {apply,{application,start_boot,[A,temporary]}}]
-                          || {A,_,_} <- Applications]),
+    Start = [{apply,{?MODULE,start_application,[A]}} || {A,_,_} <- Applications],
     Script = {script,{"Knytos native application","1"},
         [{preLoaded,[init,application,kernel,code,file,logger]},
          {kernelProcess,erl_prim_loader,
@@ -58,15 +56,22 @@ boot() ->
     receive {'DOWN',BootRef,process,Boot,normal} -> ok end,
     {started,started} = init:get_status(),
     Running = application:which_applications(),
-    Masters = [begin
+    Masters = lists:append([begin
         true = lists:keymember(A,1,Running),
-        Master = application_controller:get_master(A), true = is_pid(Master),
-        Ref = monitor(process,Master),
-        true = is_process_alive(Master),
-        Path = Directory ++ "/" ++ atom_to_list(Callback) ++ ".beam",
-        Path = code:which(Callback),
-        {Ref,A,Master}
-    end || {A,Callback,Directory} <- Applications],
+        case Kind of
+            library ->
+                undefined = application_controller:get_master(A),
+                {ok,[]} = application:get_key(A,mod),
+                [];
+            {callback,Callback} ->
+                Master = application_controller:get_master(A), true = is_pid(Master),
+                Ref = monitor(process,Master),
+                true = is_process_alive(Master),
+                Path = Directory ++ "/" ++ atom_to_list(Callback) ++ ".beam",
+                Path = code:which(Callback),
+                [{Ref,A,Master}]
+        end
+    end || {A,Kind,Directory} <- Applications]),
     true = is_process_alive(whereis(kernel_sup)),
     true = is_process_alive(Init),
     case erlang:monotonic_time(millisecond) =< Deadline of
@@ -94,3 +99,17 @@ boot() ->
 boot_ready(Parent) ->
     Parent ! {native_application_boot_ready,self()},
     receive {release_native_application_boot,Parent} -> ok end.
+
+start_application(App) ->
+    case application:load(App) of
+        ok -> ok;
+        LoadError -> application_failed(load,App,LoadError)
+    end,
+    case application:start_boot(App,temporary) of
+        ok -> ok;
+        StartError -> application_failed(start,App,StartError)
+    end.
+
+application_failed(Phase,App,Reason) ->
+    erlang:display({knytos_beam_service_failed,application,Phase,App,Reason}),
+    erlang:halt(abort).

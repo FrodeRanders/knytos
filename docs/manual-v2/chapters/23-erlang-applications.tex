@@ -56,13 +56,15 @@ its declared \path{.beam} files in the input directory. A compatible build
 system may produce this directory; the packager does not import an arbitrary
 \texttt{rebar3 release} or fetch transitive dependencies. The resource's
 application name must match its filename, every declared module must have the
-matching BEAM identity, and the callback must export \texttt{start/2} and
+matching BEAM identity, and each declared callback must export \texttt{start/2} and
 \texttt{stop/1}. Application resources are parsed as data; packaging never starts
 the application on the host.
 
 The bounded profile accepts 1--8 applications, at most 48 files and 900~KiB
 across the bundle, with a 64~KiB limit per resource. Each application needs one
-resource, at least one BEAM file and its own callback. Inputs must be ordinary nonsymlink files;
+resource and at least one BEAM file. The root requires a callback; dependencies
+may omit \texttt{mod} or use \texttt{\{mod,[]\}} for a library-only application
+with no registered names. Inputs must be ordinary nonsymlink files;
 subdirectories, special files and extra file types reject. Names use an ASCII
 lowercase initial followed by letters, digits or underscores, with at most
 64 characters. OTP module names and the \texttt{knytos\_}, \texttt{erts\_} and
@@ -70,7 +72,7 @@ lowercase initial followed by letters, digits or underscores, with at most
 digits or \texttt{.\_+-}. Dependencies must include kernel and stdlib;
 every other dependency must be supplied in the bundle. Missing, cyclic, duplicate
 or unused applications reject, as do shared module or registered names.
-Included applications, library-only applications and start phases are outside this profile. Declaring
+Included applications and start phases are outside this profile. Declaring
 stdlib does not install every stdlib module: the reviewed bootstrap subset is
 still the available library set.
 
@@ -161,12 +163,16 @@ to image entries, not host paths. File access is read-only.
 
 The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
 boot sequence after native interpreter construction/preloading. It stops only
-after init reaches started, every application master and kernel are live, and each
-callback is loaded from its expected image path. One monotonic deadline spans
+after init reaches started, all supplied applications are running, every active
+application master and kernel are live, and each callback is loaded from its
+expected image path. Libraries must have no master and an empty \texttt{mod}
+key; their modules load on demand. One monotonic deadline spans
 these checks and is rechecked before stopping the watchdog. The root then blocks on exact
 init and all supplied application-master termination monitors. There is no whole-service timeout
 or periodic readiness polling. A boot timeout or later critical-process death
 is terminal failure with diagnostics; it is not a cooperative shutdown receipt.
+Application load/start rejection reports its application and phase before
+aborting; it does not publish service readiness.
 
 The entire signed executable must fit the current 4~MiB artifact limit; this
 example is already close to that ceiling. The image backend also limits file
@@ -231,6 +237,28 @@ warning: counter_client started
 The root ready marker names
 \texttt{counter\_client}. Both application masters remain monitored during
 service lifetime; termination of either is terminal for this profile.
+
+\subsection{Use a library-only dependency}
+
+The \repodir|ports/erts/examples/value-library/src| example declares one module
+and a default scale in its application environment, with no \texttt{mod} entry
+or registered process. Compile its module, copy its resource to
+\path{value_library.app}, and pass that \path{ebin} directory with
+\texttt{-{}-dependency-dir}. The active example in
+\repodir|ports/erts/examples/library-client/src| names \texttt{value\_library}
+in its dependency list. Package that example as the root application.
+
+The normal OTP controller starts the library without an application master.
+The client checks its running state, autoloads its module from the signed image,
+reads its application environment and completes 100 server calls using the
+library. Its ready record is:
+\begin{lstlisting}[style=rustCode,numbers=none]
+library_client ready sum=10100 calls=100 checksum=343400 master=none
+\end{lstlisting}
+Library application metadata remains owned by the controller; no synthetic master
+or polling process is created. The root monitors active masters and init as
+before. This support does not install additional OTP libraries or permit a
+library-only service root.
 
 \section{Qualify the signed service deployment}
 

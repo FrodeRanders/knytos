@@ -667,7 +667,9 @@ without editing the builder or writing a probe. Repeat `--dependency-dir EBIN`
 for its supplied dependencies. The bundle admits 1..8 applications, at most
 48 files and 900 KiB in total. Each directory must contain one `.app` resource
 (at most 64 KiB) and at least one matching BEAM module. Each application must
-declare kernel and stdlib plus any supplied dependencies, and have a callback.
+declare kernel and stdlib plus any supplied dependencies. The service root must
+have a callback; dependencies may be library-only applications with omitted or
+empty `mod` and no registered names.
 Missing, duplicate, cyclic and unreachable applications reject. Filenames,
 versions, duplicate resource keys, module sets/identities and callback exports
 are checked. Module and registered-name collisions across the bundle reject;
@@ -678,16 +680,23 @@ parses metadata and BEAM exports without executing application callbacks.
 
 The output retains the captured `application-inputs` and per-file identities
 under `packaged_application.applications` in dependency startup order in its
-manifest. Input directories are keyed by application name in `application-inputs`.
+manifest. Each application has an explicit `callback` string or JSON null for a
+library; the generated guest metadata uses `{callback,Module}` or `library`.
+Input directories are keyed by application name in `application-inputs`.
 Actual init starts the minimal kernel, stdlib and supplied applications in that
 order; shared transitive dependencies start once. Callbacks autoload from their
 versioned image paths. A 1..60000 ms boot watchdog (default 5000) covers this
 Erlang boot sequence after native construction/preloading, then ends normally.
 One monotonic deadline spans the boot checks and watchdog preparation;
-readiness rechecks that deadline before stopping the watchdog. Every application's
-master and callback path are checked before readiness. The root blocks on exact
+readiness rechecks that deadline before stopping the watchdog. Every supplied
+application must be running. Active applications require a live master and their
+expected callback path; libraries require no master and an empty OTP `mod` key.
+Library modules remain lazy-loaded. The root blocks on exact
 init and all supplied application-master terminal monitors. Normal execution stays
 running; timeout or critical-process death diagnoses and aborts the domain.
+Each supplied application's load/start result is checked in the boot script;
+rejection reports the application and phase before terminal abort, without
+publishing service readiness.
 It supplies no periodic polling or cooperative lifecycle acknowledgement.
 
 The runner accepts repeated `--erts-service-env NAME=VALUE` signed environment
@@ -710,8 +719,12 @@ adds a separately packaged dependency example. Supply the complete dependency
 closure explicitly; this does not fetch packages or import a rebar release.
 The [dependency-bundle report](../reports/milestones/2026-12-06-erts-service-dependencies.md)
 records native execution of both applications and the host graph controls.
-Library-only applications, broader OTP dependencies and the native orderly
-shutdown bridge remain open. The previous rollback signal-queue fault stays open.
+The [library-only dependency example](../../ports/erts/examples/library-client/src/library_client.erl)
+checks that its dependency is running without a master, autoloads a pure library
+module and makes 100 server calls. See the
+[library checkpoint](../reports/milestones/2026-12-06-erts-library-dependencies.md).
+Broader OTP dependencies and the native orderly shutdown bridge remain open.
+The previous rollback signal-queue fault stays open.
 
 ## Two normal schedulers
 

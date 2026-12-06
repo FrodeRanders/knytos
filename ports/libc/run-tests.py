@@ -2257,6 +2257,10 @@ def main():
                             record["erts_boot_probe"].update(beam_module_executed=True,service={
                                 "application":package["application"],"asid":instance["asid"],
                                 "callback_autoloaded":True,"remained_live_until_replacement":True,
+                                "active_applications":[a["application"] for a in package["applications"]
+                                                       if a["callback"] is not None],
+                                "library_applications":[a["application"] for a in package["applications"]
+                                                        if a["callback"] is None],
                                 "expected_records":args.erts_service_record,
                                 "retirement":receipt,"successor":successor})
                             record["cases"].append({"name":name,"case":number,"passed":True,
