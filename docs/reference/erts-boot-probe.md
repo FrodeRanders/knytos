@@ -938,6 +938,60 @@ NIF initialization, replacement of an existing module and general purge/literal
 pressure remain unqualified. See the
 [system-process checkpoint](../reports/milestones/2026-12-06-erts-system-processes.md).
 
+### Two code generations and soft purge
+
+The signed `upgrade_service` workload qualifies bounded replacement through
+ordinary OTP code APIs. `tests/build-upgrade-input.py` compiles the same target
+source three times and embeds those BEAM binaries in a generated module; all
+payloads are covered by the signed native image. The target is loaded only by
+this workload. Its synthetic filenames are code-server metadata, not files that
+are opened or authenticated independently.
+
+Four monitored processes bind to the selected normal schedulers and keep local
+old-code loops. After each atomic replacement, external calls see the new
+version while existing loops still report their old version and state. A third
+atomic load with both generation slots occupied returns `not_purged`, preserving
+both running versions. `code:soft_purge/1` returns false while old code is in use,
+without killing the processes. A remote tail call explicitly migrates each
+process, preserving its state plus an independently checked increment. Exact
+`check_process_code` results change from true to false before successful soft
+purge. Two transitions exercise eight migrations; final worker exits precede
+current-code deletion and the third successful soft purge. Invalid binary input
+also rejects without changing the current version.
+
+Old literal tuples/binaries remain in the service's process dictionary and
+private ETS table. Their complete values are checked after purge and explicit GC.
+Logical old-code absence and surviving values do not prove physical literal-area
+release, allocator refunds or VM quiescence. The upstream purger/collector and
+thread-progress protocol retain accepted work. No pending-purge fun calls, hard
+purge, NIF unload, allocation failure, concurrent update clients, general release
+handler or native shutdown is qualified. The original five-second workload
+deadline spans both transitions and all worker receives; the independent boot
+watchdog remains the terminal bound for synchronous startup operations.
+
+```sh
+python3 ports/erts/tests/build-upgrade-input.py --output /tmp/erts-upgrade-input
+python3 ports/erts/build-boot-probe.py \
+  --platform-build /path/to/qualified-export --workload service \
+  --normal-schedulers 2 --boot-timeout-ms 10000 \
+  --application-dir /tmp/erts-upgrade-input/ebin --output /tmp/erts-upgrade-build
+```
+
+Run the ordinary service qualification with the resulting ELF and exact record
+`upgrade_service ready generations=3 workers=4 migrations=8 refused=2 purged=3 schedulers=2`,
+then run `ports/erts/tests/check-upgrade-service.py RUN/result.json
+--build-manifest BUILD/result.json`. The verifier checks ordered phases,
+native/managed init identity, four distinct worker/native-cleanup correlations
+and normal LP placement. Nine corrupted captures reject in the two-normal profile;
+the default profile has eight controls and uses `schedulers=1`. All directories
+must be new. The input builder also runs stock OTP references for both counts.
+
+This is code replacement inside an already signed image. Network delivery,
+per-update signature/authorization and anti-rollback policy, staged bundle
+admission and `.appup`/`.relup` orchestration remain future work. Whole-domain
+replacement still uses the separate forced-retirement policy. See the
+[code-generation checkpoint](../reports/milestones/2026-12-06-erts-code-generations.md).
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
@@ -947,7 +1001,7 @@ loading, headless standard-I/O log routing and read-only release-image file
 services, minimal kernel application boot and an image-loaded supervised
 application under kernel/stdlib. It does not qualify full
 `erl_start`/release boot, general
-module replacement/purge or live-process cleanup, managed GC failure paths,
+module replacement/purge beyond the bounded in-image workload or live-process cleanup, managed GC failure paths,
 native stack bound reporting, driver/NIF/socket dispatch, writable storage,
 general I/O recovery, periodic time correction or ordered shutdown. Unsupported
 memory-accounting and debugger/Unix-port paths

@@ -119,6 +119,16 @@ and [verifier](tests/check-builtin-service.py) check bounded resource operations
 compression and 32 process-local cleanups. See the
 [init-root results](../../docs/reports/milestones/2026-12-06-erts-init-root.md).
 
+The signed [upgrade workload](tests/upgrade_service.erl) now exercises two live
+code generations, rejection of a third atomic load, soft-purge refusal while
+old code executes, eight state-preserving process migrations and final unload.
+Three versions are compiled and embedded by
+[`build-upgrade-input.py`](tests/build-upgrade-input.py); this supplies no external
+update transport or signature verifier. Retained literal values and four exact
+worker/native-cleanup correlations are checked. See the
+[qualification recipe](../../docs/reference/erts-boot-probe.md#two-code-generations-and-soft-purge)
+and [results](../../docs/reports/milestones/2026-12-06-erts-code-generations.md).
+
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,
 with normal OTP domain filters, for independent diagnostic namespaces alongside

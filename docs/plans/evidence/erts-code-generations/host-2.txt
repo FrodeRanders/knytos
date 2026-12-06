@@ -1,0 +1,20 @@
+{upgrade_phase,coexist,1,2}
+{upgrade_phase,third_rejected,2}
+=ERROR REPORT==== 6-Dec-2026::22:27:56.585541 ===
+beam/beam_load.c(146): Error loading module upgrade_target:
+  corrupt file header
+
+
+{upgrade_phase,purge_refused,1}
+{upgrade_phase,migrated,2}
+{upgrade_phase,purged,1}
+{upgrade_phase,coexist,2,3}
+{upgrade_phase,purge_refused,2}
+{upgrade_phase,migrated,3}
+{upgrade_phase,purged,2}
+{upgrade_cleanup,1,<0.85.0>}
+{upgrade_cleanup,2,<0.86.0>}
+{upgrade_cleanup,3,<0.87.0>}
+{upgrade_cleanup,4,<0.88.0>}
+upgrade_service ready generations=3 workers=4 migrations=8 refused=2 purged=3 schedulers=2
+{upgrade_host_reference,pass}

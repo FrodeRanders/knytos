@@ -1,0 +1,45 @@
+{
+  "asid": 28,
+  "normal_schedulers": 2,
+  "generations": 3,
+  "workers": 4,
+  "migrations": 8,
+  "refused_soft_purges": 2,
+  "successful_soft_purges": 3,
+  "third_load_rejected": true,
+  "invalid_binary_rejected": true,
+  "retained_literals_checked": true,
+  "init": {
+    "pid": "<0.0.0>",
+    "observer": "<0.7.0>",
+    "is_first_process": true
+  },
+  "phases": [
+    "coexist,1,2",
+    "third_rejected,2",
+    "purge_refused,1",
+    "migrated,2",
+    "purged,1",
+    "coexist,2,3",
+    "purge_refused,2",
+    "migrated,3",
+    "purged,2"
+  ],
+  "process_local_cleanup": {
+    "1": "<0.41.0>",
+    "2": "<0.42.0>",
+    "3": "<0.43.0>",
+    "4": "<0.44.0>"
+  },
+  "unsafe_checker_controls_rejected": [
+    "missing-native-cleanup",
+    "wrong-worker-pid",
+    "duplicate-worker",
+    "missing-third-rejection",
+    "purge-before-migration",
+    "missing-refused-purge",
+    "missing-readiness",
+    "wrong-init-pid",
+    "both-normal-markers-on-lp1"
+  ]
+}

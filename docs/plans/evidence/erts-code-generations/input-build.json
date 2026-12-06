@@ -1,0 +1,118 @@
+{
+  "sources": {
+    "ports/erts/tests/upgrade_target.erl": "64a74d8c69e65ea3eb2c788d696713120f30dd304a3e6cd79de70944c2140d9e",
+    "ports/erts/tests/upgrade_service.erl": "bc1550112c3e0489e3dca6d66d220eef4562986056a8573c24eea07495d1bdc2",
+    "ports/erts/tests/upgrade_service.app": "eddc7713f6afa3086264d4db133990ffbb4ac8fd644e0413b0137b2536236917",
+    "ports/erts/tests/build-upgrade-input.py": "3e20a03781d2f308087c4e8f03e08bac2ade4dda368c055bf9f2830de75e2379"
+  },
+  "commands": [
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DVERSION=1",
+        "-o",
+        "/private/tmp/knytos-erts-upgrade-input-v1/1",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/upgrade_target.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DVERSION=2",
+        "-o",
+        "/private/tmp/knytos-erts-upgrade-input-v1/2",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/upgrade_target.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DVERSION=3",
+        "-o",
+        "/private/tmp/knytos-erts-upgrade-input-v1/3",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/upgrade_target.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-upgrade-input-v1/host",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/upgrade_service.erl",
+        "/private/tmp/knytos-erts-upgrade-input-v1/upgrade_versions.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DKNYTOS_ERTS_NATIVE",
+        "-o",
+        "/private/tmp/knytos-erts-upgrade-input-v1/ebin",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/upgrade_service.erl",
+        "/private/tmp/knytos-erts-upgrade-input-v1/upgrade_versions.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-upgrade-input-v1/host",
+        "-s",
+        "upgrade_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-upgrade-input-v1/host",
+        "-s",
+        "upgrade_service",
+        "reference"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "files": {
+    "1/upgrade_target.beam": "c83f370bb6f8d50c61f58361a2e111a3f6c40600300670cf9696fa88e75ac632",
+    "2/upgrade_target.beam": "1ff3e982f21eafa4d89a4afbbd54f1f2db102956b1e6ebbab416678980fd68bb",
+    "3/upgrade_target.beam": "49707f75f062d159fd6833eb428100f48df59047af7db99a560bcdee98da4bfa",
+    "ebin/upgrade_service.app": "eddc7713f6afa3086264d4db133990ffbb4ac8fd644e0413b0137b2536236917",
+    "ebin/upgrade_service.beam": "a39204956be9411a5167fa60889f461b0d4844ce0ced7c99f918673a56bd376c",
+    "ebin/upgrade_versions.beam": "679bb7373d68d35a1db3501840b6efedfa61a2d66a3b78e8c1ecc22ee2dd7994",
+    "host/upgrade_service.app": "eddc7713f6afa3086264d4db133990ffbb4ac8fd644e0413b0137b2536236917",
+    "host/upgrade_service.beam": "262a7fed541bd18093132a82968ddf7a4819467b80d060891f67dcf4f00cd5ce",
+    "host/upgrade_versions.beam": "d574dc02f8620e89c0cd340519eab92e32c0fe6f98fd0aa3d8468ac7df4960b1",
+    "upgrade_versions.erl": "75693d00d277703012f166ceaff20309af44aa989df1654fab8edd7833a3e49f"
+  }
+}

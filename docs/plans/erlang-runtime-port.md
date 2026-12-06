@@ -7,7 +7,8 @@ semantics and fixed native SMP are demonstrated; M4 passed for the
 single-scheduler service profile. M5 remains in progress. Service entry runs
 upstream `erl_init` and three permitted static builtin NIF initializers before
 `init:boot/1`. Registered `init` is the actual first system process; a separate
-observer supervises startup. Isolated signed
+observer supervises startup. Bounded in-image code replacement now exercises
+two generations, explicit process migration and soft purge. Isolated signed
 capsules run official AArch64 BEAM and exercise messaging/timers, supervision
 and restart, application lifecycle, init scripts, logger configuration and
 code-server loading. A combined capsule now boots the actual minimal kernel
@@ -2719,6 +2720,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Upstream first-process entry and static builtins | Service entry uses actual `erl_first_process_otp`/`erl_init:start/2`, publishes registered `init` as the initial system PID and initializes fixed signed zlib/tracer/buffer NIFs before `init:boot/1`. A separate linked observer supervises startup under one original deadline; native/managed PID correlation is required. Thirty-two workers qualify private buffer operations, compression, GC and local cleanup under fixed scheduler profiles; dynamic NIFs reject before backend entry. Unix file/socket NIFs, generic NIF failure/cancellation, unload and full `erl_start` remain open; [results](../reports/milestones/2026-12-06-erts-init-root.md) |
 | Managed OTP system processes and nonempty on-load | Service entry shares the upstream six-process startup body with `erl_start`, retaining system flags, priorities, off-heap mailboxes and VM-lifetime process references without new native participants. Held/successful and twice rejected callback loads exercise real code-server/purger paths; general purge, NIF callbacks, failure pressure and native shutdown remain open; [results](../reports/milestones/2026-12-06-erts-system-processes.md) |
 | Shared ETS and managed table ownership | Two bound writers verify 2,000 binary rows, atomic total 1001000 and 20 explicit collections; two private tables disappear after their owners exit, protected heir inheritance and two private give-away transitions preserve data/ownership, and four managed PIDs correlate with native local cleanup. Stock OTP and native fixed profiles retain separate evidence. General ETS APIs, failure cleanup, sustained pressure and native/VM shutdown remain open; [results](../reports/milestones/2026-12-06-erts-shared-ets.md) |
+| Bounded module replacement and soft purge | Three code versions embedded in one signed image exercise two simultaneous generations, third-load `not_purged` rejection, two refused soft purges, eight state-preserving migrations across four processes, three successful soft purges and final unload. Retained literal values survive GC; four exact worker/native-cleanup correlations execute under fixed scheduler profiles. External signed-update admission/transport, release-handler orchestration, hard purge, pending-purge fun calls, pressure and physical literal-release proof remain open; [results](../reports/milestones/2026-12-06-erts-code-generations.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.

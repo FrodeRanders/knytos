@@ -411,6 +411,25 @@ Log acceptance confirms synchronous copying; it supplies no delivery or durabili
 receipt. Per-Erlang-PID routing, retained capture, files and network sinks remain
 separate work. See \repofile|docs/reference/erts-boot-probe.md|.
 
+\subsection{Code generations within a running VM}
+
+The bounded \texttt{upgrade\_service} qualification embeds three versions of one
+module in the signed executable. Four processes keep running old code while
+external calls enter the new version. A third atomic load rejects when both
+code-generation slots are occupied, and soft purge refuses code still in use.
+Explicit remote tail calls migrate each process with its checked state; old
+code can then be purged. Two transitions, final unload, retained literal values
+after GC and four exact process-local cleanup correlations are qualified.
+
+All update bytes in this experiment already belong to the signed image. It
+provides no network update endpoint, per-update signature/authorization,
+anti-rollback policy or general OTP release-handler orchestration. Those are
+separate requirements for future signed application updates to a running VM.
+Logical purge and surviving values do not prove physical literal-area release
+or native shutdown. The build recipe and limits are in
+\repofile|docs/reference/erts-boot-probe.md| and
+\repofile|docs/reports/milestones/2026-12-06-erts-code-generations.md|.
+
 The finite \texttt{release} workload remains available as an independent
 lifecycle probe. It runs two application cycles, 200 calls, ordered
 prep\_stop/worker-terminate/stop callbacks, timer cancellation and unload/reload,
