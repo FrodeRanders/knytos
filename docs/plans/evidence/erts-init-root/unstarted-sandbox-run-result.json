@@ -1,0 +1,135 @@
+{
+  "schema": "knytos.c-runtime-m1.v1",
+  "cases": [],
+  "negative_controls": [
+    {
+      "name": "tls-rejected",
+      "expected_diagnostic": "TLS is unsupported",
+      "passed": true
+    },
+    {
+      "name": "unsupported-rejected",
+      "expected_diagnostic": "undefined symbol: open",
+      "passed": true
+    },
+    {
+      "name": "signature-rejected",
+      "passed": true
+    }
+  ],
+  "outcome": "failed",
+  "selected_profile_cases": null,
+  "disk_size_mib": 64,
+  "erts_boot_probe": {
+    "workload": "service",
+    "build_manifest_sha256": "5884e0d989c95d93aa23c5909703360d94dcbdb21f5cb7ad2df582ac80097dbf",
+    "unsigned_elf_sha256": "7b28b8fe16196e5578564c37470aa81f173791299c1cf7e4b5165010858140ee",
+    "module_sha256": "560218e8ca0a0130a7b1ded6adabbc47499d02350cb78a75568a1fabf9b2ac8a",
+    "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+    "beam_module_executed": false,
+    "orderly_shutdown_qualified": false
+  },
+  "rolling_deployment": {
+    "enabled": false,
+    "identity": null
+  },
+  "resource_policy": {
+    "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+    "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+  },
+  "kernel_sha256": "1406f005d30e9385641ba18b9d5f58a13c7c713a462d2da082f52f3270d9de2c",
+  "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+  "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+  "initial_disk_sha256": "eb798b60e1041f2c469797312b3a502b2988d69a0cc8ff37814838c837cef1e8",
+  "boot_image_sha256": "b6b7e190ca3e3912f47a30b3719dd7e1d8fc636111a06fb90c6ccee7b242f46a",
+  "images_sha256": {
+    "agent.elf": "4ba4bad338430b21764c79eddb67382d6baf016a506c3bda560aee75a95ca266",
+    "c-abort.elf": "1930acb4b51ea4dfcd91169c89a791f0567593735e068247075ce7d42fb9dabc",
+    "c-clock.elf": "a1965f5b9bb991adf6fad588cb9ac39ee8305d6a42fb21a7cf1f54bcc8d7683b",
+    "c-empty.elf": "b348919ba7f2af087726eb4af3cf31a7839c6d34ee5a6a8c8e080d55e4421231",
+    "c-error.elf": "b09fbaf8ba01e954cd52febe61d455f51cd52c44fda68dc70370f329c114021a",
+    "c-exit.elf": "8987ca01ebcd23e7aef9020bb0a3665210083cefbc673d66e9dfe5b084ed8ff9",
+    "c-format.elf": "e2238d9644aa6910048863ee971c661282c7b8f28e8d7a4d347db6ec12e9595b",
+    "c-hello.elf": "1b9d3006348eeb2b96b2b096c8d3ed9fc691cf95708cfd9abc09d86f00f8876f",
+    "c-memory.elf": "30cb501ed10fa41328c3c1d3103eb529e030b6fa1d7c2c1768a29f699672ba8c",
+    "c-shutdown-without-request.elf": "ce56e548b539b6a65016c5cc90937a340d76dd43d957901ff76a329eb9f2c536",
+    "c-startup.elf": "43ea4cfcf0d8d98d7e842c987aeaeaa0e6b0dfa2fc79f2a9e2cc73f1d4818259",
+    "c-survivor.elf": "8717b5a1f6417594403da2a07b943b7a0c6d1c83d0ee7a7d581f1a30bc5e357b",
+    "clusterctl.elf": "70d179d1e0bede05b7366e1540de7f292c8c6f4ddeb85a84daa84fe251e6e361",
+    "deployd.elf": "15e2d962b83211425bb8072d61fb8191219fb9cc5f19302a05a1973c50a704eb",
+    "disco.elf": "33e84eaaae42be3c16543b196d6e4176ae4accbf7882b1ff8d2ed28b0a799b73",
+    "dns.elf": "a6aa57f3fe22429bb6defae2286ddbb75e6f187b9ed3160d6f0778d86250fd56",
+    "erts-boot-probe.elf": "a835ed74733b236900643962422ee215311cf7f0cc05aaa539f1502207c19326",
+    "erts-service-successor.elf": "331ee8a222a1054dacf1dab3467d35d0765f35cf5b9e2c82eee946173bbb60da",
+    "frouter.elf": "3a185202b55551cc80163907aefb2a0cd0582a217c19cf2940c8b20d144d0df8",
+    "fs.elf": "d8f8422e74ffdf258456c99fbf18babc633a2bb47b876caf115ccd85b8716ae8",
+    "grantctl.elf": "f813c83c18fe5ac7daff0aef6be3dcdd3a02fad19e76e5d5316c55faae9a515f",
+    "httpd.elf": "121fcecb75f344482107cdc7247f05712885604712c9203a991bf5dd3d2b6bd0",
+    "kafka.elf": "e00b6b91d7fde8ec2b225eeffda6641b7978f353b4eee0a7011b5604dcbd66c0",
+    "kafka_step.elf": "5e478a1e81c1817efb9aeefe69f5b88fb86bdfed92e28890fb6952edd3f09f07",
+    "net.elf": "7308336aa13635acb2e93e5c82bbebef024f23d99639d0c3c271b789ea273fbd",
+    "ns.elf": "c6487f79f9b070d3cbd753e61a56dfff4d8689b8f29dd57080e1a00b3f078be8",
+    "nvme.elf": "63d2827bd35a0fed7e84de17bb27b372928b40fd04b6c7b524cb99e9d5e1c1fb",
+    "objstore.elf": "c7f77261178bb23d12ecd77f56fef5cb6855dfa6ab37c9012f5ecff9385ec544",
+    "observe.elf": "c405767834a5461f22a9f11f309fca077eeb531e196851ef1d2b49ba464539b1",
+    "otlp.elf": "f4cb3ad7fd8884c6121d58139f5d46e3856a0dff2d657736729233fe2042c331",
+    "relmsg.elf": "e221401aaab84664b94d41cc64d9aba0050cf7be0b18f1ddb06c26622e0ac33a",
+    "rng.elf": "fbb55ad8675ab5a20b0d9e74bf1273d2044fccf839b70bfd78ee5f09647cae6b",
+    "s3.elf": "c105281c05372a85df2d28ae750d6f7459f6b22290f7a3ad0c640f115682e26e",
+    "tcpip.elf": "7696df4c191fd840fb857175c3fbcf1b4d77d0a8926ce2d8e570ff1eda7b4684",
+    "time.elf": "38b22f810b688fafedd1b9b95c1506ff8377be3ca605e475c58a1b743c7dc971",
+    "uart.elf": "bf2d3529f3ae6d223089ef97dab864b6e1e07aeef19dca2bf007a42a15046439"
+  },
+  "qemu_arguments": [
+    "-M",
+    "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+    "-m",
+    "512M",
+    "-bios",
+    "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+    "-cpu",
+    "cortex-a710",
+    "-smp",
+    "2",
+    "-drive",
+    "file=/private/tmp/knytos-erts-init-root-run1/boot.img,format=raw,if=none,id=boot0",
+    "-device",
+    "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+    "-object",
+    "rng-random,filename=/dev/urandom,id=knytos-rng",
+    "-device",
+    "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+    "-drive",
+    "if=none,file=/private/tmp/knytos-erts-init-root-run1/disk.img,format=raw,id=nvme0",
+    "-device",
+    "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+    "-nic",
+    "none",
+    "-netdev",
+    "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+    "-device",
+    "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+    "-display",
+    "none",
+    "-serial",
+    "file:/private/tmp/knytos-erts-init-root-run1/serial.txt",
+    "-qmp",
+    "unix:/tmp/cabi-qmp-her5b5ot/qmp.sock,server=on,wait=off",
+    "-gdb",
+    "unix:/tmp/cabi-qmp-her5b5ot/gdb.sock,server=on,wait=off"
+  ],
+  "snapshot": {
+    "reason": "C-runtime-fixture-failure",
+    "errors": [
+      "QMP: [Errno 2] No such file or directory"
+    ],
+    "qmp": null,
+    "lldb": {
+      "exit_code": 1,
+      "reported_errors": true
+    },
+    "cpu_count": 0,
+    "snapshot": "partial"
+  },
+  "error": "RuntimeError('guest exited early')"
+}

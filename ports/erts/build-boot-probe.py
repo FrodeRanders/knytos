@@ -686,6 +686,7 @@ def main():
                       load_segments_identical=True),
                   native_system_processes=args.workload == "service",
                   erl_init_entry=args.workload == "service",
+                  init_is_first_process=args.workload == "service",
                   static_nifs=["zlib","erl_tracer","prim_buffer"] if args.workload == "service" else [],
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,

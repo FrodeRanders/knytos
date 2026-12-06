@@ -173,27 +173,32 @@ paths resolve to \path{/capsule}. This still uses the minimal kernel profile;
 it does not import an arbitrary external rebar release.
 
 The service first process now enters upstream \texttt{erl\_init} and initializes
-the statically linked zlib, tracer and buffer NIFs before the image-boot adapter.
-It also starts OTP's six managed system processes, including the code purger
+the statically linked zlib, tracer and buffer NIFs before \texttt{init:boot/1}.
+Registered \texttt{init} is the actual first system process and native init PID.
+A separate linked observer checks startup and monitors critical processes;
+native and managed observations must agree on init's PID.
+The native entry also starts OTP's six managed system processes, including the code purger
 and literal collector, without additional native threads. Bounded module
 \texttt{on\_load} success/rejection and builtin buffer/compression operations are
 qualified. External NIFs, the Unix file-NIF provider, general module replacement
 and full \texttt{erl\_start} remain outside this profile.
 
 The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
-boot sequence after native interpreter construction/preloading. It stops only
+boot sequence after native interpreter construction/preloading and static NIF
+initialization. The original deadline precedes image preparation and the observer
+handshake. It stops only
 after init reaches started, all supplied applications are running, every active
 application master and kernel are live, and each callback is loaded from its
 expected image path. Libraries must have no master and an empty \texttt{mod}
 key; their modules load on demand. One monotonic deadline spans
-these checks and is rechecked before stopping the watchdog. The root then blocks on exact
+these checks and is rechecked before stopping the watchdog. The observer then blocks on exact
 init and all supplied application-master termination monitors. There is no whole-service timeout
 or periodic readiness polling. A boot timeout or later critical-process death
 is terminal failure with diagnostics; it is not a cooperative shutdown receipt.
 The standard script starts supplied applications with temporary type. The
 native boot adapter emits the application, start phase and exact returned error
 synchronously before abort; it does not wait for an asynchronous logger report.
-The root additionally rejects an application absent from the running set before
+The observer additionally rejects an application absent from the running set before
 readiness.
 
 The entire deployment executable must fit the current 4~MiB artifact limit.
@@ -284,7 +289,7 @@ library. Its ready record is:
 library_client ready sum=10100 calls=100 checksum=343400 master=none
 \end{lstlisting}
 Library application metadata remains owned by the controller; no synthetic master
-or polling process is created. The root monitors active masters and init as
+or polling process is created. The observer monitors active masters and init as
 before. This support does not install additional OTP libraries or permit a
 library-only service root.
 

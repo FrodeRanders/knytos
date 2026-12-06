@@ -107,13 +107,17 @@ managed PIDs. See the
 [system-process results](../../docs/reports/milestones/2026-12-06-erts-system-processes.md).
 
 The service first process now enters upstream `erl_init:start/2` and initializes
-the signed static `zlib`, `erl_tracer` and `prim_buffer` NIFs before the custom
-boot adapter. The Unix file-NIF step is replaced by the existing signed-image
+the signed static `zlib`, `erl_tracer` and `prim_buffer` NIFs before `init:boot/1`.
+Registered `init` is the actual first system process and `erts_init_process_id`;
+a separate linked observer validates startup and monitors critical processes.
+The original startup deadline spans image preparation and the observer handshake.
+Native/managed PID correlation is required by the service runner. The Unix
+file-NIF step is replaced by the existing signed-image
 provider; socket NIFs remain absent. External NIF loading returns unsupported
 before the dynamic loader. The [builtin workload](tests/builtin_service.erl)
 and [verifier](tests/check-builtin-service.py) check bounded resource operations,
 compression and 32 process-local cleanups. See the
-[erl_init results](../../docs/reports/milestones/2026-12-06-erts-erl-init.md).
+[init-root results](../../docs/reports/milestones/2026-12-06-erts-init-root.md).
 
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,

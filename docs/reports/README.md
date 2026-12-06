@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native BEAM init as first system process](milestones/2026-12-06-erts-init-root.md) — registered init is the upstream first process; separate bounded startup observer and native/managed PID correlation.
 - [Native BEAM erl_init and static builtins](milestones/2026-12-06-erts-erl-init.md)
 - [Native BEAM standard OTP release scripts](milestones/2026-12-06-erts-systools-boot.md)
 - [Native BEAM system processes and nonempty on-load callbacks](milestones/2026-12-06-erts-system-processes.md)

@@ -705,30 +705,37 @@ mailboxes, system-process flags and retained `Process` references. Three of the
 six run the dirty-signal handler at normal/high/max priorities. These are Erlang
 processes, not additional native participants; the fixed native cohort is
 unchanged. `native_system_processes: true` identifies this service entry, and
-the runner requires six exact, distinct publication records. The experimental
-controller remains the parent. Service images now create that first system
-process through upstream `erl_first_process_otp`, publishing
-`erts_init_process_id` before the cohort starts. Real `erl_init:start/2` performs
-the statically linked `zlib`, `erl_tracer` and `prim_buffer` on-load calls, then
-enters `knytos_service_boot:boot/1`. The adapter verifies its initial call and
-starts the monitored image-backed init path. The native `erl_init` variant omits
-the Unix `prim_file` NIF; signed-image file services remain the selected provider.
+the runner requires six exact, distinct publication records. Registered `init`
+is now the first system process, created through upstream
+`erl_first_process_otp` with the fixed signed-image boot arguments. It is also
+`erts_init_process_id` and the parent of the six system processes, published
+before the cohort starts. Real `erl_init:start/2` performs the statically linked
+`zlib`, `erl_tracer` and `prim_buffer` on-load calls, then enters `init:boot/1`.
+The image adapter prepares a separate linked startup observer and immutable
+file map. Before continuing, init registers its name and waits for that
+observer's ready handshake. The observer checks init's initial call, subscribes
+to started status and retains init/application-master monitors. The native
+`erl_init` variant omits the Unix `prim_file` NIF; signed-image file services
+remain the selected provider.
 No socket NIF is preloaded. This still does not select full `erl_start` or every
 upstream VM constructor/argument path.
 
-`erl_init_entry: true` and the exact `static_nifs` list identify this entry;
-the runner requires both startup records before readiness. Only the three
+`erl_init_entry: true`, `init_is_first_process: true` and the exact `static_nifs`
+list identify this entry. The runner requires the native first-process PID to
+match the managed registered-init observation, with a distinct observer PID,
+as well as the static-init and observer-started records before readiness. Only
+the three
 signed, linked builtin providers can enter NIF initialization. Nonstatic callers
 receive `{error,{load_failed,...}}` before the disabled dynamic-loader backend.
 The host validator reserves the new builtin module names against application
 shadowing. No user-supplied native library, Unix file provider or dynamic driver
-is enabled. See the [startup checkpoint](../reports/milestones/2026-12-06-erts-erl-init.md).
+is enabled. See the [init-root checkpoint](../reports/milestones/2026-12-06-erts-init-root.md).
 
-Native `init:boot_image/3` selects the immutable primitive-loader backend before
+Native `init:boot/1` selects the immutable primitive-loader backend before
 entering the upstream `do_boot` path. Normal root/bindir/boot argument handling,
 `get_boot`, ETF decoding, script ID/name publication and script evaluation run.
 The image mode obtains its logical cwd through that backend; it does not call
-a Unix primitive file provider. The service subscribes to init startup and
+a Unix primitive file provider. The observer subscribes to init startup and
 handles both a pending notification and an already-started reply before waiting.
 It verifies `{started,started}`, the expected script identity and absolute boot
 path before publishing readiness. A missing/malformed `.boot` cannot select
@@ -743,12 +750,15 @@ is supplied, so upstream heart startup returns `ignore` without a Unix process.
 Actual init starts the minimal kernel, stdlib and supplied applications in that
 order; shared transitive dependencies start once. Callbacks autoload from their
 versioned image paths. A 1..60000 ms boot watchdog (default 5000) covers this
-Erlang boot sequence after native construction/preloading, then ends normally.
+Erlang boot sequence after native construction/preloading and permitted static
+NIF initialization, then ends normally. Its original deadline is captured before
+image-map preparation and observer publication; the handshake does not restart
+it or claim native timer registration/completion.
 One monotonic deadline spans the boot checks and watchdog preparation;
 readiness rechecks that deadline before stopping the watchdog. Every supplied
 application must be running. Active applications require a live master and their
 expected callback path; libraries require no master and an empty OTP `mod` key.
-Library modules remain lazy-loaded. The root blocks on exact
+Library modules remain lazy-loaded. The observer blocks on exact
 init and all supplied application-master terminal monitors. Normal execution stays
 running; timeout or critical-process death diagnoses and aborts the domain.
 The host release tooling parses the captured `.app` files; the standard script
@@ -756,7 +766,7 @@ loads their application specifications into the normal controller and starts sup
 applications with temporary type. In service builds, the native adaptation of
 `application:start_boot/2` emits the application, start phase and exact returned
 error synchronously before terminal abort. It does not depend on an asynchronous
-logger report reaching a sink before abort. The service root additionally
+logger report reaching a sink before abort. The service observer additionally
 rejects a missing running application as `{application_not_running,App}` before
 readiness. Ordinary `application:start/1,2` behavior is unchanged.
 It supplies no periodic polling or cooperative lifecycle acknowledgement.

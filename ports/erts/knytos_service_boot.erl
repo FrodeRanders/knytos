@@ -1,25 +1,18 @@
 %% SPDX-License-Identifier: Apache-2.0
 -module(knytos_service_boot).
--export([boot/1]).
+-export([observe/2]).
 
-%% Entered by upstream erl_init after the permitted static builtin on_loads.
-boot([]) ->
-    {initial_call,{erl_init,start,2}} = process_info(self(),initial_call),
-    erlang:display({knytos_beam_erl_init,started}),
-    run().
-
-run() ->
-    try boot()
+%% The registered init root enters through upstream erl_init. This separate
+%% observer retains startup supervision without replacing that root process.
+observe(Init,Deadline) ->
+    try boot(Init,Deadline)
     catch Class:Reason:Stack ->
         erlang:display({knytos_beam_service_failed,Class,Reason,Stack}),
         erlang:halt(abort)
     end.
 
-boot() ->
+boot(Init,Deadline) ->
     process_flag(trap_exit,true),
-    Parent = self(),
-    Timeout = knytos_service_image:boot_timeout(),
-    Deadline = erlang:monotonic_time(millisecond) + Timeout,
     {Watch,WatchRef} = spawn_monitor(fun() ->
         Remaining = max(0,Deadline-erlang:monotonic_time(millisecond)),
         receive stop -> ok after Remaining ->
@@ -30,15 +23,16 @@ boot() ->
     App = knytos_service_image:application(),
     Applications = knytos_service_image:applications(),
     BootFile = knytos_service_image:boot_file(),
-    Init = spawn_link(fun() ->
-        group_leader(self(),self()),
-        init:boot_image([<<"-mode">>,<<"minimal">>,<<"-nostick">>,
-            <<"-root">>,<<"/capsule">>,<<"-bindir">>,<<"/capsule/bin">>,
-            <<"-boot">>,list_to_binary(BootFile),
-            <<"-cache_boot_paths">>,<<"false">>],knytos_service_image:files(),Parent)
-    end),
     receive {init_registered,Init} -> ok end,
     InitRef = monitor(process,Init),
+    Init = whereis(init),
+    {initial_call,{erl_init,start,2}} = process_info(Init,initial_call),
+    true = Init =/= self(),
+    erlang:display({knytos_beam_init_root,Init,self()}),
+    erlang:display({knytos_beam_erl_init,started}),
+    %% Release init before the synchronous startup subscription: it must enter
+    %% its receive loop to answer. The watchdog retains the original deadline.
+    Init ! {native_boot_observer_ready,self()},
     case init:notify_when_started(self()) of
         ok -> ok = init:wait_until_started();
         started -> ok
@@ -84,7 +78,7 @@ boot() ->
     end,
     erlang:display({knytos_beam_service,App,started}),
     %% Retain the complete running VM graph. Only exact critical-process
-    %% termination wakes this root; no timer polling or synthetic shutdown ack.
+    %% termination wakes this observer; no timer polling or synthetic shutdown ack.
     receive
         {'DOWN',InitRef,process,Init,Reason} -> error({init_terminated,Reason});
         {'DOWN',Ref,process,Master,Reason} ->

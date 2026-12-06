@@ -1,6 +1,6 @@
 --- a/erts/emulator/beam/erl_init.c
 +++ b/erts/emulator/beam/erl_init.c
-@@ -666,0 +667,16 @@
+@@ -666,0 +667,30 @@
 +
 +#ifdef ERTS_KNYTOS_BOOT_PROBE
 +/* The upstream constructor publishes a system process; the startup root and
@@ -11,9 +11,23 @@
 +    if (!knytos_thread_is_startup() || !erts_initialized || started)
 +        erts_thr_fatal_error(EINVAL, "start native erl_init process");
 +    started = 1;
-+    erts_init_process_id = erl_first_process_otp("knytos_service_boot", 0, NULL);
++    char *boot_args[] = {
++        "-mode", "minimal", "-nostick", "-root", "/capsule",
++        "-bindir", "/capsule/bin", "-boot", "/capsule/releases/1/start",
++        "-cache_boot_paths", "false"
++    };
++    erts_init_process_id = erl_first_process_otp("init",
++        sizeof(boot_args)/sizeof(boot_args[0]), boot_args);
 +    if (!is_internal_pid(erts_init_process_id))
 +        erts_thr_fatal_error(EINVAL, "publish native erl_init process");
++    char message[128];
++    int length = erts_snprintf(message, sizeof(message),
++        "BEAM first process pid=%T module=init", erts_init_process_id);
++    uint32_t truncated = 0;
++    if (length <= 0 || length >= sizeof(message)
++        || knytos_log_event(KNYTOS_LOG_EVENT_INFO, "erts.boot", 9,
++                            message, length, &truncated) != KNYTOS_OK || truncated)
++        erts_thr_fatal_error(EINVAL, "record native init root");
 +    return erts_init_process_id;
 +}
 +#endif

@@ -1,20 +1,17 @@
 --- a/erts/preloaded/src/init.erl
 +++ b/erts/preloaded/src/init.erl
-@@ -306 +306 @@
---export([boot_embedded/3]).
-+-export([boot_embedded/3, boot_image/3]).
-@@ -592,0 +593,5 @@
-+boot_image(BootArgs, Files, Observer)
-+  when is_list(BootArgs), is_map(Files), is_pid(Observer) ->
-+    put('$knytos_image_boot', {Files, Observer}),
-+    boot(BootArgs).
+@@ -593,0 +594,7 @@
++    %% Budget image preparation and startup from one original deadline. The
++    %% linked observer aborts the retained domain on failure; no restart occurs.
++    Deadline = erlang:monotonic_time(millisecond)
++        + knytos_service_image:boot_timeout(),
++    NativeObserver = spawn_link(knytos_service_boot, observe, [self(), Deadline]),
++    Files = knytos_service_image:files(),
++    put('$knytos_image_boot', {Files, NativeObserver}),
+@@ -599,0 +607,3 @@
 +
-@@ -597,0 +603,5 @@
-+        undefined -> ok
-+    end,
-+
-+    case get('$knytos_image_boot') of
-+        {_Files, ImageObserver} -> ImageObserver ! {init_registered, self()};
++    NativeObserver ! {init_registered, self()},
++    receive {native_boot_observer_ready, NativeObserver} -> ok end,
 @@ -1180 +1190,5 @@
 -    case erl_prim_loader:start() of
 +    Started = case get('$knytos_image_boot') of

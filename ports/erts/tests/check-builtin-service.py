@@ -13,7 +13,8 @@ PID = r"(<\d+\.\d+\.\d+>)"
 
 def verify(text,asid,schedulers):
     native,workers,markers = {},{},Counter()
-    phases = {name:[] for name in ['static','erl_init','boot','ready']}
+    first,roots = [],[]
+    phases = {name:[] for name in ['first','static','root','erl_init','boot','ready']}
     ready = ("[log level=INFO id=erts.stdout] builtin_service ready "
              f"workers=32 bytes=524288 zip=32 buffers=32 schedulers={schedulers}")
     for index,line in enumerate(text.splitlines()):
@@ -33,6 +34,12 @@ def verify(text,asid,schedulers):
         marker = re.fullmatch(r"\[log level=INFO id=erts.smp\] normal_scheduler=(\d+)",body)
         if marker:
             markers[int(marker[1]),lp] += 1
+        entry = re.fullmatch(r"\[log level=INFO id=erts.boot\] BEAM first process pid="+PID+r" module=init",body)
+        if entry:
+            first.append(entry[1]);phases['first'].append(index)
+        root = re.fullmatch(r"\{knytos_beam_init_root,"+PID+","+PID+r"\}",body)
+        if root:
+            roots.append((root[1],root[2]));phases['root'].append(index)
         if body == '{knytos_beam_static_nifs,[zlib,erl_tracer,prim_buffer]}':
             phases['static'].append(index)
         if body == '{knytos_beam_erl_init,started}':
@@ -42,7 +49,8 @@ def verify(text,asid,schedulers):
         if body == ready:
             phases['ready'].append(index)
     assert all(len(indices)==1 for indices in phases.values()),phases
-    assert phases['static'][0] < phases['erl_init'][0] < phases['ready'][0] < phases['boot'][0],phases
+    assert phases['first'][0] < phases['static'][0] < phases['root'][0] < phases['erl_init'][0] < phases['ready'][0] < phases['boot'][0],phases
+    assert first[0] == roots[0][0] != roots[0][1],(first,roots)
     assert set(workers) == set(range(1,33)),workers
     assert len({pid for pid,_ in workers.values()})==32,workers
     for n,(pid,index) in workers.items():
@@ -50,6 +58,7 @@ def verify(text,asid,schedulers):
         assert phases['erl_init'][0] < native[pid][0] < index < phases['ready'][0],(n,pid)
     assert markers == (Counter({(1,1):1,(2,0):1}) if schedulers==2 else Counter()),markers
     return dict(asid=asid,normal_schedulers=schedulers,workers=32,bytes_checked=524288,
+                init=dict(pid=first[0],observer=roots[0][1],is_first_process=True),
                 compression_roundtrips=32,private_buffers=32,
                 process_local_cleanup={str(n):pid for n,(pid,_) in workers.items()})
 
@@ -65,14 +74,21 @@ def main():
     assert record['outcome']=='passed'
     assert hashlib.sha256(args.build_manifest.read_bytes()).hexdigest()==execution['build_manifest_sha256']
     assert manifest['unsigned_elf_sha256']==execution['unsigned_elf_sha256']
+    assert manifest['init_is_first_process'] is True
     assert manifest['erl_init_entry'] and manifest['static_nifs']==['zlib','erl_tracer','prim_buffer']
     assert service['application']=='builtin_service'
     assert service['retirement']['forced'] and not service['retirement']['acknowledged']
     text = (args.run.parent/'serial.txt').read_text();asid = service['asid']
     schedulers = manifest['normal_schedulers'];assert schedulers in (1,2)
     result = verify(text,asid,schedulers)
+    assert result['init']==service['init']
     lines = text.splitlines(keepends=True);pid = result['process_local_cleanup']['1']
     controls = {
+        'wrong-first-pid': text.replace('BEAM first process pid='+result['init']['pid'],
+                                        'BEAM first process pid=<0.999.0>',1),
+        'observer-is-init': text.replace('{knytos_beam_init_root,'+result['init']['pid']+','+result['init']['observer']+'}',
+                                        '{knytos_beam_init_root,'+result['init']['pid']+','+result['init']['pid']+'}',1),
+        'missing-init-root': text.replace('{knytos_beam_init_root,','{missing_init_root,',1),
         'missing-native-cleanup': ''.join(l for l in lines if f'asid={asid} ' not in l or
             f'BEAM process resources released pid={pid}' not in l),
         'wrong-worker-pid': text.replace('{builtin_cleanup,1,'+pid+'}',
