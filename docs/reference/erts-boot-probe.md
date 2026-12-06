@@ -765,9 +765,12 @@ capacity does not enable another scheduler profile. Additional logical
 processors do not automatically receive normal BEAM schedulers.
 
 Expansion is [optional follow-up work when needed](../plans/erlang-m5-worker-capacity.md#optional-expansion-beyond-two-normal-schedulers),
-not an additional M5 acceptance gate. It needs coordinated participant/CQ and
-waiter-bitmap expansion, signed admission, scheduler initialization and placement,
-and native qualification. This bound belongs to the current port profile;
+not an additional M5 acceptance gate. The preferred flow is hardware discovery
+to effective node configuration to each VM's initial admitted profile; that
+profile stays fixed for the VM lifetime. The checklist covers participant arrays,
+waiter bitmaps, queues, signed admission, heap/stack/metadata budgets, scheduler
+initialization/placement and native qualification. This bound belongs to the
+current port profile;
 it is not an inherent two-core limit in Knytos.
 
 The [SMP service](../../ports/erts/tests/smp_service.erl) runs two processes on

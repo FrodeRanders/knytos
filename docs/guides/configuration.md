@@ -275,3 +275,11 @@ discovered RAM and structural constraints, and publish one immutable policy befo
 schedulers and services consume it. Independently resizing live pools would need
 a separate account-generation/original-charge contract. Until then, capacity
 changes mean a reviewed profile, a kernel rebuild and a new boot.
+
+Native BEAM's planned [initial-sizing workflow](../plans/erlang-m5-worker-capacity.md#preferred-configuration-flow)
+follows this direction: hardware discovery determines the effective node
+configuration, which supplies the initial per-VM profile within admitted budgets.
+It does not require resizing running VMs. The checklist separates current
+one-/two-scheduler restrictions from array/bitmap/queue changes, memory sizing
+and the future hardware-derived selection policy; none of those extensions is
+enabled by configuration today.

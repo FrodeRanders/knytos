@@ -195,6 +195,27 @@ stack pages are committed on demand within their launch budgets. CQ ring
 capacities remain fixed; deriving those from expected domain/service counts is
 still a possible boot-time policy because it happens before concurrency exists.
 
+### Native BEAM initial sizing (planned)
+
+For native ERTS, the preferred extension is to derive an effective node
+configuration from discovered usable RAM, logical processors and CPU features,
+under trusted resource ceilings and progress reserves. Each VM's initial
+scheduler/participant, queue, placement and memory profile should then follow
+that node configuration and its actual admitted share. Multiple VMs must not
+each size themselves as if they owned the entire machine.
+
+The selected VM profile stays fixed for that VM's lifetime. Resizing a running
+BEAM VM is not required for this work; demand commitment inside existing
+heap/stack limits continues normally, and a later generation can receive a new
+initial profile. More LPs can increase native stacks and per-scheduler metadata
+without implying a fixed multiplier for application heap size.
+
+This selection is not implemented by the current one-/two-normal-scheduler
+profiles. The [expansion checklist](../plans/erlang-m5-worker-capacity.md#preferred-configuration-flow)
+records current structural limits, source locations, memory/count arithmetic,
+authority and qualification steps. It extends the existing boot/creation-time
+adaptation direction and remains optional follow-up to the bounded ERTS port.
+
 ## Phase 3: creation-time feedback (implemented baseline)
 
 The supervisor now chooses the stack allocation for services launched without

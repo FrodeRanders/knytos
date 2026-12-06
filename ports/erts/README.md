@@ -101,6 +101,10 @@ with the current helper cohort, exceeding the eight-slot bound. Four host/guest
 logical processors do not enable that profile automatically. The
 [optional expansion work](../../docs/plans/erlang-m5-worker-capacity.md#optional-expansion-beyond-two-normal-schedulers)
 is recorded for future demand and does not add an M5 acceptance requirement.
+Its preferred design derives node configuration from hardware, then selects
+each VM's initial admitted resource profile. It does not require resizing a
+running BEAM VM; the checklist includes heap, stacks, arrays, queues and node
+count/byte budgets.
 
 The [ETS workload](tests/ets_service.erl), packaged as an ordinary service,
 qualifies shared sets/counters, private-table cleanup, heir inheritance and an
