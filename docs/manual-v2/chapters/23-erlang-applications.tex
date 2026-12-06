@@ -161,6 +161,14 @@ The normal controller parses the \path{.app} file; upstream error handling and
 the code server autoload the callback from the signed image. Guest paths refer
 to image entries, not host paths. File access is read-only.
 
+The builder also generates \path{/capsule/releases/1/start.boot} from the
+validated dependency order and embeds its bytes in the signed image. Normal
+init boot-file acquisition and decoding execute through the immutable image
+loader. Before readiness, the service checks the script identity and absolute
+boot path. The manifest's \texttt{service\_boot\_image} records the byte counts
+and hashes. This still uses the minimal kernel profile; it does not import an
+arbitrary \texttt{systools}/rebar release.
+
 The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
 boot sequence after native interpreter construction/preloading. It stops only
 after init reaches started, all supplied applications are running, every active

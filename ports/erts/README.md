@@ -82,6 +82,15 @@ The [library client](examples/library-client/src/library_client.erl) and
 a dependency that starts without an application master and autoloads on first use.
 See the [library results](../../docs/reports/milestones/2026-12-06-erts-library-dependencies.md).
 
+Service startup now reads a generated, signed-image `.boot` file through normal
+init acquisition/decoding and checks its script ID/name before readiness.
+`service_boot_image` identifies the exact boot bytes and source; no ambient
+filesystem or injected-script fallback is used. This retains the minimal kernel
+profile and does not import arbitrary `systools`/rebar releases. Experimental
+`--boot-image-control missing` or `malformed` builds deliberately failing service
+images for qualification. See the
+[boot-file results](../../docs/reports/milestones/2026-12-06-erts-image-boot.md).
+
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,
 with normal OTP domain filters, for independent diagnostic namespaces alongside

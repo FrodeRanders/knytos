@@ -1,7 +1,41 @@
 %% SPDX-License-Identifier: Apache-2.0
 %% Host-only resource/BEAM validation. No application callback executes here.
 -module(knytos_package).
--export([validate/0]).
+-export([validate/0, make_boot/0]).
+
+%% Host-only construction of an ordinary .boot term from validated metadata.
+%% The input application modules are never loaded or called by this helper.
+make_boot() ->
+    try
+        [KernelResource,Metadata,Output] = init:get_plain_arguments(),
+        {ok,[{application,kernel,Props}]} = file:consult(KernelResource),
+        Env = proplists:get_value(env,Props),
+        Kernel = {application,kernel,lists:keyreplace(env,1,Props,{env,
+            lists:keystore(logger,1,lists:keystore(logger_level,1,Env,
+                {logger_level,none}),{logger,[{handler,default,knytos_erts_logger,#{}}]})})},
+        {ok,Json} = file:read_file(Metadata),
+        #{<<"applications">> := Apps} = json:decode(Json),
+        Names = [binary_to_atom(maps:get(<<"application">>,App)) || App <- Apps],
+        Paths = ["/capsule/lib/" ++ binary_to_list(maps:get(<<"application">>,App)) ++
+                 "-" ++ binary_to_list(maps:get(<<"version">>,App)) ++ "/ebin" || App <- Apps] ++
+                ["/capsule/lib/stdlib-8.1.1/ebin","/capsule/lib/kernel-11.0.4/ebin"],
+        Commands = [{preLoaded,[init,application,kernel,code,file,logger]},
+            {path,Paths},
+            {kernelProcess,logger,{logger_server,start_link,[]}},
+            {kernelProcess,application_controller,{application_controller,start,[Kernel]}},
+            {apply,{application,start_boot,[kernel,permanent]}},
+            {apply,{application,load,[stdlib]}},
+            {apply,{application,start_boot,[stdlib,permanent]}},
+            {apply,{logger,set_primary_config,[level,warning]}}] ++
+            [{apply,{knytos_service_boot,start_application,[App]}} || App <- Names] ++
+            [{progress,started}],
+        Script = {script,{"Knytos native application","1"},Commands},
+        ok = file:write_file(Output,term_to_binary(Script)),
+        halt(0)
+    catch Class:Reason ->
+        io:format(standard_error,"Invalid native boot image: ~p:~p~n",[Class,Reason]),
+        halt(2)
+    end.
 
 validate() ->
     try

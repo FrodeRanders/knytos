@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM image-backed boot-file startup](milestones/2026-12-06-erts-image-boot.md)
 - [Native BEAM shared ETS and table ownership](milestones/2026-12-06-erts-shared-ets.md)
 - [Native BEAM library-only dependencies](milestones/2026-12-06-erts-library-dependencies.md)
 - [Official BEAM on two normal schedulers](milestones/2026-12-06-erts-two-schedulers.md)

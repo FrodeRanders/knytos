@@ -1,0 +1,44 @@
+--- a/erts/preloaded/src/init.erl
++++ b/erts/preloaded/src/init.erl
+@@ -306 +306 @@
+--export([boot_embedded/3]).
++-export([boot_embedded/3, boot_image/3]).
+@@ -592,0 +593,5 @@
++boot_image(BootArgs, Files, Observer)
++  when is_list(BootArgs), is_map(Files), is_pid(Observer) ->
++    put('$knytos_image_boot', {Files, Observer}),
++    boot(BootArgs).
++
+@@ -597,0 +603,5 @@
++        undefined -> ok
++    end,
++
++    case get('$knytos_image_boot') of
++        {_Files, ImageObserver} -> ImageObserver ! {init_registered, self()};
+@@ -1180 +1190,5 @@
+-    case erl_prim_loader:start() of
++    Started = case get('$knytos_image_boot') of
++        Files when is_map(Files) -> erl_prim_loader:start_embedded(Files);
++        undefined -> erl_prim_loader:start()
++    end,
++    case Started of
+@@ -1203,0 +1218,11 @@
++    case get('$knytos_image_boot') of
++        {Files, _Observer} ->
++            Init = self(),
++            spawn_link(fun() ->
++                put('$knytos_image_boot', Files),
++                do_boot(Init, Flags, Start)
++            end);
++        undefined -> do_boot_without_image(Flags,Start)
++    end.
++
++do_boot_without_image(Flags,Start) ->
+@@ -1321,0 +1347,4 @@
++                    WorkingDirectory = case get('$knytos_image_boot') of
++                        Files when is_map(Files) -> erl_prim_loader:get_cwd();
++                        undefined -> prim_file:get_cwd()
++                    end,
+@@ -1323 +1352 @@
+-                        case prim_file:get_cwd() of
++                        case WorkingDirectory of

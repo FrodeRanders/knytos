@@ -1,0 +1,39 @@
+[
+  {
+    "name": "control-requires-service",
+    "command": [
+      "python3",
+      "ports/erts/build-boot-probe.py",
+      "--platform-build",
+      "/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/erts-image-boot-guards-1uh6i8vf/absent",
+      "--workload",
+      "boot",
+      "--boot-image-control",
+      "missing",
+      "--output",
+      "/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/erts-image-boot-guards-1uh6i8vf/should-not-exist"
+    ],
+    "exit_code": 2,
+    "expected_diagnostic": "--boot-image-control requires --workload service",
+    "output_created": false
+  },
+  {
+    "name": "legacy-manifest-rejected",
+    "command": [
+      "python3",
+      "ports/libc/run-tests.py",
+      "--erts-boot-probe-elf",
+      "/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/erts-image-boot-guards-1uh6i8vf/beam-boot.elf",
+      "--erts-boot-probe-only",
+      "--picolibc-source",
+      ".dependencies/picolibc",
+      "--smp",
+      "2",
+      "--output",
+      "/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/erts-image-boot-guards-1uh6i8vf/should-not-exist"
+    ],
+    "exit_code": 2,
+    "expected_diagnostic": "service workload requires its explicit image boot-file manifest",
+    "output_created": false
+  }
+]

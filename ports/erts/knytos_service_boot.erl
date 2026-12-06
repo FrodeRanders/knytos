@@ -1,6 +1,6 @@
 %% SPDX-License-Identifier: Apache-2.0
 -module(knytos_service_boot).
--export([run/0, boot_ready/1, start_application/1]).
+-export([run/0, start_application/1]).
 
 run() ->
     try boot()
@@ -21,40 +21,27 @@ boot() ->
             erlang:halt(abort)
         end
     end),
-    {application,kernel,Props} = knytos_service_image:kernel_spec(),
-    Env = proplists:get_value(env,Props),
-    Kernel = {application,kernel,lists:keyreplace(env,1,Props,{env,
-        lists:keystore(logger,1,lists:keystore(logger_level,1,Env,
-            {logger_level,none}),{logger,[{handler,default,knytos_erts_logger,#{}}]})})},
     App = knytos_service_image:application(),
     Applications = knytos_service_image:applications(),
-    Start = [{apply,{?MODULE,start_application,[A]}} || {A,_,_} <- Applications],
-    Script = {script,{"Knytos native application","1"},
-        [{preLoaded,[init,application,kernel,code,file,logger]},
-         {kernelProcess,erl_prim_loader,
-            {erl_prim_loader,start_embedded,[knytos_service_image:files()]}},
-         {apply,{erl_prim_loader,set_path,[knytos_service_image:paths()]}},
-         {kernelProcess,logger,{logger_server,start_link,[]}},
-         {kernelProcess,application_controller,{application_controller,start,[Kernel]}},
-         {apply,{application,start_boot,[kernel,permanent]}},
-         {apply,{application,load,[stdlib]}},
-         {apply,{application,start_boot,[stdlib,permanent]}},
-         {apply,{logger,set_primary_config,[level,warning]}}] ++ Start ++ [
-         {apply,{?MODULE,boot_ready,[Parent]}},{progress,started}]},
+    BootFile = knytos_service_image:boot_file(),
     Init = spawn_link(fun() ->
         group_leader(self(),self()),
-        init:boot_embedded([<<"-mode">>,<<"minimal">>,<<"-nostick">>,
-            <<"-root">>,<<"/capsule">>,<<"-cache_boot_paths">>,<<"false">>],Script,Parent)
+        init:boot_image([<<"-mode">>,<<"minimal">>,<<"-nostick">>,
+            <<"-root">>,<<"/capsule">>,<<"-bindir">>,<<"/capsule/bin">>,
+            <<"-boot">>,list_to_binary(BootFile),
+            <<"-cache_boot_paths">>,<<"false">>],knytos_service_image:files(),Parent)
     end),
     receive {init_registered,Init} -> ok end,
     InitRef = monitor(process,Init),
-    Boot = receive {native_application_boot_ready,P} -> P end,
-    BootRef = monitor(process,Boot),
-    ok = init:notify_when_started(self()),
-    Boot ! {release_native_application_boot,Parent},
-    ok = init:wait_until_started(),
-    receive {'DOWN',BootRef,process,Boot,normal} -> ok end,
+    case init:notify_when_started(self()) of
+        ok -> ok = init:wait_until_started();
+        started -> ok
+    end,
     {started,started} = init:get_status(),
+    {"Knytos native application","1"} = init:script_id(),
+    ExpectedBoot = BootFile ++ ".boot",
+    ExpectedBoot = init:script_name(),
+    erlang:display({knytos_beam_boot_file,ExpectedBoot,init:script_id()}),
     Running = application:which_applications(),
     Masters = lists:append([begin
         true = lists:keymember(A,1,Running),
@@ -95,10 +82,6 @@ boot() ->
             {Ref,FailedApp,Master} = lists:keyfind(Ref,1,Masters),
             error({application_terminated,FailedApp,Reason})
     end.
-
-boot_ready(Parent) ->
-    Parent ! {native_application_boot_ready,self()},
-    receive {release_native_application_boot,Parent} -> ok end.
 
 start_application(App) ->
     case application:load(App) of

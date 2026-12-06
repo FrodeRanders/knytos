@@ -194,6 +194,35 @@ class Resource(unittest.TestCase):
                 result=self.validate(self.resource.replace('{mod,{counter_service,[]}}',mod))
                 self.assertEqual(result.returncode,2,result.stdout+result.stderr)
 
+    def test_boot_file_is_data_and_uses_validated_startup_order(self):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)
+            kernel=path/'kernel.app'
+            kernel.write_text((ROOT/'.dependencies/otp-29.1.2/lib/kernel/src/kernel.app.src')
+                              .read_text().replace('%VSN%','11.0.4'))
+            metadata=path/'applications.json'
+            metadata.write_text(json.dumps({'applications':[
+                {'application':'leaf_app','version':'1'},
+                {'application':'root_app','version':'1'}]}))
+            boot=path/'start.boot'
+            command=['erl','+S1','+SDcpu1','+SDio1','-noshell','-pa',str(self.beams),
+                     '-s','knytos_package','make_boot','-extra',str(kernel),str(metadata),str(boot)]
+            result=subprocess.run(command,capture_output=True,text=True,timeout=20)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            # Synthetic application callbacks deliberately fail if executed.
+            # Neither generation nor inspection starts those applications.
+            expression=('[Path]=init:get_plain_arguments(),'
+                '{ok,Bin}=file:read_file(Path),'
+                '{script,{"Knytos native application","1"},Commands}=binary_to_term(Bin),'
+                '[leaf_app,root_app]=[A || {apply,{knytos_service_boot,start_application,[A]}} <- Commands],'
+                'true=lists:member({path,["/capsule/lib/leaf_app-1/ebin",'
+                '"/capsule/lib/root_app-1/ebin","/capsule/lib/stdlib-8.1.1/ebin",'
+                '"/capsule/lib/kernel-11.0.4/ebin"]},Commands),'
+                'false=lists:keymember(erl_prim_loader,2,Commands),halt(0).')
+            result=subprocess.run(['erl','+S1','+SDcpu1','+SDio1','-noshell','-eval',expression,
+                                   '-extra',str(boot)],capture_output=True,text=True,timeout=20)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
     def test_real_resources_and_module_identity(self):
         self.assertEqual(self.validate(self.resource).returncode,0)
         for text in (self.resource.replace('[kernel,stdlib]','[kernel,crypto]'),

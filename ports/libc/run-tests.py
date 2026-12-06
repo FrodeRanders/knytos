@@ -320,6 +320,10 @@ def main():
         if (not isinstance(package,dict) or not re.fullmatch(r"[a-z][A-Za-z0-9_]{0,63}",package.get("application", ""))
                 or boot_build.get("release_application_image") is not True):
             parser.error("service workload requires a validated application package")
+        boot_image = boot_build.get("service_boot_image")
+        if (not isinstance(boot_image,dict) or boot_image.get("path") != "/capsule/releases/1/start.boot"
+                or boot_image.get("control") not in (None,"missing","malformed")):
+            parser.error("service workload requires its explicit image boot-file manifest")
         boot_verdicts["service"] = "{knytos_beam_service," + package["application"] + ",started}"
     elif args.erts_service_record or args.erts_service_env:
         parser.error("service record/environment options require a service image")
@@ -2234,6 +2238,10 @@ def main():
                             assert "[c-runtime] abort" not in text and "[erts] terminal exit" not in text,name
                             assert "[log level=INFO id=erts.boot]" in text,name
                             assert "removed_failing_handler" not in text,name
+                            boot_record = ('{knytos_beam_boot_file,"' + boot_image["path"] +
+                                           '",{"Knytos native application","1"}}')
+                            assert sum(line.endswith(" " + boot_record) for line in text.splitlines()) == 1,(
+                                name,"boot file observation missing")
                             for body in args.erts_service_record:
                                 assert text.count("] " + body + "\n") + int(text.endswith("] " + body)) == 1,body
                             replacement_before = len(started)
@@ -2257,6 +2265,7 @@ def main():
                             record["erts_boot_probe"].update(beam_module_executed=True,service={
                                 "application":package["application"],"asid":instance["asid"],
                                 "callback_autoloaded":True,"remained_live_until_replacement":True,
+                                "boot_file":boot_image["path"],"boot_file_decoded":True,
                                 "active_applications":[a["application"] for a in package["applications"]
                                                        if a["callback"] is not None],
                                 "library_applications":[a["application"] for a in package["applications"]

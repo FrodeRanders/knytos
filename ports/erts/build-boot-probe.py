@@ -45,6 +45,8 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--boot-image-control", choices=("missing","malformed"),
+                        help="test-only service boot-file rejection control")
     args = parser.parse_args()
     if (args.workload == "service") != (args.application_dir is not None):
         parser.error("--application-dir is required only with --workload service")
@@ -52,6 +54,8 @@ def main():
         parser.error("--dependency-dir requires --workload service")
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
+    if args.boot_image_control and args.workload != "service":
+        parser.error("--boot-image-control requires --workload service")
     if not 1 <= args.boot_timeout_ms <= 60000:
         parser.error("--boot-timeout-ms must be 1..60000")
     otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code", "io", "file", "kernel", "release", "service")
@@ -84,6 +88,7 @@ def main():
 
     package = None
     package_files = {}
+    boot_image = None
     if args.workload == "service":
         from package_ebin import capture_bundle
         try:
@@ -264,29 +269,43 @@ def main():
                     app["image_path"] = "/capsule/lib/" + app["application"] + "-" + app["version"] + "/ebin"
                     resources += [(app["image_path"] + "/" + name,data)
                                   for name,data in package_files[app["application"]].items()]
+                kernel_resource = out / "kernel.app"
+                kernel_resource.write_bytes(resources[0][1])
+                generated_boot = out / "start.boot"
+                run("boot-script", [erl,"+S1","+SDcpu1","+SDio1","-noshell","-pa",out,
+                    "-s","knytos_package","make_boot","-extra",kernel_resource,
+                    out / "application.json",generated_boot], timeout=30)
+                boot_bytes = generated_boot.read_bytes()
+                embedded = b"\x83a\x07" if args.boot_image_control == "malformed" else boot_bytes
+                boot_path = "/capsule/releases/1/start.boot"
+                boot_image = dict(path=boot_path,generated_sha256=hashlib.sha256(boot_bytes).hexdigest(),
+                    generated_bytes=len(boot_bytes),control=args.boot_image_control,
+                    embedded_sha256=None if args.boot_image_control == "missing" else hashlib.sha256(embedded).hexdigest(),
+                    embedded_bytes=0 if args.boot_image_control == "missing" else len(embedded))
+                if args.boot_image_control != "missing":
+                    (out / "embedded-start.boot").write_bytes(embedded)
+                    resources.append((boot_path,embedded))
             for name, data in resources:
                 entries.append('"' + name + '" => <<' + ','.join(str(x) for x in data) + '>>')
         image_module = out / (image_name + ".erl")
         image_module.write_text("-module(" + image_name + ").\n-export([files/0]).\nfiles() -> #{" +
                                 ",\n".join(entries) + "}.\n")
-        if args.workload in ("kernel", "release", "service"):
+        if args.workload in ("kernel", "release"):
             app = (tree / "lib/kernel/src/kernel.app.src").read_text().replace("%VSN%", "11.0.4")
             image_module.write_text(image_module.read_text().replace(
                 "-export([files/0]).", "-export([files/0,kernel_spec/0]).") +
                 "\nkernel_spec() ->\n" + app)
         if args.workload == "service":
-            exports = "-export([application/0,applications/0,paths/0,boot_timeout/0]).\n"
+            exports = "-export([application/0,applications/0,boot_file/0,boot_timeout/0]).\n"
             applications = "[" + ",".join("{" + app["application"] + "," +
                 ("library" if app["callback"] is None else "{callback," + app["callback"] + "}") + "," +
                 json.dumps(app["image_path"]) + "}" for app in package["applications"]) + "]"
-            paths = [app["image_path"] for app in package["applications"]] + [
-                "/capsule/lib/stdlib-8.1.1/ebin", "/capsule/lib/kernel-11.0.4/ebin"]
             functions = ("application() -> " + package["application"] + ".\n"
                          "applications() -> " + applications + ".\n"
-                         "paths() -> " + json.dumps(paths) + ".\n"
+                         "boot_file() -> " + json.dumps(boot_path.removesuffix(".boot")) + ".\n"
                          "boot_timeout() -> " + str(args.boot_timeout_ms) + ".\n")
             generated = image_module.read_text().replace(
-                "-export([files/0,kernel_spec/0]).", "-export([files/0,kernel_spec/0]).\n" + exports.rstrip())
+                "-export([files/0]).", "-export([files/0]).\n" + exports.rstrip())
             image_module.write_text(generated + functions)
         run("image-module", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
                              "-o", out, image_module])
@@ -465,6 +484,9 @@ def main():
             run("application-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", application_patch], cwd=tree)
         elif args.workload in ("init", "code", "file", "kernel", "release", "service"):
             run("init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", init_patch], cwd=tree)
+        if args.workload == "service":
+            run("image-boot-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+                ROOT / "ports/erts/otp-29.1.2-image-boot.patch"], cwd=tree)
         if args.workload in ("code", "file", "kernel", "release", "service"):
             run("loader-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", loader_patch], cwd=tree)
         if args.workload in ("file", "kernel", "release", "service"):
@@ -557,7 +579,8 @@ def main():
     if args.workload == "release":
         inputs.append(ROOT / "ports/erts/tests/knytos_application_demo.app")
     if args.workload == "service":
-        inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl"]
+        inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl",
+                   ROOT / "ports/erts/otp-29.1.2-image-boot.patch"]
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
@@ -580,6 +603,7 @@ def main():
                   readonly_file_image=args.workload in ("file", "kernel", "release", "service"),
                   release_application_image=args.workload in ("release","service"),
                   packaged_application=package,
+                  service_boot_image=boot_image,
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,
                   native_system_logger_pid=args.workload in ("kernel", "release", "service"),

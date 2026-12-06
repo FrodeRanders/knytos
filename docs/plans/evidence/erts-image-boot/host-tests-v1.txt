@@ -1,0 +1,29 @@
+test_bundle_limits_and_duplicate_identity_reject (__main__.Capture.test_bundle_limits_and_duplicate_identity_reject) ... ok
+test_capture_is_immutable_after_source_replacement (__main__.Capture.test_capture_is_immutable_after_source_replacement) ... ok
+test_missing_duplicate_resource_count_and_byte_limits_reject (__main__.Capture.test_missing_duplicate_resource_count_and_byte_limits_reject) ... ok
+test_symlink_fifo_directory_and_bad_names_reject (__main__.Capture.test_symlink_fifo_directory_and_bad_names_reject) ... ok
+test_boot_file_is_data_and_uses_validated_startup_order (__main__.Resource.test_boot_file_is_data_and_uses_validated_startup_order) ... FAIL
+test_dependency_diamond_order_is_independent_of_directory_order (__main__.Resource.test_dependency_diamond_order_is_independent_of_directory_order) ... ok
+test_library_dependency_is_explicit_null_and_keeps_dependency_order (__main__.Resource.test_library_dependency_is_explicit_null_and_keeps_dependency_order) ... ok
+test_library_root_and_registered_library_reject (__main__.Resource.test_library_root_and_registered_library_reject) ... ok
+test_malformed_callback_never_becomes_a_library (__main__.Resource.test_malformed_callback_never_becomes_a_library) ... ok
+test_missing_cyclic_unused_and_ambiguous_dependencies_reject (__main__.Resource.test_missing_cyclic_unused_and_ambiguous_dependencies_reject) ... ok
+test_real_resources_and_module_identity (__main__.Resource.test_real_resources_and_module_identity) ... ok
+
+======================================================================
+FAIL: test_boot_file_is_data_and_uses_validated_startup_order (__main__.Resource.test_boot_file_is_data_and_uses_validated_startup_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/ports/erts/tests/test-package-ebin.py", line 224, in test_boot_file_is_data_and_uses_validated_startup_order
+    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+AssertionError: 1 != 0 : Error! Failed to eval: [[Path]]=init:get_plain_arguments(),{ok,Bin}=file:read_file(Path),{script,{"Knytos native application","1"},Commands}=binary_to_term(Bin),[leaf_app,root_app]=[A || {apply,{knytos_service_boot,start_application,[A]}} <- Commands],true=lists:member({path,["/capsule/lib/leaf_app-1/ebin","/capsule/lib/root_app-1/ebin","/capsule/lib/stdlib-8.1.1/ebin","/capsule/lib/kernel-11.0.4/ebin"]},Commands),false=lists:keymember(erl_prim_loader,2,Commands),halt(0).
+
+Runtime terminating during boot ({{badmatch,["/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/tmpr7zeen8n/start.boot"]},[{erl_eval,expr,6,[{file,"erl_eval.erl"},{line,796}]},{erl_eval,exprs,6,[{file,"erl_eval.erl"},{line,276}]},{init,start_it,1,[]},{init,start_em,1,[]},{init,do_boot,3,[]}]})
+
+Crash dump is being written to: erl_crash.dump...done
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 6.194s
+
+FAILED (failures=1)
