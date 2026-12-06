@@ -1,0 +1,20 @@
+[
+  {
+    "command": [
+      "python3",
+      "ports/libc/run-tests.py",
+      "--erts-boot-probe-elf",
+      "/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/erts-system-process-guard-sw45ri5a/beam-boot.elf",
+      "--erts-boot-probe-only",
+      "--picolibc-source",
+      ".dependencies/picolibc",
+      "--smp",
+      "2",
+      "--output",
+      "/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/erts-system-process-guard-sw45ri5a/unused"
+    ],
+    "exit_code": 2,
+    "expected_diagnostic": "service workload requires the native OTP system-process startup",
+    "output_created": false
+  }
+]

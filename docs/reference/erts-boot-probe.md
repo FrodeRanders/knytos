@@ -309,7 +309,8 @@ Missing or conflicting selections reject before campaign creation.
 
 This is a minimal native init script, not complete `erl_start` or kernel/stdlib
 application boot. File-loader/code-server paths, nonempty on-load callbacks,
-other boot/CLI options, user I/O and init stop/restart remain unqualified.
+other boot/CLI options, user I/O and init stop/restart remain unqualified in this
+component. Service on-load callbacks are qualified [separately](#nonempty-module-on-load-callbacks).
 Native workers still end at deliberate whole-domain abort rather than joins.
 
 ## Native OTP logger service and independent sinks
@@ -690,6 +691,18 @@ counts and hashes, and any explicit negative control. The shared native init
 patch still selects `embedded_init_script: true`; this service field identifies
 the actual boot-file source, rather than a runtime-injected script tuple.
 
+Service images also preload the pinned upstream code purger, literal collector,
+dirty-signal handler and trace cleaner modules. Before schedulers execute, the
+native entry calls the same factored system-process startup sequence as
+`erl_start`: six managed system processes with upstream priorities, off-heap
+mailboxes, system-process flags and retained `Process` references. Three of the
+six run the dirty-signal handler at normal/high/max priorities. These are Erlang
+processes, not additional native participants; the fixed native cohort is
+unchanged. `native_system_processes: true` identifies this service entry, and
+the runner requires six exact, distinct publication records. The experimental
+controller remains the parent; this does not replace the entry with full
+`erl_start`, static-NIF initialization or full release boot.
+
 Native `init:boot_image/3` selects the immutable primitive-loader backend before
 entering the upstream `do_boot` path. Normal root/bindir/boot argument handling,
 `get_boot`, ETF decoding, script ID/name publication and script evaluation run.
@@ -850,6 +863,30 @@ server until forced domain retirement. This adds no native joins, general table
 destruction receipt, VM stop, allocation-failure qualification or sustained SMP
 pressure claim. The earlier startup-rollback signal-queue incident remains open.
 See the [ETS checkpoint](../reports/milestones/2026-12-06-erts-shared-ets.md).
+
+### Nonempty module on-load callbacks
+
+The signed `load_service` workload exercises real `code:load_file/1` and
+code-server callback monitors. A held callback leaves exports unavailable;
+returning `ok` publishes the module and its executable value. Returning the
+atom `rejected` yields `{error,on_load_failure}` without loaded metadata or
+callable exports. A second attempt begins only after the first terminal API
+result and exact callback/loader monitors. Private callback ETS tables disappear
+after callback exit. The ordinary upstream purger handles both successful
+finalization and failed-code purge; accepted code/literal work remains owned by
+the VM graph through retirement, without a physical-release claim.
+Experimental old-code scans and literal-copy GC require both retained
+coordinators; nonexperimental builds keep their terminal guards. The separate
+pending-purge-lambda path remains guarded and unqualified.
+
+The workload identifies all six live system processes by initial call,
+priority and off-heap mailbox setting. Its verifier correlates those PIDs with
+native publication and six callback/loader PIDs with native process-local
+cleanup. The callback pause, monitor waits and retries share one original
+five-second workload deadline. Callback exceptions, blocked-callback shutdown,
+NIF initialization, replacement of an existing module and general purge/literal
+pressure remain unqualified. See the
+[system-process checkpoint](../reports/milestones/2026-12-06-erts-system-processes.md).
 
 ## Remaining work
 

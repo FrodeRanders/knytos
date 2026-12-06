@@ -148,6 +148,9 @@ def main():
                      if p.is_file() and p.suffix in (".c", ".h", ".mk", ".in")}
     patch = ROOT / "ports/erts/otp-29.1.2-boot-probe.patch"
     run("patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", patch], cwd=tree)
+    if args.workload == "service":
+        run("system-processes-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-system-processes.patch"], cwd=tree)
     exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
     if process_exit:
         run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
@@ -327,6 +330,13 @@ def main():
     preloads = []
     extra_entries = []
     selected_preloads = OTP_PRELOADS.copy() if otp_workload else []
+    if args.workload == "service":
+        selected_preloads += [
+            ("erts/preloaded/ebin/erts_code_purger.beam", "363e1a0e78f0c0ce51845a3a740c36cfdb686617"),
+            ("erts/preloaded/ebin/erts_literal_area_collector.beam", "3f056e35b03d9f4e3b720ea1acd633007834b7c2"),
+            ("erts/preloaded/ebin/erts_dirty_process_signal_handler.beam", "77935cf98df63006899adc94fde65b5554962d75"),
+            ("erts/preloaded/ebin/erts_trace_cleaner.beam", "fc9f5d419ce940a3dfecf7b1fd2d43bac3fa2209"),
+        ]
     if args.workload == "code":
         # The direct code-server startup uses its own receive loop. Do not
         # charge this fixed-heap capsule for unrelated OTP supervisor services.
@@ -523,6 +533,7 @@ def main():
         extra_entries.append('{"' + info["module"] + '",sizeof(' + name + '),(unsigned char*)' + name + '},')
     (out / "boot-probe-module.h").write_text(
         '#define KNYTOS_PROBE_MODULE "' + module_name + '"\n' +
+        ('#define KNYTOS_BOOT_SYSTEM_PROCESSES 1\n' if args.workload == "service" else '') +
         ('static void knytos_boot_load_note(Preload *pre);\n' if otp_workload else '') +
         '#define KNYTOS_LOAD_NOTE(p) ' + ('knytos_boot_load_note(p)' if otp_workload else '') + '\n' +
         '#define KNYTOS_EXTRA_PRELOADS ' + ' '.join(extra_entries) + '\n' + "".join(arrays))
@@ -580,7 +591,8 @@ def main():
         inputs.append(ROOT / "ports/erts/tests/knytos_application_demo.app")
     if args.workload == "service":
         inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl",
-                   ROOT / "ports/erts/otp-29.1.2-image-boot.patch"]
+                   ROOT / "ports/erts/otp-29.1.2-image-boot.patch",
+                   ROOT / "ports/erts/otp-29.1.2-system-processes.patch"]
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
@@ -604,6 +616,7 @@ def main():
                   release_application_image=args.workload in ("release","service"),
                   packaged_application=package,
                   service_boot_image=boot_image,
+                  native_system_processes=args.workload == "service",
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,
                   native_system_logger_pid=args.workload in ("kernel", "release", "service"),

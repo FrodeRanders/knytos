@@ -169,6 +169,12 @@ boot path. The manifest's \texttt{service\_boot\_image} records the byte counts
 and hashes. This still uses the minimal kernel profile; it does not import an
 arbitrary \texttt{systools}/rebar release.
 
+The service entry also starts OTP's six managed system processes, including
+the code purger and literal collector, using the upstream startup sequence.
+These do not add native threads. Bounded module \texttt{on\_load} success and
+rejection are qualified through the real code server; NIF initialization,
+general module replacement and full release boot remain outside this profile.
+
 The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
 boot sequence after native interpreter construction/preloading. It stops only
 after init reaches started, all supplied applications are running, every active

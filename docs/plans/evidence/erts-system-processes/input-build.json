@@ -1,0 +1,60 @@
+{
+  "sources": {
+    "ports/erts/tests/load_service.erl": "cbc640b85dbdf71344f02b65cc6c0d3c2b49d870c1ae1bb6c4a92af0b23eaeeb",
+    "ports/erts/tests/load_ready.erl": "6b119d109d761ed46ab18342c7256c27faa0e45d4603f9a0fa690e7776a4a06a",
+    "ports/erts/tests/load_reject.erl": "a1d417390914fa5caa3090b0e15d78939adf0ac5ef52cc84fdcd41259ec5f9bc",
+    "ports/erts/tests/load_service.app": "4452f4154beff57bb545df65db41d50847fa52cbe572a50e4fdc06223d465004"
+  },
+  "files": {
+    "load_service.beam": "7fcc9ef53f4f7bab4144ed50864a6f930f146210b23edfdb29cfe14e838252ac",
+    "load_service.app": "4452f4154beff57bb545df65db41d50847fa52cbe572a50e4fdc06223d465004",
+    "load_reject.beam": "a0018c6a11ba8f11f31369012b7c8a51f05bfcd78b43ceb625d09d37c8a99755",
+    "load_ready.beam": "682b8200e56a8f728e6b628c5a152ed5dfd922625ee1881f42c183300e4c8b62"
+  },
+  "commands": [
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-on-load-input-v1/ebin",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/load_service.erl",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/load_ready.erl",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/load_reject.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-on-load-input-v1/ebin",
+        "-s",
+        "load_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-on-load-input-v1/ebin",
+        "-s",
+        "load_service",
+        "reference"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

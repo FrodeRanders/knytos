@@ -1,0 +1,177 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -1792,0 +1793,106 @@
++static void
++start_otp_system_processes(Eterm parent_pid)
++{
++    {
++	/*
++	 * System processes that are *always* alive. If they terminate
++	 * they bring the whole VM down.
++	 */
++	Eterm pid;
++
++	pid = erl_system_process_otp(parent_pid,
++                                     "erts_code_purger", !0,
++                                     PRIORITY_HIGH);
++	erts_code_purger
++	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
++						    internal_pid_index(pid));
++	ASSERT(erts_code_purger && erts_code_purger->common.id == pid);
++	erts_proc_inc_refc(erts_code_purger);
++
++	pid = erl_system_process_otp(parent_pid,
++                                     "erts_literal_area_collector",
++                                     !0, PRIORITY_HIGH);
++	erts_literal_area_collector
++	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
++						    internal_pid_index(pid));
++	ASSERT(erts_literal_area_collector
++	       && erts_literal_area_collector->common.id == pid);
++	erts_proc_inc_refc(erts_literal_area_collector);
++
++	pid = erl_system_process_otp(parent_pid,
++                                     "erts_dirty_process_signal_handler",
++                                     !0, PRIORITY_NORMAL);
++        erts_dirty_process_signal_handler
++	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
++						    internal_pid_index(pid));
++	ASSERT(erts_dirty_process_signal_handler
++	       && erts_dirty_process_signal_handler->common.id == pid);
++	erts_proc_inc_refc(erts_dirty_process_signal_handler);
++
++	pid = erl_system_process_otp(parent_pid,
++                                     "erts_dirty_process_signal_handler",
++                                     !0, PRIORITY_HIGH);
++        erts_dirty_process_signal_handler_high
++	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
++						    internal_pid_index(pid));
++	ASSERT(erts_dirty_process_signal_handler_high
++	       && erts_dirty_process_signal_handler_high->common.id == pid);
++	erts_proc_inc_refc(erts_dirty_process_signal_handler_high);
++
++	pid = erl_system_process_otp(parent_pid,
++                                     "erts_dirty_process_signal_handler",
++                                     !0, PRIORITY_MAX);
++        erts_dirty_process_signal_handler_max
++	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
++						    internal_pid_index(pid));
++	ASSERT(erts_dirty_process_signal_handler_max
++	       && erts_dirty_process_signal_handler_max->common.id == pid);
++	erts_proc_inc_refc(erts_dirty_process_signal_handler_max);
++
++        pid = erl_system_process_otp(parent_pid,
++                                     "erts_trace_cleaner", !0,
++                                     PRIORITY_NORMAL);
++        erts_trace_cleaner
++            = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
++                                                    internal_pid_index(pid));
++        ASSERT(erts_trace_cleaner && erts_trace_cleaner->common.id == pid);
++        erts_proc_inc_refc(erts_trace_cleaner);
++
++    }
++}
++
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++/* The experimental root owns this complete upstream system-process graph until
++ * domain retirement. Retained Process references are VM lifetime, not join or
++ * physical-release receipts. Publish before any scheduler can execute. */
++void erts_knytos_boot_system_processes(Eterm parent_pid)
++{
++    if (!knytos_thread_is_startup() || !erts_initialized
++        || !is_internal_pid(parent_pid) || erts_code_purger
++        || erts_literal_area_collector || erts_dirty_process_signal_handler
++        || erts_dirty_process_signal_handler_high
++        || erts_dirty_process_signal_handler_max || erts_trace_cleaner)
++        erts_thr_fatal_error(EINVAL, "start native OTP system processes");
++    start_otp_system_processes(parent_pid);
++    struct { const char *role; Process *process; unsigned priority; } entries[] = {
++        {"purger", erts_code_purger, PRIORITY_HIGH},
++        {"literals", erts_literal_area_collector, PRIORITY_HIGH},
++        {"signals_normal", erts_dirty_process_signal_handler, PRIORITY_NORMAL},
++        {"signals_high", erts_dirty_process_signal_handler_high, PRIORITY_HIGH},
++        {"signals_max", erts_dirty_process_signal_handler_max, PRIORITY_MAX},
++        {"traces", erts_trace_cleaner, PRIORITY_NORMAL}
++    };
++    for (unsigned i = 0; i < sizeof(entries)/sizeof(entries[0]); ++i) {
++        char message[160];
++        int length = erts_snprintf(message, sizeof(message),
++            "BEAM system process role=%s pid=%T priority=%u",
++            entries[i].role, entries[i].process->common.id, entries[i].priority);
++        uint32_t truncated = 0;
++        if (length <= 0 || length >= sizeof(message)
++            || knytos_log_event(KNYTOS_LOG_EVENT_INFO, "erts.boot", 9,
++                                message, length, &truncated) != KNYTOS_OK || truncated)
++            erts_thr_fatal_error(EINVAL, "record native OTP system process");
++    }
++}
++#endif
++
+@@ -3042,66 +3148 @@
+-    {
+-	/*
+-	 * System processes that are *always* alive. If they terminate
+-	 * they bring the whole VM down.
+-	 */
+-	Eterm pid;
+-
+-	pid = erl_system_process_otp(erts_init_process_id,
+-                                     "erts_code_purger", !0,
+-                                     PRIORITY_HIGH);
+-	erts_code_purger
+-	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
+-						    internal_pid_index(pid));
+-	ASSERT(erts_code_purger && erts_code_purger->common.id == pid);
+-	erts_proc_inc_refc(erts_code_purger);
+-
+-	pid = erl_system_process_otp(erts_init_process_id,
+-                                     "erts_literal_area_collector",
+-                                     !0, PRIORITY_HIGH);
+-	erts_literal_area_collector
+-	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
+-						    internal_pid_index(pid));
+-	ASSERT(erts_literal_area_collector
+-	       && erts_literal_area_collector->common.id == pid);
+-	erts_proc_inc_refc(erts_literal_area_collector);
+-
+-	pid = erl_system_process_otp(erts_init_process_id,
+-                                     "erts_dirty_process_signal_handler",
+-                                     !0, PRIORITY_NORMAL);
+-        erts_dirty_process_signal_handler
+-	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
+-						    internal_pid_index(pid));
+-	ASSERT(erts_dirty_process_signal_handler
+-	       && erts_dirty_process_signal_handler->common.id == pid);
+-	erts_proc_inc_refc(erts_dirty_process_signal_handler);
+-
+-	pid = erl_system_process_otp(erts_init_process_id,
+-                                     "erts_dirty_process_signal_handler",
+-                                     !0, PRIORITY_HIGH);
+-        erts_dirty_process_signal_handler_high
+-	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
+-						    internal_pid_index(pid));
+-	ASSERT(erts_dirty_process_signal_handler_high
+-	       && erts_dirty_process_signal_handler_high->common.id == pid);
+-	erts_proc_inc_refc(erts_dirty_process_signal_handler_high);
+-
+-	pid = erl_system_process_otp(erts_init_process_id,
+-                                     "erts_dirty_process_signal_handler",
+-                                     !0, PRIORITY_MAX);
+-        erts_dirty_process_signal_handler_max
+-	    = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
+-						    internal_pid_index(pid));
+-	ASSERT(erts_dirty_process_signal_handler_max
+-	       && erts_dirty_process_signal_handler_max->common.id == pid);
+-	erts_proc_inc_refc(erts_dirty_process_signal_handler_max);
+-
+-        pid = erl_system_process_otp(erts_init_process_id,
+-                                     "erts_trace_cleaner", !0,
+-                                     PRIORITY_NORMAL);
+-        erts_trace_cleaner
+-            = (Process *) erts_ptab_pix2intptr_ddrb(&erts_proc,
+-                                                    internal_pid_index(pid));
+-        ASSERT(erts_trace_cleaner && erts_trace_cleaner->common.id == pid);
+-        erts_proc_inc_refc(erts_trace_cleaner);
+-
+-    }
++    start_otp_system_processes(erts_init_process_id);

@@ -324,6 +324,8 @@ def main():
         if (not isinstance(boot_image,dict) or boot_image.get("path") != "/capsule/releases/1/start.boot"
                 or boot_image.get("control") not in (None,"missing","malformed")):
             parser.error("service workload requires its explicit image boot-file manifest")
+        if boot_build.get("native_system_processes") is not True:
+            parser.error("service workload requires the native OTP system-process startup")
         boot_verdicts["service"] = "{knytos_beam_service," + package["application"] + ",started}"
     elif args.erts_service_record or args.erts_service_env:
         parser.error("service record/environment options require a service image")
@@ -2242,6 +2244,12 @@ def main():
                                            '",{"Knytos native application","1"}}')
                             assert sum(line.endswith(" " + boot_record) for line in text.splitlines()) == 1,(
                                 name,"boot file observation missing")
+                            systems = re.findall(r"BEAM system process role=([a-z_]+) "
+                                                 r"pid=(<\d+\.\d+\.\d+>) priority=(\d+)",text)
+                            assert len(systems) == 6 and len({pid for _,pid,_ in systems}) == 6,name
+                            assert {role:int(priority) for role,_,priority in systems} == {
+                                "purger":1,"literals":1,"signals_normal":2,
+                                "signals_high":1,"signals_max":0,"traces":2},name
                             for body in args.erts_service_record:
                                 assert text.count("] " + body + "\n") + int(text.endswith("] " + body)) == 1,body
                             replacement_before = len(started)
@@ -2266,6 +2274,7 @@ def main():
                                 "application":package["application"],"asid":instance["asid"],
                                 "callback_autoloaded":True,"remained_live_until_replacement":True,
                                 "boot_file":boot_image["path"],"boot_file_decoded":True,
+                                "system_processes_published":{role:pid for role,pid,_ in systems},
                                 "active_applications":[a["application"] for a in package["applications"]
                                                        if a["callback"] is not None],
                                 "library_applications":[a["application"] for a in package["applications"]

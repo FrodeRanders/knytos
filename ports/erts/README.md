@@ -91,6 +91,16 @@ profile and does not import arbitrary `systools`/rebar releases. Experimental
 images for qualification. See the
 [boot-file results](../../docs/reports/milestones/2026-12-06-erts-image-boot.md).
 
+Service startup now also publishes the six upstream managed system processes:
+code purger, literal collector, three dirty-signal handlers and trace cleaner.
+It shares their startup body with `erl_start` and retains upstream flags,
+priorities and process references. No additional native participant is needed.
+The [on-load workload](tests/load_service.erl) checks held/successful callbacks,
+two completed rejected loads and callback-local cleanup through the real code
+server/purger. The [verifier](tests/check-load-service.py) correlates native and
+managed PIDs. See the
+[system-process results](../../docs/reports/milestones/2026-12-06-erts-system-processes.md).
+
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,
 with normal OTP domain filters, for independent diagnostic namespaces alongside

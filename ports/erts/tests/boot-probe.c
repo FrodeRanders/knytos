@@ -162,6 +162,10 @@ int main(void)
     erts_proc_unlock(&parent, ERTS_PROC_LOCK_MAIN);
     erts_cleanup_empty_process(&parent);
     erts_initialized = 1;
+#ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
+    extern void erts_knytos_boot_system_processes(Eterm parent_pid);
+    erts_knytos_boot_system_processes(pid);
+#endif
     note("BEAM probe: runnable Erlang process published; starting real ERTS cohort");
     erts_knytos_boot_dispatcher();
     erts_start_schedulers();
