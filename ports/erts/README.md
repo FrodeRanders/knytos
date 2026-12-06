@@ -129,6 +129,15 @@ worker/native-cleanup correlations are checked. See the
 [qualification recipe](../../docs/reference/erts-boot-probe.md#two-code-generations-and-soft-purge)
 and [results](../../docs/reports/milestones/2026-12-06-erts-code-generations.md).
 
+Service builds now refresh the published UTC sample through the existing native
+poller, outside ERTS locks and managed thread-progress participation. The
+five-second sample limit stays intact; a 1250-ms refresh policy also caps idle
+poll waits. No native participant is added. Prepared-sample publication admission
+has a four-attempt bound; query errors remain terminal. The blocking query may
+delay poll dispatch for its existing one-second budget. See the
+[contract and limits](../../docs/reference/erts-boot-probe.md#periodic-utc-sample-refresh)
+and [results](../../docs/reports/milestones/2026-12-06-erts-clock-refresh.md).
+
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,
 with normal OTP domain filters, for independent diagnostic namespaces alongside
@@ -1300,7 +1309,8 @@ The blocking query supplies the service's UTC/counter anchor and drift; local
 projection uses one scalar counter read with an explicit sample-age limit.
 The standalone system-clock prerequisite below supplies publication, explicit
 refresh, step adjustment and terminal expiry. Native-clock configure selection
-is available above; startup/refresh scheduling still needs integration.
+is available above; the service profile now integrates startup and periodic
+reactor refresh, while full `erl_start` remains open.
 Full-platform `sys_init_time` and paired-clock integration,
 performance-counter selection and timer-wheel integration remain unqualified.
 
@@ -1337,8 +1347,9 @@ accuracy or security guarantee. IRQ/signal/reentrant use remains unqualified.
 The paired getter follows OTP's generic fallback: sequential local monotonic
 and system reads. It is not an atomic single-counter pair. The archive remains
 a standalone prerequisite. The startup adapter below supplies time metadata;
-native ERTS startup and a refresh timer/notification owner remain open.
-A runtime must arrange successful initialization before its first
+the service profile integrates the existing poller as its refresh producer.
+Broader asynchronous refresh remains open. A runtime must arrange successful
+initialization before its first
 clock read and refresh before its chosen validity policy expires.
 
 ```sh
@@ -1385,8 +1396,9 @@ Source inspection finds the initializer through Unix `sys_init` calling
 supervisor's locks. The complete native platform path is not built yet.
 `erts_late_sys_init_time` needs no counter wrap extender and performs no
 refresh. It never renews the original sample's age. Runtime refresh scheduling
-still needs its own producer/owner before a long-running emulator can use this
-backend.
+uses the service reactor described above; the standalone constructor probe
+installs no producer. Full startup, asynchronous refresh and latency/pressure
+qualification remain separate.
 
 ```sh
 python3 ports/erts/check-time-init.py --otp-source /path/to/otp29 \

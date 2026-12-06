@@ -737,8 +737,13 @@ entering the upstream `do_boot` path. Normal root/bindir/boot argument handling,
 The image mode obtains its logical cwd through that backend; it does not call
 a Unix primitive file provider. The observer subscribes to init startup and
 handles both a pending notification and an already-started reply before waiting.
-It verifies `{started,started}`, the expected script identity and absolute boot
-path before publishing readiness. A missing/malformed `.boot` cannot select
+OTP's public started notification can describe script progress while internal
+status is still `starting`. The service additionally waits for an episode-token
+completion message from init's exact normal boot-worker exit branch. Only then
+does it verify `{started,started}`, the expected script identity and absolute
+boot path before publishing readiness. `init_completion_notification: true`
+identifies this required service entry; the runner records the boot-worker PID.
+No status polling or deadline reset is used. A missing/malformed `.boot` cannot select
 the separate injected-script path used by earlier component probes. Standard
 `$ROOT` paths resolve to `/capsule`. The mandatory early module list includes
 the additional pinned `erl_eval`, `erl_lint`, `error_logger` and `heart` preloads.
@@ -992,6 +997,64 @@ admission and `.appup`/`.relup` orchestration remain future work. Whole-domain
 replacement still uses the separate forced-retirement policy. See the
 [code-generation checkpoint](../reports/milestones/2026-12-06-erts-code-generations.md).
 
+### Periodic UTC sample refresh
+
+Service builds install `erts_clock_reactor.c` in the existing startup/poll
+participant. Before schedulers start it acquires and publishes a fresh authorized
+time-service sample. Subsequent refreshes run at the native check-I/O boundary,
+where no ERTS locks are held. The poller's managed thread-progress participation
+is marked waiting around the complete blocking query and restored afterward.
+Scheduler BIFs and clock reads remain local and nonblocking. Native participant,
+thread, stack and heap limits are unchanged.
+
+The immutable qualified export supplies the maximum sample age. Service refresh
+requires at least 4000 ms to accommodate the C ABI's one-second query budget;
+its interval is one quarter of that age. The current 5000-ms policy therefore
+refreshes every 1250 ms. Every native poll wait is capped against the next
+absolute refresh deadline, including an otherwise indefinite application-idle
+wait. A refresh-policy wake never expires the caller's original poll deadline;
+unrelated wakes also preserve it. Ready native sources are observed again
+through their existing owners after a query has used that same CQ.
+
+A successful query supplies one copied, non-owning sample. Publication busy
+retains that exact sample and original counter anchor, with at most four
+publication attempts separated by interval/4. Reader-pin release currently has
+no notification contract: this is bounded policy backoff, not readiness or a
+replayed query. Other query/publication errors and exhausted attempts fence the
+adapter terminally and abort the retained VM graph. Expiry remains enforced by
+each clock getter; no limit, UTC value, drift, NTP age or uncertainty is reset
+to hide old data. Query-side busy is terminal, distinct from unstarted local
+publication admission. The existing Rust adapter owns connections, pending
+calls, reply memory/mappings and cleanup; this helper owns only copied data.
+
+`clock_reactor` records the required sample-age, refresh interval and four-attempt
+policy in the service manifest. Structured `erts.time` records identify completed
+publication sequences and attempt counts. The query can occupy the poller for
+its existing one-second budget, so this is not a timer-latency guarantee.
+Asynchronous refresh integration and sustained pressure remain follow-up.
+The original per-read two-millisecond timer workload missed its 20-second budget
+with refresh active; its failed capture and logger-handler removal remain
+separate. Batched-read success does not explain that timing failure.
+
+The completion-token path also qualifies managed dictionary GC: only internal
+managed PIDs may enter the upstream relocation body; empty pseudo-processes and
+nonexperimental builds retain their terminal guard. Three hundred added values
+survive growth, explicit GC, enumeration and erase-all, followed by restoration
+of the original dictionary. GC/allocation failure remains unqualified.
+
+The `clock_refresh_service` qualification keeps the application idle for 6500 ms,
+then four monitored workers check 12000 UTC reads in 100 batches, with 60-ms
+managed receive timers and explicit GC, under the same original 20-second
+workload deadline. Its service boot watchdog is 30000 ms. No assertion treats
+UTC as monotonic. The verifier checks publication sequence continuity, the
+unchanged age policy, progress across idle/active phases, four distinct worker
+cleanup correlations and normal LP placement. The host policy harness checks
+successful deadlines/roles, retained samples across busy publication, exhausted
+admission, query busy/unavailability, rejected waits, expiry, scalar-clock/log
+failure and overflow under UBSan. Native IPC failure/pressure, periodic UTC
+correction accuracy and orderly shutdown remain unqualified. See the
+[refresh checkpoint](../reports/milestones/2026-12-06-erts-clock-refresh.md).
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
@@ -1003,7 +1066,7 @@ application under kernel/stdlib. It does not qualify full
 `erl_start`/release boot, general
 module replacement/purge beyond the bounded in-image workload or live-process cleanup, managed GC failure paths,
 native stack bound reporting, driver/NIF/socket dispatch, writable storage,
-general I/O recovery, periodic time correction or ordered shutdown. Unsupported
+general I/O recovery, periodic time-correction accuracy or ordered shutdown. Unsupported
 memory-accounting and debugger/Unix-port paths
 remain explicit terminal rejections. No Unix signal backend is introduced.
 

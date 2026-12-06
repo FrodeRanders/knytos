@@ -327,10 +327,17 @@ def main():
             parser.error("service workload requires its explicit OTP systools boot-file manifest")
         if boot_build.get("native_system_processes") is not True:
             parser.error("service workload requires the native OTP system-process startup")
-        if (boot_build.get("init_is_first_process") is not True or
+        if (boot_build.get("init_completion_notification") is not True or
+                boot_build.get("init_is_first_process") is not True or
                 boot_build.get("erl_init_entry") is not True or
                 boot_build.get("static_nifs") != ["zlib","erl_tracer","prim_buffer"]):
             parser.error("service workload requires its explicit erl_init/static-NIF entry")
+        clock_policy = boot_build.get("clock_reactor")
+        if (not isinstance(clock_policy,dict) or
+                type(clock_policy.get("max_age_ms")) is not int or clock_policy["max_age_ms"] < 4000 or
+                clock_policy != dict(max_age_ms=clock_policy["max_age_ms"],
+                                     interval_ms=clock_policy["max_age_ms"]/4,publication_attempts=4)):
+            parser.error("service workload requires its explicit native clock-reactor policy")
         boot_verdicts["service"] = "{knytos_beam_service," + package["application"] + ",started}"
     elif args.erts_service_record or args.erts_service_env:
         parser.error("service record/environment options require a service image")
@@ -2254,6 +2261,9 @@ def main():
                                                r"(<\d+\.\d+\.\d+>)\}",text)
                             assert len(first) == len(roots) == 1,(name,"init identity missing or duplicated")
                             assert first[0] == roots[0][0] != roots[0][1],(name,first,roots)
+                            boot_workers = re.findall(r"\{knytos_beam_init_complete,"+re.escape(first[0])+
+                                                      r",(<\d+\.\d+\.\d+>)\}",text)
+                            assert len(boot_workers)==1,(name,"normal init boot completion missing")
                             boot_record = ('{knytos_beam_boot_file,"' + boot_image["path"] +
                                            '",{"Knytos native application","1"}}')
                             assert sum(line.endswith(" " + boot_record) for line in text.splitlines()) == 1,(
@@ -2289,6 +2299,7 @@ def main():
                                 "callback_autoloaded":True,"remained_live_until_replacement":True,
                                 "boot_file":boot_image["path"],"boot_file_decoded":True,
                                 "init":{"pid":first[0],"observer":roots[0][1],"is_first_process":True},
+                                "init_boot_worker":boot_workers[0],
                                 "system_processes_published":{role:pid for role,pid,_ in systems},
                                 "active_applications":[a["application"] for a in package["applications"]
                                                        if a["callback"] is not None],

@@ -1,25 +1,32 @@
 --- a/erts/preloaded/src/init.erl
 +++ b/erts/preloaded/src/init.erl
-@@ -593,0 +594,7 @@
+@@ -593,0 +594,9 @@
 +    %% Budget image preparation and startup from one original deadline. The
 +    %% linked observer aborts the retained domain on failure; no restart occurs.
 +    Deadline = erlang:monotonic_time(millisecond)
 +        + knytos_service_image:boot_timeout(),
-+    NativeObserver = spawn_link(knytos_service_boot, observe, [self(), Deadline]),
++    NativeBootToken = make_ref(),
++    NativeObserver = spawn_link(knytos_service_boot, observe, [self(), Deadline, NativeBootToken]),
++    put('$knytos_boot_completion', {NativeObserver, NativeBootToken}),
 +    Files = knytos_service_image:files(),
 +    put('$knytos_image_boot', {Files, NativeObserver}),
-@@ -599,0 +607,3 @@
+@@ -599,0 +609,3 @@
 +
 +    NativeObserver ! {init_registered, self()},
 +    receive {native_boot_observer_ready, NativeObserver} -> ok end,
-@@ -1180 +1190,5 @@
+@@ -711,0 +724,4 @@
++            %% This branch is the completion producer; progress=started alone
++            %% does not mean the boot worker has terminated normally.
++            {NativeObserver, NativeBootToken} = get('$knytos_boot_completion'),
++            NativeObserver ! {native_init_complete, self(), NativeBootToken, BootPid},
+@@ -1180 +1196,5 @@
 -    case erl_prim_loader:start() of
 +    Started = case get('$knytos_image_boot') of
 +        Files when is_map(Files) -> erl_prim_loader:start_embedded(Files);
 +        undefined -> erl_prim_loader:start()
 +    end,
 +    case Started of
-@@ -1203,0 +1218,11 @@
+@@ -1203,0 +1224,11 @@
 +    case get('$knytos_image_boot') of
 +        {Files, _Observer} ->
 +            Init = self(),
@@ -31,11 +38,11 @@
 +    end.
 +
 +do_boot_without_image(Flags,Start) ->
-@@ -1321,0 +1347,4 @@
+@@ -1321,0 +1353,4 @@
 +                    WorkingDirectory = case get('$knytos_image_boot') of
 +                        Files when is_map(Files) -> erl_prim_loader:get_cwd();
 +                        undefined -> prim_file:get_cwd()
 +                    end,
-@@ -1323 +1352 @@
+@@ -1323 +1358 @@
 -                        case prim_file:get_cwd() of
 +                        case WorkingDirectory of

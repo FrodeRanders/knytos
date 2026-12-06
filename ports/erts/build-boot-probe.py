@@ -186,6 +186,17 @@ def main():
             raise ValueError("erl_init differs from pinned OTP Git blob")
         run("erl-init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
             ROOT / "ports/erts/otp-29.1.2-erl-init.patch"], cwd=tree)
+    if args.workload == "service":
+        age_ms = record["native_clock"]["archive"]["clock_sample_age_ms"]
+        if age_ms < 4000:
+            raise ValueError("service clock refresh requires at least 4000 ms sample age")
+        shutil.copyfile(ROOT / "ports/erts/erts_clock_reactor.h",
+                        tree / "erts/emulator/sys/knytos/erts_clock_reactor.h")
+        run("clock-reactor-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-clock-reactor.patch"], cwd=tree)
+    if args.workload == "service":
+        run("dictionary-gc-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-dictionary-gc.patch"], cwd=tree)
     exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
     if process_exit:
         run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
@@ -233,6 +244,8 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.unlink(missing_ok=True)
     memory_flag = " -DSMALL_MEMORY" if otp_workload else ""
+    if args.workload == "service":
+        memory_flag += " -DERTS_KNYTOS_CLOCK_REACTOR"
     if args.normal_schedulers == 2:
         memory_flag += " -DERTS_KNYTOS_SMP_PROBE -I" + str(ROOT / "ports/erts")
     makefile.write_text(makefile.read_text() + "\n" + " ".join(str(p) for p in objects) +
@@ -610,6 +623,9 @@ def main():
         # its existing object is not extracted once these strong definitions link.
         link[1:1] = ["-DERTS_KNYTOS_SMP_PROBE", "-I", str(ROOT / "ports/erts"),
                      str(ROOT / "ports/erts/ethr_thread.c")]
+    if args.workload == "service":
+        link[1:1] = ["-DERTS_KNYTOS_CLOCK_REACTOR", "-I", str(ROOT / "ports/erts"),
+                     str(ROOT / "ports/erts/erts_clock_reactor.c")]
     if otp_workload:
         link[1:1] = ["-DERTS_KNYTOS_OTP_PROBE", "-DSMALL_MEMORY"]
     a = link.index("-Wl,--start-group") + 1
@@ -656,7 +672,10 @@ def main():
                    ROOT / "ports/erts/otp-29.1.2-image-boot.patch",
                    ROOT / "ports/erts/otp-29.1.2-release-startup.patch",
                    ROOT / "ports/erts/otp-29.1.2-erl-init.patch",
-                   ROOT / "ports/erts/otp-29.1.2-system-processes.patch"]
+                   ROOT / "ports/erts/otp-29.1.2-system-processes.patch",
+                   ROOT / "ports/erts/erts_clock_reactor.c", ROOT / "ports/erts/erts_clock_reactor.h",
+                   ROOT / "ports/erts/otp-29.1.2-clock-reactor.patch",
+                   ROOT / "ports/erts/otp-29.1.2-dictionary-gc.patch"]
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
@@ -687,6 +706,9 @@ def main():
                   native_system_processes=args.workload == "service",
                   erl_init_entry=args.workload == "service",
                   init_is_first_process=args.workload == "service",
+                  init_completion_notification=args.workload == "service",
+                  clock_reactor=dict(max_age_ms=age_ms,interval_ms=age_ms/4,
+                                     publication_attempts=4) if args.workload == "service" else None,
                   static_nifs=["zlib","erl_tracer","prim_buffer"] if args.workload == "service" else [],
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,

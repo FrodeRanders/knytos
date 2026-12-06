@@ -187,7 +187,8 @@ The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
 boot sequence after native interpreter construction/preloading and static NIF
 initialization. The original deadline precedes image preparation and the observer
 handshake. It stops only
-after init reaches started, all supplied applications are running, every active
+after init reports its exact normal boot-worker completion, all supplied
+applications are running, every active
 application master and kernel are live, and each callback is loaded from its
 expected image path. Libraries must have no master and an empty \texttt{mod}
 key; their modules load on demand. One monotonic deadline spans
@@ -444,5 +445,13 @@ and join the native cohort remains open; see
 The earlier startup-rollback signal-queue fault also remains unresolved. Socket/
 distribution, writable storage, external processes, terminal control, dynamic
 native libraries, NIF/driver dispatch, JIT, sustained-pressure and general purge/
-GC failure qualification are outside this recipe. Periodic UTC refresh and time
-correction also remain open; persistent service lifetime does not qualify them.
+GC failure qualification are outside this recipe. The service reactor now refreshes authorized UTC samples outside ERTS locks,
+using the existing native poller. The five-second sample limit stays intact;
+refreshes every 1250 milliseconds also bound idle waits. Bounded publication
+backoff retains the same prepared sample and counter anchor. Query errors and
+sample expiry remain terminal. The blocking query may delay poll dispatch for
+its existing one-second budget; this is not a timer-latency guarantee. The
+original timer-per-read fixture missed its 20-second budget; batched-read
+success does not explain that failure. Periodic correction accuracy,
+asynchronous refresh and pressure qualification remain open. See
+\repofile|docs/reports/milestones/2026-12-06-erts-clock-refresh.md|.

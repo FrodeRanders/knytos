@@ -30,6 +30,9 @@
 #include "erts_trace_metadata.h"
 #include "erts_code_lifecycle.h"
 #include "boot-probe-module.h"
+#ifdef ERTS_KNYTOS_CLOCK_REACTOR
+#include "erts_clock_reactor.h"
+#endif
 
 #ifndef ERTS_KNYTOS_BOOT_PROBE
 #error "This entry point requires the isolated experimental BEAM profile"
@@ -186,6 +189,10 @@ int main(void)
 #ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
     extern void erts_knytos_boot_system_processes(Eterm parent_pid);
     erts_knytos_boot_system_processes(pid);
+#endif
+#ifdef ERTS_KNYTOS_CLOCK_REACTOR
+    assert(knytos_erts_clock_reactor_start(ERTS_KNYTOS_CLOCK_MAX_AGE_NS,
+        ERTS_KNYTOS_CLOCK_MAX_AGE_NS/4) == KNYTOS_OK);
 #endif
     note("BEAM probe: runnable Erlang process published; starting real ERTS cohort");
     erts_knytos_boot_dispatcher();

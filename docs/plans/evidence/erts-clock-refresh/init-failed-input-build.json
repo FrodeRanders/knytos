@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "ports/erts/tests/clock_refresh_service.erl": "d1e47d337498aa70bcfbb7b6a9d2ba46deddd81fb565353152ee186f64073278",
+    "ports/erts/tests/clock_refresh_service.app": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f"
+  },
+  "commands": [
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-clock-refresh-input-v2/host",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/clock_refresh_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DKNYTOS_ERTS_NATIVE",
+        "-o",
+        "/private/tmp/knytos-erts-clock-refresh-input-v2/ebin",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/clock_refresh_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-clock-refresh-input-v2/host",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-clock-refresh-input-v2/host",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "files": {
+    "ebin/clock_refresh_service.app": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+    "ebin/clock_refresh_service.beam": "0ed95c16f90bd5aeb2d3e6d46dafc5dd41920a2a004132e438f945d43e99314b",
+    "host/clock_refresh_service.app": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+    "host/clock_refresh_service.beam": "af3b2082f296d600d2a64de24f1ddfa160a1c10a49a8439ee4e3e65efe54a7fc"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "ports/erts/tests/clock_refresh_service.erl": "5bab0d33b9593cbe0140de85cca4269fff56525acfa2e387bba0f3654729f14d",
+    "ports/erts/tests/clock_refresh_service.app": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f"
+  },
+  "commands": [
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-clock-refresh-input-v3/host",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/clock_refresh_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DKNYTOS_ERTS_NATIVE",
+        "-o",
+        "/private/tmp/knytos-erts-clock-refresh-input-v3/ebin",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/clock_refresh_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-clock-refresh-input-v3/host",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-clock-refresh-input-v3/host",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "files": {
+    "ebin/clock_refresh_service.app": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+    "ebin/clock_refresh_service.beam": "579d44728d9eb964f82158bff06fb72294708a6b98c9412cb06b48dd04b3a415",
+    "host/clock_refresh_service.app": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+    "host/clock_refresh_service.beam": "d2002a5ec2276ad583528c855bb1301b5e05ebcf13651af3628aa124ce078135"
+  }
+}

@@ -1,17 +1,17 @@
 %% SPDX-License-Identifier: Apache-2.0
 -module(knytos_service_boot).
--export([observe/2]).
+-export([observe/3]).
 
 %% The registered init root enters through upstream erl_init. This separate
 %% observer retains startup supervision without replacing that root process.
-observe(Init,Deadline) ->
-    try boot(Init,Deadline)
+observe(Init,Deadline,BootToken) ->
+    try boot(Init,Deadline,BootToken)
     catch Class:Reason:Stack ->
         erlang:display({knytos_beam_service_failed,Class,Reason,Stack}),
         erlang:halt(abort)
     end.
 
-boot(Init,Deadline) ->
+boot(Init,Deadline,BootToken) ->
     process_flag(trap_exit,true),
     {Watch,WatchRef} = spawn_monitor(fun() ->
         Remaining = max(0,Deadline-erlang:monotonic_time(millisecond)),
@@ -36,6 +36,14 @@ boot(Init,Deadline) ->
     case init:notify_when_started(self()) of
         ok -> ok = init:wait_until_started();
         started -> ok
+    end,
+    %% OTP's public started notification also accepts script progress=started.
+    %% Wait for init's exact normal boot-worker exit, without a status poll.
+    receive
+        {native_init_complete,Init,BootToken,BootPid} when is_pid(BootPid) ->
+            erlang:display({knytos_beam_init_complete,Init,BootPid});
+        {'DOWN',InitRef,process,Init,Reason0} -> error({init_terminated,Reason0})
+    after max(0,Deadline-erlang:monotonic_time(millisecond)) -> error(boot_timeout)
     end,
     {started,started} = init:get_status(),
     {"Knytos native application","1"} = init:script_id(),

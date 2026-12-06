@@ -1,0 +1,27 @@
+--- a/erts/emulator/sys/knytos/erts_poll_native.c
++++ b/erts/emulator/sys/knytos/erts_poll_native.c
+@@ -14,0 +15,3 @@
++#ifdef ERTS_KNYTOS_CLOCK_REACTOR
++#include "erts_clock_reactor.h"
++#endif
+@@ -113,0 +117,9 @@
++#ifdef ERTS_KNYTOS_CLOCK_REACTOR
++        /* Common check-I/O enters with no ERTS locks. Exclude the whole
++         * blocking query from managed progress, not just the subsequent park. */
++        if (tpd) erts_thr_progress_prepare_wait(tpd);
++        int clock_status = knytos_erts_clock_reactor_step();
++        if (tpd) erts_thr_progress_finalize_wait(tpd);
++        if (clock_status != KNYTOS_OK)
++            erts_thr_fatal_error(clock_status,"refresh native system clock");
++#endif
+@@ -126,0 +139,4 @@
++#ifdef ERTS_KNYTOS_CLOCK_REACTOR
++        if (knytos_erts_clock_reactor_timeout(milliseconds,&milliseconds) != KNYTOS_OK)
++            erts_thr_fatal_error(EINVAL,"bound native clock refresh wait");
++#endif
+@@ -140,0 +157,5 @@
++#ifdef ERTS_KNYTOS_CLOCK_REACTOR
++            /* A policy wake does not expire the caller's original deadline. */
++            if (status==KNYTOS_DEADLINE && timeout_time==ERTS_POLL_INF_TIMEOUT)
++                continue;
++#endif

@@ -1,0 +1,41 @@
+--- a/erts/preloaded/src/init.erl
++++ b/erts/preloaded/src/init.erl
+@@ -593,0 +594,7 @@
++    %% Budget image preparation and startup from one original deadline. The
++    %% linked observer aborts the retained domain on failure; no restart occurs.
++    Deadline = erlang:monotonic_time(millisecond)
++        + knytos_service_image:boot_timeout(),
++    NativeObserver = spawn_link(knytos_service_boot, observe, [self(), Deadline]),
++    Files = knytos_service_image:files(),
++    put('$knytos_image_boot', {Files, NativeObserver}),
+@@ -599,0 +607,3 @@
++
++    NativeObserver ! {init_registered, self()},
++    receive {native_boot_observer_ready, NativeObserver} -> ok end,
+@@ -1180 +1190,5 @@
+-    case erl_prim_loader:start() of
++    Started = case get('$knytos_image_boot') of
++        Files when is_map(Files) -> erl_prim_loader:start_embedded(Files);
++        undefined -> erl_prim_loader:start()
++    end,
++    case Started of
+@@ -1203,0 +1218,11 @@
++    case get('$knytos_image_boot') of
++        {Files, _Observer} ->
++            Init = self(),
++            spawn_link(fun() ->
++                put('$knytos_image_boot', Files),
++                do_boot(Init, Flags, Start)
++            end);
++        undefined -> do_boot_without_image(Flags,Start)
++    end.
++
++do_boot_without_image(Flags,Start) ->
+@@ -1321,0 +1347,4 @@
++                    WorkingDirectory = case get('$knytos_image_boot') of
++                        Files when is_map(Files) -> erl_prim_loader:get_cwd();
++                        undefined -> prim_file:get_cwd()
++                    end,
+@@ -1323 +1352 @@
+-                        case prim_file:get_cwd() of
++                        case WorkingDirectory of

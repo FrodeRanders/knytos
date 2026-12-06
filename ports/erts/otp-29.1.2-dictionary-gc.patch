@@ -1,0 +1,32 @@
+--- a/erts/emulator/beam/erl_process_dict.c
++++ b/erts/emulator/beam/erl_process_dict.c
+@@ -701,0 +702 @@
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+@@ -702,0 +704,7 @@
++#else
++        /* Managed BIF callers retain the process main lock and exact roots.
++         * Empty pseudo-process fixtures keep their terminal boundary. */
++        if (!is_internal_pid(p->common.id))
++            erts_thr_fatal_error(ENOTSUP, "collect native pseudo-process dictionary");
++        erts_garbage_collect(p, needed, root, 3);
++#endif
+@@ -809,0 +818 @@
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+@@ -810,0 +820,7 @@
++#else
++        /* Managed BIF callers retain the process main lock and exact roots.
++         * Empty pseudo-process fixtures keep their terminal boundary. */
++        if (!is_internal_pid(p->common.id))
++            erts_thr_fatal_error(ENOTSUP, "collect native pseudo-process dictionary");
++        erts_garbage_collect(p, needed, ret, 1);
++#endif
+@@ -914,0 +931 @@
++#ifndef ERTS_KNYTOS_BOOT_PROBE
+@@ -915,0 +933,7 @@
++#else
++        /* Managed BIF callers retain the process main lock and exact roots.
++         * Empty pseudo-process fixtures keep their terminal boundary. */
++        if (!is_internal_pid(p->common.id))
++            erts_thr_fatal_error(ENOTSUP, "collect native pseudo-process dictionary");
++        erts_garbage_collect(p, needed, 0, 0);
++#endif

@@ -2566,7 +2566,9 @@ worker, denial and terminal cases. The late hook installs no wrap extender or
 refresh producer. Its five-second probe sample window is not a long-running
 runtime policy. Native-platform mode now routes the clock objects through
 generated Make rules and complete common headers. The full native startup
-call path and refresh scheduling remain integration gates.
+call path remains an integration gate; the later service profile now installs
+periodic UTC refresh through its existing poller. These standalone constructor
+steps do not qualify that combined service path.
 The explicit native-clock configure mode now passes its clock gate using the
 standalone archives and pinned time-record probe. No POSIX clock implementation
 is supplied. Native-platform mode additionally selects the minimal native sys
@@ -2579,7 +2581,8 @@ Remaining integration:
   including managed participants, later CPU binding/refresh, time supervision
   and the remaining platform source implementations.
 - Whole-emulator build dependencies, preloaded BEAM modules and host bootstrap.
-- ERTS startup and refresh scheduling/notification ownership.
+- Full ERTS startup and asynchronous refresh/notification integration; the
+  service poller's bounded periodic refresh is qualified below.
 - Full-platform system-time and paired-read integration.
 - Full-platform performance-counter selection and CPU-accounting support.
 - Time-offset handling.
@@ -2677,7 +2680,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Native platform completion and IEEE floating point | Actual `erl_sys_init`, fixed streams, FPCR/FPSR readback and worker isolation execute; managed scheduling remains open; see [platform startup](erlang-m5-sys-init.md) |
 | Integrated native early startup | Fixed guarded constructor sequence returns with one compacted argument vector, actual tail defaults and original CPU status; managed publication remains open; see [early startup](erlang-m5-early-init.md) |
 | Native thread capacity for the complete cohort | Eight slots cover the six-participant default and seven-participant two-normal-scheduler cohorts, with actual thread-progress/scheduler paths. Four normal schedulers would need nine participants and are unsupported; [optional expansion](erlang-m5-worker-capacity.md#optional-expansion-beyond-two-normal-schedulers) is need-driven follow-up toward hardware-derived node configuration and each VM's initial admitted profile, not an M5 acceptance gate or live-VM resizing requirement. General joins and shutdown qualification remain open; see [capacity](erlang-m5-worker-capacity.md) and [boot execution](../reference/erts-boot-probe.md) |
-| Common time initialization and finite ERTS poll deadlines | Actual constructor/pools/locks and initial mapping execute; finite startup poll waits retain the original deadline. Bounded scheduler-wheel delivery, cancellation and receive deadlines now execute in the [message/timer workload](../reports/milestones/2026-12-04-erts-message-timers.md). Periodic correction/refresh and sustained-pressure qualification remain open; see [time core](erlang-m5-time-core.md) |
+| Common time initialization and finite ERTS poll deadlines | Actual constructor/pools/locks and initial mapping execute; finite startup poll waits retain the original deadline. Bounded scheduler-wheel delivery, cancellation and receive deadlines now execute in the [message/timer workload](../reports/milestones/2026-12-04-erts-message-timers.md). Periodic sample refresh is qualified for the service profile below; correction accuracy and sustained-pressure qualification remain open; see [time core](erlang-m5-time-core.md) |
 | Managed driver dispatch and time-offset monitor delivery | Open; unsupported paths reject before accessing uninitialized state |
 | Native pre-scheduler VM foundation | Actual literal/reference/unique and layout/constant constructors execute, then common time; see [foundation](erlang-m5-vm-foundation.md) |
 | Native filename policy and process index | Shared common policy and actual locks/pool/empty-table constructor; see [process core](erlang-m5-process-core.md) |
@@ -2721,6 +2724,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Managed OTP system processes and nonempty on-load | Service entry shares the upstream six-process startup body with `erl_start`, retaining system flags, priorities, off-heap mailboxes and VM-lifetime process references without new native participants. Held/successful and twice rejected callback loads exercise real code-server/purger paths; general purge, NIF callbacks, failure pressure and native shutdown remain open; [results](../reports/milestones/2026-12-06-erts-system-processes.md) |
 | Shared ETS and managed table ownership | Two bound writers verify 2,000 binary rows, atomic total 1001000 and 20 explicit collections; two private tables disappear after their owners exit, protected heir inheritance and two private give-away transitions preserve data/ownership, and four managed PIDs correlate with native local cleanup. Stock OTP and native fixed profiles retain separate evidence. General ETS APIs, failure cleanup, sustained pressure and native/VM shutdown remain open; [results](../reports/milestones/2026-12-06-erts-shared-ets.md) |
 | Bounded module replacement and soft purge | Three code versions embedded in one signed image exercise two simultaneous generations, third-load `not_purged` rejection, two refused soft purges, eight state-preserving migrations across four processes, three successful soft purges and final unload. Retained literal values survive GC; four exact worker/native-cleanup correlations execute under fixed scheduler profiles. External signed-update admission/transport, release-handler orchestration, hard purge, pending-purge fun calls, pressure and physical literal-release proof remain open; [results](../reports/milestones/2026-12-06-erts-code-generations.md) |
+| Persistent service UTC refresh | Existing poller refreshes authorized samples outside ERTS locks/progress participation; absolute policy wakes preserve original poll deadlines. Four-attempt prepared-sample publication backoff retains the original anchor. Application-idle and batched concurrent UTC-read/timer/GC workloads cross the unchanged five-second sample limit. The earlier timer-per-read fixture missed its 20-second budget; synchronous query latency, pressure, asynchronous refresh and correction accuracy remain open; [results](../reports/milestones/2026-12-06-erts-clock-refresh.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.

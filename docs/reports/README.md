@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native service UTC refresh and init completion](milestones/2026-12-06-erts-clock-refresh.md) — periodic authorized samples under the original age limit; exact boot-worker completion separates readiness from script progress.
 - [Native OTP code generations and soft purge](milestones/2026-12-06-erts-code-generations.md) — two simultaneous versions, explicit migration, refused/successful soft purge and retained literal values.
 - [Native BEAM init as first system process](milestones/2026-12-06-erts-init-root.md) — registered init is the upstream first process; separate bounded startup observer and native/managed PID correlation.
 - [Native BEAM erl_init and static builtins](milestones/2026-12-06-erts-erl-init.md)
