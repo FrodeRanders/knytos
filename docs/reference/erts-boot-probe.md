@@ -756,6 +756,20 @@ beyond eight requires coordinated kernel/runtime queue and storage changes plus
 a wider synchronization waiter bitmap; the current bitmap has one byte. A
 manifest, environment variable or higher thread limit cannot enlarge it.
 
+**Four normal schedulers are currently unsupported**, including on a machine
+or guest with four logical processors. With the existing five other roles
+(dirty CPU, dirty I/O, auxiliary, dispatcher and startup/poller), four normal
+schedulers would require nine participants, exceeding the eight-slot bound.
+The builder accepts only one or two normal schedulers; unused participant
+capacity does not enable another scheduler profile. Additional logical
+processors do not automatically receive normal BEAM schedulers.
+
+Expansion is [optional follow-up work when needed](../plans/erlang-m5-worker-capacity.md#optional-expansion-beyond-two-normal-schedulers),
+not an additional M5 acceptance gate. It needs coordinated participant/CQ and
+waiter-bitmap expansion, signed admission, scheduler initialization and placement,
+and native qualification. This bound belongs to the current port profile;
+it is not an inherent two-core limit in Knytos.
+
 The [SMP service](../../ports/erts/tests/smp_service.erl) runs two processes on
 explicit normal schedulers, exchanges 2,000 map/binary messages, checks two
 500500 checksums and forces GC on each lane. Both then remain live. A test-only

@@ -32,6 +32,45 @@ unstarted submission clears only its unaccepted preparation. Failure after
 native acceptance retains the containing cohort through terminal domain abort.
 No detached background reaper or physical-retirement authority is added.
 
+## Optional expansion beyond two normal schedulers
+
+The integrated VM currently supports one or two normal schedulers. Four normal
+schedulers are an **unimplemented, need-driven extension**, not an M5 acceptance
+requirement. A four-logical-processor host/guest does not change the selected
+profile or place additional normal schedulers on its spare processors.
+
+With the current cohort, normal schedulers account for `N` participants and
+dirty CPU, dirty I/O, auxiliary, dispatcher and startup/poller account for five
+more. Thus two normal schedulers use seven slots, while four would need nine.
+The present compile-time capacity and signed qualification admit eight. Although
+three would fit that arithmetic bound, no three-scheduler profile is implemented;
+the builder deliberately accepts only one or two.
+
+Revisit this extension when applications need more normal scheduler parallelism.
+Before enabling it:
+
+1. Select an explicit bounded participant capacity and provision the corresponding
+   loader private CQs, mapping/storage admission and image/reserved-range checks.
+   Keep startup as the sole CQ-zero reactor. Review stack, heap and artifact
+   headroom, and admit at least nine native threads for the four-scheduler cohort.
+2. Expand the C runtime roster/trampolines and participant-local CQ, TSD, errno,
+   event and adapter storage together. Widen every synchronization waiter bitmap
+   and its bit operations beyond eight participants; changing a thread limit or
+   removing the existing compile-time assertion is insufficient.
+3. Update the fixed scheduler selection coherently: CLI/build metadata, allocator
+   guards, run queues, thread-progress counts, reader/counter groups and explicit
+   LP placement. Require enough guest logical processors and keep signed admission
+   distinct from compiled storage capacity. Preserve the existing owners,
+   original sponsorship and exact-join/domain-retirement contracts.
+4. Qualify new highest-slot admission/wakeup, rejection without output mutation,
+   stale generations and reuse after exact join. Run four-normal-scheduler native
+   workloads with authoritative LP observations, shared ETS/messages/GC and
+   bounded failure/replacement controls. Retain one- and two-scheduler regressions;
+   a successful four-vCPU boot alone is not four-scheduler qualification.
+
+See the [current execution limit](../reference/erts-boot-probe.md#two-normal-schedulers).
+No capacity, placement or runtime behavior is changed by this follow-up note.
+
 ## Acceptance
 
 - Fresh native cross-configuration and strict common/fixture compilation;
