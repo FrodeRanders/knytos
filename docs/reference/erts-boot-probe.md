@@ -97,9 +97,10 @@ unauthenticated code search is added.
 
 The first process uses `erl_create_process` with upstream's empty-parent
 bootstrap contract. Actual scheduler records, run queues, thread-progress
-registration and interpreter entry execute. The six participants are startup,
-normal scheduler, dirty CPU scheduler, dirty I/O scheduler, auxiliary worker
-and system-message dispatcher. Startup becomes the real managed poll
+registration and interpreter entry execute. The default six participants are startup,
+one normal scheduler, dirty CPU scheduler, dirty I/O scheduler, auxiliary worker
+and system-message dispatcher. The opt-in [two-scheduler profile](#two-normal-schedulers)
+adds one normal scheduler within the same native capacity. Startup becomes the real managed poll
 participant and retains the sole CQ-zero reader. Native workers use the SDK's
 admitted default stacks. A managed poll wait uses real prepare/finalize-wait
 transitions; admission rejection is terminal rather than an outer-loop retry.
@@ -712,6 +713,53 @@ records native execution of both applications and the host graph controls.
 Library-only applications, broader OTP dependencies and the native orderly
 shutdown bridge remain open. The previous rollback signal-queue fault stays open.
 
+## Two normal schedulers
+
+For service images, `--normal-schedulers 2` selects a fixed experimental
+configuration with two normal schedulers. The default is one. The second
+scheduler is published through the existing ethread roster with explicit native
+LP0 placement; the first remains on LP1. Other native workers remain on LP1,
+while startup retains the sole CQ-zero reactor. This is native placement over
+the existing pinned-thread API, not full ERTS CPU-topology discovery/binding.
+
+The two-scheduler build adjusts the canonical `-S2:2` profile, guarded allocator
+and scheduling constructors, managed progress count (five), reader/counter groups
+(two), and counter slots (three) together. The common constructors still perform
+actual allocation/initialization and retain accepted state through terminal
+failure. One dirty CPU and one dirty I/O scheduler remain selected. Shared
+allocator locking stays enabled; no global allocator guard is removed.
+
+Capacity has three separate bounds:
+
+| Setting | Current control |
+| --- | --- |
+| Normal ERTS schedulers | Build option: 1 or 2; 2 is service-only |
+| Admitted native threads | Signed deployment thread limit; qualification uses 8 |
+| Runtime participant capacity | Compile-time roster/private-CQ/TSD/waiter contract: 8 including startup |
+
+This roster uses seven participants: two normal, two dirty, auxiliary, dispatcher
+and startup/poller. Erlang process count is independent. Increasing capacity
+beyond eight requires coordinated kernel/runtime queue and storage changes plus
+a wider synchronization waiter bitmap; the current bitmap has one byte. A
+manifest, environment variable or higher thread limit cannot enlarge it.
+
+The [SMP service](../../ports/erts/tests/smp_service.erl) runs two processes on
+explicit normal schedulers, exchanges 2,000 map/binary messages, checks two
+500500 checksums and forces GC on each lane. Both then remain live. A test-only
+`system_info(knytos_scheduler_marker)` branch in this experimental profile emits
+its actual normal scheduler number synchronously, so the kernel's LP prefix
+provides the placement observation. The source checks the actual current
+scheduler against the process scheduler. `display_string/2` executes on the
+dirty CPU scheduler and supplies no normal-scheduler LP proof.
+
+The [checker](../../ports/erts/tests/check-two-schedulers.py) requires exactly one
+normal scheduler 1/LP1 and scheduler 2/LP0 marker for the launched ASID, both lane
+results and the usual forced-retirement receipt. It rejects altered/shared LP,
+missing/duplicate markers and an altered checksum. This qualifies bounded
+cross-scheduler execution, not a scaling benchmark, arbitrary scheduler counts,
+unbound balancing, sustained GC/allocator pressure or coordinated VM shutdown.
+See [the checkpoint report](../reports/milestones/2026-12-06-erts-two-schedulers.md).
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
@@ -732,4 +780,4 @@ patch. General lifecycle/cleanup qualification remains a separate M5 gate.
 The next execution work is full release boot, broader library coverage and coordinated
 native VM shutdown, alongside general process
 retirement and the interface/lifecycle gates.
-Multiple-normal-scheduler workloads and sustained timer pressure remain open.
+Broader multiple-scheduler workloads and sustained timer pressure remain open.

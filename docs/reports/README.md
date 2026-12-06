@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Official BEAM on two normal schedulers](milestones/2026-12-06-erts-two-schedulers.md)
 - [Native OTP logger severity and diagnostic streams](milestones/2026-12-06-erts-native-logger.md)
 - [Native BEAM application dependency bundles](milestones/2026-12-06-erts-service-dependencies.md)
 - [Native BEAM application packaging and persistent service](milestones/2026-12-05-erts-service-package.md)

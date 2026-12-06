@@ -1,0 +1,159 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -1520,7 +1520,7 @@
+ 
+ 
+ #ifdef ERTS_KNYTOS
+-    if (schdlrs != 1 || schdlrs_onln != 1 || dirty_cpu_scheds != 1
++    if (schdlrs != 2 || schdlrs_onln != 2 || dirty_cpu_scheds != 1
+         || dirty_cpu_scheds_online != 1 || dirty_io_scheds != 1 || erts_async_max_threads != 0)
+         erts_thr_fatal_error(EINVAL, "configure early allocator schedulers");
+ #endif
+--- a/erts/emulator/beam/erl_alloc.c
++++ b/erts/emulator/beam/erl_alloc.c
+@@ -627,7 +627,7 @@
+     static int started;
+     if (!knytos_thread_is_startup())
+         erts_thr_fatal_error(EINVAL, "initialize global allocators");
+-    if (started || !eaiop || !erts_knytos_allocator_prefix_active() || erts_no_schedulers != 1)
++    if (started || !eaiop || !erts_knytos_allocator_prefix_active() || erts_no_schedulers != 2)
+         erts_thr_fatal_error(EINVAL, "initialize global allocators");
+     started = 1;
+ #endif
+--- a/erts/emulator/beam/erl_thr_progress.c
++++ b/erts/emulator/beam/erl_thr_progress.c
+@@ -434,8 +434,8 @@
+         erts_thr_fatal_error(EINVAL, "initialize native thread progress");
+     if (!erts_knytos_allocator_prefix_ready() || !erts_knytos_check_io_ready()
+         || atomic_load_explicit(&native_progress_phase, memory_order_acquire)
+-        || intrnl || no_schedulers != 1 || managed != 4 || unmanaged != 2
+-        || erts_no_schedulers != 1 || erts_no_dirty_cpu_schedulers != 1
++        || intrnl || no_schedulers != 2 || managed != 5 || unmanaged != 2
++        || erts_no_schedulers != 2 || erts_no_dirty_cpu_schedulers != 1
+         || erts_no_dirty_io_schedulers != 1 || erts_no_poll_threads != 1)
+         erts_thr_fatal_error(EINVAL, "initialize native thread progress");
+     atomic_store_explicit(&native_progress_phase, 1, memory_order_release);
+--- a/erts/emulator/beam/erl_cpu_topology.c
++++ b/erts/emulator/beam/erl_cpu_topology.c
+@@ -1722,7 +1722,7 @@
+         erts_thr_fatal_error(EINVAL, "prepare native CPU topology");
+     if (!cpuinfo || native_topology_phase || erts_knytos_late_startup_phase() != 1
+         || !erts_knytos_progress_ready()
+-        || erts_knytos_queue_phase() != 2 || no_schedulers != 1
++        || erts_knytos_queue_phase() != 2 || no_schedulers != 2
+         || max_reader_groups != ERTS_MAX_READER_GROUPS
+         || max_decentralized_counter_groups != ERTS_MAX_FLXCTR_GROUPS
+         || skip_read_topology || !max_main_threads_p || !reader_groups_p
+@@ -1794,9 +1794,9 @@
+ #ifdef ERTS_KNYTOS
+     if (!knytos_thread_is_startup() || native_topology_core_phase
+         || native_topology_phase != 2 || !erts_knytos_scheduler_layout_ready()
+-        || erts_knytos_post_scheduler_phase() != 2 || erts_no_schedulers != 1
+-        || cpu_bind_order != ERTS_CPU_BIND_UNDEFINED || reader_groups != 0
+-        || decentralized_counter_groups != 1 || system_cpudata || system_cpudata_size
++        || erts_knytos_post_scheduler_phase() != 2 || erts_no_schedulers != 2
++        || cpu_bind_order != ERTS_CPU_BIND_UNDEFINED || reader_groups != 2
++        || decentralized_counter_groups != 2 || system_cpudata || system_cpudata_size
+         || user_cpudata || user_cpudata_size)
+         erts_thr_fatal_error(EINVAL, "initialize native CPU topology core");
+     native_topology_core_phase = 1;
+--- a/erts/emulator/beam/erl_flxctr.c
++++ b/erts/emulator/beam/erl_flxctr.c
+@@ -226,7 +226,7 @@
+         erts_thr_fatal_error(EINVAL, "prepare native counter groups");
+     if (reader_groups_array_size || erts_knytos_late_startup_phase() != 2
+         || erts_knytos_topology_phase() != 2
+-        || decentralized_counter_groups != 1)
++        || decentralized_counter_groups != 2)
+         erts_thr_fatal_error(EINVAL, "prepare native counter groups");
+ #endif
+     reader_groups_array_size = decentralized_counter_groups+1;
+--- a/erts/emulator/beam/erl_msacc.c
++++ b/erts/emulator/beam/erl_msacc.c
+@@ -77,7 +77,7 @@
+     if (!knytos_thread_is_startup())
+         erts_thr_fatal_error(EINVAL, "prepare native microstate accounting");
+     if (native_msacc_phase || erts_knytos_late_startup_phase() != 5
+-        || erts_knytos_counter_slots() != 2)
++        || erts_knytos_counter_slots() != 3)
+         erts_thr_fatal_error(EINVAL, "prepare native microstate accounting");
+     native_msacc_phase = 1;
+ #endif
+--- a/erts/emulator/beam/beam_bif_load.c
++++ b/erts/emulator/beam/beam_bif_load.c
+@@ -2578,7 +2578,7 @@
+     if (!knytos_thread_is_startup() || erts_knytos_code_lifecycle_phase()
+         || !limit || limit>ERTS_MAX_PROCESSES || !erts_knytos_code_storage_ready()
+         || !erts_knytos_trace_metadata_ready() || !erts_knytos_bif_core_ready()
+-        || erts_no_schedulers!=1 || erts_knytos_progress_snapshot(&progress)
++        || erts_no_schedulers!=2 || erts_knytos_progress_snapshot(&progress)
+         || progress.managed_registered || progress.unmanaged_registered)
+         erts_thr_fatal_error(EINVAL,"initialize native code lifecycle metadata");
+     atomic_store_explicit(&native_lifecycle_phase,1,memory_order_release);
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -32,6 +32,7 @@
+ 
+ #include <stddef.h> /* offsetof() */
+ #include "sys.h"
++#include "erts_smp_probe.h"
+ #include "erl_vm.h"
+ #include "global.h"
+ #ifdef ERTS_KNYTOS
+@@ -6185,9 +6186,9 @@
+         erts_thr_fatal_error(EINVAL, "initialize native scheduler layout");
+     struct erts_knytos_progress_snapshot progress;
+     if (!erts_knytos_process_core_ready() || erts_knytos_scheduler_layout_phase()
+-        || no_schedulers != 1 || no_schedulers_online != 1 || no_poll_threads != 1
++        || no_schedulers != 2 || no_schedulers_online != 2 || no_poll_threads != 1
+         || no_dirty_cpu_schedulers != 1 || no_dirty_cpu_schedulers_online != 1
+-        || no_dirty_io_schedulers != 1 || erts_no_schedulers != 1
++        || no_dirty_io_schedulers != 1 || erts_no_schedulers != 2
+         || erts_no_dirty_cpu_schedulers != 1 || erts_no_dirty_io_schedulers != 1
+         || erts_no_poll_threads != 1 || erts_no_dirty_alloc_instances
+         || erts_knytos_progress_snapshot(&progress) || progress.phase != 2 || progress.queue_phase != 2
+@@ -9125,7 +9126,7 @@
+ 	ErtsSchedulerData *esdp = ERTS_SCHEDULER_IX(ix);
+ 	ASSERT(ix == esdp->no - 1);
+ 	erts_snprintf(opts.name, sizeof(name), "erts_sched_%d", ix + 1);
+-	res = ethr_thr_create(&esdp->tid, sched_thread_func, (void*)esdp, &opts);
++	res = knytos_smp_thr_create(&esdp->tid, sched_thread_func, (void*)esdp, &opts, ix % 2 ? 0 : 1);
+ 	if (res != 0) {
+            erts_exit(ERTS_ABORT_EXIT, "Failed to create scheduler thread %d, error = %d\n", ix, res);
+ 	}
+@@ -15594,7 +15595,7 @@
+ 
+ #ifdef ERTS_KNYTOS
+ void erts_knytos_init_scheduler_layout(void)
+-{ erts_init_scheduling(1, 1, 1, 1, 1, 1); }
++{ erts_init_scheduling(2, 2, 1, 1, 1, 1); }
+ int erts_knytos_scheduler_snapshot(struct erts_knytos_scheduler_snapshot *output)
+ {
+     if (!knytos_thread_is_startup() || !output) return EINVAL;
+--- a/erts/emulator/beam/erl_bif_info.c
++++ b/erts/emulator/beam/erl_bif_info.c
+@@ -2782,6 +2782,24 @@
+     Eterm val;
+     int i;
+ 
++    /* Test-only normal-scheduler observation. display_string is a dirty CPU
++     * BIF, so its LP prefix cannot identify the normal scheduler's placement. */
++    if (ERTS_IS_ATOM_STR("knytos_scheduler_marker", BIF_ARG_1)) {
++        ErtsSchedulerData *esdp = erts_get_scheduler_data();
++        char text[48];
++        uint32_t truncated = 0;
++        int length;
++        if (!esdp || esdp->type != ERTS_SCHED_NORMAL
++            || esdp != erts_proc_sched_data(BIF_P))
++            BIF_ERROR(BIF_P, BADARG);
++        length = erts_snprintf(text, sizeof(text), "normal_scheduler=%u", esdp->no);
++        if (length <= 0 || length >= sizeof(text)
++            || knytos_log_event(KNYTOS_LOG_EVENT_INFO,"erts.smp",8,text,length,&truncated) != KNYTOS_OK
++            || truncated)
++            BIF_ERROR(BIF_P, BADARG);
++        BIF_RET(make_small(esdp->no));
++    }
++
+     if (is_tuple(BIF_ARG_1)) {
+ 	Eterm* tp = tuple_val(BIF_ARG_1);
+ 	Uint arity = *tp++;

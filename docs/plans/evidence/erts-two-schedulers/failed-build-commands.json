@@ -1,0 +1,123 @@
+{
+  "application-validator-build": [
+    "erlc",
+    "+deterministic",
+    "-o",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1",
+    "/Users/froran/Projects/private/knytos/ports/erts/knytos_package.erl"
+  ],
+  "application-validator": [
+    "/opt/local/lib/erlang/bin/erl",
+    "+S1",
+    "+SDcpu1",
+    "+SDio1",
+    "-noshell",
+    "-pa",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1",
+    "-s",
+    "knytos_package",
+    "validate",
+    "-extra",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1/application-inputs/smp_service",
+    "/private/tmp/knytos-erts-math-bifs-v1/otp/lib/kernel/src/kernel.app.src",
+    "/private/tmp/knytos-erts-math-bifs-v1/otp/lib/stdlib/src/stdlib.app.src",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1/application.json"
+  ],
+  "runtime-control": [
+    "python3",
+    "/Users/froran/Projects/private/knytos/ports/libc/build.py",
+    "/Users/froran/Projects/private/knytos/ports/libc/tests/empty.c",
+    "--service-worker",
+    "--picolibc-source",
+    "/Users/froran/Projects/private/knytos/.dependencies/picolibc",
+    "--output",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1/runtime-control.elf"
+  ],
+  "copy": [
+    "cp",
+    "-cR",
+    "/private/tmp/knytos-erts-math-bifs-v1/otp",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1/otp"
+  ],
+  "patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-boot-probe.patch"
+  ],
+  "exit-patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-process-exit-probe.patch"
+  ],
+  "io-patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-log-io-probe.patch"
+  ],
+  "native-logger-patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-native-logger.patch"
+  ],
+  "system-logger-patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-system-logger-probe.patch"
+  ],
+  "two-schedulers-patch": [
+    "patch",
+    "--batch",
+    "--fuzz=0",
+    "-p1",
+    "-i",
+    "/Users/froran/Projects/private/knytos/ports/erts/otp-29.1.2-two-schedulers.patch"
+  ],
+  "objects": [
+    "make",
+    "--no-print-directory",
+    "-f",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1/boot.mk",
+    "ERL_TOP=/private/tmp/knytos-erts-two-schedulers-build-v1/otp",
+    "TARGET=aarch64-unknown-knytos",
+    "TYPE=opt",
+    "FLAVOR=emu",
+    "V=1",
+    "ERTS_SKIP_DEPEND=true",
+    "-o",
+    "aarch64-unknown-knytos/gen_git_version.mk",
+    "YCF_EXECUTABLE_PATH=/private/tmp/knytos-erts-two-schedulers-build-v1/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+    "boot-list"
+  ],
+  "core": [
+    "make",
+    "--no-print-directory",
+    "-f",
+    "/private/tmp/knytos-erts-two-schedulers-build-v1/boot.mk",
+    "ERL_TOP=/private/tmp/knytos-erts-two-schedulers-build-v1/otp",
+    "TARGET=aarch64-unknown-knytos",
+    "TYPE=opt",
+    "FLAVOR=emu",
+    "V=1",
+    "ERTS_SKIP_DEPEND=true",
+    "-o",
+    "aarch64-unknown-knytos/gen_git_version.mk",
+    "YCF_EXECUTABLE_PATH=/private/tmp/knytos-erts-two-schedulers-build-v1/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+    "-j4",
+    "boot-core"
+  ]
+}

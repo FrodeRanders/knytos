@@ -177,6 +177,26 @@ fresh runtimes for its 16~MiB heap floor and per-domain heap backing ceiling.
 An application resource or launch environment cannot enlarge kernel capacity.
 
 
+\subsection{Select normal schedulers and native capacity}
+
+The default service profile uses one normal BEAM scheduler. Add
+\texttt{-{}-normal-schedulers 2} to the service builder command to select the
+bounded two-scheduler profile. Ordinary Erlang processes can then execute on
+both normal schedulers, whose native threads use LP1 and LP0. The complete
+profile, including startup, auxiliary/dispatcher work and the two dirty
+schedulers, uses seven native participants. This is separate from Erlang process
+count and from the guest's total logical processor count.
+
+Qualification still admits eight native threads in the signed deployment. That
+limit can restrict admission, but cannot enlarge the runtime's compile-time
+capacity of eight participants, including startup. The worker roster, private
+queues, participant-local storage and synchronization waiter bitmap share that
+capacity; the bitmap currently uses one byte. Increasing it requires coordinated
+changes and qualification. The current builder accepts one or two normal
+schedulers, with two restricted to service builds. General CPU-topology discovery,
+arbitrary scheduler counts, load-balancing/pressure qualification and orderly
+native shutdown remain open. See \repofile|docs/reference/erts-boot-probe.md|.
+
 \subsection{Bundle another application as a dependency}
 
 The \repodir|ports/erts/examples/counter-client/src| example declares

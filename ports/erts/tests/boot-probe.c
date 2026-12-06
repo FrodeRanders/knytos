@@ -34,6 +34,9 @@
 #ifndef ERTS_KNYTOS_BOOT_PROBE
 #error "This entry point requires the isolated experimental BEAM profile"
 #endif
+#ifdef ERTS_KNYTOS_SMP_PROBE
+#include "erts_smp_probe.h"
+#endif
 
 /* No static NIFs are registered. The module bytes are covered by the signed
  * executable, with no external module reader or unauthenticated search path.
@@ -79,6 +82,13 @@ extern void erts_knytos_boot_dispatcher(void);
 
 int main(void)
 {
+#ifdef ERTS_KNYTOS_SMP_PROBE
+    ethr_tid rejected = {99,99};
+    assert(knytos_thread_slot_capacity() >= 6);
+    assert(knytos_smp_thr_create(&rejected,NULL,NULL,NULL,2) == EINVAL);
+    assert(knytos_smp_thr_create(&rejected,NULL,NULL,NULL,0) == EINVAL);
+    assert(rejected.slot == 99 && rejected.generation == 99);
+#endif
     unsigned count;
     const char *const *profile = erts_knytos_early_profile(&count);
     char *args[ERTS_KNYTOS_ARGUMENT_CAPACITY + 1] = {0};

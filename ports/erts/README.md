@@ -83,6 +83,13 @@ an aggregate. Stdout/stderr retain their compatibility routes. All records keep
 the kernel's ASID/LP context and common console output; file/network sinks and
 retained capture remain open. See [native event routing](../../docs/reference/erts-boot-probe.md#native-otp-event-routing).
 
+Service builds accept `--normal-schedulers 2` for the bounded two-normal-scheduler
+profile; one remains the default. The native normal schedulers use LP1 and LP0,
+with seven participants inside the existing eight-slot capacity. This is separate
+from the signed deployment thread limit and from Erlang process count. Raising
+the native capacity needs coordinated queue/storage/bitmap changes, not only a
+manifest value. See [two normal schedulers](../../docs/reference/erts-boot-probe.md#two-normal-schedulers).
+
 ## Configure probe
 
 `configure.py` exports the pinned OTP source into a new directory, adapts

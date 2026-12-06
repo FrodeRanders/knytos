@@ -1,8 +1,12 @@
 # Static C applications on Knytos
 
-This is the M1 AArch64 C11 profile: one native thread, no ELF TLS, and a
-statically linked Picolibc subset over the existing Rust runtime. It uses
-kernel runtime ABI 4 and C API version 1. AtomVM integration is separate.
+The default M1 AArch64 C11 profile has one native thread, no ELF TLS, and a
+statically linked Picolibc subset over the existing Rust runtime. The opt-in
+worker-libc and service-worker profiles below support concurrent native worker
+calls with stream locking and participant-local errno. Official BEAM uses the
+service-worker profile; the default profile's single-thread restriction does
+not describe the complete ERTS port. These profiles use kernel runtime ABI 4
+and C API version 1. AtomVM integration is separate.
 
 ## Build
 

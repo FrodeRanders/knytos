@@ -110,7 +110,9 @@ storage readiness and does not synthesise a self-test verdict. See
 
 \begin{itemize}
     \item \textbf{Native Erlang/OTP, 6 December 2026:} the AArch64 M5
-        profile runs official OTP 29.1.2 with one normal scheduler. Actual
+        profile runs official OTP 29.1.2 with one normal scheduler by default. A bounded
+        two-normal-scheduler profile verifies LP1/LP0 execution, 2,000 cross-scheduler
+        messages and GC on each lane within the existing native capacity. Actual
         minimal kernel and stdlib application startup, signed image resource
         parsing and module autoload, two supervised application cycles,
         200 calls, headless output and logger proxy execute together. The

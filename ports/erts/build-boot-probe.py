@@ -43,11 +43,15 @@ def main():
                         help="repeat for each dependency ebin directory; service only, at most 8 applications total")
     parser.add_argument("--boot-timeout-ms", type=int, default=5000,
                         help="finite service boot watchdog, 1..60000 ms")
+    parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
+                        help="experimental fixed normal scheduler count; 2 requires service")
     args = parser.parse_args()
     if (args.workload == "service") != (args.application_dir is not None):
         parser.error("--application-dir is required only with --workload service")
     if args.dependency_dir and args.workload != "service":
         parser.error("--dependency-dir requires --workload service")
+    if args.normal_schedulers == 2 and args.workload != "service":
+        parser.error("two normal schedulers require --workload service")
     if not 1 <= args.boot_timeout_ms <= 60000:
         parser.error("--boot-timeout-ms must be 1..60000")
     otp_workload = args.workload in ("otp", "restart", "application", "init", "logger", "code", "io", "file", "kernel", "release", "service")
@@ -159,6 +163,9 @@ def main():
     system_logger_patch = ROOT / "ports/erts/otp-29.1.2-system-logger-probe.patch"
     if args.workload in ("kernel", "release", "service"):
         run("system-logger-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", system_logger_patch], cwd=tree)
+    if args.normal_schedulers == 2:
+        run("two-schedulers-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch"], cwd=tree)
     emu = tree / "erts/emulator"
     makefile = out / "boot.mk"
     makefile.write_text(f"include {TARGET}/Makefile\n.PHONY: boot-list\nboot-list:\n"
@@ -183,6 +190,8 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.unlink(missing_ok=True)
     memory_flag = " -DSMALL_MEMORY" if otp_workload else ""
+    if args.normal_schedulers == 2:
+        memory_flag += " -DERTS_KNYTOS_SMP_PROBE -I" + str(ROOT / "ports/erts")
     makefile.write_text(makefile.read_text() + "\n" + " ".join(str(p) for p in objects) +
                         ": CFLAGS += -ffunction-sections -fdata-sections -DERTS_KNYTOS_BOOT_PROBE" + memory_flag + "\n"
                         ".PHONY: boot-core\nboot-core: " + " ".join(str(p) for p in objects) + "\n")
@@ -507,6 +516,11 @@ def main():
     if args.workload in ("kernel", "release", "service"):
         link[i:i] = ["-DERTS_KNYTOS_KERNEL_PROBE", str(kernel_allocators), str(kernel_sys_alloc)]
     link[1:1] = ["-DERTS_KNYTOS_BOOT_PROBE", "-I", str(out)]
+    if args.normal_schedulers == 2:
+        # Override the SDK's thread adapter through the same retained roster;
+        # its existing object is not extracted once these strong definitions link.
+        link[1:1] = ["-DERTS_KNYTOS_SMP_PROBE", "-I", str(ROOT / "ports/erts"),
+                     str(ROOT / "ports/erts/ethr_thread.c")]
     if otp_workload:
         link[1:1] = ["-DERTS_KNYTOS_OTP_PROBE", "-DSMALL_MEMORY"]
     a = link.index("-Wl,--start-group") + 1
@@ -543,11 +557,16 @@ def main():
         inputs.append(ROOT / "ports/erts/tests/knytos_application_demo.app")
     if args.workload == "service":
         inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl"]
+    if args.normal_schedulers == 2:
+        inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
+                   ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
                   workload=args.workload, module_name=module_name,
+                  normal_schedulers=args.normal_schedulers,
+                  normal_scheduler_processors=[1,0] if args.normal_schedulers == 2 else [1],
                   small_memory=otp_workload,
                   process_exit=process_exit,
                   application_source_blobs=application_inputs,

@@ -308,6 +308,11 @@ def main():
         boot_workload = boot_build.get("workload")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
+        schedulers = boot_build.get("normal_schedulers")
+        if (schedulers not in (1,2) or isinstance(schedulers,bool)
+                or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
+                or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
+            parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
     if boot_workload == "service":
         if args.rolling_deployment or args.atomvm_node_shutdown:
             parser.error("packaged service qualification uses its own signed replacement control")

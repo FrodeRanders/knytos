@@ -35,7 +35,13 @@ int erts_sys_explicit_host_getenv(const char *key, char *value, size_t *size)
 }
 
 static const char *const native_arguments[] = {
-    "beam.knytos", "-S1:1", "-SDcpu1:1", "-SDio1", "-A0",
+    "beam.knytos",
+#ifdef ERTS_KNYTOS_SMP_PROBE
+    "-S2:2",
+#else
+    "-S1:1",
+#endif
+    "-SDcpu1:1", "-SDio1", "-A0",
     "-Mutfalse", "-Muacul0", "-Muacful0", "-Muatagsfalse", "-Muasbf", "-Muramvfalse",
 #ifdef ERTS_KNYTOS_KERNEL_PROBE
     /* Pool permanent atoms and metadata with the real shared long-lived

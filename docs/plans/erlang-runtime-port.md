@@ -17,7 +17,9 @@ Real OTP file services read an authenticated release
 image with cursor ownership and provider-loss checks. The headless I/O profile
 maps stdout to INFO `erts.stdout` and stderr to ERROR `erts.stderr`; input and
 terminal requests reject. Native OTP handlers preserve event severity and accept
-per-handler diagnostic IDs with public OTP filters beside an explicit aggregate.
+per-handler diagnostic IDs with public OTP filters beside an explicit aggregate. An opt-in
+two-normal-scheduler service profile verifies cross-scheduler messages and GC
+with normal-scheduler LP1/LP0 observations.
 
 Full kernel/stdlib/release boot, general process/GC and heap qualification, writable
 storage, driver integration and orderly VM/native shutdown remain open. The observed
@@ -2662,7 +2664,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | System arguments and launch environment | Signed config supplies envp before C constructors and a bounded common tree after late startup; bounded environment term conversions are qualified below |
 | Native platform completion and IEEE floating point | Actual `erl_sys_init`, fixed streams, FPCR/FPSR readback and worker isolation execute; managed scheduling remains open; see [platform startup](erlang-m5-sys-init.md) |
 | Integrated native early startup | Fixed guarded constructor sequence returns with one compacted argument vector, actual tail defaults and original CPU status; managed publication remains open; see [early startup](erlang-m5-early-init.md) |
-| Native thread capacity for the complete cohort | Eight slots cover the six-participant experimental cohort, which now enters actual thread-progress/scheduler paths. General joins and shutdown qualification remain open; see [capacity](erlang-m5-worker-capacity.md) and [boot execution](../reference/erts-boot-probe.md) |
+| Native thread capacity for the complete cohort | Eight slots cover the six-participant default and seven-participant two-normal-scheduler cohorts, with actual thread-progress/scheduler paths. General joins and shutdown qualification remain open; see [capacity](erlang-m5-worker-capacity.md) and [boot execution](../reference/erts-boot-probe.md) |
 | Common time initialization and finite ERTS poll deadlines | Actual constructor/pools/locks and initial mapping execute; finite startup poll waits retain the original deadline. Bounded scheduler-wheel delivery, cancellation and receive deadlines now execute in the [message/timer workload](../reports/milestones/2026-12-04-erts-message-timers.md). Periodic correction/refresh and sustained-pressure qualification remain open; see [time core](erlang-m5-time-core.md) |
 | Managed driver dispatch and time-offset monitor delivery | Open; unsupported paths reject before accessing uninitialized state |
 | Native pre-scheduler VM foundation | Actual literal/reference/unique and layout/constant constructors execute, then common time; see [foundation](erlang-m5-vm-foundation.md) |
@@ -2701,6 +2703,7 @@ workload coverage and lifecycle/cleanup qualification remain open.
 | Native minimal kernel application | Actual init/application controller start the pinned kernel application and its full minimal supervisor branch. Real code startup wrapper, image-backed file services, native log bridges and logger supervision/proxy execute together; five exact log records and eleven local cleanups. Trusted extended-heap policy and exact aligned storage remove startup capacity blockers. Full release boot, broader formatter/report behavior, the observed startup-rollback signal-queue fault and coordinated native shutdown remain open; [results](../reports/milestones/2026-12-05-erts-kernel-boot.md) |
 | Image-loaded application under kernel/stdlib | Actual controller parses signed `.app` resources and real error handler autoloads the two demo modules. Dependency rejection, two application cycles, 200 calls, ordered stop callbacks, timer cancellation, unload/reload and missing-resource rejection execute; seven exact log records and 21 local cleanups. Full release boot, general packaging and persistent/native lifecycle remain open; [results](../reports/milestones/2026-12-05-erts-release-application.md), [manual](../manual-v2/chapters/23-erlang-applications.tex) |
 | Packaged persistent service | Bounded root plus up to seven supplied dependency `ebin` inputs; host graph/resource/module validation, actual kernel/stdlib/application startup in dependency order and exact monitoring of every supplied master. Signed zero-grace replacement requires the exact forced retirement receipt before the C successor; this is idle service-domain retirement, not native joins or cooperative VM stop. Library-only applications, wider OTP libraries, sustained operation and busy/native shutdown remain open; [packaging](../reports/milestones/2026-12-05-erts-service-package.md), [dependency bundle](../reports/milestones/2026-12-06-erts-service-dependencies.md) |
+| Two normal schedulers | Opt-in service build initializes the full fixed two-scheduler profile, places normal threads on LP1/LP0 and verifies 2,000 cross-scheduler map/binary messages, checksums and per-lane GC. Exact normal-context markers establish native placement; log BIFs run dirty and provide no normal LP proof. Native capacity remains eight; arbitrary counts, balancing/pressure and general SMP failure cleanup remain open; [results](../reports/milestones/2026-12-06-erts-two-schedulers.md) |
 | Reproducible coordinated runtime shutdown | Open; native lifecycle request must drive OTP orderly stop under its original deadline; [contract](../reference/erts-lifecycle.md). Terminal domain abort is qualified separately |
 
 - Official ERTS cross-compiles.
@@ -2793,6 +2796,58 @@ The release shall identify:
 - Cryptographic integrity metadata.
 
 Prefer existing Knytos release descriptors over introducing a competing deployment format.
+
+#### Signed application upgrades inside a running VM
+
+Planned, not implemented or qualified by the current loader experiments. Keep
+whole-runtime deployment for ERTS/native changes and add a separate application
+update path within an existing runtime. The current ELF embedding model is a
+bootstrap/deployment choice, not a requirement to restart BEAM for every change.
+
+Reuse the authenticated management/signing infrastructure and extend the
+existing release metadata contract rather than creating a competing deployment
+controller. A bounded immutable application bundle should bind application and
+module ownership, module/resource hashes, runtime compatibility, expected current
+release identity, target version, state schema and upgrade instructions. Verify
+signature, authority, complete contents, capacity and expected runtime
+principal/generation before loading or executing any supplied code, including
+on-load functions. Admission must cover old/current code and staged bytes
+simultaneously. A signed application update inherits the VM's existing authority;
+additional capabilities or native runtime changes need their separate authorized
+launch/grant path.
+
+Deliver admitted bytes through a capability-authorized local runtime endpoint;
+network transport can remain in Knytos management services. No remote Erlang
+shell or Erlang distribution is required. The owning native adapter must retain
+the immutable bundle, original charges and accepted transfer/call borrows until
+confirmed completion/cancellation; timeout does not authorize replay. Inside the
+VM, use the actual code server and then qualify OTP release handling, with
+host-produced `.appup`/`relup` and behaviour `code_change` callbacks where needed.
+`code:prepare_loading`/`finish_loading` offer a bounded module-batch path, but
+atomic code publication is not an atomic application-state or external-I/O
+transaction. Release metadata and next-boot selection need a native durable
+commit/adaptor; no writable Unix filesystem is assumed.
+
+The two code generations are **per module**, not two complete application-state
+snapshots. Retain old code while referenced, qualify soft purge and literal/GC
+retirement, and reject/defer an upgrade when a safe old-code retirement cannot
+complete. Do not silently force-purge processes to accept a third generation.
+State migration, health, durable activation and recovery require explicit
+phase/status and downgrade policy; signed code alone supplies no rollback of
+external effects. Existing in-VM code loading is qualified, but externally
+signed update admission, active replacement/purge, state migration and the
+upgrade control endpoint remain open.
+
+The first integration gate should upgrade a signed stateful counter from v1 to
+v2 without restarting BEAM, preserving its PID and logical state through a
+versioned migration. Cover invalid signatures/identities/versions before code
+execution, busy old code, preparation/admission failure, migration failure,
+status observation after timeout, safe purge, and selected-version recovery on
+restart. Repeat under both qualified normal-scheduler profiles.
+
+Upstream contracts: [code replacement](https://www.erlang.org/doc/system/code_loading.html),
+[code loading and soft purge](https://www.erlang.org/doc/apps/kernel/code.html),
+and [release handling](https://www.erlang.org/doc/system/release_handling.html).
 
 ### 13.5. Port native integration
 
@@ -3203,6 +3258,24 @@ Conceptually:
 Adapt this interface to existing Knytos lifecycle mechanisms.
 
 The application, not the kernel, is responsible for defining its logical state.
+
+This should share a versioned logical-state schema and pure migration functions
+with the in-VM signed-upgrade path above. OTP `code_change` can migrate a live
+state term without serialization. Knytos restart/relocation exports that logical
+data into an explicitly encoded state memory object and restores it in a fresh
+runtime. The existing [native reference handoff](../architecture/live-upgrade.md)
+transports an opaque application-defined byte object; it supplies no automatic
+Erlang/Rust binary-format interoperability or arbitrary process checkpoint.
+
+In-VM upgrades may retain live owners, PIDs, mailboxes and valid runtime
+resources. Cross-runtime snapshots must exclude or explicitly translate
+incarnation-dependent values and recreate/reacquire native resources through
+their proper owners. Never encode a capability integer and adopt it as a new
+owner on restore. Checkpoint, restore and hot migration still need application
+quiescence, accepted-operation settlement, schema validation and explicit
+ownership/fencing epochs. A saved data blob does not roll back external effects.
+The Erlang checkpoint behaviour and these integration paths remain planned.
+
 
 ### 15.5. Serializable state
 

@@ -8,6 +8,9 @@
 #include "ethr_thread.h"
 #include "ethr_bootstrap.h"
 #include "ethr_mutex.h"
+#ifdef ERTS_KNYTOS_SMP_PROBE
+#include "erts_smp_probe.h"
+#endif
 
 enum { THREAD_SLOTS = KNYTOS_THREAD_SLOT_LIMIT, EXIT_HANDLER_LIMIT = 16 };
 static struct thread_record {
@@ -276,7 +279,8 @@ _Noreturn void ethr_thr_exit(void *result)
     knytos_thread_exit();
 }
 
-int ethr_thr_create(ethr_tid *tid, void *(*entry)(void *), void *argument, ethr_thr_opts *options)
+static int create_thread(ethr_tid *tid, void *(*entry)(void *), void *argument,
+                         ethr_thr_opts *options, uint32_t processor)
 {
     if (!knytos_thread_is_startup()) return EACCES;
     if (creation_closed) return ECANCELED;
@@ -308,7 +312,7 @@ int ethr_thr_create(ethr_tid *tid, void *(*entry)(void *), void *argument, ethr_
     publish_name(record->tid, name, name_length);
     if (create_hooks.thread_create_prepare_func)
         record->prepared = create_hooks.thread_create_prepare_func();
-    int status = knytos_thread_start(record->tid.slot, 1, enter_thread, record);
+    int status = knytos_thread_start(record->tid.slot, processor, enter_thread, record);
     if (status == KNYTOS_OK) {
         /* The child publishes completion before posting a retained CQ hint.
          * Recheck after every unrelated wake without releasing the record. */
@@ -328,6 +332,22 @@ int ethr_thr_create(ethr_tid *tid, void *(*entry)(void *), void *argument, ethr_
     creation_active = 0;
     return 0;
 }
+
+int ethr_thr_create(ethr_tid *tid, void *(*entry)(void *), void *argument, ethr_thr_opts *options)
+{
+    return create_thread(tid,entry,argument,options,1);
+}
+
+#ifdef ERTS_KNYTOS_SMP_PROBE
+int knytos_smp_thr_create(ethr_tid *tid, void *(*entry)(void *), void *argument,
+                          ethr_thr_opts *options, uint32_t processor)
+{
+    /* Explicit internal scheduler placement. All accepted callback/argument
+     * borrows and the exact native thread remain in the existing roster. */
+    if (processor > 1) return EINVAL;
+    return create_thread(tid,entry,argument,options,processor);
+}
+#endif
 
 int ethr_equal_tids(ethr_tid first, ethr_tid second)
 {
