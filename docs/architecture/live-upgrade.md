@@ -98,6 +98,11 @@ the reference manager still contains raw ABI paths awaiting ownership conversion
 - Extend crash-based recovery tests to interrupted handoff and replacement
   failure.
 
+Connection inheritance through a surviving TCP/IP service is a separate
+[deferred proposal](../plans/socket-connection-handoff.md), to revisit after the
+Erlang/OTP port is finished. Current upgrades do not transfer socket ownership;
+ordinary exact-client-death reclamation remains in effect.
+
 True zero-downtime would additionally require queue migration or a supported
 overlap protocol. The current endpoint model has one owner; this reference
 upgrade does not transfer a live endpoint queue.

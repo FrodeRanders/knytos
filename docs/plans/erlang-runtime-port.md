@@ -3380,6 +3380,13 @@ Do not infer that Raft agreement on ownership automatically prevents a partition
 
 Effective fencing must be enforced by the relevant resource or service interfaces, or through another mechanism providing equivalent exclusion.
 
+The general Knytos idea of [connection inheritance through a surviving TCP/IP
+service](socket-connection-handoff.md) is deferred until this Erlang/OTP port is
+finished. It is not a port acceptance gate. Current application state transfer
+does not transfer native socket ownership or preserve a TCP connection across
+client-domain replacement, and same-node connection inheritance would not by
+itself provide cross-node relocation.
+
 ### 15.9. Failure during relocation
 
 Define recovery for failures at every transition:
