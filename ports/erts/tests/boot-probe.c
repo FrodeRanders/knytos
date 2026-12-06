@@ -38,10 +38,25 @@
 #include "erts_smp_probe.h"
 #endif
 
-/* No static NIFs are registered. The module bytes are covered by the signed
- * executable, with no external module reader or unauthenticated search path.
+/* Only the fixed service builtins are registered; no external NIF loader.
+ * Module bytes are covered by the signed executable without ambient search.
  * Preload's upstream ABI is mutable; the loader only reads this const array. */
-ErtsStaticNif erts_static_nif_tab[] = {{NULL, 0, THE_NON_VALUE, NULL}};
+#ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
+extern ErlNifEntry *zlib_nif_init(void);
+extern ErlNifEntry *erl_tracer_nif_init(void);
+extern ErlNifEntry *prim_buffer_nif_init(void);
+static void *native_zlib_init(void) { return zlib_nif_init(); }
+static void *native_tracer_init(void) { return erl_tracer_nif_init(); }
+static void *native_buffer_init(void) { return prim_buffer_nif_init(); }
+#endif
+ErtsStaticNif erts_static_nif_tab[] = {
+#ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
+    {native_zlib_init, 0, THE_NON_VALUE, NULL},
+    {native_tracer_init, 0, THE_NON_VALUE, NULL},
+    {native_buffer_init, 0, THE_NON_VALUE, NULL},
+#endif
+    {NULL, 0, THE_NON_VALUE, NULL}
+};
 static Preload preloads[] = {
     {"erlang", sizeof(erlang_code), (unsigned char *)erlang_code}, KNYTOS_EXTRA_PRELOADS
     {KNYTOS_PROBE_MODULE, sizeof(probe_code), (unsigned char *)probe_code},
@@ -151,6 +166,11 @@ int main(void)
 
     /* Use the upstream process constructor's empty-parent bootstrap contract.
      * The published child and whole VM remain root-owned through domain abort. */
+#ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
+    erts_initialized = 1;
+    extern Eterm erts_knytos_boot_first_process(void);
+    Eterm pid = erts_knytos_boot_first_process();
+#else
     Process parent;
     erts_init_empty_process(&parent);
     erts_proc_lock(&parent, ERTS_PROC_LOCK_MAIN);
@@ -162,6 +182,7 @@ int main(void)
     erts_proc_unlock(&parent, ERTS_PROC_LOCK_MAIN);
     erts_cleanup_empty_process(&parent);
     erts_initialized = 1;
+#endif
 #ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
     extern void erts_knytos_boot_system_processes(Eterm parent_pid);
     erts_knytos_boot_system_processes(pid);

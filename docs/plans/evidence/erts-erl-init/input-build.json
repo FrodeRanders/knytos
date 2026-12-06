@@ -1,0 +1,67 @@
+{
+  "sources": {
+    "ports/erts/tests/builtin_service.erl": "35fad97668d3e3a830b116e5a531d62d89f971d406110a84dd8482b983dd625b",
+    "ports/erts/tests/builtin_service.app": "cd7e68b9b956514949200bb64ce8ca889cc6d6ffb32bf0b065f97d0fa358750c"
+  },
+  "files": {
+    "builtin_service.app": "cd7e68b9b956514949200bb64ce8ca889cc6d6ffb32bf0b065f97d0fa358750c",
+    "builtin_service.beam": "ca2c6566641605f33416bb08e81d3061da283cebb0403cde75654ca177b79b6e"
+  },
+  "commands": [
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-erts-builtin-input-v2/host",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/builtin_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-DKNYTOS_ERTS_NATIVE",
+        "-o",
+        "/private/tmp/knytos-erts-builtin-input-v2/ebin",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/builtin_service.erl"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-builtin-input-v2/host",
+        "-s",
+        "builtin_service",
+        "reference"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-erts-builtin-input-v2/host",
+        "-s",
+        "builtin_service",
+        "reference"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

@@ -327,6 +327,9 @@ def main():
             parser.error("service workload requires its explicit OTP systools boot-file manifest")
         if boot_build.get("native_system_processes") is not True:
             parser.error("service workload requires the native OTP system-process startup")
+        if (boot_build.get("erl_init_entry") is not True or
+                boot_build.get("static_nifs") != ["zlib","erl_tracer","prim_buffer"]):
+            parser.error("service workload requires its explicit erl_init/static-NIF entry")
         boot_verdicts["service"] = "{knytos_beam_service," + package["application"] + ",started}"
     elif args.erts_service_record or args.erts_service_env:
         parser.error("service record/environment options require a service image")
@@ -2241,6 +2244,10 @@ def main():
                             assert "[c-runtime] abort" not in text and "[erts] terminal exit" not in text,name
                             assert "[log level=INFO id=erts.boot]" in text,name
                             assert "removed_failing_handler" not in text,name
+                            for startup_record in (
+                                    "{knytos_beam_static_nifs,[zlib,erl_tracer,prim_buffer]}",
+                                    "{knytos_beam_erl_init,started}"):
+                                assert sum(line.endswith(" "+startup_record) for line in text.splitlines()) == 1,name
                             boot_record = ('{knytos_beam_boot_file,"' + boot_image["path"] +
                                            '",{"Knytos native application","1"}}')
                             assert sum(line.endswith(" " + boot_record) for line in text.splitlines()) == 1,(

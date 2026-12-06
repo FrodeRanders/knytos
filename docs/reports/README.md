@@ -40,6 +40,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Native BEAM erl_init and static builtins](milestones/2026-12-06-erts-erl-init.md)
 - [Native BEAM standard OTP release scripts](milestones/2026-12-06-erts-systools-boot.md)
 - [Native BEAM system processes and nonempty on-load callbacks](milestones/2026-12-06-erts-system-processes.md)
 - [Official BEAM image-backed boot-file startup](milestones/2026-12-06-erts-image-boot.md)

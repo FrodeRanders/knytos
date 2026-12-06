@@ -1,0 +1,34 @@
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:51:6: error: incompatible function pointer types initializing 'ErtsStaticNifInitF *const' (aka 'void *(*const)(void)') with an expression of type 'ErlNifEntry *(void)' (aka 'struct enif_entry_t *(void)') [-Wincompatible-function-pointer-types]
+   51 |     {zlib_nif_init, NULL, THE_NON_VALUE, 0},
+      |      ^~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:51:21: error: incompatible pointer to integer conversion initializing 'const int' with an expression of type 'void *' [-Wint-conversion]
+   51 |     {zlib_nif_init, NULL, THE_NON_VALUE, 0},
+      |                     ^~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:14: note: expanded from macro 'NULL'
+   26 | #define NULL ((void*)0)
+      |              ^~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:52:6: error: incompatible function pointer types initializing 'ErtsStaticNifInitF *const' (aka 'void *(*const)(void)') with an expression of type 'ErlNifEntry *(void)' (aka 'struct enif_entry_t *(void)') [-Wincompatible-function-pointer-types]
+   52 |     {erl_tracer_nif_init, NULL, THE_NON_VALUE, 0},
+      |      ^~~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:52:27: error: incompatible pointer to integer conversion initializing 'const int' with an expression of type 'void *' [-Wint-conversion]
+   52 |     {erl_tracer_nif_init, NULL, THE_NON_VALUE, 0},
+      |                           ^~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:14: note: expanded from macro 'NULL'
+   26 | #define NULL ((void*)0)
+      |              ^~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:53:6: error: incompatible function pointer types initializing 'ErtsStaticNifInitF *const' (aka 'void *(*const)(void)') with an expression of type 'ErlNifEntry *(void)' (aka 'struct enif_entry_t *(void)') [-Wincompatible-function-pointer-types]
+   53 |     {prim_buffer_nif_init, NULL, THE_NON_VALUE, 0},
+      |      ^~~~~~~~~~~~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:53:28: error: incompatible pointer to integer conversion initializing 'const int' with an expression of type 'void *' [-Wint-conversion]
+   53 |     {prim_buffer_nif_init, NULL, THE_NON_VALUE, 0},
+      |                            ^~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:14: note: expanded from macro 'NULL'
+   26 | #define NULL ((void*)0)
+      |              ^~~~~~~~~~
+/Users/froran/Projects/private/knytos/ports/erts/tests/boot-probe.c:55:12: error: incompatible pointer to integer conversion initializing 'const int' with an expression of type 'void *' [-Wint-conversion]
+   55 |     {NULL, NULL, THE_NON_VALUE, 0}
+      |            ^~~~
+/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h:26:14: note: expanded from macro 'NULL'
+   26 | #define NULL ((void*)0)
+      |              ^~~~~~~~~~
+7 errors generated.

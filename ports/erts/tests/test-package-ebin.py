@@ -248,6 +248,21 @@ class Resource(unittest.TestCase):
             self.assertEqual(result.returncode,2,result.stdout+result.stderr)
             self.assertFalse(rejected.exists())
 
+    def test_static_builtin_module_names_reject(self):
+        for name in ('erl_init','zlib','erl_tracer','prim_buffer'):
+            with self.subTest(module=name):
+                def add_module(path):
+                    # The input directory is never a host code path. Loading
+                    # these counterfeit modules could shadow host builtins.
+                    sources=path/'sources';sources.mkdir()
+                    source=sources/(name+'.erl')
+                    source.write_text('-module('+name+').\n-export([value/0]).\nvalue() -> ok.\n')
+                    subprocess.run(['erlc','+deterministic','-o',str(path),str(source)],check=True)
+                resource=self.resource.replace('[counter_service,counter_worker]',
+                    '[counter_service,counter_worker,'+name+']')
+                result=self.validate(resource,add_module)
+                self.assertEqual(result.returncode,2,result.stdout+result.stderr)
+
     def test_real_resources_and_module_identity(self):
         self.assertEqual(self.validate(self.resource).returncode,0)
         for text in (self.resource.replace('[kernel,stdlib]','[kernel,crypto]'),

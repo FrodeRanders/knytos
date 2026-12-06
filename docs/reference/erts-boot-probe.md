@@ -706,8 +706,23 @@ six run the dirty-signal handler at normal/high/max priorities. These are Erlang
 processes, not additional native participants; the fixed native cohort is
 unchanged. `native_system_processes: true` identifies this service entry, and
 the runner requires six exact, distinct publication records. The experimental
-controller remains the parent; this does not replace the entry with full
-`erl_start`, static-NIF initialization or full release boot.
+controller remains the parent. Service images now create that first system
+process through upstream `erl_first_process_otp`, publishing
+`erts_init_process_id` before the cohort starts. Real `erl_init:start/2` performs
+the statically linked `zlib`, `erl_tracer` and `prim_buffer` on-load calls, then
+enters `knytos_service_boot:boot/1`. The adapter verifies its initial call and
+starts the monitored image-backed init path. The native `erl_init` variant omits
+the Unix `prim_file` NIF; signed-image file services remain the selected provider.
+No socket NIF is preloaded. This still does not select full `erl_start` or every
+upstream VM constructor/argument path.
+
+`erl_init_entry: true` and the exact `static_nifs` list identify this entry;
+the runner requires both startup records before readiness. Only the three
+signed, linked builtin providers can enter NIF initialization. Nonstatic callers
+receive `{error,{load_failed,...}}` before the disabled dynamic-loader backend.
+The host validator reserves the new builtin module names against application
+shadowing. No user-supplied native library, Unix file provider or dynamic driver
+is enabled. See the [startup checkpoint](../reports/milestones/2026-12-06-erts-erl-init.md).
 
 Native `init:boot_image/3` selects the immutable primitive-loader backend before
 entering the upstream `do_boot` path. Normal root/bindir/boot argument handling,
@@ -747,7 +762,7 @@ readiness. Ordinary `application:start/1,2` behavior is unchanged.
 It supplies no periodic polling or cooperative lifecycle acknowledgement.
 The minimal kernel selection and reviewed library subset remain in effect.
 The kernel specification selects warning-level native logging from startup.
-Full `erl_start`/static-NIF boot and arbitrary external rebar release import
+Full `erl_start` boot and arbitrary external rebar release import
 remain open. See the
 [standard-script checkpoint](../reports/milestones/2026-12-06-erts-systools-boot.md).
 
@@ -927,6 +942,14 @@ native stack bound reporting, driver/NIF/socket dispatch, writable storage,
 general I/O recovery, periodic time correction or ordered shutdown. Unsupported
 memory-accounting and debugger/Unix-port paths
 remain explicit terminal rejections. No Unix signal backend is introduced.
+
+The fixed service entry now runs real `erl_init` and three static builtin NIFs.
+The bounded builtin workload uses 32 workers in groups of four: private buffer
+write/read/iovec/wipe and invalid-input checks, 32 zlib compression round trips,
+normal per-worker GC, exact exit monitors and native process-local cleanup.
+One original five-second workload deadline bounds all groups. These observations
+qualify neither generic NIF APIs nor shared-buffer concurrency, allocation
+failure, module unload, interrupted native calls or orderly VM teardown.
 
 The default component-qualification export does not apply the experimental
 patch. General lifecycle/cleanup qualification remains a separate M5 gate.

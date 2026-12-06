@@ -1,0 +1,37 @@
+--- a/erts/emulator/beam/erl_init.c
++++ b/erts/emulator/beam/erl_init.c
+@@ -666,0 +667,16 @@
++
++#ifdef ERTS_KNYTOS_BOOT_PROBE
++/* The upstream constructor publishes a system process; the startup root and
++ * retained graph live through domain retirement. No scheduler runs here yet. */
++Eterm erts_knytos_boot_first_process(void)
++{
++    static unsigned started;
++    if (!knytos_thread_is_startup() || !erts_initialized || started)
++        erts_thr_fatal_error(EINVAL, "start native erl_init process");
++    started = 1;
++    erts_init_process_id = erl_first_process_otp("knytos_service_boot", 0, NULL);
++    if (!is_internal_pid(erts_init_process_id))
++        erts_thr_fatal_error(EINVAL, "publish native erl_init process");
++    return erts_init_process_id;
++}
++#endif
+--- a/erts/preloaded/src/erl_init.erl
++++ b/erts/preloaded/src/erl_init.erl
+@@ -40 +40,2 @@
+-    prim_file:on_load(),
++    %% Native signed-image loading replaces the Unix file NIF provider.
++    erlang:display({knytos_beam_static_nifs,[zlib,erl_tracer,prim_buffer]}),
+--- a/erts/emulator/beam/erl_nif.c
++++ b/erts/emulator/beam/erl_nif.c
+@@ -4756,0 +4757,9 @@
++#ifdef ERTS_KNYTOS
++        else {
++            /* Only signed, statically linked builtins have native ownership.
++             * Reject before the disabled dynamic-loader backend is entered. */
++            ret = load_nif_error(c_p, "load_failed",
++                                 "External NIF loading is unsupported on Knytos");
++            goto error;
++        }
++#endif

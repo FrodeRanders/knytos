@@ -172,11 +172,13 @@ and hashes, including the release and script identities. Standard \path{$ROOT}
 paths resolve to \path{/capsule}. This still uses the minimal kernel profile;
 it does not import an arbitrary external rebar release.
 
-The service entry also starts OTP's six managed system processes, including
-the code purger and literal collector, using the upstream startup sequence.
-These do not add native threads. Bounded module \texttt{on\_load} success and
-rejection are qualified through the real code server; NIF initialization,
-general module replacement and full release boot remain outside this profile.
+The service first process now enters upstream \texttt{erl\_init} and initializes
+the statically linked zlib, tracer and buffer NIFs before the image-boot adapter.
+It also starts OTP's six managed system processes, including the code purger
+and literal collector, without additional native threads. Bounded module
+\texttt{on\_load} success/rejection and builtin buffer/compression operations are
+qualified. External NIFs, the Unix file-NIF provider, general module replacement
+and full \texttt{erl\_start} remain outside this profile.
 
 The boot watchdog accepts 1--60000 milliseconds and covers the Erlang service
 boot sequence after native interpreter construction/preloading. It stops only

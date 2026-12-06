@@ -180,6 +180,12 @@ def main():
     if args.workload == "service":
         run("system-processes-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
             ROOT / "ports/erts/otp-29.1.2-system-processes.patch"], cwd=tree)
+        raw = (tree / "erts/preloaded/src/erl_init.erl").read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if actual != "1ec50d34b3ea130c55c5554df31d01ea67d00046":
+            raise ValueError("erl_init differs from pinned OTP Git blob")
+        run("erl-init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-erl-init.patch"], cwd=tree)
     exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
     if process_exit:
         run("exit-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", exit_patch], cwd=tree)
@@ -367,6 +373,9 @@ def main():
     selected_preloads = OTP_PRELOADS.copy() if otp_workload else []
     if args.workload == "service":
         selected_preloads += [
+            ("erts/preloaded/ebin/zlib.beam", "f006c9dbe1786eb632be28d6aa8efaeb0483c0c3"),
+            ("erts/preloaded/ebin/erl_tracer.beam", "463ccca992c3bebd241b39c2e78e15c8c3f9e4f0"),
+            ("erts/preloaded/ebin/prim_buffer.beam", "7dd678233e9782a05a401795bb76f88d7286ab05"),
             ("bootstrap/lib/stdlib/ebin/erl_eval.beam", "9cbdb712bf9a8a6a1be0362e1b6241cfde12920f"),
             ("bootstrap/lib/stdlib/ebin/erl_lint.beam", "5e5213c483fd8578f06b97920554a2790da990e5"),
             ("bootstrap/lib/kernel/ebin/error_logger.beam", "654c2d0282b6364edfa353c27487669c12f262f2"),
@@ -522,6 +531,9 @@ def main():
             ("lib/stdlib/vsn.mk", "dccad75e2a0e1464045ad6828d7783d07c25a674"),
         ]
     if args.workload in ("application", "init", "code", "io", "file", "kernel", "release", "service"):
+        if args.workload == "service":
+            # Its consumed base was checked before the service patch above.
+            application_inputs["erts/preloaded/src/erl_init.erl"] = "1ec50d34b3ea130c55c5554df31d01ea67d00046"
         for path, expected in application_sources:
             raw = (tree / path).read_bytes()
             actual = (io_source_blobs[path] if path in io_source_blobs else
@@ -545,6 +557,8 @@ def main():
         if args.workload in ("kernel", "release", "service"):
             run("kernel-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", kernel_patch], cwd=tree)
         compiled_sources = [tree / path for path, _ in application_sources if path.endswith(".erl")]
+        if args.workload == "service":
+            compiled_sources.append(tree / "erts/preloaded/src/erl_init.erl")
         run("application-modules", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
                                    "-I", tree / "lib/kernel/src", "-I", tree / "lib/kernel/include",
                                    "-o", out, *compiled_sources])
@@ -641,6 +655,7 @@ def main():
         inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl",
                    ROOT / "ports/erts/otp-29.1.2-image-boot.patch",
                    ROOT / "ports/erts/otp-29.1.2-release-startup.patch",
+                   ROOT / "ports/erts/otp-29.1.2-erl-init.patch",
                    ROOT / "ports/erts/otp-29.1.2-system-processes.patch"]
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
@@ -670,6 +685,8 @@ def main():
                       path=str(debug_elf),sha256=digest(debug_elf),bytes=debug_elf.stat().st_size,
                       load_segments_identical=True),
                   native_system_processes=args.workload == "service",
+                  erl_init_entry=args.workload == "service",
+                  static_nifs=["zlib","erl_tracer","prim_buffer"] if args.workload == "service" else [],
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,
                   native_system_logger_pid=args.workload in ("kernel", "release", "service"),

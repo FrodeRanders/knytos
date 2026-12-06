@@ -1,6 +1,12 @@
 %% SPDX-License-Identifier: Apache-2.0
 -module(knytos_service_boot).
--export([run/0]).
+-export([boot/1]).
+
+%% Entered by upstream erl_init after the permitted static builtin on_loads.
+boot([]) ->
+    {initial_call,{erl_init,start,2}} = process_info(self(),initial_call),
+    erlang:display({knytos_beam_erl_init,started}),
+    run().
 
 run() ->
     try boot()

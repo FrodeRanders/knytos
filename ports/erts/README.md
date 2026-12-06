@@ -106,6 +106,15 @@ server/purger. The [verifier](tests/check-load-service.py) correlates native and
 managed PIDs. See the
 [system-process results](../../docs/reports/milestones/2026-12-06-erts-system-processes.md).
 
+The service first process now enters upstream `erl_init:start/2` and initializes
+the signed static `zlib`, `erl_tracer` and `prim_buffer` NIFs before the custom
+boot adapter. The Unix file-NIF step is replaced by the existing signed-image
+provider; socket NIFs remain absent. External NIF loading returns unsupported
+before the dynamic loader. The [builtin workload](tests/builtin_service.erl)
+and [verifier](tests/check-builtin-service.py) check bounded resource operations,
+compression and 32 process-local cleanups. See the
+[erl_init results](../../docs/reports/milestones/2026-12-06-erts-erl-init.md).
+
 The native OTP logger handler now preserves event severity and defaults to ID
 `erts.otp`. Configure `config => #{log_id => <<"myapp.orders">>}` per handler,
 with normal OTP domain filters, for independent diagnostic namespaces alongside

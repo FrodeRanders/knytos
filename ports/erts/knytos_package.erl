@@ -102,7 +102,7 @@ validate_application(Dir,Kernel,Stdlib) ->
         true = is_list(Modules) andalso Modules =/= [],
         true = lists:all(fun is_atom/1,Modules),
         true = length(Modules) =:= length(lists:usort(Modules)),
-        Reserved = [erlang,erts_internal,init,persistent_term] ++
+        Reserved = [erlang,erts_internal,init,persistent_term,erl_init,zlib,erl_tracer,prim_buffer] ++
             resource_modules(Kernel) ++ resource_modules(Stdlib),
         [] = [M || M <- Modules, lists:member(M,Reserved)],
         Names = lists:sort([atom_to_list(M) || M <- Modules]),
