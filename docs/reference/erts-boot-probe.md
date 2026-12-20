@@ -1142,6 +1142,74 @@ cannot distinguish host scheduling, emulator timer/injection behavior or the
 unobserved vector/acknowledgement path. See the
 [IRQ/idle checkpoint](../reports/investigations/2026-12-20-erts-timer-irq.md).
 
+The focused runner's `--erts-qemu-timer-trace` additionally requires
+`--erts-wait-trace`. It enables a fixed QEMU timer/GIC event set before service
+admission and disables it after ready/abort observation, before stopped kernel
+capture. It records QEMU/catalog identities, CPU/thread data and control failures.
+The existing wait loop rejects an observed log size above 32 MiB; this monitored
+threshold permits overshoot between checks and during external admission calls.
+The complete guest process remains owned through termination on failure.
+
+`ports/erts/tests/check-qemu-timer.py RUN/result.json --kernel-analysis KERNEL.json
+--output CHECK.json` reproduces the supplied kernel analysis from its raw ring
+and hash-matched executable. The installed log grammar has UTC microsecond
+prefixes without thread IDs; shared QMP host-thread identities cannot assign
+generic timer events to CPUs. Only complete ordered comparator-write groups
+with one guest LP and still-future armed records establish that mapping.
+Explicit GIC CPU/PPI raises and IAR reads supply the host interval.
+
+Host/guest alignment is a conditional constant-offset model qualified by causal
+programming/acknowledgement brackets and both timestamp quanta. Inconsistent
+models yield no cross-clock phase estimates. Host logging perturbs execution,
+and analyzer success retains a failed campaign outcome. See the
+[host correlation plan](../plans/erlang-m5-qemu-timer.md) and
+[results](../reports/investigations/2026-12-20-erts-qemu-timer.md).
+
+The alternative `--erts-qemu-expiry-trace` profile requires the focused service
+trace plus `--qemu-binary`, `--qemu-build-record` and `--qemu-event-catalog`.
+It accepts an identified experimental diagnostic build using
+`knytos.qemu-expiry.v1` and the qualified `g_poll-ms` backend, with executable
+and catalog hashes checked before SDK work. It is mutually exclusive with the
+installed timer/GIC profile. An uninstrumented source baseline can use the
+binary/build-record options without host tracing. These options do not change
+the normal emulator selection.
+
+Build the source baseline before applying `ports/erts/qemu-probe/apply.py` to its
+exact upstream identities. Keep configuration, compiler/SDK, dependencies,
+baseline/diagnostic executable hashes and generated event catalog together.
+See the [source-build plan](../plans/erlang-m5-qemu-expiry.md) and
+[results](../reports/investigations/2026-12-20-erts-qemu-expiry.md).
+The two-event probe retains at most 16 timing-only callback records in each
+thread-local poll epoch and defers publication until the timer batch finishes.
+It preserves the original timeout conversion and poll call. Overflow, missing
+context and invalid phase/clock order remain unqualified.
+
+`ports/erts/tests/check-qemu-expiry.py RUN/result.json --kernel-analysis KERNEL.json
+--output CHECK.json` reproduces the kernel analysis and decomposes qualified
+positive-timeout crossings using explicit QEMU virtual-clock fields. Exact
+CPU/comparator identity joins qualified guest idle episodes; UTC prefixes do
+not align the clocks. Keep readiness/error/zero/infinite returns separate.
+The request-minus-remaining-time term is signed and can reflect another earlier
+deadline or timeout-calculation age. Poll-span overrun does not isolate OS wait
+behavior from host scheduling or probe overhead. Nanosecond units and a 16-ns
+counter period do not establish clock sampling accuracy; observed poll samples
+in the captured source profile lie on a 1-µs lattice. Analyzer success preserves
+the campaign verdict, and source-build timings do not qualify the installed
+bottle or a proposed timing-policy change.
+
+The standalone Darwin `ports/erts/tests/run-host-poll.py --output NEW_DIRECTORY`
+qualifies one-descriptor host waits without starting or changing QEMU. It builds
+UBSan API controls before a bounded, fixed-size campaign comparing GLib,
+direct select and direct poll with identical positive millisecond budgets.
+`check-host-poll.py RUN/result.json --output CHECK.json` requires all samples
+and controls, rejects readiness/errors in the timeout cohort and retains signed
+clock-only effects. Outer thread CPU brackets inner wall samples; subtracting
+it estimates time off CPU with accounting/sampling uncertainty, not a measured
+kernel wake instant. The linked GLib's disassembly calls Darwin select, so the
+QEMU “poll span” does not imply the native poll syscall. See the
+[host plan](../plans/erlang-m5-host-poll.md) and
+[qualification](../reports/investigations/2026-12-20-erts-host-poll.md).
+
 The [diagnostic plan](../plans/erlang-m5-timer-latency.md) and
 [counter/stage plan](../plans/erlang-m5-counter-deadline.md) fix scope and limits.
 The [stage measurements](../reports/investigations/2026-12-20-erts-wait-stages.md)

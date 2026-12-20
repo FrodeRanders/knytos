@@ -1,0 +1,56 @@
+{
+  "schema": "knytos.host-poll-evidence.v1",
+  "base_commit": "5f9d19c3ccc7b8e7516534a837cd08064c4fdc52",
+  "commands": [
+    [
+      "python3",
+      "ports/erts/tests/run-host-poll.py",
+      "--output",
+      "/private/tmp/knytos-host-poll-20261220/run-1"
+    ],
+    [
+      "python3",
+      "scripts/tests/test-host-poll-analysis.py"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/check-host-poll.py",
+      "/private/tmp/knytos-host-poll-20261220/run-1/result.json",
+      "--output",
+      "/private/tmp/knytos-host-poll-20261220/analysis-final.json"
+    ]
+  ],
+  "sources_sha256": {
+    "ports/erts/qemu-probe/host-poll.c": "d4ebd7b2b50d95645b270418101bbc27d3a53273c02ebd088dcf6bf1e42b0905",
+    "ports/erts/tests/run-host-poll.py": "dcd6cf0cdd84415aa809b48b7fd997785883d73b33933d03cd1baebd85c0ec30",
+    "ports/erts/tests/check-host-poll.py": "34193b0e8edb4d5174f50405c3a26dbe18764d6a5e4dddd7d60af033361202cd",
+    "scripts/tests/test-host-poll-analysis.py": "2f9823a84f21803c0535ee7f4c0628a0c124cd1110277d9a2fcd3116c3b3c831",
+    "docs/plans/erlang-m5-host-poll.md": "702f464f21188964c7d4ab037ab22649147bf323d9532d9cfacdd4f889771efe"
+  },
+  "raw_sha256": "d3b9ea3abaeb6827df6aa69b3501001f664fc938cc93c0d23d14b5b87cd40b5a",
+  "glib_library": {
+    "path": "/opt/homebrew/Cellar/glib/2.90.2/lib/libglib-2.0.0.dylib",
+    "sha256": "a3ff80d1cbca5e89e66adcd88de10f61eb54d5891476b0f766d7781473bb8991"
+  },
+  "checks": [
+    "17 real API/clock controls under UBSan and optimized build",
+    "23 analyzer controls",
+    "4800 complete observations: 3600 waits and 1200 controls",
+    "Exact capture source/runner/analyzer identities",
+    "Final analyzer replay",
+    "Three Python syntax checks",
+    "New live-source whitespace and git diff --check",
+    "Existing investigation evidence ledgers"
+  ],
+  "limitations": [
+    "No native guest execution or timing policy changed in this phase.",
+    "A preceding normal native campaign remains the latest native qualification.",
+    "One unready pipe descriptor does not reproduce QEMU full main-loop/vCPU activity.",
+    "Clock-only and fixed CPU-loop controls are interleaved with waits.",
+    "Outer CPU subtraction is a signed diagnostic estimate with accounting and sampling uncertainty.",
+    "No kernel wake instant, thread QoS or scheduling trace was captured.",
+    "Analysis-only cross-sample order checks and excess field added after capture; exact capture analyzer retained.",
+    "Raw conversion lattice does not prove 1ns physical precision.",
+    "Executed binaries and system libraries identified by hash but not archived."
+  ]
+}

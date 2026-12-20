@@ -1,0 +1,12 @@
+(lldb) target create "/private/tmp/knytos-qemu-timer-20261220/trace-run-v2/kernel.elf"
+Current executable set to '/private/tmp/knytos-qemu-timer-20261220/trace-run-v2/kernel.elf' (aarch64).
+(lldb) disassemble --start-address 0xffffffff8009757c --count 8
+kernel.elf`knytos::cpu::isa::aarch64::lp::ops::lp_idle_loop:
+kernel.elf[0xffffffff8009757c] <+696>: mov    w12, #0x1                 ; =1 
+kernel.elf[0xffffffff80097580] <+700>: stlr   x9, [x10]
+kernel.elf[0xffffffff80097584] <+704>: msr    DAIFClr, #0xf
+kernel.elf[0xffffffff80097588] <+708>: wfi    
+kernel.elf[0xffffffff8009758c] <+712>: mrs    x8, TPIDR_EL1
+kernel.elf[0xffffffff80097590] <+716>: cbnz   w8, 0xffffffff80097340    ; <+124>
+kernel.elf[0xffffffff80097594] <+720>: b      0xffffffff80097330        ; <+108>
+kernel.elf[0xffffffff80097598] <+724>: nop    

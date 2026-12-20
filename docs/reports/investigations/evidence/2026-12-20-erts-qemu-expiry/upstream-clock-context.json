@@ -1,0 +1,20 @@
+{
+  "include/qemu/timer.h": {
+    "source_sha256": "58d9a9bb95575e5d4d7ff6cadd531671bfd3ccb2a4630bfc6426497ea4f41cfb",
+    "first_line": 808,
+    "last_line": 851,
+    "text": " */\n\n/* get host real time in nanosecond */\nstatic inline int64_t get_clock_realtime(void)\n{\n    struct timeval tv;\n\n    gettimeofday(&tv, NULL);\n    return tv.tv_sec * 1000000000LL + (tv.tv_usec * 1000);\n}\n\nextern int64_t clock_start;\n\n/* Warning: don't insert tracepoints into these functions, they are\n   also used by simpletrace backend and tracepoints would cause\n   an infinite recursion! */\n#ifdef _WIN32\nextern int64_t clock_freq;\n\nstatic inline int64_t get_clock(void)\n{\n    LARGE_INTEGER ti;\n    QueryPerformanceCounter(&ti);\n    return muldiv64(ti.QuadPart, NANOSECONDS_PER_SECOND, clock_freq);\n}\n\n#else\n\nextern int use_rt_clock;\n\nstatic inline int64_t get_clock(void)\n{\n    if (use_rt_clock) {\n        struct timespec ts;\n        clock_gettime(CLOCK_MONOTONIC, &ts);\n        return ts.tv_sec * 1000000000LL + ts.tv_nsec;\n    } else {\n        /* XXX: using gettimeofday leads to problems if the date\n           changes, so it should be avoided. */\n        return get_clock_realtime();\n    }\n}\n#endif\n\n"
+  },
+  "util/qemu-timer-common.c": {
+    "source_sha256": "42eb1a2770292dedc52efe10d3c6d5c69d554f8d8516d5b53eff073e9a8c6faf",
+    "first_line": 48,
+    "last_line": 64,
+    "text": "\n#else\n\nint use_rt_clock;\n\nstatic void __attribute__((constructor)) init_get_clock(void)\n{\n    struct timespec ts;\n\n    use_rt_clock = 0;\n    if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {\n        use_rt_clock = 1;\n    }\n    clock_start = get_clock();\n}\n#endif\n"
+  },
+  "util/qemu-timer.c": {
+    "source_sha256": "2b8436271d4638cf97927981c1ab26934488c3c819e44d6aa5b870fa0621317c",
+    "first_line": 303,
+    "last_line": 338,
+    "text": "int qemu_timeout_ns_to_ms(int64_t ns)\n{\n    int64_t ms;\n    if (ns < 0) {\n        return -1;\n    }\n\n    if (!ns) {\n        return 0;\n    }\n\n    /* Always round up, because it's better to wait too long than to wait too\n     * little and effectively busy-wait\n     */\n    ms = DIV_ROUND_UP(ns, SCALE_MS);\n\n    /* To avoid overflow problems, limit this to 2^31, i.e. approx 25 days */\n    return MIN(ms, INT32_MAX);\n}\n\n\n/* qemu implementation of g_poll which uses a nanosecond timeout but is\n * otherwise identical to g_poll\n */\nint qemu_poll_ns(GPollFD *fds, guint nfds, int64_t timeout)\n{\n#ifdef CONFIG_PPOLL\n    if (timeout < 0) {\n        return ppoll((struct pollfd *)fds, nfds, NULL, NULL);\n    } else {\n        struct timespec ts;\n        int64_t tvsec = timeout / 1000000000LL;\n        /* Avoid possibly overflowing and specifying a negative number of\n         * seconds, which would turn a very long timeout into a busy-wait.\n         */\n        if (tvsec > (int64_t)INT32_MAX) {\n"
+  }
+}

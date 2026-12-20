@@ -271,6 +271,16 @@ def main():
                         help="omit the ordinary C controls during BEAM development iterations")
     parser.add_argument("--erts-wait-trace", action="store_true",
                         help="trace short CQ wait stages and capture after the packaged-service verdict")
+    parser.add_argument("--erts-qemu-timer-trace", action="store_true",
+                        help="with --erts-wait-trace, capture bounded host timer/GIC events around service admission")
+    parser.add_argument("--erts-qemu-expiry-trace", action="store_true",
+                        help="capture explicit poll/expiry epochs from an identified diagnostic QEMU build")
+    parser.add_argument("--qemu-binary", type=Path,
+                        help="focused service diagnostic only: explicitly identified alternative emulator")
+    parser.add_argument("--qemu-build-record", type=Path,
+                        help="required build identity record for --qemu-binary")
+    parser.add_argument("--qemu-event-catalog", type=Path,
+                        help="required event catalog for host tracing with --qemu-binary")
     parser.add_argument("--atomvm-utc-elf", type=Path)
     parser.add_argument("--atomvm-semantics-elf", type=Path)
     parser.add_argument("--atomvm-overflow-elf", type=Path)
@@ -355,6 +365,33 @@ def main():
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
     if args.erts_wait_trace and (not args.erts_boot_probe_only or boot_workload != "service"):
         parser.error("--erts-wait-trace requires a packaged service and --erts-boot-probe-only")
+    if args.erts_qemu_timer_trace and not args.erts_wait_trace:
+        parser.error("--erts-qemu-timer-trace requires --erts-wait-trace")
+    if args.erts_qemu_expiry_trace and (not args.erts_wait_trace or not args.qemu_binary):
+        parser.error("--erts-qemu-expiry-trace requires --erts-wait-trace and --qemu-binary")
+    if args.erts_qemu_timer_trace and args.erts_qemu_expiry_trace:
+        parser.error("select one host trace profile")
+    qemu_build = None
+    if args.qemu_binary:
+        if not args.erts_wait_trace or not args.qemu_build_record:
+            parser.error("--qemu-binary requires a focused service trace and --qemu-build-record")
+        qemu_build = json.loads(args.qemu_build_record.read_text())
+        if (qemu_build.get('schema') != 'knytos.qemu-timer-build.v1' or
+                qemu_build.get('experimental') is not True or
+                qemu_build.get('qemu_sha256') != digest(args.qemu_binary)):
+            parser.error("alternative emulator does not match its experimental build record")
+        if args.erts_qemu_expiry_trace and qemu_build.get('diagnostic') is not True:
+            parser.error("expiry tracing requires the diagnostic emulator variant")
+        if args.erts_qemu_expiry_trace and (
+                qemu_build.get('probe_protocol') != 'knytos.qemu-expiry.v1' or
+                qemu_build.get('poll_backend') != 'g_poll-ms'):
+            parser.error("expiry tracing requires the identified poll probe protocol and backend")
+        if (args.erts_qemu_timer_trace or args.erts_qemu_expiry_trace) and not args.qemu_event_catalog:
+            parser.error("alternative emulator host tracing requires --qemu-event-catalog")
+        if args.erts_qemu_expiry_trace and digest(args.qemu_event_catalog) != qemu_build.get('event_catalog_sha256'):
+            parser.error("expiry event catalog does not match the emulator build record")
+    elif args.qemu_build_record or args.qemu_event_catalog:
+        parser.error("emulator build inputs require --qemu-binary")
     if boot_workload == "service":
         if args.rolling_deployment or args.atomvm_node_shutdown:
             parser.error("packaged service qualification uses its own signed replacement control")
@@ -2198,7 +2235,9 @@ def main():
         host = subprocess.check_output(["rustc", "-vV"], cwd=ROOT, text=True).split("host: ")[1].splitlines()[0]
         symbols = subprocess.check_output([llvm / "lib/rustlib" / host / "bin/llvm-nm", "--print-size", "--demangle", output / "kernel.elf"], text=True)
         (output / "kernel.symbols").write_text(symbols)
-        qemu = shutil.which("qemu-system-aarch64")
+        qemu = str(args.qemu_binary.resolve()) if args.qemu_binary else shutil.which("qemu-system-aarch64")
+        if qemu_build:
+            record['qemu_build'] = dict(manifest_sha256=digest(args.qemu_build_record), **qemu_build)
         firmware = args.firmware or Path(qemu).resolve().parents[1] / "share/qemu/edk2-aarch64-code.fd"
         if not firmware.is_file():
             firmware = Path("/opt/homebrew/share/qemu/edk2-aarch64-code.fd")
@@ -2226,6 +2265,23 @@ def main():
         spec.loader.exec_module(diagnostic)
         with tempfile.TemporaryDirectory(prefix="cabi-qmp-", dir="/tmp") as transport:
             serial = output / "serial.txt"
+            host_trace = None
+            if args.erts_qemu_timer_trace or args.erts_qemu_expiry_trace:
+                trace_source = ROOT / "ports/libc/qemu-timer-trace.py"
+                trace_spec = importlib.util.spec_from_file_location("qemu_timer_trace", trace_source)
+                trace_module = importlib.util.module_from_spec(trace_spec)
+                trace_spec.loader.exec_module(trace_module)
+                events = trace_module.EXPIRY_EVENTS if args.erts_qemu_expiry_trace else trace_module.EVENTS
+                host_trace = trace_module.TimerTrace(output, transport, diagnostic.Qmp, args.smp, events)
+                record["qemu_timer_trace"] = host_trace.record
+                host_trace.record.update(adapter_sha256=digest(trace_source), qemu_sha256=digest(qemu))
+                catalog = args.qemu_event_catalog or Path(qemu).resolve().parents[1] / "share/qemu/trace-events-all"
+                host_trace.record["event_catalog_sha256"] = digest(catalog)
+                declarations = catalog.read_text().splitlines()
+                host_trace.record["event_declarations"] = [line for line in declarations
+                    if any(line.startswith(name+"(") for name in events)]
+                if len(host_trace.record["event_declarations"]) != len(events):
+                    raise RuntimeError("installed QEMU lacks the fixed timer trace grammar")
             options = ["-M", "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
                        "-m", "512M", "-bios", str(firmware), "-cpu", "cortex-a710", "-smp", str(args.smp),
                        "-drive", f"file={output / 'boot.img'},format=raw,if=none,id=boot0",
@@ -2239,6 +2295,8 @@ def main():
                        "-display", "none", "-serial", f"file:{serial}",
                        "-qmp", f"unix:{transport}/qmp.sock,server=on,wait=off",
                        "-gdb", f"unix:{transport}/gdb.sock,server=on,wait=off"]
+            if host_trace:
+                options.extend(["-D", str(host_trace.path), "-msg", "timestamp=on"])
             record["qemu_arguments"] = options
             save()
             with (output / "qemu.txt").open("w") as log:
@@ -2246,6 +2304,8 @@ def main():
                 def wait_for(predicate, seconds):
                     deadline = time.monotonic() + seconds
                     while time.monotonic() < deadline:
+                        if host_trace:
+                            host_trace.check_budget()
                         if process.poll() is not None:
                             raise RuntimeError("guest exited early")
                         text = serial.read_text(errors="replace") if serial.exists() else ""
@@ -2268,6 +2328,8 @@ def main():
                             started = wait_for(lambda s: published_hold_service(s, 1), 60)
                             hold_asid = published_hold_service(started, 1)
                         before = len(serial.read_text(errors="replace"))
+                        if host_trace:
+                            host_trace.start()
                         command([signer, "deployment-notify", output / (name + ".cdep"), "127.0.0.1:28081"], name + "-admission", env=environment, timeout=40)
                         transition = None
                         case_deadline = time.monotonic() + 60
@@ -2291,6 +2353,8 @@ def main():
                             started = wait_for(service_ready_or_aborted,max(0,case_deadline-time.monotonic()))
                             instance = rolling_transition(started[before:],identity,generation)
                             text = domain_logs(started[before:],instance["asid"])
+                            if host_trace:
+                                host_trace.stop()
                             if args.erts_wait_trace:
                                 record["wait_trace"] = capture_wait_trace(output, transport, diagnostic)
                                 record["wait_trace"]["asid"] = instance["asid"]
@@ -3124,6 +3188,8 @@ def main():
                         except subprocess.TimeoutExpired:
                             process.kill()
                             process.wait()
+                    if host_trace:
+                        host_trace.finish()
     except BaseException as error:
         record.update(outcome="failed", error=repr(error))
         raise

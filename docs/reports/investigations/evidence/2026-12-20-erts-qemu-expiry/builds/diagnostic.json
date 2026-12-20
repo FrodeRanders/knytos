@@ -1,0 +1,60 @@
+{
+  "schema": "knytos.qemu-timer-build.v1",
+  "experimental": true,
+  "diagnostic": true,
+  "qemu_sha256": "5aaf3118dbf5ffd88e7c17faddd555320e1d4decbfeb61c114c21c59d53a2ffa",
+  "version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers\n",
+  "source_archive": {
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "bytes": 141819712,
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22"
+  },
+  "source_files_sha256": {
+    "util/main-loop.c": "75cf68496ad4ba1e395d4d576b21db1727cec097a3bb899af3f32e4036da5da7",
+    "target/arm/helper.c": "2b73ff675b5111a4ba0597a1310f133d1daaeefa549f0abb3003237eb7f3509d",
+    "system/meson.build": "3ef730a54a140e2850824016fed2a14f97dff14d3321070e04446e1888c03c89",
+    "system/trace-events": "d1ad95d990bf5557ba70e146b4f8327e02d552064cfe8d55d70b98eda33b89f1",
+    "include/system/knytos-timer-context.h": "69df5575da5c8ca4dc4b1d730f627ec76244a84becba53851af88eef9fd3ca7e",
+    "include/system/knytos-timer-probe.h": "a8ab21af61f8b32839dc0108d9ab0cd25a76d57daaec20df5de53ba93a28c7d2",
+    "system/knytos-timer-probe.c": "79230866e69ea64c4d87dd7228c3d120f2ddbeac6a7d3748acf0be2aa06c6688"
+  },
+  "wheel_sha256": "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248",
+  "sdk": "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk",
+  "deployment_target": "26.0",
+  "configuration": {
+    "targets": [
+      "aarch64-softmmu"
+    ],
+    "slirp": true,
+    "trace_backend": "log",
+    "rust": false,
+    "ui": false
+  },
+  "configuration_record_sha256": "5e98cba775f0cb8bcdf07c7002d695419e99df753305b9b3072f371dbfdb4824",
+  "pkg_config_libdir": "/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig",
+  "baseline_qemu_sha256": "b032ef2bbf1eb5cb9ff480178366de95ec3fab6e7e2b435e76ca6ebf89809808",
+  "probe_protocol": "knytos.qemu-expiry.v1",
+  "poll_backend": "g_poll-ms",
+  "event_catalog_sha256": "3926d145f0e377b657708950a3651ded4513d6712b457686cec1d3bdb431ecb8",
+  "patch": {
+    "source_files_before_sha256": {
+      "util/main-loop.c": "70384823d9fc7f78785019be5bd521e1b18a70b5a98eb844db53c9704f39b7ea",
+      "target/arm/helper.c": "314542e712669a63ee1db3a40dce93f1782530deeb05959073bba44b48221af2",
+      "system/meson.build": "7c76099d1c85d5db6c3c8d6291fd2dc8e3cfcaf78577b0027e985ac6999e3ce5",
+      "system/trace-events": "76981e7ec02d80502473d44aaac37be7501d9b25064ea57f09197fb0b50d852c",
+      "include/system/knytos-timer-context.h": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "include/system/knytos-timer-probe.h": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system/knytos-timer-probe.c": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source_files_after_sha256": {
+      "util/main-loop.c": "75cf68496ad4ba1e395d4d576b21db1727cec097a3bb899af3f32e4036da5da7",
+      "target/arm/helper.c": "2b73ff675b5111a4ba0597a1310f133d1daaeefa549f0abb3003237eb7f3509d",
+      "system/meson.build": "3ef730a54a140e2850824016fed2a14f97dff14d3321070e04446e1888c03c89",
+      "system/trace-events": "d1ad95d990bf5557ba70e146b4f8327e02d552064cfe8d55d70b98eda33b89f1",
+      "include/system/knytos-timer-context.h": "69df5575da5c8ca4dc4b1d730f627ec76244a84becba53851af88eef9fd3ca7e",
+      "include/system/knytos-timer-probe.h": "a8ab21af61f8b32839dc0108d9ab0cd25a76d57daaec20df5de53ba93a28c7d2",
+      "system/knytos-timer-probe.c": "79230866e69ea64c4d87dd7228c3d120f2ddbeac6a7d3748acf0be2aa06c6688"
+    },
+    "patch_sha256": "7673f01a2d4635db530c23e017052756039048fb8c8aa431afaf01baf4ad915c"
+  }
+}

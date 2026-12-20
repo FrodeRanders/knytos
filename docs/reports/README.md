@@ -20,6 +20,9 @@ execution records. For current knowledge and work, use:
 
 ## Investigations
 
+- [ERTS hosted wait-boundary measurements](investigations/2026-12-20-erts-host-poll.md)
+- [ERTS QEMU poll and virtual-timer expiry](investigations/2026-12-20-erts-qemu-expiry.md)
+- [ERTS host timer/GIC correlation](investigations/2026-12-20-erts-qemu-timer.md)
 - [ERTS timer IRQ and idle-interval attribution](investigations/2026-12-20-erts-timer-irq.md)
 - [ERTS counter-deadline correction and wait-stage measurements](investigations/2026-12-20-erts-wait-stages.md)
 - [ERTS receive-wait and refresh-query measurements](investigations/2026-12-19-erts-timer-latency.md)

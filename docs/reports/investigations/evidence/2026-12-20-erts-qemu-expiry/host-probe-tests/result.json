@@ -1,0 +1,43 @@
+{
+  "controls": [
+    "disabled hooks perform no clock reads or publication",
+    "deferred publication and errno preservation",
+    "foreign-thread callback cannot adopt another poll epoch",
+    "fixed sample capacity reports whole-epoch overflow",
+    "concurrent producers retain distinct same-thread epochs",
+    "zero epoch, phase error and reversed clock are explicit",
+    "original upstream timeout conversion boundaries"
+  ],
+  "conversion_sha256": "244d65fb86527b09dcb6d96f7bd156309066b53df750f78a4d8ce626f470b652",
+  "sources_sha256": {
+    "ports/erts/qemu-probe/probe.c": "79230866e69ea64c4d87dd7228c3d120f2ddbeac6a7d3748acf0be2aa06c6688",
+    "ports/erts/qemu-probe/probe.h": "a8ab21af61f8b32839dc0108d9ab0cd25a76d57daaec20df5de53ba93a28c7d2",
+    "ports/erts/qemu-probe/context.h": "69df5575da5c8ca4dc4b1d730f627ec76244a84becba53851af88eef9fd3ca7e",
+    "ports/erts/qemu-probe/host.c": "b04d5b675123b043ce956115c0aab6bc7ffc81a2b6f04b95db43a02aac4ee590",
+    "ports/erts/tests/check-qemu-expiry-probe.py": "a0c8e216dbfea63a5977c0257f1d920223ff02c8e8a62db84462fed25a77f68e"
+  },
+  "commands": [
+    [
+      "clang",
+      "-std=c11",
+      "-O1",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pthread",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-I",
+      "/private/tmp/knytos-qemu-expiry-20261220/host-probe-tests/include",
+      "/Users/froran/Projects/private/knytos/ports/erts/qemu-probe/probe.c",
+      "/Users/froran/Projects/private/knytos/ports/erts/qemu-probe/host.c",
+      "/private/tmp/knytos-qemu-expiry-20261220/host-probe-tests/conversion.c",
+      "-o",
+      "/private/tmp/knytos-qemu-expiry-20261220/host-probe-tests/probe"
+    ],
+    [
+      "/private/tmp/knytos-qemu-expiry-20261220/host-probe-tests/probe"
+    ]
+  ]
+}

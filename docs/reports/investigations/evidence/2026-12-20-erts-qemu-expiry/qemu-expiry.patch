@@ -1,0 +1,273 @@
+--- a/util/main-loop.c
++++ b/util/main-loop.c
+@@ -30,6 +30,7 @@
+ #include "exec/icount.h"
+ #include "system/replay.h"
+ #include "qemu/main-loop.h"
++#include "system/knytos-timer-probe.h"
+ #include "qemu/aio.h"
+ #include "block/thread-pool.h"
+ #include "qemu/error-report.h"
+@@ -307,7 +308,9 @@
+     bql_unlock();
+     replay_mutex_unlock();
+ 
++    knytos_probe_poll_begin(timeout);
+     ret = qemu_poll_ns((GPollFD *)gpollfds->data, gpollfds->len, timeout);
++    knytos_probe_poll_return(ret);
+ 
+     replay_mutex_lock();
+     bql_lock();
+@@ -602,7 +605,9 @@
+          */
+         icount_start_warp_timer();
+     }
++    knytos_probe_timers_begin();
+     qemu_clock_run_all_timers();
++    knytos_probe_finish();
+ }
+ 
+ /* Functions to operate on the main QEMU AioContext.  */
+--- a/target/arm/helper.c
++++ b/target/arm/helper.c
+@@ -16,6 +16,7 @@
+ #include "exec/mmap-lock.h"
+ #include "qemu/main-loop.h"
+ #include "qemu/timer.h"
++#include "system/knytos-timer-probe.h"
+ #include "qemu/bitops.h"
+ #include "qemu/qemu-print.h"
+ #include "exec/cputlb.h"
+@@ -2024,6 +2025,9 @@
+ {
+     ARMCPU *cpu = opaque;
+ 
++    knytos_probe_vtimer(CPU(cpu)->cpu_index,
++                       cpu->env.cp15.c14_timer[GTIMER_VIRT].cval,
++                       cpu->env.cp15.cntvoff_el2, gt_cntfrq_period_ns(cpu));
+     gt_recalc_timer(cpu, GTIMER_VIRT);
+ }
+ 
+--- a/system/meson.build
++++ b/system/meson.build
+@@ -8,6 +8,7 @@
+   'bootdevice.c',
+   'cpus.c',
+   'cpu-timers.c',
++  'knytos-timer-probe.c',
+   'dirtylimit.c',
+   'dma-helpers.c',
+   'exit-with-parent.c',
+--- a/system/trace-events
++++ b/system/trace-events
+@@ -60,3 +60,7 @@
+ 
+ # ram-block-attributes.c
+ ram_block_attributes_state_change(uint64_t offset, uint64_t size, const char *from, const char *to) "offset 0x%"PRIx64" size 0x%"PRIx64" from '%s' to '%s'"
++
++# knytos-timer-probe.c (experimental, timing data only)
++knytos_main_poll(uint64_t epoch, int64_t request, int ms, int64_t bv, int64_t ev, int64_t bm, int64_t em, int result, int error, unsigned flags) "epoch=%"PRIu64" req=%"PRId64" ms=%d bv=%"PRId64" ev=%"PRId64" bm=%"PRId64" em=%"PRId64" result=%d errno=%d flags=%u"
++knytos_vtimer_expiry(uint64_t epoch, uint32_t cpu, uint64_t cval, uint64_t offset, uint64_t period, int64_t v, int64_t m, int64_t rv, int64_t rm, unsigned flags) "epoch=%"PRIu64" cpu=%u cval=%"PRIu64" offset=%"PRIu64" period=%"PRIu64" v=%"PRId64" m=%"PRId64" rv=%"PRId64" rm=%"PRId64" flags=%u"
+--- /dev/null
++++ b/include/system/knytos-timer-context.h
+@@ -0,0 +1,95 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef KNYTOS_QEMU_TIMER_CONTEXT_H
++#define KNYTOS_QEMU_TIMER_CONTEXT_H
++#include <stdbool.h>
++#include <stdint.h>
++
++#define KP_CAPACITY 16
++#define KP_INVALID 1u
++#define KP_OVERFLOW 2u
++#define KP_UNMATCHED 4u
++
++/* Timing data only. No descriptor, CPU object or timer owner is retained. */
++struct kp_expiry {
++    uint32_t cpu;
++    uint64_t cval, offset, period;
++    int64_t virtual_ns, monotonic_ns;
++};
++struct kp_context {
++    bool active, returned, running;
++    uint64_t epoch;
++    int64_t requested, begin_v, end_v, begin_m, end_m, run_v, run_m;
++    int rounded_ms, result, error;
++    unsigned flags, count;
++    struct kp_expiry expiries[KP_CAPACITY];
++};
++
++static inline void kp_begin(struct kp_context *c, uint64_t epoch,
++                            int64_t requested, int rounded_ms,
++                            int64_t virtual_ns, int64_t monotonic_ns)
++{
++    c->active = epoch != 0;
++    c->returned = c->running = false;
++    c->epoch = epoch;
++    c->requested = requested;
++    c->rounded_ms = rounded_ms;
++    c->begin_v = virtual_ns;
++    c->begin_m = monotonic_ns;
++    c->end_v = c->end_m = c->run_v = c->run_m = -1;
++    c->result = c->error = 0;
++    c->count = 0;
++    c->flags = epoch ? 0 : KP_INVALID;
++}
++
++static inline void kp_return(struct kp_context *c, int result, int error,
++                             int64_t virtual_ns, int64_t monotonic_ns)
++{
++    if (!c->active) {
++        return;
++    }
++    if (c->returned || virtual_ns < c->begin_v || monotonic_ns < c->begin_m) {
++        c->flags |= KP_INVALID;
++    }
++    c->returned = true;
++    c->result = result;
++    c->error = result < 0 ? error : 0;
++    c->end_v = virtual_ns;
++    c->end_m = monotonic_ns;
++}
++
++static inline void kp_run(struct kp_context *c, int64_t virtual_ns,
++                          int64_t monotonic_ns)
++{
++    if (!c->active) {
++        return;
++    }
++    if (!c->returned || c->running || virtual_ns < c->end_v ||
++        monotonic_ns < c->end_m) {
++        c->flags |= KP_INVALID;
++    }
++    c->running = true;
++    c->run_v = virtual_ns;
++    c->run_m = monotonic_ns;
++}
++
++static inline bool kp_capture(struct kp_context *c, uint32_t cpu, uint64_t cval,
++                              uint64_t offset, uint64_t period,
++                              int64_t virtual_ns, int64_t monotonic_ns)
++{
++    if (!c->active || !c->returned || !c->running) {
++        return false;
++    }
++    if (!period || virtual_ns < c->run_v || monotonic_ns < c->run_m) {
++        c->flags |= KP_INVALID;
++    }
++    if (c->count == KP_CAPACITY) {
++        c->flags |= KP_OVERFLOW;
++        return true;
++    }
++    c->expiries[c->count++] = (struct kp_expiry) {
++        .cpu = cpu, .cval = cval, .offset = offset, .period = period,
++        .virtual_ns = virtual_ns, .monotonic_ns = monotonic_ns,
++    };
++    return true;
++}
++#endif
+--- /dev/null
++++ b/include/system/knytos-timer-probe.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef KNYTOS_QEMU_TIMER_PROBE_H
++#define KNYTOS_QEMU_TIMER_PROBE_H
++#include <stdint.h>
++void knytos_probe_poll_begin(int64_t requested);
++void knytos_probe_poll_return(int result);
++void knytos_probe_timers_begin(void);
++void knytos_probe_finish(void);
++void knytos_probe_vtimer(uint32_t cpu, uint64_t cval, uint64_t offset,
++                        uint64_t period);
++#endif
+--- /dev/null
++++ b/system/knytos-timer-probe.c
+@@ -0,0 +1,88 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "qemu/osdep.h"
++#include "qemu/atomic.h"
++#include "qemu/timer.h"
++#include "system/knytos-timer-context.h"
++#include "system/knytos-timer-probe.h"
++#include "trace.h"
++
++static __thread struct kp_context local;
++static uint64_t next_epoch = 1;
++static bool terminal;
++
++void knytos_probe_poll_begin(int64_t requested)
++{
++    int saved = errno;
++    if (trace_event_get_state(TRACE_KNYTOS_MAIN_POLL) &&
++        trace_event_get_state(TRACE_KNYTOS_VTIMER_EXPIRY) &&
++        !qatomic_read(&terminal)) {
++        uint64_t epoch = qatomic_fetch_inc(&next_epoch);
++        if (!epoch) {
++            qatomic_set(&terminal, true);
++        }
++        int64_t v = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++        int64_t m = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);
++        kp_begin(&local, epoch, requested, qemu_timeout_ns_to_ms(requested),
++                 v, m);
++    } else {
++        local.active = false;
++    }
++    errno = saved;
++}
++
++void knytos_probe_poll_return(int result)
++{
++    int saved = errno;
++    if (local.active) {
++        int64_t v = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++        int64_t m = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);
++        kp_return(&local, result, saved, v, m);
++    }
++    errno = saved;
++}
++
++void knytos_probe_timers_begin(void)
++{
++    int saved = errno;
++    if (local.active) {
++        int64_t v = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++        int64_t m = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);
++        kp_run(&local, v, m);
++    }
++    errno = saved;
++}
++
++void knytos_probe_vtimer(uint32_t cpu, uint64_t cval, uint64_t offset,
++                        uint64_t period)
++{
++    int saved = errno;
++    if (trace_event_get_state(TRACE_KNYTOS_VTIMER_EXPIRY)) {
++        int64_t v = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++        int64_t m = qemu_clock_get_ns(QEMU_CLOCK_REALTIME);
++        if (!kp_capture(&local, cpu, cval, offset, period, v, m)) {
++            trace_knytos_vtimer_expiry(0, cpu, cval, offset, period, v, m,
++                                      -1, -1, KP_UNMATCHED);
++        }
++    }
++    errno = saved;
++}
++
++void knytos_probe_finish(void)
++{
++    int saved = errno;
++    if (local.active) {
++        /* Samples are complete before formatting; no CPU/timer borrow survives
++         * the callback. Disable this context before any diagnostic publication. */
++        local.active = false;
++        trace_knytos_main_poll(local.epoch, local.requested, local.rounded_ms,
++            local.begin_v, local.end_v, local.begin_m, local.end_m,
++            local.result, local.error, local.flags | (local.count << 16));
++        for (unsigned i = 0; i < local.count; ++i) {
++            const struct kp_expiry *s = &local.expiries[i];
++            trace_knytos_vtimer_expiry(local.epoch, s->cpu, s->cval, s->offset,
++                s->period, s->virtual_ns, s->monotonic_ns, local.run_v,
++                local.run_m, local.flags | (i << 8));
++        }
++    }
++    errno = saved;
++}

@@ -1,0 +1,40 @@
+FIRST 12 LINES (lines capped at 1000 characters)
+[0/1] Regenerating build files
+The Meson build system
+Version: 1.11.1
+Source dir: /private/tmp/knytos-qemu-expiry-20261220/qemu-11.1.3
+Build dir: /private/tmp/knytos-qemu-expiry-20261220/build
+Build type: native build
+Project name: qemu
+Project version: 11.1.3
+C compiler for the host machine: /usr/bin/clang (clang 21.0.0 "Apple clang version 21.0.0 (clang-2100.5.3.3)")
+C linker for the host machine: /usr/bin/clang ld64 27200
+Host machine cpu family: aarch64
+Host machine cpu: aarch64
+
+FIRST FAILURE MARKERS
+FAILED: [code=1] qemu-system-aarch64-unsigned 
+Undefined symbols for architecture arm64:
+ld: symbol(s) not found for architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+
+FINAL 20 LINES
+clang  -o qemu-system-aarch64-unsigned libcommon.a.p/accel_accel-common.c.o libcommon.a.p/disas_capstone.c.o libcommon.a.p/disas_disas-host.c.o libcommon.a.p/disas_disas-target.c.o libcommon.a.p/disas_objdump.c.o libcommon.a.p/disas_disas-common.c.o libcommon.a.p/fpu_softfloat.c.o libcommon.a.p/plugins_loader.c.o libcommon.a.p/hw_core_cpu-common.c.o libcommon.a.p/hw_core_machine-smp.c.o libcommon.a.p/cpu-common.c.o libcommon.a.p/page-vary-common.c.o libcommon.a.p/target-info.c.o libcommon.a.p/meson-generated_.._gdbstub_gdbstub-xml.c.o libcommon_arm.a.p/target_arm_mmuidx.c.o libcommon_arm.a.p/target_arm_tcg_arith_helper.c.o libcommon_arm.a.p/target_arm_tcg_crypto_helper.c.o libcommon_arm.a.p/target_arm_tcg_idau.c.o libsystem.a.p/trace_control-target.c.o libsystem.a.p/trace_trace-hmp-cmds.c.o libsystem.a.p/qom_qom-hmp-cmds.c.o libsystem.a.p/crypto_tls-cipher-suites.c.o libsystem.a.p/ui_input-barrier.c.o libsystem.a.p/ui_input.c.o libsystem.a.p/ui_ui-hmp-cmds.c.o libsystem.a.p/ui_ui-qmp-cUndefined symbols for architecture arm64:
+  "_libiconv", referenced from:
+      _curses_display_init in ui_curses.c.o
+      _curses_display_init in ui_curses.c.o
+      _convert_ucs in ui_curses.c.o
+  "_libiconv_close", referenced from:
+      _curses_display_init in ui_curses.c.o
+      _curses_display_init in ui_curses.c.o
+      _curses_display_init in ui_curses.c.o
+      _curses_display_init.cold.1 in ui_curses.c.o
+      _curses_display_init.cold.1 in ui_curses.c.o
+      _curses_display_init.cold.2 in ui_curses.c.o
+  "_libiconv_open", referenced from:
+      _curses_display_init in ui_curses.c.o
+      _curses_display_init in ui_curses.c.o
+      _curses_display_init in ui_curses.c.o
+ld: symbol(s) not found for architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+ninja: build stopped: subcommand failed.

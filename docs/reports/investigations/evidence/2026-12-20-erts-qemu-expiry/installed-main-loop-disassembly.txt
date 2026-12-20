@@ -1,0 +1,144 @@
+(lldb) target create "/opt/homebrew/Cellar/qemu/11.1.3/bin/qemu-system-aarch64"
+Current executable set to '/opt/homebrew/Cellar/qemu/11.1.3/bin/qemu-system-aarch64' (arm64).
+(lldb) disassemble --name main_loop_wait
+qemu-system-aarch64`main_loop_wait:
+qemu-system-aarch64[0x10082ee80] <+0>:   sub    sp, sp, #0x70
+qemu-system-aarch64[0x10082ee84] <+4>:   stp    x26, x25, [sp, #0x20]
+qemu-system-aarch64[0x10082ee88] <+8>:   stp    x24, x23, [sp, #0x30]
+qemu-system-aarch64[0x10082ee8c] <+12>:  stp    x22, x21, [sp, #0x40]
+qemu-system-aarch64[0x10082ee90] <+16>:  stp    x20, x19, [sp, #0x50]
+qemu-system-aarch64[0x10082ee94] <+20>:  stp    x29, x30, [sp, #0x60]
+qemu-system-aarch64[0x10082ee98] <+24>:  add    x29, sp, #0x60
+qemu-system-aarch64[0x10082ee9c] <+28>:  mov    x8, x0
+qemu-system-aarch64[0x10082eea0] <+32>:  adrp   x9, 4354
+qemu-system-aarch64[0x10082eea4] <+36>:  ldr    x9, [x9, #0x9c0]
+qemu-system-aarch64[0x10082eea8] <+40>:  ldr    x9, [x9]
+qemu-system-aarch64[0x10082eeac] <+44>:  str    x9, [sp, #0x18]
+qemu-system-aarch64[0x10082eeb0] <+48>:  adrp   x22, 4737
+qemu-system-aarch64[0x10082eeb4] <+52>:  ldr    x0, [x22, #0x860]
+qemu-system-aarch64[0x10082eeb8] <+56>:  stp    xzr, x0, [sp]
+qemu-system-aarch64[0x10082eebc] <+60>:  mov    w9, #-0x1                 ; =-1 
+qemu-system-aarch64[0x10082eec0] <+64>:  str    w9, [sp, #0x4]
+qemu-system-aarch64[0x10082eec4] <+68>:  cbz    w8, 0x10082eecc           ; <+76>
+qemu-system-aarch64[0x10082eec8] <+72>:  str    wzr, [sp, #0x4]
+qemu-system-aarch64[0x10082eecc] <+76>:  mov    w1, #0x0                  ; =0 
+qemu-system-aarch64[0x10082eed0] <+80>:  bl     0x1008a8990               ; symbol stub for: g_array_set_size
+qemu-system-aarch64[0x10082eed4] <+84>:  adrp   x0, 4737
+qemu-system-aarch64[0x10082eed8] <+88>:  add    x0, x0, #0x868            ; main_loop_poll_notifiers
+qemu-system-aarch64[0x10082eedc] <+92>:  mov    x1, sp
+qemu-system-aarch64[0x10082eee0] <+96>:  bl     0x10082363c               ; notifier_list_notify
+qemu-system-aarch64[0x10082eee4] <+100>: ldr    w26, [sp, #0x4]
+qemu-system-aarch64[0x10082eee8] <+104>: adrp   x0, 4712
+qemu-system-aarch64[0x10082eeec] <+108>: add    x0, x0, #0xd98            ; main_loop_tlg
+qemu-system-aarch64[0x10082eef0] <+112>: bl     0x10083284c               ; timerlistgroup_deadline_ns
+qemu-system-aarch64[0x10082eef4] <+116>: mov    x20, x0
+qemu-system-aarch64[0x10082eef8] <+120>: bl     0x1008a9128               ; symbol stub for: g_main_context_default
+qemu-system-aarch64[0x10082eefc] <+124>: mov    x19, x0
+qemu-system-aarch64[0x10082ef00] <+128>: bl     0x1008a9110               ; symbol stub for: g_main_context_acquire
+qemu-system-aarch64[0x10082ef04] <+132>: bl     0x1008a9128               ; symbol stub for: g_main_context_default
+qemu-system-aarch64[0x10082ef08] <+136>: mov    x21, x0
+qemu-system-aarch64[0x10082ef0c] <+140>: str    wzr, [sp, #0x14]
+qemu-system-aarch64[0x10082ef10] <+144>: adrp   x1, 4737
+qemu-system-aarch64[0x10082ef14] <+148>: add    x1, x1, #0x878            ; max_priority
+qemu-system-aarch64[0x10082ef18] <+152>: bl     0x1008a9170               ; symbol stub for: g_main_context_prepare
+qemu-system-aarch64[0x10082ef1c] <+156>: ldr    x8, [x22, #0x860]
+qemu-system-aarch64[0x10082ef20] <+160>: ldr    w8, [x8, #0x8]
+qemu-system-aarch64[0x10082ef24] <+164>: adrp   x24, 4737
+qemu-system-aarch64[0x10082ef28] <+168>: str    w8, [x24, #0x87c]
+qemu-system-aarch64[0x10082ef2c] <+172>: adrp   x23, 4737
+qemu-system-aarch64[0x10082ef30] <+176>: ldr    w0, [x23, #0x880]
+qemu-system-aarch64[0x10082ef34] <+180>: adrp   x25, 4737
+qemu-system-aarch64[0x10082ef38] <+184>: str    w0, [x23, #0x880]
+qemu-system-aarch64[0x10082ef3c] <+188>: ldr    x8, [x22, #0x860]
+qemu-system-aarch64[0x10082ef40] <+192>: ldr    w9, [x24, #0x87c]
+qemu-system-aarch64[0x10082ef44] <+196>: add    w1, w9, w0
+qemu-system-aarch64[0x10082ef48] <+200>: mov    x0, x8
+qemu-system-aarch64[0x10082ef4c] <+204>: bl     0x1008a8990               ; symbol stub for: g_array_set_size
+qemu-system-aarch64[0x10082ef50] <+208>: ldr    x8, [x22, #0x860]
+qemu-system-aarch64[0x10082ef54] <+212>: ldr    x8, [x8]
+qemu-system-aarch64[0x10082ef58] <+216>: ldrsw  x9, [x24, #0x87c]
+qemu-system-aarch64[0x10082ef5c] <+220>: add    x3, x8, x9, lsl #3
+qemu-system-aarch64[0x10082ef60] <+224>: ldr    w1, [x25, #0x878]
+qemu-system-aarch64[0x10082ef64] <+228>: ldr    w4, [x23, #0x880]
+qemu-system-aarch64[0x10082ef68] <+232>: add    x2, sp, #0x14
+qemu-system-aarch64[0x10082ef6c] <+236>: mov    x0, x21
+qemu-system-aarch64[0x10082ef70] <+240>: bl     0x1008a9188               ; symbol stub for: g_main_context_query
+qemu-system-aarch64[0x10082ef74] <+244>: ldr    w8, [x23, #0x880]
+qemu-system-aarch64[0x10082ef78] <+248>: cmp    w0, w8
+qemu-system-aarch64[0x10082ef7c] <+252>: b.ne   0x10082ef38               ; <+184>
+qemu-system-aarch64[0x10082ef80] <+256>: mov    w8, #0x4240               ; =16960 
+qemu-system-aarch64[0x10082ef84] <+260>: movk   w8, #0xf, lsl #16
+qemu-system-aarch64[0x10082ef88] <+264>: umull  x9, w26, w8
+qemu-system-aarch64[0x10082ef8c] <+268>: cmp    x9, x20
+qemu-system-aarch64[0x10082ef90] <+272>: csel   x9, x9, x20, lo
+qemu-system-aarch64[0x10082ef94] <+276>: cmn    w26, #0x1
+qemu-system-aarch64[0x10082ef98] <+280>: csel   x9, x20, x9, eq
+qemu-system-aarch64[0x10082ef9c] <+284>: ldr    w10, [sp, #0x14]
+qemu-system-aarch64[0x10082efa0] <+288>: umull  x8, w10, w8
+qemu-system-aarch64[0x10082efa4] <+292>: cmp    x8, x9
+qemu-system-aarch64[0x10082efa8] <+296>: csel   x8, x8, x9, lo
+qemu-system-aarch64[0x10082efac] <+300>: cmp    w10, #0x0
+qemu-system-aarch64[0x10082efb0] <+304>: csel   x20, x9, x8, lt
+qemu-system-aarch64[0x10082efb4] <+308>: bl     0x100359400               ; bql_unlock
+qemu-system-aarch64[0x10082efb8] <+312>: bl     0x1000bf818               ; replay_mutex_unlock
+qemu-system-aarch64[0x10082efbc] <+316>: ldr    x8, [x22, #0x860]
+qemu-system-aarch64[0x10082efc0] <+320>: ldr    x0, [x8]
+qemu-system-aarch64[0x10082efc4] <+324>: ldr    w1, [x8, #0x8]
+qemu-system-aarch64[0x10082efc8] <+328>: mov    x2, x20
+qemu-system-aarch64[0x10082efcc] <+332>: bl     0x1008320a8               ; qemu_poll_ns
+qemu-system-aarch64[0x10082efd0] <+336>: mov    x20, x0
+qemu-system-aarch64[0x10082efd4] <+340>: bl     0x1000bf6d4               ; replay_mutex_lock
+qemu-system-aarch64[0x10082efd8] <+344>: adrp   x0, 461
+qemu-system-aarch64[0x10082efdc] <+348>: add    x0, x0, #0xabb            ; "../util/main-loop.c"
+qemu-system-aarch64[0x10082efe0] <+352>: mov    w1, #0x139                ; =313 
+qemu-system-aarch64[0x10082efe4] <+356>: bl     0x1003593a4               ; bql_lock_impl
+qemu-system-aarch64[0x10082efe8] <+360>: bl     0x1008a9128               ; symbol stub for: g_main_context_default
+qemu-system-aarch64[0x10082efec] <+364>: mov    x21, x0
+qemu-system-aarch64[0x10082eff0] <+368>: ldr    x8, [x22, #0x860]
+qemu-system-aarch64[0x10082eff4] <+372>: ldr    x8, [x8]
+qemu-system-aarch64[0x10082eff8] <+376>: ldrsw  x9, [x24, #0x87c]
+qemu-system-aarch64[0x10082effc] <+380>: add    x2, x8, x9, lsl #3
+qemu-system-aarch64[0x10082f000] <+384>: ldr    w1, [x25, #0x878]
+qemu-system-aarch64[0x10082f004] <+388>: ldr    w3, [x23, #0x880]
+qemu-system-aarch64[0x10082f008] <+392>: bl     0x1008a911c               ; symbol stub for: g_main_context_check
+qemu-system-aarch64[0x10082f00c] <+396>: cbz    w0, 0x10082f018           ; <+408>
+qemu-system-aarch64[0x10082f010] <+400>: mov    x0, x21
+qemu-system-aarch64[0x10082f014] <+404>: bl     0x1008a9134               ; symbol stub for: g_main_context_dispatch
+qemu-system-aarch64[0x10082f018] <+408>: mov    x0, x19
+qemu-system-aarch64[0x10082f01c] <+412>: bl     0x1008a91ac               ; symbol stub for: g_main_context_release
+qemu-system-aarch64[0x10082f020] <+416>: cmp    w20, #0x0
+qemu-system-aarch64[0x10082f024] <+420>: mov    w8, #0x1                  ; =1 
+qemu-system-aarch64[0x10082f028] <+424>: cinc   w8, w8, ge
+qemu-system-aarch64[0x10082f02c] <+428>: str    w8, [sp]
+qemu-system-aarch64[0x10082f030] <+432>: adrp   x0, 4736
+qemu-system-aarch64[0x10082f034] <+436>: add    x0, x0, #0x868            ; main_loop_poll_notifiers
+qemu-system-aarch64[0x10082f038] <+440>: mov    x1, sp
+qemu-system-aarch64[0x10082f03c] <+444>: bl     0x10082363c               ; notifier_list_notify
+qemu-system-aarch64[0x10082f040] <+448>: adrp   x8, 4668
+qemu-system-aarch64[0x10082f044] <+452>: add    x8, x8, #0x850            ; use_icount
+qemu-system-aarch64[0x10082f048] <+456>: ldr    w8, [x8]
+qemu-system-aarch64[0x10082f04c] <+460>: cbz    w8, 0x10082f054           ; <+468>
+qemu-system-aarch64[0x10082f050] <+464>: bl     0x10006f35c               ; icount_start_warp_timer
+qemu-system-aarch64[0x10082f054] <+468>: bl     0x10083296c               ; qemu_clock_run_all_timers
+qemu-system-aarch64[0x10082f058] <+472>: ldr    x8, [sp, #0x18]
+qemu-system-aarch64[0x10082f05c] <+476>: adrp   x9, 4353
+qemu-system-aarch64[0x10082f060] <+480>: ldr    x9, [x9, #0x9c0]
+qemu-system-aarch64[0x10082f064] <+484>: ldr    x9, [x9]
+qemu-system-aarch64[0x10082f068] <+488>: cmp    x9, x8
+qemu-system-aarch64[0x10082f06c] <+492>: b.ne   0x10082f0ac               ; <+556>
+qemu-system-aarch64[0x10082f070] <+496>: ldp    x29, x30, [sp, #0x60]
+qemu-system-aarch64[0x10082f074] <+500>: ldp    x20, x19, [sp, #0x50]
+qemu-system-aarch64[0x10082f078] <+504>: ldp    x22, x21, [sp, #0x40]
+qemu-system-aarch64[0x10082f07c] <+508>: ldp    x24, x23, [sp, #0x30]
+qemu-system-aarch64[0x10082f080] <+512>: ldp    x26, x25, [sp, #0x20]
+qemu-system-aarch64[0x10082f084] <+516>: add    sp, sp, #0x70
+qemu-system-aarch64[0x10082f088] <+520>: mov    x0, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f08c] <+524>: mov    x1, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f090] <+528>: mov    x2, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f094] <+532>: mov    x3, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f098] <+536>: mov    x4, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f09c] <+540>: mov    x8, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f0a0] <+544>: mov    x9, #0x0                  ; =0 
+qemu-system-aarch64[0x10082f0a4] <+548>: mov    x10, #0x0                 ; =0 
+qemu-system-aarch64[0x10082f0a8] <+552>: ret    
+qemu-system-aarch64[0x10082f0ac] <+556>: bl     0x1008a82f4               ; symbol stub for: __stack_chk_fail

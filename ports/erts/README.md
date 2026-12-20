@@ -13,6 +13,12 @@ and retains the failed campaign outcome.
 Optional `--wait-diagnostics` adds bounded short-event argument/duration samples;
 the native runner's `--erts-wait-trace` captures kernel stages after the workload
 verdict. See the same reference for coverage, perturbation and analysis commands.
+The optional `--erts-qemu-timer-trace` runner profile adds bounded host timer/GIC
+logging and conditional clock-domain correlation; it retains failed outcomes.
+The separate `--erts-qemu-expiry-trace` source-build profile records explicit
+poll/callback epochs. Its [qualification](../../docs/reports/investigations/2026-12-20-erts-qemu-expiry.md)
+places most observed callback delay at the poll boundary while preserving the
+original deadline failures.
 
 ## Experimental BEAM boot
 

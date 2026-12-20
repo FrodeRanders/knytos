@@ -1,0 +1,16 @@
+(lldb) target create "/private/tmp/knytos-qemu-timer-20261220/trace-run-v2/kernel.elf"
+Current executable set to '/private/tmp/knytos-qemu-timer-20261220/trace-run-v2/kernel.elf' (aarch64).
+(lldb) process connect --plugin gdb-remote unix-connect:///tmp/cabi-qmp-saq_v99a/gdb.sock
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0xffffffff8009758c kernel.elf`knytos::cpu::isa::aarch64::lp::ops::lp_idle_loop + 712
+kernel.elf`knytos::cpu::isa::aarch64::lp::ops::lp_idle_loop:
+->  0xffffffff8009758c <+712>: mrs    x8, TPIDR_EL1
+    0xffffffff80097590 <+716>: cbnz   w8, 0xffffffff80097340    ; <+124>
+    0xffffffff80097594 <+720>: b      0xffffffff80097330        ; <+108>
+    0xffffffff80097598 <+724>: nop    
+Target 0: (kernel.elf) stopped.
+(lldb) memory read --force --binary --size 1 --count 917512 --outfile "/private/tmp/knytos-qemu-timer-20261220/trace-run-v2/wait-trace.bin" 0xffffffff80385660
+917512 bytes written to '/private/tmp/knytos-qemu-timer-20261220/trace-run-v2/wait-trace.bin'
+(lldb) process detach
+Process 1 detached
