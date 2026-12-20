@@ -44,12 +44,14 @@ update them in place when a contract changes. Keep experiment chronology in
   Preserve the enclosing IRQ policy; never enable interrupts beneath an unknown
   mask merely to permit blocking.
 - Kernel and syscall timed completion waits share the checked scheduler's
-  absolute-deadline loop. Kernel `WaitAdmissionFailed` and ABI
+  absolute-deadline loop. Capture one counter deadline and retain that exact
+  watchdog target through preparation and unrelated wakes; do not rebuild it
+  from a later whole-millisecond remainder. Kernel `WaitAdmissionFailed` and ABI
   `WAIT_ADMISSION_FAILED` retain the pending completion/buffer; neither is a
   timeout or a terminal result. Prepare watchdog/observer storage before the
   wait's local park-publication mask, with the captured generation/sponsor;
-  full watchdog admission rejects before observer allocation. Recompute the
-  remaining budget after preparation. Preserve any caller-owned mask instead
+  full watchdog admission rejects before observer allocation. Recheck the
+  original counter deadline after preparation. Preserve any caller-owned mask instead
   of force-enabling IRQs. An unrelated wake must recheck and repark with the
   remaining budget. Do not duplicate a one-wake syscall adapter or turn
   admission rejection into `false`. Exact-generation exit/retirement snapshots

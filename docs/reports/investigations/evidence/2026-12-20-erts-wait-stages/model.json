@@ -1,0 +1,23 @@
+{
+  "scope": "whole-millisecond floor and relative watchdog reconstruction; excludes scheduler overhead",
+  "examples": [
+    {
+      "kernel_entry_us": 10250,
+      "outer_deadline_us": 12200,
+      "before_registration_us": 11050,
+      "old_watchdog_us": 12050,
+      "counter_deadline_us": 12250,
+      "old_kernel_timeout_precedes_outer": true,
+      "old_drift_from_exact_us": -200
+    },
+    {
+      "kernel_entry_us": 10250,
+      "outer_deadline_us": 12200,
+      "before_registration_us": 11950,
+      "old_watchdog_us": 12950,
+      "counter_deadline_us": 12250,
+      "old_kernel_timeout_precedes_outer": false,
+      "old_drift_from_exact_us": 700
+    }
+  ]
+}

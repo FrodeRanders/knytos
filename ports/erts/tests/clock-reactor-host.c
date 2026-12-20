@@ -6,17 +6,22 @@
 #include "erts_clock_reactor.h"
 #define INTERVAL UINT64_C(1250000000)
 static uint64_t now = UINT64_C(100000000000);
-static unsigned queries, publications, logs, busy;
+static unsigned queries, publications, logs, busy, clock_reads;
+static uint64_t query_duration;
+static char last_log[160];
 static int clock_error, query_error, publish_error, log_error;
 static bool startup = true;
+static bool reverse_query;
 static struct knytos_realtime_sample accepted, prepared;
 bool knytos_thread_is_startup(void) { return startup; }
 int32_t knytos_clock_monotonic_ns(uint64_t *out)
-{ if (clock_error) return clock_error; *out=now; return KNYTOS_OK; }
+{ ++clock_reads;if (clock_error) return clock_error; *out=now; return KNYTOS_OK; }
 int32_t knytos_clock_realtime_sample(struct knytos_realtime_sample *out)
 {
     ++queries;
     if (query_error) return query_error;
+    now+=query_duration;
+    if (reverse_query) --now;
     prepared=(struct knytos_realtime_sample){.utc_ns=1000000000+queries,
         .monotonic_ticks=now-10000000,.counter_frequency_hz=1000000000,
         .drift_ppb=-100,.last_sync_age_ms=123,.uncertainty_ms=9};
@@ -35,6 +40,10 @@ int32_t knytos_log_event(uint32_t level,const void *id,size_t id_len,
 {
     assert(level==KNYTOS_LOG_EVENT_INFO && id_len==9 && !memcmp(id,"erts.time",9));
     assert(length>0 && length<160 && !memcmp(body,"BEAM clock refresh sequence=",28));
+    memcpy(last_log,body,length);last_log[length]=0;
+#ifndef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+    assert(strstr(last_log," query_ns=")==NULL);
+#endif
     ++logs;
     if (log_error) return log_error;
     *truncated=0;return KNYTOS_OK;
@@ -78,6 +87,31 @@ int main(int argc,char **argv)
             assert(logs==1 && !memcmp(&accepted,&old,sizeof(old)));
             assert(knytos_erts_clock_reactor_step()==KNYTOS_INVALID && queries==2);
         }
+    } else if (mode==10) {
+#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+        query_duration=7654321;start();
+        assert(clock_reads==2);
+        assert(strstr(last_log," query_ns=7654321")!=NULL);
+        now+=INTERVAL;busy=1;
+        assert(knytos_erts_clock_reactor_step()==KNYTOS_OK && queries==2 && logs==1);
+        assert(clock_reads==4);
+        query_duration=12345678;now+=INTERVAL/4;
+        assert(knytos_erts_clock_reactor_step()==KNYTOS_OK && queries==2 && logs==2);
+        assert(clock_reads==6);
+        assert(strstr(last_log,"attempts=2")!=NULL);
+        assert(strstr(last_log," query_ns=7654321")!=NULL);
+#else
+        abort();
+#endif
+    } else if (mode==11) {
+#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+        reverse_query=true;
+        assert(knytos_erts_clock_reactor_start(5000000000,INTERVAL)==KNYTOS_INVALID);
+        assert(queries==1 && publications==0 && logs==0);
+        assert(knytos_erts_clock_reactor_step()==KNYTOS_INVALID && queries==1);
+#else
+        abort();
+#endif
     } else {
         start();now+=INTERVAL;
         int expected;

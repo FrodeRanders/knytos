@@ -18,6 +18,27 @@ fn disposal_context(_: &TimerEvent) {
     assert!(PRIMARY_ALLOCATOR.try_lock().is_some());
 }
 
+fn absolute_watchdogs() {
+    let sponsor = budget::SchedulerSponsor::new(false);
+    let irq = crate::cpu::isa::lp::ops::get_int_state();
+    // Both an already-expired deadline and the last representable counter
+    // value must survive allocation unchanged. Disposal still retains the
+    // original reservation until the cancellation handle is released.
+    for deadline in [0, u64::MAX] {
+        let (node, handle) = prepare_watchdog_at(deadline, &sponsor).unwrap();
+        assert_eq!(node.event().get_deadline(), deadline);
+        node.cancel_unpublished_with(disposal_context);
+        assert_eq!(sponsor.used(), 1);
+        handle.release();
+        assert_eq!(sponsor.used(), 0);
+        assert_eq!(crate::cpu::isa::lp::ops::get_int_state(), irq);
+    }
+    crate::logln!(
+        "[absolute watchdog] past/far-future counter deadlines preserved through admitted \
+         preparation; original cancellation charges and caller IRQ policy reconciled"
+    );
+}
+
 fn unused_nodes() {
     let sponsor = budget::SchedulerSponsor::new(false);
     let waits = WaitSponsor::new(false);
@@ -27,7 +48,11 @@ fn unused_nodes() {
     let mut handles = Vec::with_capacity(64);
     let mut tokens = Vec::with_capacity(64);
     for _ in 0..64 {
-        let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+        let (node, handle) = prepare_watchdog_at(
+            crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+            &sponsor,
+        )
+        .unwrap();
         node.event().register_observer(ObserverRef::downgrade(&observer));
         tokens.push(
             node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap(),
@@ -78,7 +103,11 @@ fn guarded_abandonment() {
     let sponsor = budget::SchedulerSponsor::new(false);
     let waits = WaitSponsor::new(false);
     let observer: ObserverRef = CallOnNotify::for_test(|| panic!("abandoned preparation notified"));
-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (node, handle) = prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     node.event().register_observer(ObserverRef::downgrade(&observer));
     let token =
         node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap();
@@ -111,6 +140,7 @@ fn guarded_abandonment() {
 pub(super) fn run() {
     let baseline = budget::node_used();
     let irq = crate::cpu::isa::lp::ops::get_int_state();
+    absolute_watchdogs();
     unused_nodes();
     assert_eq!(budget::node_used(), baseline);
     guarded_abandonment();

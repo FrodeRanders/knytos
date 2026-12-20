@@ -1,0 +1,16 @@
+(lldb) target create "/private/tmp/knytos-timer-irq-20261220/trace-run/kernel.elf"
+Current executable set to '/private/tmp/knytos-timer-irq-20261220/trace-run/kernel.elf' (aarch64).
+(lldb) process connect --plugin gdb-remote unix-connect:///tmp/cabi-qmp-cbqzxgyh/gdb.sock
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0xffffffff800a7c40 kernel.elf`knytos::cpu::isa::aarch64::lp::ops::lp_idle_loop + 568
+kernel.elf`knytos::cpu::isa::aarch64::lp::ops::lp_idle_loop:
+->  0xffffffff800a7c40 <+568>: adrp   x11, 516
+    0xffffffff800a7c44 <+572>: add    x11, x11, #0x240          ; knytos::device::DEVICES + 16
+    0xffffffff800a7c48 <+576>: adrp   x12, 523
+    0xffffffff800a7c4c <+580>: add    x12, x12, #0x9b8          ; knytos::device::ROUTE_GENERATION
+Target 0: (kernel.elf) stopped.
+(lldb) memory read --force --binary --size 1 --count 917512 --outfile "/private/tmp/knytos-timer-irq-20261220/trace-run/wait-trace.bin" 0xffffffff803853e0
+917512 bytes written to '/private/tmp/knytos-timer-irq-20261220/trace-run/wait-trace.bin'
+(lldb) process detach
+Process 1 detached

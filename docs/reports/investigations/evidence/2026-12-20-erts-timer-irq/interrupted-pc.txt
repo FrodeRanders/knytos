@@ -1,0 +1,19 @@
+(lldb) target create "/private/tmp/knytos-timer-irq-20261220/trace-run/kernel.elf"
+Current executable set to '/private/tmp/knytos-timer-irq-20261220/trace-run/kernel.elf' (aarch64).
+(lldb) disassemble --start-address 0xffffffff800a7c20 --count 15
+kernel.elf`knytos::cpu::isa::aarch64::lp::ops::lp_idle_loop:
+kernel.elf[0xffffffff800a7c20] <+536>: bl     0xffffffff80138df4        ; knytos::cpu::scheduler::deferred::drain
+kernel.elf[0xffffffff800a7c24] <+540>: bl     0xffffffff80009e58        ; knytos::timers::try_process_local_events
+kernel.elf[0xffffffff800a7c28] <+544>: and    w8, w0, #0xff
+kernel.elf[0xffffffff800a7c2c] <+548>: cmp    w8, #0x2
+kernel.elf[0xffffffff800a7c30] <+552>: b.ne   0xffffffff800a7c60        ; <+600>
+kernel.elf[0xffffffff800a7c34] <+556>: bl     0xffffffff800810f4        ; knytos::cpu::isa::aarch64::lp::ops::cond_yield_lp_impl
+kernel.elf[0xffffffff800a7c38] <+560>: msr    DAIFClr, #0xf
+kernel.elf[0xffffffff800a7c3c] <+564>: wfi    
+kernel.elf[0xffffffff800a7c40] <+568>: adrp   x11, 516
+kernel.elf[0xffffffff800a7c44] <+572>: add    x11, x11, #0x240          ; knytos::device::DEVICES + 16
+kernel.elf[0xffffffff800a7c48] <+576>: adrp   x12, 523
+kernel.elf[0xffffffff800a7c4c] <+580>: add    x12, x12, #0x9b8          ; knytos::device::ROUTE_GENERATION
+kernel.elf[0xffffffff800a7c50] <+584>: mov    w13, #0x1                 ; =1 
+kernel.elf[0xffffffff800a7c54] <+588>: mrs    x8, TPIDR_EL1
+kernel.elf[0xffffffff800a7c58] <+592>: cbnz   w8, 0xffffffff800a7a80    ; <+120>

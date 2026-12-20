@@ -20,6 +20,10 @@ execution records. For current knowledge and work, use:
 
 ## Investigations
 
+- [ERTS timer IRQ and idle-interval attribution](investigations/2026-12-20-erts-timer-irq.md)
+- [ERTS counter-deadline correction and wait-stage measurements](investigations/2026-12-20-erts-wait-stages.md)
+- [ERTS receive-wait and refresh-query measurements](investigations/2026-12-19-erts-timer-latency.md)
+- [ERTS M5 continuation and intermittent timer deadline](investigations/2026-12-19-erts-continuation.md)
 - [Object-store extent selection](investigations/2026-11-28-object-store-extent-selection.md)
 - [AArch64 CI minimal boot timeout](investigations/2026-11-24-aarch64-minimal-timeout.md)
 - [AArch64 CI firmware boot selection](investigations/2026-11-22-aarch64-uefi-boot.md)

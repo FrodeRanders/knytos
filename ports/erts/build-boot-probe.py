@@ -66,6 +66,10 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--clock-diagnostics", action="store_true",
+                        help="service only: append measured refresh-query duration to clock records")
+    parser.add_argument("--wait-diagnostics", action="store_true",
+                        help="with --clock-diagnostics: sample short native event waits")
     parser.add_argument("--boot-image-control", choices=("missing","malformed"),
                         help="test-only service boot-file rejection control")
     args = parser.parse_args()
@@ -75,6 +79,10 @@ def main():
         parser.error("--dependency-dir requires --workload service")
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
+    if args.clock_diagnostics and args.workload != "service":
+        parser.error("--clock-diagnostics requires --workload service")
+    if args.wait_diagnostics and not args.clock_diagnostics:
+        parser.error("--wait-diagnostics requires --clock-diagnostics")
     if args.boot_image_control and args.workload != "service":
         parser.error("--boot-image-control requires --workload service")
     if not 1 <= args.boot_timeout_ms <= 60000:
@@ -626,6 +634,14 @@ def main():
     if args.workload == "service":
         link[1:1] = ["-DERTS_KNYTOS_CLOCK_REACTOR", "-I", str(ROOT / "ports/erts"),
                      str(ROOT / "ports/erts/erts_clock_reactor.c")]
+        if args.clock_diagnostics:
+            link[1:1] = ["-DERTS_KNYTOS_CLOCK_DIAGNOSTICS"]
+        if args.wait_diagnostics:
+            # Supply the same complete event interface ahead of the immutable
+            # SDK archive, adding only opt-in scalar observation hooks.
+            link[1:1] = ["-DERTS_KNYTOS_WAIT_DIAGNOSTICS",
+                         str(ROOT / "ports/erts/ethr_event.c"),
+                         str(ROOT / "ports/erts/erts_wait_probe.c")]
     if otp_workload:
         link[1:1] = ["-DERTS_KNYTOS_OTP_PROBE", "-DSMALL_MEMORY"]
     a = link.index("-Wl,--start-group") + 1
@@ -679,6 +695,9 @@ def main():
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
+    if args.wait_diagnostics:
+        inputs += [ROOT / "ports/erts/ethr_event.c", ROOT / "ports/erts/erts_wait_probe.c",
+                   ROOT / "ports/erts/erts_wait_probe.h"]
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
@@ -709,6 +728,9 @@ def main():
                   init_completion_notification=args.workload == "service",
                   clock_reactor=dict(max_age_ms=age_ms,interval_ms=age_ms/4,
                                      publication_attempts=4) if args.workload == "service" else None,
+                  clock_diagnostics=args.clock_diagnostics,
+                  wait_diagnostics=dict(capacity=128,max_samples=65536,max_timeout_ns=10000000)
+                      if args.wait_diagnostics else None,
                   static_nifs=["zlib","erl_tracer","prim_buffer"] if args.workload == "service" else [],
                   kernel_application=args.workload in ("kernel", "release", "service"),
                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,

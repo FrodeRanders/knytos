@@ -482,19 +482,40 @@ pub(crate) fn try_block_until_with_constraint(
     struct BlockTimeoutWake {
         tid: ThreadId,
         generation: threads::ThreadGeneration,
+        // Diagnostic data only; the existing observer allocation funds its
+        // actual layout in trace builds. No extra registration or timer.
+        #[cfg(feature = "scheduler_trace")]
+        trace_deadline: Option<crate::timers::Timestamp>,
     }
     impl Observer for BlockTimeoutWake {
         fn notify(&self) {
+            #[cfg(feature = "scheduler_trace")]
+            if let Some(deadline) = self.trace_deadline {
+                crate::debug_trace::trace(
+                    crate::debug_trace::TAG_WAIT_TIMEOUT,
+                    self.tid as u64,
+                    self.generation,
+                    deadline,
+                );
+            }
             let _ = SYSTEM_SCHEDULER.read().submit_woken_thread(self.tid, self.generation);
         }
     }
 
-    let deadline = monotonic_millis().saturating_add(timeout_ms);
+    // Keep the original counter deadline through all preparation and wakes.
+    // Flooring the start to milliseconds and later rebasing a relative
+    // remainder can expire before an enclosing precise deadline or move the
+    // watchdog later by a fractional millisecond on every park.
+    let deadline = crate::timers::deadline_after(ExtDuration::from_millis(timeout_ms as u128));
+    #[cfg(feature = "scheduler_trace")]
+    let trace_deadline = (matches!(constraint, threads::MigrationConstraint::CompletionQueueWait)
+        && (1..=10).contains(&timeout_ms))
+    .then_some(deadline);
     loop {
         if condition() {
             return Ok(true);
         }
-        let now = monotonic_millis();
+        let now = monotonic_ticks();
         if now >= deadline {
             return Ok(false);
         }
@@ -513,13 +534,12 @@ pub(crate) fn try_block_until_with_constraint(
                 .then_some(true)
                 .ok_or(system_scheduler::Error::WaitRegistrationFailed);
         };
-        let remaining = deadline.saturating_sub(monotonic_millis());
-        if remaining == 0 {
+        if monotonic_ticks() >= deadline {
             return Ok(condition());
         }
         // Full watchdog admission rejects before allocating the observer.
-        let Ok((mut timer_event, timeout_handle)) =
-            crate::timers::prepare_watchdog(ExtDuration::from_millis(remaining as u128), &sponsor)
+        let Ok((timer_event, timeout_handle)) =
+            crate::timers::prepare_watchdog_at(deadline, &sponsor)
         else {
             return condition()
                 .then_some(true)
@@ -529,6 +549,8 @@ pub(crate) fn try_block_until_with_constraint(
             BlockTimeoutWake {
                 tid,
                 generation: expected_generation,
+                #[cfg(feature = "scheduler_trace")]
+                trace_deadline,
             },
             timer_event.event().observer_platform(),
         ) else {
@@ -539,10 +561,18 @@ pub(crate) fn try_block_until_with_constraint(
                 .ok_or(system_scheduler::Error::WaitRegistrationFailed);
         };
         timer_event.event().register_observer(ObserverRef::downgrade(&timeout_obs).erase());
-        // Recompute after allocator/scheduler delay, retaining the original
+        #[cfg(feature = "scheduler_trace")]
+        if trace_deadline.is_some() {
+            crate::debug_trace::trace(
+                crate::debug_trace::TAG_WAIT_PREPARED,
+                tid as u64,
+                expected_generation,
+                deadline,
+            );
+        }
+        // Recheck after allocator/scheduler delay, retaining the original
         // deadline. Unused preparation is disposed before taking this mask.
-        let remaining = deadline.saturating_sub(monotonic_millis());
-        if remaining == 0 {
+        if monotonic_ticks() >= deadline {
             timer_event.cancel_unpublished();
             timeout_handle.release();
             return Ok(condition());
@@ -550,14 +580,12 @@ pub(crate) fn try_block_until_with_constraint(
         // Flush precursor delivery before Blocked publication; callbacks may
         // consume time too, so preserve the original absolute deadline.
         let setup = prepare_park();
-        let remaining = deadline.saturating_sub(monotonic_millis());
-        if remaining == 0 {
+        if monotonic_ticks() >= deadline {
             drop(setup);
             timer_event.cancel_unpublished();
             timeout_handle.release();
             return Ok(condition());
         }
-        timer_event.event_mut().reset_after(ExtDuration::from_millis(remaining as u128));
         // End the IRQ-tracking read guard before an Err arm restores setup or
         // disposes unused storage; match scrutinee temporaries live into arms.
         let registration = SYSTEM_SCHEDULER
@@ -580,6 +608,15 @@ pub(crate) fn try_block_until_with_constraint(
         // shared observables may wake for an unrelated state transition, so
         // the outer loop re-checks and parks again with the remaining budget.
         debug_assert_eq!(generation, expected_generation);
+        #[cfg(feature = "scheduler_trace")]
+        if trace_deadline.is_some() {
+            crate::debug_trace::trace(
+                crate::debug_trace::TAG_WAIT_PARK,
+                tid as u64,
+                generation,
+                deadline,
+            );
+        }
         timer_event.enqueue();
 
         // Lost-wake guard: if the condition became true while the waker was

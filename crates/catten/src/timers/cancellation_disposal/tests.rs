@@ -28,7 +28,7 @@ use crate::{
         TIMER_QUEUES,
         budget,
         cancel_event,
-        prepare_watchdog,
+        prepare_watchdog_at,
         process_local_events,
     },
 };
@@ -46,7 +46,11 @@ fn complete_handbacks() {
     let mut tokens = Vec::with_capacity(64);
     let mut receipts = Vec::with_capacity(64);
     for _ in 0..64 {
-        let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+        let (node, handle) = prepare_watchdog_at(
+            crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+            &sponsor,
+        )
+        .unwrap();
         node.event().register_observer(ObserverRef::downgrade(&observer));
         tokens.push(
             node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap(),
@@ -80,7 +84,11 @@ fn complete_handbacks() {
     drop(mask);
 
     // A stale final reference must survive even a busy queue + heap hold.
-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (node, handle) = prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     node.cancel_unpublished();
     let cancelled;
     let mask = LocalInterruptMask::new();
@@ -97,7 +105,11 @@ fn complete_handbacks() {
 
     // Remote cancellation retains its reference until explicit finish; flag
     // delivery and original-owner queue reclamation remain separate.
-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (node, handle) = prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     handle
         .state
         .owner_lp
@@ -121,7 +133,11 @@ fn guarded_abandonment() {
     let observer: ObserverRef = CallOnNotify::for_test(move || {
         count.fetch_add(1, Ordering::Relaxed);
     });
-    let (mut node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (mut node, handle) = prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     node.event_mut().deadline = 0;
     node.event().register_observer(ObserverRef::downgrade(&observer));
     let identity = Arc::downgrade(&handle.state);
@@ -140,7 +156,11 @@ fn guarded_abandonment() {
     assert_eq!(sponsor.used(), 1);
     drop(identity);
 
-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (node, handle) = prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     node.event().register_observer(ObserverRef::downgrade(&observer));
     let token =
         node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap();

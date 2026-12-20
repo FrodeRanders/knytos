@@ -1705,6 +1705,27 @@ fn sys_cq_wait_checked(frame: &mut TrapFrame) {
             return;
         }
     };
+    #[cfg(feature = "scheduler_trace")]
+    let trace_tid = if cq != 0 && timeout.is_some_and(|ms| (1..=10).contains(&ms)) {
+        crate::cpu::scheduler::current_tid_nonblocking()
+    } else {
+        None
+    };
+    #[cfg(feature = "scheduler_trace")]
+    if let Some(tid) = trace_tid {
+        crate::debug_trace::trace(
+            crate::debug_trace::TAG_CQ_ENTER,
+            tid as u64,
+            asid as u64,
+            timeout.unwrap(),
+        );
+        crate::debug_trace::trace(
+            crate::debug_trace::TAG_COUNTER_RATE,
+            tid as u64,
+            crate::cpu::scheduler::counter_frequency_hz(),
+            cq as u64,
+        );
+    }
     frame.regs[1] = match crate::completion::wait_on_cq_checked(asid, cq, timeout) {
         Ok(true) => knytos_syscall::completion_status::READY,
         Ok(false) => knytos_syscall::completion_status::PENDING_OR_TIMEOUT,
@@ -1716,6 +1737,15 @@ fn sys_cq_wait_checked(frame: &mut TrapFrame) {
         }
     };
     frame.regs[0] = crate::completion::cq_pending(asid, cq) as u64;
+    #[cfg(feature = "scheduler_trace")]
+    if let Some(tid) = trace_tid {
+        crate::debug_trace::trace(
+            crate::debug_trace::TAG_CQ_RETURN,
+            tid as u64,
+            frame.regs[1],
+            cq as u64,
+        );
+    }
 }
 
 fn sys_ipc_endpoint_bind_cq(frame: &mut TrapFrame) {

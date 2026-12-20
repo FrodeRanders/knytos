@@ -1055,6 +1055,104 @@ failure and overflow under UBSan. Native IPC failure/pressure, periodic UTC
 correction accuracy and orderly shutdown remain unqualified. See the
 [refresh checkpoint](../reports/milestones/2026-12-06-erts-clock-refresh.md).
 
+### Bounded timer latency diagnostics
+
+Service-only `--clock-diagnostics` sets `clock_diagnostics: true` in the build
+manifest and appends `query_ns` to each existing clock-publication record.
+It measures the entire successful C realtime-query call, including its owned
+runtime adapter, between the policy's existing monotonic observations. It adds
+no clock read, query, native participant or resource owner. The measured duration
+stays with the exact prepared sample across publication backoff. A failed query
+has no successful ending observation; reversed measurement clocks fence the
+diagnostic adapter terminally. Default builds record `clock_diagnostics: false`
+and retain the existing publication grammar and policy.
+
+The separate `timer_latency_service` fixture retains four workers, 3,000 UTC
+reads and two-millisecond receive waits per worker, a 6,500-ms idle phase and
+the original 20,000-ms application deadline. Set the independent service boot
+watchdog to 30,000 ms. It reports cumulative receive-wait microseconds, elapsed
+worker time, minimum/maximum and histogram counts every 250 iterations; bucket
+thresholds are 2, 4, 8, 16 and 32 ms. Two monotonic reads and integer accounting
+per wait, checkpoint messages and parent logging perturb execution. Checkpoint
+times describe the worker's observation, not the later delivery of its log.
+
+Compile the fixture with the usual deterministic flags and
+`-DKNYTOS_ERTS_NATIVE`, copy its `.app`, then build service mode with
+`--clock-diagnostics --boot-timeout-ms 30000`. Add `--normal-schedulers 2`
+for the second fixed profile. The exact expected record is
+`timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=1`
+(or `schedulers=2`). Run `ports/erts/tests/check-timer-latency.py RUN/result.json
+--build-manifest BUILD/result.json --output CHECK.json` to check identities,
+progress, histograms, query records, native cleanup and corrupted captures.
+Stock reference logs use `--host-schedulers 1` or `2` instead of a manifest.
+
+A timeout remains a failed native campaign. The analyzer rejects it by default;
+explicit `--allow-timeout` permits inspection with `outcome: timeout` and
+`campaign_outcome: failed`. Its pending summaries retain worker/monitor state
+until terminal failure, and report lower bounds at the latest checkpoint. They
+establish neither exact final iteration counts nor worker cancellation/release.
+`other_us` covers all time outside measured receive windows, including UTC
+reads, GC, scheduling and instrumentation; it is not CPU accounting.
+
+Service-only `--wait-diagnostics` requires `--clock-diagnostics`. It links a
+fresh event adapter ahead of the immutable SDK archive and records successful
+ready/deadline event calls whose positive requested timeout is at most 10 ms.
+Two additional monotonic reads bracket the C ABI call. A fixed 128-slot atomic
+ring stops recording after 65,536 attempts; writers make one best-effort claim
+without waiting or allocating. The startup/poller reports one window after each
+clock publication, outside ERTS locks/progress participation. Reports separate
+ready hints, deadline returns and unavailable samples; duration sums cover only
+deadline returns. The manifest records these bounds. Add `--wait-diagnostics`
+to the timer analyzer to validate windows and four corruption controls. Combined
+means use disjoint active windows. This cohort measures short events, without
+associating them with particular Erlang processes.
+
+For kernel stages, the development runner's `--erts-wait-trace` requires
+`--erts-boot-probe-only` and a packaged service. It builds the existing bounded
+`scheduler_trace` profile and captures its symbol-sized ring through private
+QMP/GDB endpoints after ready/abort observation, before retirement checks.
+Normal kernels compile these hooks out. New records cover short finite private
+CQ entry/return, counter rate, preparation, parking and timeout callback. The
+trace-only observer payload uses its existing actual-layout charged allocation.
+No new registration, timer or hot-path serial output is introduced.
+
+`ports/erts/tests/check-wait-trace.py RUN/result.json --output CHECK.json`
+requires complete thread/generation/deadline episodes and an unambiguous timer
+selection. Dispatch correlation stays inside the same live syscall episode;
+existing dispatch tags identify incoming TID without generation. Ring loss and
+incomplete/repeated stages are reported and excluded. Capture and attribution
+grant no readiness, cleanup or latency guarantee; debugger pause occurs after
+the workload verdict and can perturb subsequent replacement qualification.
+
+Add `--timer-irq` to require timer-branch and scan begin/end records. These
+split target-to-acknowledged-branch time from branch-to-cutoff and
+cutoff-to-selection time. The branch marker follows GIC acknowledgement and
+read-only comparator/control/ELR sampling; it is not vector-entry or hardware
+assertion timing. Exact same-LP intervals establish context. Non-IRQ scans,
+changed comparators, incomplete context and unavailable records stay separate.
+
+Add `--idle-wait` with `--timer-irq` to qualify pre-deadline idle intervals.
+The analyzer finds the unique idle-loop symbol in the captured kernel and
+verifies its executable `msr DAIFClr,#0xf; wfi` bytes. It requires the IRQ's
+interrupted PC immediately after that block, an idle marker between park and
+the target, matching enabled/unmasked comparator state, and no intervening
+acknowledged IRQ. The idle marker precedes trace publication and the unmask/WFI
+instructions; it does not acknowledge hardware sleep entry. These records
+cannot distinguish host scheduling, emulator timer/injection behavior or the
+unobserved vector/acknowledgement path. See the
+[IRQ/idle checkpoint](../reports/investigations/2026-12-20-erts-timer-irq.md).
+
+The [diagnostic plan](../plans/erlang-m5-timer-latency.md) and
+[counter/stage plan](../plans/erlang-m5-counter-deadline.md) fix scope and limits.
+The [stage measurements](../reports/investigations/2026-12-20-erts-wait-stages.md)
+locate most observed backend excess before timer selection. The
+[IRQ/idle plan](../plans/erlang-m5-timer-irq.md) narrows that interval to before
+the acknowledged timer branch in bounded qualified idle samples; exact
+host/emulator/exception-entry attribution remains open.
+The earlier timer failure, default logger-handler removal and startup-rollback
+incident remain open; diagnostic capture validation supplies no service-readiness
+or orderly-shutdown qualification.
+
 ## Remaining work
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded

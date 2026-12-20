@@ -146,6 +146,15 @@ and leaves public operation IDs separate. See the
 
 ## Failure before parking
 
+Checked timed waits capture one absolute counter deadline before fallible
+watchdog preparation. `prepare_watchdog_at` carries it unchanged through the
+existing admitted event/node and cancellation owner; already-expired and
+far-future values are not rebased. The scheduler checks expiry before publication
+and after deferred delivery, using the same counter units for its loop and
+watchdog. It retains the original sponsor, exact thread generation, source
+registration and cancellation order. Scheduler sleep's minimum-duration policy
+still uses its separate relative `reset_after` operation.
+
 The [event-construction follow-up](../reports/audits/2026-10-16-timer-event-construction.md)
 now retains the original source/callback in `PreparingEvent` before reservation.
 Uninstalled admission remains in that owner until borrowed charge-holder

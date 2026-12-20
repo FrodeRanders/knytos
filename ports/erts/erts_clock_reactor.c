@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include "erts_system_time.h"
 #include "erts_clock_reactor.h"
+#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
+#include "erts_wait_probe.h"
+#endif
 
 #define SECOND_NS UINT64_C(1000000000)
 #define PUBLICATION_ATTEMPTS 4
@@ -12,6 +15,9 @@ static struct {
     uint64_t max_age, interval, next, sequence;
     struct knytos_realtime_sample sample;
     unsigned started, pending, attempts, failed;
+#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+    uint64_t query_ns;
+#endif
 } refresh;
 
 int knytos_erts_clock_reactor_start(uint64_t max_age_ns, uint64_t interval_ns)
@@ -31,6 +37,10 @@ static int update(void)
     int status = knytos_clock_monotonic_ns(&now);
     if (status != KNYTOS_OK) return status;
     if (now < refresh.next) return KNYTOS_OK;
+#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+    uint64_t query_started = now;
+    int queried = !refresh.pending;
+#endif
     if (!refresh.pending) {
         status = knytos_clock_realtime_sample(&refresh.sample);
         if (status != KNYTOS_OK) return status;
@@ -39,6 +49,14 @@ static int update(void)
     }
     status = knytos_clock_monotonic_ns(&now);
     if (status != KNYTOS_OK) return status;
+#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+    if (queried) {
+        if (now < query_started) return KNYTOS_INVALID;
+        /* Retain this with the prepared sample; a publication retry does not
+         * measure a fresh query. Both observations already exist in policy. */
+        refresh.query_ns = now-query_started;
+    }
+#endif
     if (now > UINT64_MAX-refresh.interval || refresh.sequence == UINT64_MAX)
         return KNYTOS_OVERFLOW;
     ++refresh.attempts;
@@ -55,15 +73,28 @@ static int update(void)
     refresh.next = now + refresh.interval;
     ++refresh.sequence;
     char message[160];
+#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
+    int length = snprintf(message,sizeof(message),
+        "BEAM clock refresh sequence=%llu attempts=%u age_limit_ms=%llu query_ns=%llu",
+        (unsigned long long)refresh.sequence,refresh.attempts,
+        (unsigned long long)(refresh.max_age/1000000),
+        (unsigned long long)refresh.query_ns);
+#else
     int length = snprintf(message,sizeof(message),
         "BEAM clock refresh sequence=%llu attempts=%u age_limit_ms=%llu",
         (unsigned long long)refresh.sequence,refresh.attempts,
         (unsigned long long)(refresh.max_age/1000000));
+#endif
     uint32_t truncated = 0;
     if (length <= 0 || (size_t)length >= sizeof(message)) return KNYTOS_OVERFLOW;
     status = knytos_log_event(KNYTOS_LOG_EVENT_INFO,"erts.time",9,
                              message,(size_t)length,&truncated);
+#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
+    if (status != KNYTOS_OK || truncated) return status != KNYTOS_OK ? status : KNYTOS_OVERFLOW;
+    return knytos_erts_wait_probe_report(refresh.sequence);
+#else
     return status != KNYTOS_OK ? status : truncated ? KNYTOS_OVERFLOW : KNYTOS_OK;
+#endif
 }
 
 int knytos_erts_clock_reactor_step(void)

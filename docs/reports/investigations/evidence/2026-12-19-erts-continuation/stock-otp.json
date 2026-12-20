@@ -1,0 +1,135 @@
+{
+  "source_commit": "59b23dc9d572e01f92fada68443af379ffc07f67",
+  "host": {
+    "command": [
+      "erl",
+      "+S1:1",
+      "+SDcpu1",
+      "+SDio1",
+      "-noshell",
+      "-eval",
+      "io:format(\"~s\",[erlang:system_info(system_version)]),halt()."
+    ],
+    "exit_code": 0,
+    "stdout": "Erlang/OTP 29 [erts-17.0.3] [source] [64-bit] [smp:1:1] [ds:1:1:1] [async-threads:1] [jit]\n",
+    "stderr": ""
+  },
+  "sources": {
+    "original": {
+      "path": "docs/plans/evidence/erts-clock-refresh/sources/ports/erts/tests/clock_refresh_service.erl",
+      "sha256": "4f5966938be79524fab5de1a715e2bbbc5613ac7474ffed653b2c88b01aaf6c6"
+    },
+    "current": {
+      "path": "ports/erts/tests/clock_refresh_service.erl",
+      "sha256": "5bab0d33b9593cbe0140de85cca4269fff56525acfa2e387bba0f3654729f14d"
+    }
+  },
+  "runs": [
+    {
+      "label": "original-compile",
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-resume-otp-20261219/original",
+        "/Users/froran/Projects/private/knytos/docs/plans/evidence/erts-clock-refresh/sources/ports/erts/tests/clock_refresh_service.erl"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "original-1",
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-resume-otp-20261219/original",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 15.752,
+      "stdout": "{clock_refresh_phase,idle_complete}\n{clock_refresh_cleanup,1,<0.83.0>}\n{clock_refresh_cleanup,2,<0.84.0>}\n{clock_refresh_cleanup,3,<0.85.0>}\n{clock_refresh_cleanup,4,<0.86.0>}\nclock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=1\n{clock_refresh_host_reference,pass}\n",
+      "stderr": ""
+    },
+    {
+      "label": "original-2",
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-resume-otp-20261219/original",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 15.716,
+      "stdout": "{clock_refresh_phase,idle_complete}\n{clock_refresh_cleanup,1,<0.83.0>}\n{clock_refresh_cleanup,2,<0.84.0>}\n{clock_refresh_cleanup,3,<0.85.0>}\n{clock_refresh_cleanup,4,<0.86.0>}\nclock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2\n{clock_refresh_host_reference,pass}\n",
+      "stderr": ""
+    },
+    {
+      "label": "current-compile",
+      "command": [
+        "erlc",
+        "+deterministic",
+        "+no_debug_info",
+        "+no_line_info",
+        "-o",
+        "/private/tmp/knytos-resume-otp-20261219/current",
+        "/Users/froran/Projects/private/knytos/ports/erts/tests/clock_refresh_service.erl"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "current-1",
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-resume-otp-20261219/current",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 12.773,
+      "stdout": "{clock_refresh_phase,dictionary_checked,300}\n{clock_refresh_phase,idle_complete}\n{clock_refresh_cleanup,1,<0.83.0>}\n{clock_refresh_cleanup,2,<0.84.0>}\n{clock_refresh_cleanup,3,<0.85.0>}\n{clock_refresh_cleanup,4,<0.86.0>}\nclock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=1\n{clock_refresh_host_reference,pass}\n",
+      "stderr": ""
+    },
+    {
+      "label": "current-2",
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-resume-otp-20261219/current",
+        "-s",
+        "clock_refresh_service",
+        "reference"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 12.847,
+      "stdout": "{clock_refresh_phase,dictionary_checked,300}\n{clock_refresh_phase,idle_complete}\n{clock_refresh_cleanup,1,<0.83.0>}\n{clock_refresh_cleanup,2,<0.84.0>}\n{clock_refresh_cleanup,3,<0.85.0>}\n{clock_refresh_cleanup,4,<0.86.0>}\nclock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2\n{clock_refresh_host_reference,pass}\n",
+      "stderr": ""
+    }
+  ]
+}

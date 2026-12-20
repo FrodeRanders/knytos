@@ -610,6 +610,24 @@ pub extern "C" fn lp_idle_loop() {
         // another interrupt the LP would otherwise remain in WFI forever.
         crate::timers::process_local_events();
         cond_yield_lp();
+        #[cfg(feature = "scheduler_trace")]
+        {
+            let comparator: u64;
+            let control: u64;
+            let daif: u64;
+            unsafe {
+                core::arch::asm!(
+                    "mrs {}, cntv_cval_el0",
+                    "mrs {}, cntv_ctl_el0",
+                    "mrs {}, daif",
+                    out(reg) comparator,
+                    out(reg) control,
+                    out(reg) daif,
+                    options(nomem, nostack, preserves_flags),
+                );
+            }
+            crate::debug_trace::trace(crate::debug_trace::TAG_IDLE_WAIT, comparator, control, daif);
+        }
         unsafe {
             core::arch::asm!(
                 "msr daifclr, 0b1111",

@@ -300,8 +300,11 @@ pub(crate) fn test_scheduled_cleanup() {
     let observer: ObserverRef = CallOnNotify::for_test(move || {
         count.fetch_add(1, Ordering::Relaxed);
     });
-    let (prepared, handle) =
-        super::prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (prepared, handle) = super::prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     prepared.event().register_observer(ObserverRef::downgrade(&observer));
     prepared.enqueue();
     {
@@ -316,8 +319,11 @@ pub(crate) fn test_scheduled_cleanup() {
     super::process_local_events();
     assert_eq!(sponsor.used(), 0);
     assert_eq!(hits.load(Ordering::Relaxed), 0);
-    let (prepared, handle) =
-        super::prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (prepared, handle) = super::prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     let lp = crate::cpu::isa::lp::ops::get_lp_id();
     // Simulate preparation before relocation; publication must set the actual
     // queue owner visible to every clone of the cancellation state.
@@ -326,8 +332,11 @@ pub(crate) fn test_scheduled_cleanup() {
     assert_eq!(handle.state.owner_lp.load(Ordering::Acquire), lp);
     assert!(super::cancel_event(handle).finish());
     assert_eq!(sponsor.used(), 0);
-    let (prepared, handle) =
-        super::prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
+    let (prepared, handle) = super::prepare_watchdog_at(
+        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
+        &sponsor,
+    )
+    .unwrap();
     assert!(!super::cancel_event(handle).finish()); // Not yet published.
     assert_eq!(sponsor.used(), 1);
     prepared.enqueue(); // Discards the cancelled prepared node, without a wake.

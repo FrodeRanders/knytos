@@ -1,0 +1,254 @@
+{
+  "inputs_sha256": {
+    "ports/erts/erts_clock_reactor.c": "b40fd91ab70fe271473408e97f34ce9eb5769b71665b3a80399e350a746b7808",
+    "ports/erts/erts_clock_reactor.h": "35aed10d8b072c41230dd51ad743efaed47a82a49518042d711035221c312aec",
+    "ports/erts/erts_system_time.h": "0fc39e5b77e7112e7c6545f5cfe888fc6c81ba7eeff981af881e714d18d5a639",
+    "ports/erts/erts_monotonic.h": "338b0ac8e68d51a9c30d28b63eaaa3b9934abd5dbadff2488707effa8fd84e28",
+    "ports/erts/tests/clock-reactor-host.c": "47f951e997119ae7eb35d29d2d308fd1c6424ab20ab0ab013eeaad416369c79d",
+    "ports/erts/tests/check-clock-reactor.py": "a1f40716b8bb9c22be6c58549b7e042056b542fe80119a2777c593a1f3b10d3c",
+    "ports/libc/include/knytos.h": "272bc1ce74548e159c2e624572bc5b8d40ce9679aac9b966b2b27aee4c0b07e1"
+  },
+  "commands": [
+    [
+      "clang",
+      "-std=c11",
+      "-O1",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-DKNYTOS_NATIVE_WORKERS",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/erts",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/libc/include",
+      "/Users/froran/Projects/private/knytos/ports/erts/erts_clock_reactor.c",
+      "/Users/froran/Projects/private/knytos/ports/erts/tests/clock-reactor-host.c",
+      "-o",
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "0"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "1"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "2"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "3"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "4"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "5"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "6"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "7"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "8"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/default",
+      "9"
+    ],
+    [
+      "clang",
+      "-DERTS_KNYTOS_CLOCK_DIAGNOSTICS",
+      "-std=c11",
+      "-O1",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-DKNYTOS_NATIVE_WORKERS",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/erts",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/libc/include",
+      "/Users/froran/Projects/private/knytos/ports/erts/erts_clock_reactor.c",
+      "/Users/froran/Projects/private/knytos/ports/erts/tests/clock-reactor-host.c",
+      "-o",
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "0"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "1"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "2"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "3"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "4"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "5"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "6"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "7"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "8"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "9"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "10"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/clock-host/diagnostic",
+      "11"
+    ]
+  ],
+  "cases": [
+    {
+      "variant": "default",
+      "name": "deadlines-and-role",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "busy-retains-sample",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "busy-terminal",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "wait-rejected",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "query-unavailable",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "sample-expired",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "clock-unavailable",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "log-unavailable",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "deadline-overflow",
+      "passed": true
+    },
+    {
+      "variant": "default",
+      "name": "query-busy-terminal",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "deadlines-and-role",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "busy-retains-sample",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "busy-terminal",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "wait-rejected",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "query-unavailable",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "sample-expired",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "clock-unavailable",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "log-unavailable",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "deadline-overflow",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "query-busy-terminal",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "query-duration-retained",
+      "passed": true
+    },
+    {
+      "variant": "diagnostic",
+      "name": "query-clock-reversal",
+      "passed": true
+    }
+  ]
+}

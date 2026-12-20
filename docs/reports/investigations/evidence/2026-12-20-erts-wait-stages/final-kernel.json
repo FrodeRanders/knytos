@@ -1,0 +1,27 @@
+{
+  "command": [
+    "./scripts/run-aarch64.sh",
+    "release",
+    "--tests",
+    "--smp",
+    "2",
+    "--timeout",
+    "120",
+    "--instance",
+    "erts-counter-final",
+    "--no-network"
+  ],
+  "kernel_sha256": "bb34482fd725048e1cd1f925d2b1be4bf059386f5bcaa9419b09595be898adf0",
+  "selftest_verdict": [
+    "[+    13.444718] SELFTEST COMPLETE: passed=17 failed=0 pending=0 passed_bitmap=0x1ffff failed_bitmap=0x0 pending_bitmap=0x0"
+  ],
+  "sources_sha256": {
+    "crates/catten/src/cpu/scheduler/mod.rs": "a11e0b15365216501ca74f84fb1de4425454644fc50b64ddcc418e5a5565184d",
+    "crates/catten/src/debug_trace.rs": "7868497bce5bf5d6b5865727ee835da26aa1171d919372de68147f38f996f635",
+    "crates/catten/src/syscall/mod.rs": "b89fdd92cfedb72988a1c61ce9c3caaaa26cc924c4259dbc33f922763d4fcce4",
+    "crates/catten/src/timers/mod.rs": "aade65db16457f488fa57f2e221a76090f6287270ad73657b862bf2b3c40071e",
+    "crates/catten/src/timers/preparation_tests.rs": "8ec5cbfe0abaaf5eb6fb5a30f5337e53bd341646874f077214e9cc2847101940",
+    "crates/catten/src/timers/event_tests.rs": "15417f0c4fddc7bb8d94497daaae2fbee8d8d20deaca3778bb63b0c15190b15a",
+    "crates/catten/src/timers/cancellation_disposal/tests.rs": "4774e641fe05d01f6534cd5f931092ffbc3fab175a11fe1dc8f766e0de4134f9"
+  }
+}

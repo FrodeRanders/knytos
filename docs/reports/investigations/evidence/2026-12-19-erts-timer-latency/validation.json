@@ -1,0 +1,1095 @@
+{
+  "schema": "knytos-erts-timer-latency-evidence-v1",
+  "base_commit": "59b23dc9d572e01f92fada68443af379ffc07f67",
+  "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+  "picolibc_revision": "2ae376c6cdf4fef90ca2388ecf7a07457fa63cff",
+  "budgets": {
+    "idle_ms": 6500,
+    "application_deadline_ms": 20000,
+    "boot_watchdog_ms": 30000,
+    "workers": 4,
+    "waits_per_worker": 3000,
+    "receive_wait_ms": 2,
+    "checkpoint_interval": 250
+  },
+  "builds": {
+    "one": {
+      "schema": "knytos.erts-boot-probe.v1",
+      "workload": "service",
+      "normal_schedulers": 1,
+      "normal_scheduler_processors": [
+        1
+      ],
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "baseline_result_sha256": "bfbe98006dc4590894cb7cd8e2e8741f0c94d858495628b22915b75b2cc0fc79",
+      "unsigned_elf_sha256": "d3ade652e8325fa4ff887cf160fce66b9d784ea3fa4e57750ddbcd88c5cbddd8",
+      "elf_bytes": 3899680,
+      "module_sha256": "dac6f026310d6a443a7f85969fe442f3cc68c409abebcdfaedd8546f060db3a0",
+      "module_name": "knytos_service_boot",
+      "packaged_application": {
+        "application": "timer_latency_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "timer_latency_service",
+            "modules": [
+              "timer_latency_service"
+            ],
+            "callback": "timer_latency_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "timer_latency_service.app": {
+                "sha256": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095",
+                "bytes": 240
+              },
+              "timer_latency_service.beam": {
+                "sha256": "f322683a729496cab216dbf3e0caa253353c94b554d0376d9a85c8ffc22ad7f7",
+                "bytes": 4916
+              }
+            },
+            "image_path": "/capsule/lib/timer_latency_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      },
+      "service_boot_image": {
+        "path": "/capsule/releases/1/start.boot",
+        "generator": "otp_systools_make",
+        "release_sha256": "7366d0e86df972a12b0f8f094e7654c64f96f167feb5b51c852fa83abb0735b2",
+        "script_sha256": "816f823c742abdd8b28d4addf1abd8aa6a1241502b72f52d7bb7b2f09678749b",
+        "generated_sha256": "e71891729d501a361b025241db66b60fcb1086e0fba20f640057da2efa7f240b",
+        "generated_bytes": 7734,
+        "control": null,
+        "embedded_sha256": "e71891729d501a361b025241db66b60fcb1086e0fba20f640057da2efa7f240b",
+        "embedded_bytes": 7734
+      },
+      "erl_init_entry": true,
+      "init_is_first_process": true,
+      "init_completion_notification": true,
+      "clock_reactor": {
+        "max_age_ms": 5000,
+        "interval_ms": 1250.0,
+        "publication_attempts": 4
+      },
+      "clock_diagnostics": true,
+      "static_nifs": [
+        "zlib",
+        "erl_tracer",
+        "prim_buffer"
+      ],
+      "inputs_sha256": {
+        "ports/erts/build-boot-probe.py": "de57b8cccd6d611eccf6ef92171ed2c2bdf8ca52f9930e7b047ed2a866ab34f9",
+        "ports/erts/otp-29.1.2-boot-probe.patch": "ab397519ef210b559424da4adba2648fc8a27afab5822daf554555f7f6a10ec6",
+        "ports/erts/knytos_service_boot.erl": "5f9668f604e397bd718bdad986b2c34c5bb99ad8f672b6ecb6b45dcda390e9e0",
+        "ports/erts/knytos_erts_io.erl": "feeb1f62e65438c99ee58974abfe45e2fab97b6a10912dc589b104fff2321dfd",
+        "ports/erts/knytos_erts_file.erl": "8489a64213009caa692ff6e100ce13043fbab1e7e1a478628645957f83bcdeb4",
+        "ports/erts/knytos_erts_logger.erl": "5ea870de11a9174d9da99cebd10cc9fb2cb9126a598a415eb3d4c838ee432fc3",
+        "ports/erts/tests/boot-probe.c": "f6c9d48a26e18579bce987614eb03bb95e06e68ba15301923fa40af60197b5a6",
+        "ports/libc/run-tests.py": "416e5d5ccdb4f59afea37473718b30f8b50c7b2b284402521545236798dc8674",
+        "ports/erts/otp-29.1.2-process-exit-probe.patch": "2a5875ac631bb8476c7bcfd7487fe41caa4d6af422ce20c6458b14d92e5d8f1f",
+        "ports/erts/otp-29.1.2-init-probe.patch": "e84321ff4bc199499711524c99bf65907d9c461630f2592e4a01321dcaf7a0cb",
+        "ports/erts/otp-29.1.2-embedded-loader-probe.patch": "ecf1ec5ad47138ca58b676dbf09d6451228b3751e0215b685a921c955919e2ed",
+        "ports/erts/otp-29.1.2-file-image-probe.patch": "aeb6f63d80c152ad969912c23139d798763e6ae30f29395a2eda1d5044417d02",
+        "ports/erts/otp-29.1.2-kernel-probe.patch": "d521d1c535a0e67e761e5259d9f6dbb92bc1b9df895b1987e11174e0c7496b07",
+        "ports/erts/kernel-probe-link.x": "ace48ef22fcc348da99c6e40411df582170d5e27851d23ab0b0b65e5e1c5458b",
+        "ports/erts/erts_alloc_bootstrap.c": "5a439127be727c7c77bb445ec332b38921c28c5b65abceadd48360ed4944245e",
+        "ports/erts/erts_sys_alloc.c": "b20b57a488e741ed7811b4e2a52e2152e6595e15756f4e46ea27931a3b07a637",
+        "ports/erts/otp-29.1.2-system-logger-probe.patch": "f48e178b86e12bbc98338f4aa1cdc2e91ec6e1f284157a1ff10f21bd41aab276",
+        "ports/erts/otp-29.1.2-log-io-probe.patch": "f7f12eb52ee163a8815d3ca63a8296e2639b1d4a4f6eae128b8e001218bffe96",
+        "ports/erts/otp-29.1.2-native-logger.patch": "f9ced4376f529b1fecde4de051f9d9175565470f5e98048cfb2254d99fe49fb6",
+        "ports/erts/package_ebin.py": "f8b240c4088fec7797dd52e8775e03753258b58affbb4965c0ca645650a85b4c",
+        "ports/erts/knytos_package.erl": "23b4ccf431c9e47855189adc77c88e4a79af8341f67ac3a547c197e03221703e",
+        "ports/erts/otp-29.1.2-image-boot.patch": "c100a02a955a63d6f1eecc6c0ca668efcad30cf5b50a2f02ce178a93370e15d0",
+        "ports/erts/otp-29.1.2-release-startup.patch": "4a4bad1624e26d61d8601e1eda23bc0fed66febbffe96de9b924ca803eeaf10a",
+        "ports/erts/otp-29.1.2-erl-init.patch": "670fe839701c600864ce3ef2771fd77cf64db2f7cee8b826800adee413da4691",
+        "ports/erts/otp-29.1.2-system-processes.patch": "46480488a3afd3de8223d1558d5858468fa17210f1e30c43f24972a43924373f",
+        "ports/erts/erts_clock_reactor.c": "6939fe6031e1ae624ac04a47ab9da7e0eebf4198ecf2c63b016eaf7feb2e2b76",
+        "ports/erts/erts_clock_reactor.h": "35aed10d8b072c41230dd51ad743efaed47a82a49518042d711035221c312aec",
+        "ports/erts/otp-29.1.2-clock-reactor.patch": "d5c3b267b15c69b34577403bf6b6718fe350daa8e7f8b5e5b7dd1ea1ecdbf2dd",
+        "ports/erts/otp-29.1.2-dictionary-gc.patch": "7536199861f9ba8847770bf1605f9312c70e63050f1bd67e50cacb3ec8ca246a"
+      },
+      "sdk_sha256": {
+        "bridge.o": "7be91f53e11cdd3a1745d75e47b518d2926eedf2773bf4c4e66740335bab1d8b",
+        "link.x": "c7f46cb5473f2d5ce659642316cd76fe15a50045f0118478a5ba60042eb7c2a6",
+        "libknytos_cabi.a": "6ae9364beb5ec73fb8288b7a95b60e20151891b006ee1a0735759f6c3520b6f0",
+        "libc.a": "c837c465da5118a5a3b7465f5a63b1c2619b693656d761edc1ec4fe99556a9e9"
+      },
+      "tools": {
+        "clang": {
+          "path": "/usr/bin/clang",
+          "sha256": "0c2d1a7dffa9727e074befbde948a8bf517dbbf877c1b4f5ff8c068fe5c0914e"
+        },
+        "llvm-ar": {
+          "path": "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/llvm-ar",
+          "sha256": "f6bb32d6a75527c0154ceb0660c7aa1ca5e7778e2d433def81e02adc8a55d3f2"
+        },
+        "linker": {
+          "path": "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+          "sha256": "46bde9e42657f742f3d7fae9f261057ad0bfd2b3055ba37ae02089a80c2200fc"
+        },
+        "host-ycf": {
+          "path": "/private/tmp/knytos-timer-diagnostic-20261219/one-build/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+          "sha256": "72be532034938b2546a85dbd2deff40354cd43e52d90a7428abc9914cfb6e483"
+        }
+      },
+      "manifest_sha256": "ddc2c9f6ab9e38197c7a1b70ade0db28324b476ab32eba51516ec9d23b16e679",
+      "command": [
+        "python3",
+        "ports/erts/build-boot-probe.py",
+        "--platform-build",
+        "/private/tmp/knytos-erts-resume-20261219/platform",
+        "--output",
+        "/private/tmp/knytos-timer-diagnostic-20261219/one-build",
+        "--workload",
+        "service",
+        "--application-dir",
+        "/private/tmp/knytos-timer-diagnostic-20261219/ebin",
+        "--boot-timeout-ms",
+        "30000",
+        "--normal-schedulers",
+        "1",
+        "--clock-diagnostics"
+      ],
+      "erlc_path": "/opt/local/lib/erlang/bin/erlc",
+      "erlc_sha256": "89297ef909af5378497c88ce3e524cabf8d63a7c5878c84fad143f4df83dc751",
+      "clang_version": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+      "make_version": "GNU Make 3.81\nCopyright (C) 2006  Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A\nPARTICULAR PURPOSE.\n\nThis program built for i386-apple-darwin11.3.0"
+    },
+    "two": {
+      "schema": "knytos.erts-boot-probe.v1",
+      "workload": "service",
+      "normal_schedulers": 2,
+      "normal_scheduler_processors": [
+        1,
+        0
+      ],
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "baseline_result_sha256": "bfbe98006dc4590894cb7cd8e2e8741f0c94d858495628b22915b75b2cc0fc79",
+      "unsigned_elf_sha256": "02c4d1ca89d0346655684903dd55dbc4f98002b80045377f5e885b10688ed2e6",
+      "elf_bytes": 3899696,
+      "module_sha256": "dac6f026310d6a443a7f85969fe442f3cc68c409abebcdfaedd8546f060db3a0",
+      "module_name": "knytos_service_boot",
+      "packaged_application": {
+        "application": "timer_latency_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "timer_latency_service",
+            "modules": [
+              "timer_latency_service"
+            ],
+            "callback": "timer_latency_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "timer_latency_service.app": {
+                "sha256": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095",
+                "bytes": 240
+              },
+              "timer_latency_service.beam": {
+                "sha256": "f322683a729496cab216dbf3e0caa253353c94b554d0376d9a85c8ffc22ad7f7",
+                "bytes": 4916
+              }
+            },
+            "image_path": "/capsule/lib/timer_latency_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      },
+      "service_boot_image": {
+        "path": "/capsule/releases/1/start.boot",
+        "generator": "otp_systools_make",
+        "release_sha256": "7366d0e86df972a12b0f8f094e7654c64f96f167feb5b51c852fa83abb0735b2",
+        "script_sha256": "816f823c742abdd8b28d4addf1abd8aa6a1241502b72f52d7bb7b2f09678749b",
+        "generated_sha256": "e71891729d501a361b025241db66b60fcb1086e0fba20f640057da2efa7f240b",
+        "generated_bytes": 7734,
+        "control": null,
+        "embedded_sha256": "e71891729d501a361b025241db66b60fcb1086e0fba20f640057da2efa7f240b",
+        "embedded_bytes": 7734
+      },
+      "erl_init_entry": true,
+      "init_is_first_process": true,
+      "init_completion_notification": true,
+      "clock_reactor": {
+        "max_age_ms": 5000,
+        "interval_ms": 1250.0,
+        "publication_attempts": 4
+      },
+      "clock_diagnostics": true,
+      "static_nifs": [
+        "zlib",
+        "erl_tracer",
+        "prim_buffer"
+      ],
+      "inputs_sha256": {
+        "ports/erts/build-boot-probe.py": "de57b8cccd6d611eccf6ef92171ed2c2bdf8ca52f9930e7b047ed2a866ab34f9",
+        "ports/erts/otp-29.1.2-boot-probe.patch": "ab397519ef210b559424da4adba2648fc8a27afab5822daf554555f7f6a10ec6",
+        "ports/erts/knytos_service_boot.erl": "5f9668f604e397bd718bdad986b2c34c5bb99ad8f672b6ecb6b45dcda390e9e0",
+        "ports/erts/knytos_erts_io.erl": "feeb1f62e65438c99ee58974abfe45e2fab97b6a10912dc589b104fff2321dfd",
+        "ports/erts/knytos_erts_file.erl": "8489a64213009caa692ff6e100ce13043fbab1e7e1a478628645957f83bcdeb4",
+        "ports/erts/knytos_erts_logger.erl": "5ea870de11a9174d9da99cebd10cc9fb2cb9126a598a415eb3d4c838ee432fc3",
+        "ports/erts/tests/boot-probe.c": "f6c9d48a26e18579bce987614eb03bb95e06e68ba15301923fa40af60197b5a6",
+        "ports/libc/run-tests.py": "416e5d5ccdb4f59afea37473718b30f8b50c7b2b284402521545236798dc8674",
+        "ports/erts/otp-29.1.2-process-exit-probe.patch": "2a5875ac631bb8476c7bcfd7487fe41caa4d6af422ce20c6458b14d92e5d8f1f",
+        "ports/erts/otp-29.1.2-init-probe.patch": "e84321ff4bc199499711524c99bf65907d9c461630f2592e4a01321dcaf7a0cb",
+        "ports/erts/otp-29.1.2-embedded-loader-probe.patch": "ecf1ec5ad47138ca58b676dbf09d6451228b3751e0215b685a921c955919e2ed",
+        "ports/erts/otp-29.1.2-file-image-probe.patch": "aeb6f63d80c152ad969912c23139d798763e6ae30f29395a2eda1d5044417d02",
+        "ports/erts/otp-29.1.2-kernel-probe.patch": "d521d1c535a0e67e761e5259d9f6dbb92bc1b9df895b1987e11174e0c7496b07",
+        "ports/erts/kernel-probe-link.x": "ace48ef22fcc348da99c6e40411df582170d5e27851d23ab0b0b65e5e1c5458b",
+        "ports/erts/erts_alloc_bootstrap.c": "5a439127be727c7c77bb445ec332b38921c28c5b65abceadd48360ed4944245e",
+        "ports/erts/erts_sys_alloc.c": "b20b57a488e741ed7811b4e2a52e2152e6595e15756f4e46ea27931a3b07a637",
+        "ports/erts/otp-29.1.2-system-logger-probe.patch": "f48e178b86e12bbc98338f4aa1cdc2e91ec6e1f284157a1ff10f21bd41aab276",
+        "ports/erts/otp-29.1.2-log-io-probe.patch": "f7f12eb52ee163a8815d3ca63a8296e2639b1d4a4f6eae128b8e001218bffe96",
+        "ports/erts/otp-29.1.2-native-logger.patch": "f9ced4376f529b1fecde4de051f9d9175565470f5e98048cfb2254d99fe49fb6",
+        "ports/erts/package_ebin.py": "f8b240c4088fec7797dd52e8775e03753258b58affbb4965c0ca645650a85b4c",
+        "ports/erts/knytos_package.erl": "23b4ccf431c9e47855189adc77c88e4a79af8341f67ac3a547c197e03221703e",
+        "ports/erts/otp-29.1.2-image-boot.patch": "c100a02a955a63d6f1eecc6c0ca668efcad30cf5b50a2f02ce178a93370e15d0",
+        "ports/erts/otp-29.1.2-release-startup.patch": "4a4bad1624e26d61d8601e1eda23bc0fed66febbffe96de9b924ca803eeaf10a",
+        "ports/erts/otp-29.1.2-erl-init.patch": "670fe839701c600864ce3ef2771fd77cf64db2f7cee8b826800adee413da4691",
+        "ports/erts/otp-29.1.2-system-processes.patch": "46480488a3afd3de8223d1558d5858468fa17210f1e30c43f24972a43924373f",
+        "ports/erts/erts_clock_reactor.c": "6939fe6031e1ae624ac04a47ab9da7e0eebf4198ecf2c63b016eaf7feb2e2b76",
+        "ports/erts/erts_clock_reactor.h": "35aed10d8b072c41230dd51ad743efaed47a82a49518042d711035221c312aec",
+        "ports/erts/otp-29.1.2-clock-reactor.patch": "d5c3b267b15c69b34577403bf6b6718fe350daa8e7f8b5e5b7dd1ea1ecdbf2dd",
+        "ports/erts/otp-29.1.2-dictionary-gc.patch": "7536199861f9ba8847770bf1605f9312c70e63050f1bd67e50cacb3ec8ca246a",
+        "ports/erts/otp-29.1.2-two-schedulers.patch": "56caba10363c663b6b1b92500f40e96462cfbc293fc2174cb5e2be40214004f8",
+        "ports/erts/ethr_thread.c": "7f3da00d79f410ef516279ca8b7584df2a6bd7226c3059dfef545f9fbb92bc16",
+        "ports/erts/erts_smp_probe.h": "405d2c2cc12eaed00a1c697de1c7dae07e6121ea6d3a753003890d8bbd8dbb6e"
+      },
+      "sdk_sha256": {
+        "bridge.o": "7be91f53e11cdd3a1745d75e47b518d2926eedf2773bf4c4e66740335bab1d8b",
+        "link.x": "c7f46cb5473f2d5ce659642316cd76fe15a50045f0118478a5ba60042eb7c2a6",
+        "libknytos_cabi.a": "6ae9364beb5ec73fb8288b7a95b60e20151891b006ee1a0735759f6c3520b6f0",
+        "libc.a": "c837c465da5118a5a3b7465f5a63b1c2619b693656d761edc1ec4fe99556a9e9"
+      },
+      "tools": {
+        "clang": {
+          "path": "/usr/bin/clang",
+          "sha256": "0c2d1a7dffa9727e074befbde948a8bf517dbbf877c1b4f5ff8c068fe5c0914e"
+        },
+        "llvm-ar": {
+          "path": "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/llvm-ar",
+          "sha256": "f6bb32d6a75527c0154ceb0660c7aa1ca5e7778e2d433def81e02adc8a55d3f2"
+        },
+        "linker": {
+          "path": "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+          "sha256": "46bde9e42657f742f3d7fae9f261057ad0bfd2b3055ba37ae02089a80c2200fc"
+        },
+        "host-ycf": {
+          "path": "/private/tmp/knytos-timer-diagnostic-20261219/two-build/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+          "sha256": "72be532034938b2546a85dbd2deff40354cd43e52d90a7428abc9914cfb6e483"
+        }
+      },
+      "manifest_sha256": "20eb005880e48c0f8f64039170da38cb3ca0737ee35483fa389faf3f79ab2c67",
+      "command": [
+        "python3",
+        "ports/erts/build-boot-probe.py",
+        "--platform-build",
+        "/private/tmp/knytos-erts-resume-20261219/platform",
+        "--output",
+        "/private/tmp/knytos-timer-diagnostic-20261219/two-build",
+        "--workload",
+        "service",
+        "--application-dir",
+        "/private/tmp/knytos-timer-diagnostic-20261219/ebin",
+        "--boot-timeout-ms",
+        "30000",
+        "--normal-schedulers",
+        "2",
+        "--clock-diagnostics"
+      ],
+      "erlc_path": "/opt/local/lib/erlang/bin/erlc",
+      "erlc_sha256": "89297ef909af5378497c88ce3e524cabf8d63a7c5878c84fad143f4df83dc751",
+      "clang_version": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+      "make_version": "GNU Make 3.81\nCopyright (C) 2006  Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A\nPARTICULAR PURPOSE.\n\nThis program built for i386-apple-darwin11.3.0"
+    },
+    "default": {
+      "schema": "knytos.erts-boot-probe.v1",
+      "workload": "service",
+      "normal_schedulers": 2,
+      "normal_scheduler_processors": [
+        1,
+        0
+      ],
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "baseline_result_sha256": "bfbe98006dc4590894cb7cd8e2e8741f0c94d858495628b22915b75b2cc0fc79",
+      "unsigned_elf_sha256": "53bd69866210b9aa4e64c078343d87be3cf696591c583c57fdd6c6292796d69b",
+      "elf_bytes": 3899696,
+      "module_sha256": "dac6f026310d6a443a7f85969fe442f3cc68c409abebcdfaedd8546f060db3a0",
+      "module_name": "knytos_service_boot",
+      "packaged_application": {
+        "application": "clock_refresh_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "clock_refresh_service",
+            "modules": [
+              "clock_refresh_service"
+            ],
+            "callback": "clock_refresh_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "clock_refresh_service.app": {
+                "sha256": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+                "bytes": 245
+              },
+              "clock_refresh_service.beam": {
+                "sha256": "579d44728d9eb964f82158bff06fb72294708a6b98c9412cb06b48dd04b3a415",
+                "bytes": 4356
+              }
+            },
+            "image_path": "/capsule/lib/clock_refresh_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      },
+      "service_boot_image": {
+        "path": "/capsule/releases/1/start.boot",
+        "generator": "otp_systools_make",
+        "release_sha256": "9a20d2bf0bc19570c86df500c994860c926a7e861dbb9cf8361ec3947a4b8100",
+        "script_sha256": "46e3e73f347a416ff8a1798a8f6b5fd89543261c4eede59ff2d8618bf7afade6",
+        "generated_sha256": "7849df842d3695af1d6e0cdcf08c971c64ca6f9ca3a31e5809eeee8a52a346fd",
+        "generated_bytes": 7739,
+        "control": null,
+        "embedded_sha256": "7849df842d3695af1d6e0cdcf08c971c64ca6f9ca3a31e5809eeee8a52a346fd",
+        "embedded_bytes": 7739
+      },
+      "erl_init_entry": true,
+      "init_is_first_process": true,
+      "init_completion_notification": true,
+      "clock_reactor": {
+        "max_age_ms": 5000,
+        "interval_ms": 1250.0,
+        "publication_attempts": 4
+      },
+      "clock_diagnostics": false,
+      "static_nifs": [
+        "zlib",
+        "erl_tracer",
+        "prim_buffer"
+      ],
+      "inputs_sha256": {
+        "ports/erts/build-boot-probe.py": "de57b8cccd6d611eccf6ef92171ed2c2bdf8ca52f9930e7b047ed2a866ab34f9",
+        "ports/erts/otp-29.1.2-boot-probe.patch": "ab397519ef210b559424da4adba2648fc8a27afab5822daf554555f7f6a10ec6",
+        "ports/erts/knytos_service_boot.erl": "5f9668f604e397bd718bdad986b2c34c5bb99ad8f672b6ecb6b45dcda390e9e0",
+        "ports/erts/knytos_erts_io.erl": "feeb1f62e65438c99ee58974abfe45e2fab97b6a10912dc589b104fff2321dfd",
+        "ports/erts/knytos_erts_file.erl": "8489a64213009caa692ff6e100ce13043fbab1e7e1a478628645957f83bcdeb4",
+        "ports/erts/knytos_erts_logger.erl": "5ea870de11a9174d9da99cebd10cc9fb2cb9126a598a415eb3d4c838ee432fc3",
+        "ports/erts/tests/boot-probe.c": "f6c9d48a26e18579bce987614eb03bb95e06e68ba15301923fa40af60197b5a6",
+        "ports/libc/run-tests.py": "416e5d5ccdb4f59afea37473718b30f8b50c7b2b284402521545236798dc8674",
+        "ports/erts/otp-29.1.2-process-exit-probe.patch": "2a5875ac631bb8476c7bcfd7487fe41caa4d6af422ce20c6458b14d92e5d8f1f",
+        "ports/erts/otp-29.1.2-init-probe.patch": "e84321ff4bc199499711524c99bf65907d9c461630f2592e4a01321dcaf7a0cb",
+        "ports/erts/otp-29.1.2-embedded-loader-probe.patch": "ecf1ec5ad47138ca58b676dbf09d6451228b3751e0215b685a921c955919e2ed",
+        "ports/erts/otp-29.1.2-file-image-probe.patch": "aeb6f63d80c152ad969912c23139d798763e6ae30f29395a2eda1d5044417d02",
+        "ports/erts/otp-29.1.2-kernel-probe.patch": "d521d1c535a0e67e761e5259d9f6dbb92bc1b9df895b1987e11174e0c7496b07",
+        "ports/erts/kernel-probe-link.x": "ace48ef22fcc348da99c6e40411df582170d5e27851d23ab0b0b65e5e1c5458b",
+        "ports/erts/erts_alloc_bootstrap.c": "5a439127be727c7c77bb445ec332b38921c28c5b65abceadd48360ed4944245e",
+        "ports/erts/erts_sys_alloc.c": "b20b57a488e741ed7811b4e2a52e2152e6595e15756f4e46ea27931a3b07a637",
+        "ports/erts/otp-29.1.2-system-logger-probe.patch": "f48e178b86e12bbc98338f4aa1cdc2e91ec6e1f284157a1ff10f21bd41aab276",
+        "ports/erts/otp-29.1.2-log-io-probe.patch": "f7f12eb52ee163a8815d3ca63a8296e2639b1d4a4f6eae128b8e001218bffe96",
+        "ports/erts/otp-29.1.2-native-logger.patch": "f9ced4376f529b1fecde4de051f9d9175565470f5e98048cfb2254d99fe49fb6",
+        "ports/erts/package_ebin.py": "f8b240c4088fec7797dd52e8775e03753258b58affbb4965c0ca645650a85b4c",
+        "ports/erts/knytos_package.erl": "23b4ccf431c9e47855189adc77c88e4a79af8341f67ac3a547c197e03221703e",
+        "ports/erts/otp-29.1.2-image-boot.patch": "c100a02a955a63d6f1eecc6c0ca668efcad30cf5b50a2f02ce178a93370e15d0",
+        "ports/erts/otp-29.1.2-release-startup.patch": "4a4bad1624e26d61d8601e1eda23bc0fed66febbffe96de9b924ca803eeaf10a",
+        "ports/erts/otp-29.1.2-erl-init.patch": "670fe839701c600864ce3ef2771fd77cf64db2f7cee8b826800adee413da4691",
+        "ports/erts/otp-29.1.2-system-processes.patch": "46480488a3afd3de8223d1558d5858468fa17210f1e30c43f24972a43924373f",
+        "ports/erts/erts_clock_reactor.c": "6939fe6031e1ae624ac04a47ab9da7e0eebf4198ecf2c63b016eaf7feb2e2b76",
+        "ports/erts/erts_clock_reactor.h": "35aed10d8b072c41230dd51ad743efaed47a82a49518042d711035221c312aec",
+        "ports/erts/otp-29.1.2-clock-reactor.patch": "d5c3b267b15c69b34577403bf6b6718fe350daa8e7f8b5e5b7dd1ea1ecdbf2dd",
+        "ports/erts/otp-29.1.2-dictionary-gc.patch": "7536199861f9ba8847770bf1605f9312c70e63050f1bd67e50cacb3ec8ca246a",
+        "ports/erts/otp-29.1.2-two-schedulers.patch": "56caba10363c663b6b1b92500f40e96462cfbc293fc2174cb5e2be40214004f8",
+        "ports/erts/ethr_thread.c": "7f3da00d79f410ef516279ca8b7584df2a6bd7226c3059dfef545f9fbb92bc16",
+        "ports/erts/erts_smp_probe.h": "405d2c2cc12eaed00a1c697de1c7dae07e6121ea6d3a753003890d8bbd8dbb6e"
+      },
+      "sdk_sha256": {
+        "bridge.o": "7be91f53e11cdd3a1745d75e47b518d2926eedf2773bf4c4e66740335bab1d8b",
+        "link.x": "c7f46cb5473f2d5ce659642316cd76fe15a50045f0118478a5ba60042eb7c2a6",
+        "libknytos_cabi.a": "6ae9364beb5ec73fb8288b7a95b60e20151891b006ee1a0735759f6c3520b6f0",
+        "libc.a": "c837c465da5118a5a3b7465f5a63b1c2619b693656d761edc1ec4fe99556a9e9"
+      },
+      "tools": {
+        "clang": {
+          "path": "/usr/bin/clang",
+          "sha256": "0c2d1a7dffa9727e074befbde948a8bf517dbbf877c1b4f5ff8c068fe5c0914e"
+        },
+        "llvm-ar": {
+          "path": "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/llvm-ar",
+          "sha256": "f6bb32d6a75527c0154ceb0660c7aa1ca5e7778e2d433def81e02adc8a55d3f2"
+        },
+        "linker": {
+          "path": "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+          "sha256": "46bde9e42657f742f3d7fae9f261057ad0bfd2b3055ba37ae02089a80c2200fc"
+        },
+        "host-ycf": {
+          "path": "/private/tmp/knytos-timer-diagnostic-20261219/default-build/otp/erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin",
+          "sha256": "72be532034938b2546a85dbd2deff40354cd43e52d90a7428abc9914cfb6e483"
+        }
+      },
+      "manifest_sha256": "1fd235b4e7de673f4918d0067d00962ce64e880bcd33112f0530944294171d41",
+      "command": [
+        "python3",
+        "ports/erts/build-boot-probe.py",
+        "--platform-build",
+        "/private/tmp/knytos-erts-resume-20261219/platform",
+        "--output",
+        "/private/tmp/knytos-timer-diagnostic-20261219/default-build",
+        "--workload",
+        "service",
+        "--application-dir",
+        "/private/tmp/knytos-erts-resume-20261219/current-ebin",
+        "--boot-timeout-ms",
+        "30000",
+        "--normal-schedulers",
+        "2"
+      ],
+      "erlc_path": "/opt/local/lib/erlang/bin/erlc",
+      "erlc_sha256": "89297ef909af5378497c88ce3e524cabf8d63a7c5878c84fad143f4df83dc751",
+      "clang_version": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+      "make_version": "GNU Make 3.81\nCopyright (C) 2006  Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A\nPARTICULAR PURPOSE.\n\nThis program built for i386-apple-darwin11.3.0"
+    }
+  },
+  "campaigns": {
+    "one": {
+      "outcome": "passed",
+      "erts_boot_probe": {
+        "workload": "service",
+        "build_manifest_sha256": "ddc2c9f6ab9e38197c7a1b70ade0db28324b476ab32eba51516ec9d23b16e679",
+        "unsigned_elf_sha256": "d3ade652e8325fa4ff887cf160fce66b9d784ea3fa4e57750ddbcd88c5cbddd8",
+        "module_sha256": "dac6f026310d6a443a7f85969fe442f3cc68c409abebcdfaedd8546f060db3a0",
+        "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+        "beam_module_executed": true,
+        "orderly_shutdown_qualified": false,
+        "service": {
+          "application": "timer_latency_service",
+          "asid": 18,
+          "callback_autoloaded": true,
+          "remained_live_until_replacement": true,
+          "boot_file": "/capsule/releases/1/start.boot",
+          "boot_file_decoded": true,
+          "init": {
+            "pid": "<0.0.0>",
+            "observer": "<0.7.0>",
+            "is_first_process": true
+          },
+          "init_boot_worker": "<0.10.0>",
+          "system_processes_published": {
+            "purger": "<0.1.0>",
+            "literals": "<0.2.0>",
+            "signals_normal": "<0.3.0>",
+            "signals_high": "<0.4.0>",
+            "signals_max": "<0.5.0>",
+            "traces": "<0.6.0>"
+          },
+          "active_applications": [
+            "timer_latency_service"
+          ],
+          "library_applications": [],
+          "expected_records": [
+            "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=1"
+          ],
+          "retirement": {
+            "asid": 18,
+            "root_generation": 1,
+            "principal": 11838132855421340607,
+            "acknowledged": false,
+            "forced": true
+          },
+          "successor": {
+            "asid": 18,
+            "principal": 11838132855421340607,
+            "generation": 2,
+            "previous_retirement": {
+              "asid": 18,
+              "root_generation": 1,
+              "principal": 11838132855421340607,
+              "acknowledged": false,
+              "forced": true
+            }
+          }
+        }
+      },
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "kernel_sha256": "0f681bcb8677cbb9785dc6616aa566b9968e73264a6e7f7866a07021166200eb",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "disk_size_mib": 64,
+      "boot_image_sha256": "860c9b5948259c1e05adc6eacdac7f62a5d6716537bdbacc100358862bf758ec",
+      "initial_disk_sha256": "bfa7f54571b71b4106a7d6a8fa4085f01d214173e11083a59f44ec2c55f16c3e",
+      "images_sha256": {
+        "agent.elf": "4ba4bad338430b21764c79eddb67382d6baf016a506c3bda560aee75a95ca266",
+        "clusterctl.elf": "70d179d1e0bede05b7366e1540de7f292c8c6f4ddeb85a84daa84fe251e6e361",
+        "deployd.elf": "15e2d962b83211425bb8072d61fb8191219fb9cc5f19302a05a1973c50a704eb",
+        "disco.elf": "33e84eaaae42be3c16543b196d6e4176ae4accbf7882b1ff8d2ed28b0a799b73",
+        "dns.elf": "a6aa57f3fe22429bb6defae2286ddbb75e6f187b9ed3160d6f0778d86250fd56",
+        "erts-boot-probe.elf": "4e5287229cc0565a3ccd717b9076385436c47dba0318fca55cb66cfae6cfdbe7",
+        "erts-service-successor.elf": "4fa72595ecef8ddc63446010f4a7fa5101003142a93c8cb6fc64a52e9299520b",
+        "frouter.elf": "3a185202b55551cc80163907aefb2a0cd0582a217c19cf2940c8b20d144d0df8",
+        "fs.elf": "d8f8422e74ffdf258456c99fbf18babc633a2bb47b876caf115ccd85b8716ae8",
+        "grantctl.elf": "f813c83c18fe5ac7daff0aef6be3dcdd3a02fad19e76e5d5316c55faae9a515f",
+        "httpd.elf": "121fcecb75f344482107cdc7247f05712885604712c9203a991bf5dd3d2b6bd0",
+        "kafka.elf": "e00b6b91d7fde8ec2b225eeffda6641b7978f353b4eee0a7011b5604dcbd66c0",
+        "kafka_step.elf": "5e478a1e81c1817efb9aeefe69f5b88fb86bdfed92e28890fb6952edd3f09f07",
+        "net.elf": "7308336aa13635acb2e93e5c82bbebef024f23d99639d0c3c271b789ea273fbd",
+        "ns.elf": "c6487f79f9b070d3cbd753e61a56dfff4d8689b8f29dd57080e1a00b3f078be8",
+        "nvme.elf": "63d2827bd35a0fed7e84de17bb27b372928b40fd04b6c7b524cb99e9d5e1c1fb",
+        "objstore.elf": "c7f77261178bb23d12ecd77f56fef5cb6855dfa6ab37c9012f5ecff9385ec544",
+        "observe.elf": "c405767834a5461f22a9f11f309fca077eeb531e196851ef1d2b49ba464539b1",
+        "otlp.elf": "f4cb3ad7fd8884c6121d58139f5d46e3856a0dff2d657736729233fe2042c331",
+        "relmsg.elf": "e221401aaab84664b94d41cc64d9aba0050cf7be0b18f1ddb06c26622e0ac33a",
+        "rng.elf": "fbb55ad8675ab5a20b0d9e74bf1273d2044fccf839b70bfd78ee5f09647cae6b",
+        "s3.elf": "c105281c05372a85df2d28ae750d6f7459f6b22290f7a3ad0c640f115682e26e",
+        "tcpip.elf": "7696df4c191fd840fb857175c3fbcf1b4d77d0a8926ce2d8e570ff1eda7b4684",
+        "time.elf": "38b22f810b688fafedd1b9b95c1506ff8377be3ca605e475c58a1b743c7dc971",
+        "uart.elf": "bf2d3529f3ae6d223089ef97dab864b6e1e07aeef19dca2bf007a42a15046439"
+      },
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-timer-diagnostic-20261219/one-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-timer-diagnostic-20261219/one-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-timer-diagnostic-20261219/one-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-upkeog1g/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-upkeog1g/gdb.sock,server=on,wait=off"
+      ],
+      "source_result_sha256": "a294298a22edaa63d9565ca8d4a36e48707a5cd6ab30c8d97b2f96ece57bd8ca",
+      "cases": [
+        {
+          "name": "erts-boot-probe",
+          "case": 551,
+          "passed": true
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "signature-rejected",
+          "passed": true
+        }
+      ],
+      "default_logger_handler_removed": false,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-timer-diagnostic-20261219/one-build/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=1",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "/private/tmp/knytos-timer-diagnostic-20261219/one-run"
+      ]
+    },
+    "two": {
+      "outcome": "failed",
+      "erts_boot_probe": {
+        "workload": "service",
+        "build_manifest_sha256": "20eb005880e48c0f8f64039170da38cb3ca0737ee35483fa389faf3f79ab2c67",
+        "unsigned_elf_sha256": "02c4d1ca89d0346655684903dd55dbc4f98002b80045377f5e885b10688ed2e6",
+        "module_sha256": "dac6f026310d6a443a7f85969fe442f3cc68c409abebcdfaedd8546f060db3a0",
+        "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+        "beam_module_executed": false,
+        "orderly_shutdown_qualified": false
+      },
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "kernel_sha256": "8b5c3ee8516709ab429d6d06a6cf889dcbbb7125a6c0921752fef6dbe0821bc0",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "disk_size_mib": 64,
+      "boot_image_sha256": "35bc35778f4753d32cd134c12141a5877213aa98f9980f4cb02643c8d7a81daf",
+      "initial_disk_sha256": "0e6acb1ae89b78bc37890622d3e963c6223567df6aa303a1c11e9943ee412b7c",
+      "images_sha256": {
+        "agent.elf": "4ba4bad338430b21764c79eddb67382d6baf016a506c3bda560aee75a95ca266",
+        "clusterctl.elf": "70d179d1e0bede05b7366e1540de7f292c8c6f4ddeb85a84daa84fe251e6e361",
+        "deployd.elf": "15e2d962b83211425bb8072d61fb8191219fb9cc5f19302a05a1973c50a704eb",
+        "disco.elf": "33e84eaaae42be3c16543b196d6e4176ae4accbf7882b1ff8d2ed28b0a799b73",
+        "dns.elf": "a6aa57f3fe22429bb6defae2286ddbb75e6f187b9ed3160d6f0778d86250fd56",
+        "erts-boot-probe.elf": "34bc805df87ba9fc1b648d205067b421c886a91166c51f44c7c7c92f8cbcfefc",
+        "erts-service-successor.elf": "4fa72595ecef8ddc63446010f4a7fa5101003142a93c8cb6fc64a52e9299520b",
+        "frouter.elf": "3a185202b55551cc80163907aefb2a0cd0582a217c19cf2940c8b20d144d0df8",
+        "fs.elf": "d8f8422e74ffdf258456c99fbf18babc633a2bb47b876caf115ccd85b8716ae8",
+        "grantctl.elf": "f813c83c18fe5ac7daff0aef6be3dcdd3a02fad19e76e5d5316c55faae9a515f",
+        "httpd.elf": "121fcecb75f344482107cdc7247f05712885604712c9203a991bf5dd3d2b6bd0",
+        "kafka.elf": "e00b6b91d7fde8ec2b225eeffda6641b7978f353b4eee0a7011b5604dcbd66c0",
+        "kafka_step.elf": "5e478a1e81c1817efb9aeefe69f5b88fb86bdfed92e28890fb6952edd3f09f07",
+        "net.elf": "7308336aa13635acb2e93e5c82bbebef024f23d99639d0c3c271b789ea273fbd",
+        "ns.elf": "c6487f79f9b070d3cbd753e61a56dfff4d8689b8f29dd57080e1a00b3f078be8",
+        "nvme.elf": "63d2827bd35a0fed7e84de17bb27b372928b40fd04b6c7b524cb99e9d5e1c1fb",
+        "objstore.elf": "c7f77261178bb23d12ecd77f56fef5cb6855dfa6ab37c9012f5ecff9385ec544",
+        "observe.elf": "c405767834a5461f22a9f11f309fca077eeb531e196851ef1d2b49ba464539b1",
+        "otlp.elf": "f4cb3ad7fd8884c6121d58139f5d46e3856a0dff2d657736729233fe2042c331",
+        "relmsg.elf": "e221401aaab84664b94d41cc64d9aba0050cf7be0b18f1ddb06c26622e0ac33a",
+        "rng.elf": "fbb55ad8675ab5a20b0d9e74bf1273d2044fccf839b70bfd78ee5f09647cae6b",
+        "s3.elf": "c105281c05372a85df2d28ae750d6f7459f6b22290f7a3ad0c640f115682e26e",
+        "tcpip.elf": "7696df4c191fd840fb857175c3fbcf1b4d77d0a8926ce2d8e570ff1eda7b4684",
+        "time.elf": "38b22f810b688fafedd1b9b95c1506ff8377be3ca605e475c58a1b743c7dc971",
+        "uart.elf": "bf2d3529f3ae6d223089ef97dab864b6e1e07aeef19dca2bf007a42a15046439"
+      },
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-timer-diagnostic-20261219/two-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-timer-diagnostic-20261219/two-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-timer-diagnostic-20261219/two-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-ihmlqh1p/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-ihmlqh1p/gdb.sock,server=on,wait=off"
+      ],
+      "source_result_sha256": "0334c6c542973adb9ee8b116c621da3827471b0be8784cfa6fda3202733314fc",
+      "cases": [],
+      "negative_controls": [
+        {
+          "name": "signature-rejected",
+          "passed": true
+        }
+      ],
+      "error": "AssertionError(('erts-boot-probe', 'service aborted before ready'))",
+      "default_logger_handler_removed": true,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-timer-diagnostic-20261219/two-build/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=2",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "/private/tmp/knytos-timer-diagnostic-20261219/two-run"
+      ]
+    },
+    "default": {
+      "outcome": "passed",
+      "erts_boot_probe": {
+        "workload": "service",
+        "build_manifest_sha256": "1fd235b4e7de673f4918d0067d00962ce64e880bcd33112f0530944294171d41",
+        "unsigned_elf_sha256": "53bd69866210b9aa4e64c078343d87be3cf696591c583c57fdd6c6292796d69b",
+        "module_sha256": "dac6f026310d6a443a7f85969fe442f3cc68c409abebcdfaedd8546f060db3a0",
+        "erlang_preload_sha256": "f4827ebcdb5c66bf96e34ee832783905fc5a7795286a154d00434c5cfa723fa7",
+        "beam_module_executed": true,
+        "orderly_shutdown_qualified": false,
+        "service": {
+          "application": "clock_refresh_service",
+          "asid": 28,
+          "callback_autoloaded": true,
+          "remained_live_until_replacement": true,
+          "boot_file": "/capsule/releases/1/start.boot",
+          "boot_file_decoded": true,
+          "init": {
+            "pid": "<0.0.0>",
+            "observer": "<0.7.0>",
+            "is_first_process": true
+          },
+          "init_boot_worker": "<0.10.0>",
+          "system_processes_published": {
+            "purger": "<0.1.0>",
+            "literals": "<0.2.0>",
+            "signals_normal": "<0.3.0>",
+            "signals_high": "<0.4.0>",
+            "signals_max": "<0.5.0>",
+            "traces": "<0.6.0>"
+          },
+          "active_applications": [
+            "clock_refresh_service"
+          ],
+          "library_applications": [],
+          "expected_records": [
+            "clock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2"
+          ],
+          "retirement": {
+            "asid": 28,
+            "root_generation": 1,
+            "principal": 11838132855421340607,
+            "acknowledged": false,
+            "forced": true
+          },
+          "successor": {
+            "asid": 28,
+            "principal": 11838132855421340607,
+            "generation": 2,
+            "previous_retirement": {
+              "asid": 28,
+              "root_generation": 1,
+              "principal": 11838132855421340607,
+              "acknowledged": false,
+              "forced": true
+            }
+          }
+        }
+      },
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "kernel_sha256": "143e6816dcfc744d9b9bdcce9ab808feee5e4ac3d959b17a5eabfdc7b2458db4",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "disk_size_mib": 64,
+      "boot_image_sha256": "c4a711b1eea4db061b4aa7e381c9bc7a25b6ffd8b4bab69640380980ec153f85",
+      "initial_disk_sha256": "17b09eab30466fce9cce5597641d69ecb4c244905f173161e8c0496d4c58d27e",
+      "images_sha256": {
+        "agent.elf": "4ba4bad338430b21764c79eddb67382d6baf016a506c3bda560aee75a95ca266",
+        "c-abort.elf": "2bfe6f5e9a42a4dd175e87bbb6be64801f5da7ee621ad26ab803e403d3733359",
+        "c-clock.elf": "9565c4889c7e6a570bbe340295ec29b82452e58aade3a2b6860de61341b7af33",
+        "c-empty.elf": "d2a380f15e114a662fd608ae6d1bf87a83ce8ddf876a21be4de63d94669b3ecc",
+        "c-error.elf": "8bde1eeb37724b162eecc28425cb8d9b0ec691da222fa8e672cb907adf3788df",
+        "c-exit.elf": "c12bdd9f3ecb75da0a2802ce3f4b8e96a8501e943e87a5a08410a6c0c9885df5",
+        "c-format.elf": "ce42e99f1b496682834e2a08e89907d26772bc5adc3c85796b30d2444639c170",
+        "c-hello.elf": "ffaa7865d8bd01aec6385ad4b382576bd8c0ce7d70513080fa294ba3ea2b34e9",
+        "c-memory.elf": "7eb3f286bb62bbc85a576ac19cd3223e169ad3648cc5faa5b03ab679767981f6",
+        "c-shutdown-without-request.elf": "8f267dbc7efbd543d863696249be33c5a430cc6bb95f5be51a8ecf0f6ed641a3",
+        "c-startup.elf": "6e3e1a11917da95a101b952d5b5197e264aa8c9353236cf5bd0483be313da833",
+        "c-survivor.elf": "fb1d6c8a8f220a8625111db6898c8fe008d1da248f7d195cc4a09e6e635e38f5",
+        "clusterctl.elf": "70d179d1e0bede05b7366e1540de7f292c8c6f4ddeb85a84daa84fe251e6e361",
+        "deployd.elf": "15e2d962b83211425bb8072d61fb8191219fb9cc5f19302a05a1973c50a704eb",
+        "disco.elf": "33e84eaaae42be3c16543b196d6e4176ae4accbf7882b1ff8d2ed28b0a799b73",
+        "dns.elf": "a6aa57f3fe22429bb6defae2286ddbb75e6f187b9ed3160d6f0778d86250fd56",
+        "erts-boot-probe.elf": "294565d9f9a6bff10af217088aa81bf06e3513c5735ccb248aec6a69842f66ed",
+        "erts-service-successor.elf": "4fa72595ecef8ddc63446010f4a7fa5101003142a93c8cb6fc64a52e9299520b",
+        "frouter.elf": "3a185202b55551cc80163907aefb2a0cd0582a217c19cf2940c8b20d144d0df8",
+        "fs.elf": "d8f8422e74ffdf258456c99fbf18babc633a2bb47b876caf115ccd85b8716ae8",
+        "grantctl.elf": "f813c83c18fe5ac7daff0aef6be3dcdd3a02fad19e76e5d5316c55faae9a515f",
+        "httpd.elf": "121fcecb75f344482107cdc7247f05712885604712c9203a991bf5dd3d2b6bd0",
+        "kafka.elf": "e00b6b91d7fde8ec2b225eeffda6641b7978f353b4eee0a7011b5604dcbd66c0",
+        "kafka_step.elf": "5e478a1e81c1817efb9aeefe69f5b88fb86bdfed92e28890fb6952edd3f09f07",
+        "net.elf": "7308336aa13635acb2e93e5c82bbebef024f23d99639d0c3c271b789ea273fbd",
+        "ns.elf": "c6487f79f9b070d3cbd753e61a56dfff4d8689b8f29dd57080e1a00b3f078be8",
+        "nvme.elf": "63d2827bd35a0fed7e84de17bb27b372928b40fd04b6c7b524cb99e9d5e1c1fb",
+        "objstore.elf": "c7f77261178bb23d12ecd77f56fef5cb6855dfa6ab37c9012f5ecff9385ec544",
+        "observe.elf": "c405767834a5461f22a9f11f309fca077eeb531e196851ef1d2b49ba464539b1",
+        "otlp.elf": "f4cb3ad7fd8884c6121d58139f5d46e3856a0dff2d657736729233fe2042c331",
+        "relmsg.elf": "e221401aaab84664b94d41cc64d9aba0050cf7be0b18f1ddb06c26622e0ac33a",
+        "rng.elf": "fbb55ad8675ab5a20b0d9e74bf1273d2044fccf839b70bfd78ee5f09647cae6b",
+        "s3.elf": "c105281c05372a85df2d28ae750d6f7459f6b22290f7a3ad0c640f115682e26e",
+        "tcpip.elf": "7696df4c191fd840fb857175c3fbcf1b4d77d0a8926ce2d8e570ff1eda7b4684",
+        "time.elf": "38b22f810b688fafedd1b9b95c1506ff8377be3ca605e475c58a1b743c7dc971",
+        "uart.elf": "bf2d3529f3ae6d223089ef97dab864b6e1e07aeef19dca2bf007a42a15046439"
+      },
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-timer-diagnostic-20261219/default-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-timer-diagnostic-20261219/default-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-timer-diagnostic-20261219/default-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-g6ssu3g6/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-g6ssu3g6/gdb.sock,server=on,wait=off"
+      ],
+      "source_result_sha256": "8801326ea15e3a7c5a1312b1c459965fb10b4df829b9180c18b01e20780a5593",
+      "cases": [
+        {
+          "name": "c-hello",
+          "case": 0,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-memory",
+          "case": 1,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-format",
+          "case": 2,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-clock",
+          "case": 3,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-startup",
+          "case": 4,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-exit",
+          "case": 5,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-error",
+          "case": 6,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-abort",
+          "case": 7,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-empty",
+          "case": 8,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "c-shutdown-without-request",
+          "case": 9,
+          "passed": true,
+          "deployment": null
+        },
+        {
+          "name": "erts-boot-probe",
+          "case": 551,
+          "passed": true
+        },
+        {
+          "name": "c-survivor",
+          "case": 0,
+          "passed": true,
+          "deployment": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "tls-rejected",
+          "expected_diagnostic": "TLS is unsupported",
+          "passed": true
+        },
+        {
+          "name": "unsupported-rejected",
+          "expected_diagnostic": "undefined symbol: open",
+          "passed": true
+        },
+        {
+          "name": "signature-rejected",
+          "passed": true
+        }
+      ],
+      "default_logger_handler_removed": false,
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-timer-diagnostic-20261219/default-build/beam-boot.elf",
+        "--erts-service-record",
+        "clock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "/private/tmp/knytos-timer-diagnostic-20261219/default-run"
+      ]
+    }
+  },
+  "checker_commands": [
+    [
+      "python3",
+      "ports/erts/tests/check-timer-latency.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/host-1.txt",
+      "--host-schedulers",
+      "1",
+      "--output",
+      "/private/tmp/knytos-timer-diagnostic-20261219/host-1-checker.json"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/check-timer-latency.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/host-2.txt",
+      "--host-schedulers",
+      "2",
+      "--output",
+      "/private/tmp/knytos-timer-diagnostic-20261219/host-2-checker.json"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/check-timer-latency.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/one-run/result.json",
+      "--build-manifest",
+      "/private/tmp/knytos-timer-diagnostic-20261219/one-build/result.json",
+      "--output",
+      "/private/tmp/knytos-timer-diagnostic-20261219/one-checker.json"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/check-timer-latency.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/two-run/result.json",
+      "--build-manifest",
+      "/private/tmp/knytos-timer-diagnostic-20261219/two-build/result.json",
+      "--output",
+      "/private/tmp/knytos-timer-diagnostic-20261219/two-checker.json",
+      "--allow-timeout"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/check-clock-refresh-service.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/default-run/result.json",
+      "--build-manifest",
+      "/private/tmp/knytos-timer-diagnostic-20261219/default-build/result.json",
+      "--output",
+      "/private/tmp/knytos-timer-diagnostic-20261219/default-checker.json"
+    ]
+  ],
+  "default_fixture_byte_identical_to_restored_baseline": true,
+  "default_fixture_baseline_sha256": "53bd69866210b9aa4e64c078343d87be3cf696591c583c57fdd6c6292796d69b",
+  "declared_plan_snapshot": "sources/docs/plans/erlang-m5-timer-latency.md",
+  "input_compilation": [
+    [
+      "erlc",
+      "-Werror",
+      "+deterministic",
+      "+no_debug_info",
+      "+no_line_info",
+      "-o",
+      "/private/tmp/knytos-timer-diagnostic-20261219/host",
+      "ports/erts/tests/timer_latency_service.erl"
+    ],
+    [
+      "erlc",
+      "-Werror",
+      "+deterministic",
+      "+no_debug_info",
+      "+no_line_info",
+      "-DKNYTOS_ERTS_NATIVE",
+      "-o",
+      "/private/tmp/knytos-timer-diagnostic-20261219/ebin",
+      "ports/erts/tests/timer_latency_service.erl"
+    ],
+    [
+      "cp",
+      "ports/erts/tests/timer_latency_service.app",
+      "/private/tmp/knytos-timer-diagnostic-20261219/ebin/timer_latency_service.app"
+    ]
+  ]
+}

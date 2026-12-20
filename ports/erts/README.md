@@ -5,6 +5,15 @@ The port targets OTP 29.1.2 at
 [programme plan](../../docs/plans/erlang-runtime-port.md#12-milestone-m5--official-erts-port)
 tracks the remaining threading, allocator, I/O and bootstrap work.
 
+The bounded [timer latency diagnostic](../../docs/reference/erts-boot-probe.md#bounded-timer-latency-diagnostics)
+uses a separate fixture and the service-only `--clock-diagnostics` build option.
+It records worker receive-wait distributions and refresh-query durations under
+the original deadlines; timeout analysis requires explicit `--allow-timeout`
+and retains the failed campaign outcome.
+Optional `--wait-diagnostics` adds bounded short-event argument/duration samples;
+the native runner's `--erts-wait-trace` captures kernel stages after the workload
+verdict. See the same reference for coverage, perturbation and analysis commands.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

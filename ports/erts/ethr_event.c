@@ -4,6 +4,9 @@
 #include <stdlib.h>
 
 #include "ethr_event.h"
+#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
+#include "erts_wait_probe.h"
+#endif
 
 static void require_ok(int status)
 {
@@ -61,7 +64,22 @@ int ethr_event_stwait(ethr_event *event, int spincount, int64_t timeout_ns)
     if (timeout_ns >= 0) {
         milliseconds = timeout_ns / 1000000 + (timeout_ns % 1000000 != 0);
     }
+#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
+    uint64_t before=0;
+    bool measured=timeout_ns>0 && (uint64_t)timeout_ns<=KNYTOS_WAIT_PROBE_MAX_NS
+        && knytos_erts_wait_probe_accepting();
+    if (measured) require_ok(knytos_clock_monotonic_ns(&before));
+#endif
     int status = knytos_event_wait_on(event->native, milliseconds);
+#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
+    if (measured && (status==KNYTOS_OK || status==KNYTOS_DEADLINE)) {
+        uint64_t after;
+        require_ok(knytos_clock_monotonic_ns(&after));
+        if (after<before) require_ok(KNYTOS_INVALID);
+        require_ok(knytos_erts_wait_probe_record((uint64_t)timeout_ns,
+                   (uint64_t)milliseconds,after-before,status));
+    }
+#endif
     if (status == KNYTOS_DEADLINE) return ETIMEDOUT;
     require_ok(status);
     atomic_thread_fence(memory_order_acquire);

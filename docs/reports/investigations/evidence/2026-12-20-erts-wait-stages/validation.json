@@ -1,0 +1,960 @@
+{
+  "base_revision": "59b23dc9d572e01f92fada68443af379ffc07f67",
+  "original_deadlines": {
+    "idle_ms": 6500,
+    "application_ms": 20000,
+    "boot_ms": 30000
+  },
+  "runs": {
+    "one-run": {
+      "outcome": "passed",
+      "kernel_sha256": "3ef030616d3ef263e3970c203d2bef5d4981a0a3fa147d6ebf8a61adf00b53d3",
+      "unsigned_elf_sha256": "d3ade652e8325fa4ff887cf160fce66b9d784ea3fa4e57750ddbcd88c5cbddd8",
+      "build_manifest_sha256": "ddc2c9f6ab9e38197c7a1b70ade0db28324b476ab32eba51516ec9d23b16e679",
+      "record_sha256": "cbd07d2505e41c0c3f76747c5aa5ad94bb6b009a1296648342f1d1163e17e5f9",
+      "serial_sha256": "716d820ded72fcf785f3059a5af8527c9e61bdd441339dd811833381b74ed569",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/one-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/one-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/one-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-ai9czyxp/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-ai9czyxp/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-timer-diagnostic-20261219/one-build/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=1",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "one-run"
+      ]
+    },
+    "two-run": {
+      "outcome": "passed",
+      "kernel_sha256": "e2e27a2f1ea71ee930aca315ee5b500a3b5a59e180908760b42c488f17f48ee6",
+      "unsigned_elf_sha256": "02c4d1ca89d0346655684903dd55dbc4f98002b80045377f5e885b10688ed2e6",
+      "build_manifest_sha256": "20eb005880e48c0f8f64039170da38cb3ca0737ee35483fa389faf3f79ab2c67",
+      "record_sha256": "2c1bd90a64d3d22bf7682adb3c878d6b901d45183823e102abf8b62caedef6eb",
+      "serial_sha256": "4ae0a355e21bdcd7b7fb279ff2a3de011d04ac6d96394716214a72be5e90d29e",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/two-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/two-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/two-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-6sboedck/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-6sboedck/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-timer-diagnostic-20261219/two-build/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=2",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "two-run"
+      ]
+    },
+    "original-1": {
+      "outcome": "passed",
+      "kernel_sha256": "0ed0d7df1422d276a7d9a8b0301b0b3e569ddfabd6a5b6b300bc1362ba96f36e",
+      "unsigned_elf_sha256": "258f54f6c53418e5977edccada1e14b3292f1e1d97a4053bcc82c1cc669e8dd7",
+      "build_manifest_sha256": "d8cd40d602f3a3a926257af4ca7a549e87d7433c87ec773c5ea126a702187153",
+      "record_sha256": "4f0cdd225028e34137481fbe008ee502f89f06cc389b5cbade09a40b5ff17e88",
+      "serial_sha256": "ad90dec389b12f438fbb18f9c0da592ee666fef67f3400d2c6db78a037692833",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/original-1/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/original-1/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/original-1/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-b1u3hkgh/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-b1u3hkgh/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-erts-resume-20261219/original-build/beam-boot.elf",
+        "--erts-service-record",
+        "clock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "original-1"
+      ]
+    },
+    "original-2": {
+      "outcome": "failed",
+      "kernel_sha256": "c040c33074a53ec299b0e9fc1a0e5165641103a6d289365ce67eb2c119736677",
+      "unsigned_elf_sha256": "258f54f6c53418e5977edccada1e14b3292f1e1d97a4053bcc82c1cc669e8dd7",
+      "build_manifest_sha256": "d8cd40d602f3a3a926257af4ca7a549e87d7433c87ec773c5ea126a702187153",
+      "record_sha256": "8a519fe8cd74bdd82d303e9f519af59bce91311f5afa73278ccd76bd40c07ab3",
+      "serial_sha256": "8a38f71fdfcdb3ac82e317bb263dd7237b2562e75f643b41d6c35ae527471a87",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/original-2/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/original-2/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/original-2/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-9xdfv3k6/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-9xdfv3k6/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-erts-resume-20261219/original-build/beam-boot.elf",
+        "--erts-service-record",
+        "clock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "original-2"
+      ]
+    },
+    "original-3": {
+      "outcome": "failed",
+      "kernel_sha256": "536cd01b806f69f92c28ee9d057714d7017ab6f9ea852db3fe59e3c9df201936",
+      "unsigned_elf_sha256": "258f54f6c53418e5977edccada1e14b3292f1e1d97a4053bcc82c1cc669e8dd7",
+      "build_manifest_sha256": "d8cd40d602f3a3a926257af4ca7a549e87d7433c87ec773c5ea126a702187153",
+      "record_sha256": "713f01a57b7ae87d16dbba0e9b7e381f9d640f7822e782f5c56e9766d4e64ce0",
+      "serial_sha256": "37a352fff721d6d2452a3473d08d106069690079e642d6caeb7cf7cc1c3ee1b5",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/original-3/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/original-3/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/original-3/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-a5mj3l1p/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-a5mj3l1p/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-erts-resume-20261219/original-build/beam-boot.elf",
+        "--erts-service-record",
+        "clock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "original-3"
+      ]
+    },
+    "wait-one-run": {
+      "outcome": "passed",
+      "kernel_sha256": "5f66fb1d29cdb243c45e054f83ed79f77799bbb73535fc92098d3465c87f23d4",
+      "unsigned_elf_sha256": "92554953ea8394b85110f13cd80e39a15df7acc82e174d57f1fda4422f40b322",
+      "build_manifest_sha256": "d9fe89dbe81190eb4a75a2ed4bfbb9c810423ecf69294c09e5134a2ab87f0f19",
+      "record_sha256": "ce6fc82ab6dd5be5e44c113c6ee18b7b8d2030fa5d874e7d778ec3255c577152",
+      "serial_sha256": "9c88f9e8784de0f9b9b0123cb15899bfee3341465c51fa570860c5cb10677a5c",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/wait-one-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/wait-one-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/wait-one-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-erus_i_u/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-erus_i_u/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-counter-deadline-20261219/wait-one-build-v2/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=1",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "wait-one-run"
+      ]
+    },
+    "wait-two-run": {
+      "outcome": "passed",
+      "kernel_sha256": "ed39c27d95d4c7c100ceba5d46576fab565c7a6f6bed3da7b140fdbfbc6a148c",
+      "unsigned_elf_sha256": "f9029c438b5414db7adab76f11537cb2a2430b9dbe130cc21ab898e8afa57814",
+      "build_manifest_sha256": "b100c0f34cde00169023bc7c8ddf7acf209becb716f91328e653b7df23065f5b",
+      "record_sha256": "eeea39ff0a1ae056d815c2969488d018d755b7afe7b7167cb0b3040f9cf99fe7",
+      "serial_sha256": "a52dbdbb8a70b46786d825cda73e86ba7ed1699e007f4a93b97a57eeead029b3",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/wait-two-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/wait-two-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/wait-two-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-j_uf1w56/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-j_uf1w56/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-counter-deadline-20261219/wait-two-build-v2/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=2",
+        "--erts-boot-probe-only",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "wait-two-run"
+      ]
+    },
+    "kernel-trace-run": {
+      "outcome": "failed",
+      "kernel_sha256": "8dcce33b63e2f1dc9476ffdc32be3f805ea700291efe80fc5490c5d27ea58da3",
+      "unsigned_elf_sha256": "f9029c438b5414db7adab76f11537cb2a2430b9dbe130cc21ab898e8afa57814",
+      "build_manifest_sha256": "b100c0f34cde00169023bc7c8ddf7acf209becb716f91328e653b7df23065f5b",
+      "record_sha256": "8100c3bc97e33c263d80402b18c88be6d19db9206805c241de401a3e78a5e02a",
+      "serial_sha256": "dcefee78dec53ce0f74f721f0999b17b99f5683175f753c16876fc0622b1210e",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/kernel-trace-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/kernel-trace-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/kernel-trace-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-ekyfthek/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-ekyfthek/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-counter-deadline-20261219/wait-two-build-v2/beam-boot.elf",
+        "--erts-service-record",
+        "timer_latency_service ready workers=4 reads=12000 wait_ms=2 schedulers=2",
+        "--erts-boot-probe-only",
+        "--erts-wait-trace",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "kernel-trace-run"
+      ]
+    },
+    "final-default-run": {
+      "outcome": "passed",
+      "kernel_sha256": "1b4662b139c16d739e945b44e6ce69dc53ff0aae4fca02aff464239bd43140fc",
+      "unsigned_elf_sha256": "53bd69866210b9aa4e64c078343d87be3cf696591c583c57fdd6c6292796d69b",
+      "build_manifest_sha256": "67d6d1c32e33a4bd2af1d6d758f71418982ee777b214e95b1e9f70ffff7926d4",
+      "record_sha256": "e4871c4787aec118910ef559f30c8ea77dd6454c5f0b3f4cb207a3aeba5bb13d",
+      "serial_sha256": "04fc5a395907232e8ee165cadf279eef694d941b4640485b307a008a9ea5720a",
+      "qemu_version": "QEMU emulator version 11.1.3\nCopyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers",
+      "firmware_sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "qemu_arguments": [
+        "-M",
+        "virt,gic-version=3,msi=gicv2m,iommu=smmuv3,default-bus-bypass-iommu=off",
+        "-m",
+        "512M",
+        "-bios",
+        "/opt/homebrew/Cellar/qemu/11.1.3/share/qemu/edk2-aarch64-code.fd",
+        "-cpu",
+        "cortex-a710",
+        "-smp",
+        "2",
+        "-drive",
+        "file=/private/tmp/knytos-counter-deadline-20261219/final-default-run/boot.img,format=raw,if=none,id=boot0",
+        "-device",
+        "virtio-blk-pci,drive=boot0,addr=3,bootindex=1",
+        "-object",
+        "rng-random,filename=/dev/urandom,id=knytos-rng",
+        "-device",
+        "virtio-rng-pci,rng=knytos-rng,disable-legacy=on,iommu_platform=on,addr=4",
+        "-drive",
+        "if=none,file=/private/tmp/knytos-counter-deadline-20261219/final-default-run/disk.img,format=raw,id=nvme0",
+        "-device",
+        "nvme,drive=nvme0,serial=cat0,max_ioqpairs=4,addr=2",
+        "-nic",
+        "none",
+        "-netdev",
+        "user,id=knytos-net,hostfwd=tcp::28080-:443,hostfwd=tcp::28081-:7444",
+        "-device",
+        "virtio-net-pci,netdev=knytos-net,disable-legacy=on,iommu_platform=on,mac=52:54:00:12:34:56,addr=1,romfile=",
+        "-display",
+        "none",
+        "-serial",
+        "file:/private/tmp/knytos-counter-deadline-20261219/final-default-run/serial.txt",
+        "-qmp",
+        "unix:/tmp/cabi-qmp-t_l8malv/qmp.sock,server=on,wait=off",
+        "-gdb",
+        "unix:/tmp/cabi-qmp-t_l8malv/gdb.sock,server=on,wait=off"
+      ],
+      "resource_policy": {
+        "path": "/Users/froran/Projects/private/knytos/crates/catten/src/resource_policy/erts_kernel.rs",
+        "sha256": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b"
+      },
+      "command": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--erts-boot-probe-elf",
+        "/private/tmp/knytos-counter-deadline-20261219/final-default-build/beam-boot.elf",
+        "--erts-service-record",
+        "clock_refresh_service ready workers=4 reads=12000 idle_ms=6500 schedulers=2",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "final-default-run"
+      ]
+    }
+  },
+  "builds": {
+    "wait_one": {
+      "manifest_sha256": "d9fe89dbe81190eb4a75a2ed4bfbb9c810423ecf69294c09e5134a2ab87f0f19",
+      "unsigned_elf_sha256": "92554953ea8394b85110f13cd80e39a15df7acc82e174d57f1fda4422f40b322",
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "normal_schedulers": 1,
+      "clock_diagnostics": true,
+      "wait_diagnostics": {
+        "capacity": 128,
+        "max_samples": 65536,
+        "max_timeout_ns": 10000000
+      },
+      "packaged_application": {
+        "application": "timer_latency_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "timer_latency_service",
+            "modules": [
+              "timer_latency_service"
+            ],
+            "callback": "timer_latency_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "timer_latency_service.app": {
+                "sha256": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095",
+                "bytes": 240
+              },
+              "timer_latency_service.beam": {
+                "sha256": "f322683a729496cab216dbf3e0caa253353c94b554d0376d9a85c8ffc22ad7f7",
+                "bytes": 4916
+              }
+            },
+            "image_path": "/capsule/lib/timer_latency_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      }
+    },
+    "wait_two": {
+      "manifest_sha256": "b100c0f34cde00169023bc7c8ddf7acf209becb716f91328e653b7df23065f5b",
+      "unsigned_elf_sha256": "f9029c438b5414db7adab76f11537cb2a2430b9dbe130cc21ab898e8afa57814",
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "normal_schedulers": 2,
+      "clock_diagnostics": true,
+      "wait_diagnostics": {
+        "capacity": 128,
+        "max_samples": 65536,
+        "max_timeout_ns": 10000000
+      },
+      "packaged_application": {
+        "application": "timer_latency_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "timer_latency_service",
+            "modules": [
+              "timer_latency_service"
+            ],
+            "callback": "timer_latency_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "timer_latency_service.app": {
+                "sha256": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095",
+                "bytes": 240
+              },
+              "timer_latency_service.beam": {
+                "sha256": "f322683a729496cab216dbf3e0caa253353c94b554d0376d9a85c8ffc22ad7f7",
+                "bytes": 4916
+              }
+            },
+            "image_path": "/capsule/lib/timer_latency_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      }
+    },
+    "default": {
+      "manifest_sha256": "67d6d1c32e33a4bd2af1d6d758f71418982ee777b214e95b1e9f70ffff7926d4",
+      "unsigned_elf_sha256": "53bd69866210b9aa4e64c078343d87be3cf696591c583c57fdd6c6292796d69b",
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "normal_schedulers": 2,
+      "clock_diagnostics": false,
+      "wait_diagnostics": null,
+      "packaged_application": {
+        "application": "clock_refresh_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "clock_refresh_service",
+            "modules": [
+              "clock_refresh_service"
+            ],
+            "callback": "clock_refresh_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "clock_refresh_service.app": {
+                "sha256": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+                "bytes": 245
+              },
+              "clock_refresh_service.beam": {
+                "sha256": "579d44728d9eb964f82158bff06fb72294708a6b98c9412cb06b48dd04b3a415",
+                "bytes": 4356
+              }
+            },
+            "image_path": "/capsule/lib/clock_refresh_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      }
+    },
+    "original": {
+      "manifest_sha256": "d8cd40d602f3a3a926257af4ca7a549e87d7433c87ec773c5ea126a702187153",
+      "unsigned_elf_sha256": "258f54f6c53418e5977edccada1e14b3292f1e1d97a4053bcc82c1cc669e8dd7",
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "normal_schedulers": 2,
+      "clock_diagnostics": null,
+      "wait_diagnostics": null,
+      "packaged_application": {
+        "application": "clock_refresh_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "clock_refresh_service",
+            "modules": [
+              "clock_refresh_service"
+            ],
+            "callback": "clock_refresh_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "clock_refresh_service.app": {
+                "sha256": "02341d2798c40a03bd57ea51c3c8de537c9beb803cddeccd12d285385ee7490f",
+                "bytes": 245
+              },
+              "clock_refresh_service.beam": {
+                "sha256": "53effc8cbd94b0f46f3115bc07b078c6254e30da7cec2e9c39876651f382351d",
+                "bytes": 3212
+              }
+            },
+            "image_path": "/capsule/lib/clock_refresh_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      }
+    },
+    "diagnostic_one": {
+      "manifest_sha256": "ddc2c9f6ab9e38197c7a1b70ade0db28324b476ab32eba51516ec9d23b16e679",
+      "unsigned_elf_sha256": "d3ade652e8325fa4ff887cf160fce66b9d784ea3fa4e57750ddbcd88c5cbddd8",
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "normal_schedulers": 1,
+      "clock_diagnostics": true,
+      "wait_diagnostics": null,
+      "packaged_application": {
+        "application": "timer_latency_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "timer_latency_service",
+            "modules": [
+              "timer_latency_service"
+            ],
+            "callback": "timer_latency_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "timer_latency_service.app": {
+                "sha256": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095",
+                "bytes": 240
+              },
+              "timer_latency_service.beam": {
+                "sha256": "f322683a729496cab216dbf3e0caa253353c94b554d0376d9a85c8ffc22ad7f7",
+                "bytes": 4916
+              }
+            },
+            "image_path": "/capsule/lib/timer_latency_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      }
+    },
+    "diagnostic_two": {
+      "manifest_sha256": "20eb005880e48c0f8f64039170da38cb3ca0737ee35483fa389faf3f79ab2c67",
+      "unsigned_elf_sha256": "02c4d1ca89d0346655684903dd55dbc4f98002b80045377f5e885b10688ed2e6",
+      "otp_revision": "d199a49a01a2079afb6f2c5c9ae047cd4555e68d",
+      "normal_schedulers": 2,
+      "clock_diagnostics": true,
+      "wait_diagnostics": null,
+      "packaged_application": {
+        "application": "timer_latency_service",
+        "applications": [
+          {
+            "version": "1.0",
+            "registered": [],
+            "application": "timer_latency_service",
+            "modules": [
+              "timer_latency_service"
+            ],
+            "callback": "timer_latency_service",
+            "dependencies": [
+              "kernel",
+              "stdlib"
+            ],
+            "files": {
+              "timer_latency_service.app": {
+                "sha256": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095",
+                "bytes": 240
+              },
+              "timer_latency_service.beam": {
+                "sha256": "f322683a729496cab216dbf3e0caa253353c94b554d0376d9a85c8ffc22ad7f7",
+                "bytes": 4916
+              }
+            },
+            "image_path": "/capsule/lib/timer_latency_service-1.0/ebin"
+          }
+        ],
+        "validator_erl": {
+          "path": "/opt/local/lib/erlang/bin/erl",
+          "sha256": "e95df623421e369558b157ef0ed1c5af1fc1e79750c8fe84d870d4f1c9c37b45"
+        },
+        "boot_timeout_ms": 30000
+      }
+    }
+  },
+  "sources_sha256": {
+    "crates/catten/src/cpu/scheduler/mod.rs": "a11e0b15365216501ca74f84fb1de4425454644fc50b64ddcc418e5a5565184d",
+    "crates/catten/src/debug_trace.rs": "7868497bce5bf5d6b5865727ee835da26aa1171d919372de68147f38f996f635",
+    "crates/catten/src/syscall/mod.rs": "b89fdd92cfedb72988a1c61ce9c3caaaa26cc924c4259dbc33f922763d4fcce4",
+    "crates/catten/src/timers/mod.rs": "aade65db16457f488fa57f2e221a76090f6287270ad73657b862bf2b3c40071e",
+    "crates/catten/src/timers/preparation_tests.rs": "8ec5cbfe0abaaf5eb6fb5a30f5337e53bd341646874f077214e9cc2847101940",
+    "crates/catten/src/timers/event_tests.rs": "15417f0c4fddc7bb8d94497daaae2fbee8d8d20deaca3778bb63b0c15190b15a",
+    "crates/catten/src/timers/cancellation_disposal/tests.rs": "4774e641fe05d01f6534cd5f931092ffbc3fab175a11fe1dc8f766e0de4134f9",
+    "ports/libc/run-tests.py": "0cee884e9beff131af4e282fda85164b16cdb16060a6ecec5dca211bd59c5abc",
+    "scripts/decode-scheduler-trace.py": "6ae2393f8f34f7d9058636aae4481b3ff34baf8407bfe27b718e76171f131d60",
+    "ports/erts/build-boot-probe.py": "ca698ba6cc75fad89c705be4ff1311bbd848db2ff9422603cbf378502f2270c1",
+    "ports/erts/erts_wait_probe.c": "5a069f6a2f36843c4bf999f059c0c2f1996818fd8179b51fe3abe435d5a31b27",
+    "ports/erts/erts_wait_probe.h": "6928b1ca778af11fed39a16c2c3ae8fa66f81949b2206db97aa977f96fe5e85b",
+    "ports/erts/ethr_event.c": "bd8fc44156b23adb763c81bba569315b6c585848873c85d712a220ffb0c1716b",
+    "ports/erts/erts_clock_reactor.c": "b40fd91ab70fe271473408e97f34ce9eb5769b71665b3a80399e350a746b7808",
+    "ports/erts/tests/check-wait-probe.py": "f1efd79625328965acc805986391b47d0a68f003cfcd334dcd1acc382898ad26",
+    "ports/erts/tests/wait-probe-host.c": "f5d1ff278e5e72fcdc37d0d1fa53a0d262b46d2709b33b65f7f11a4fbdf82c0f",
+    "ports/erts/tests/check-wait-trace.py": "bb281e14475beaea7642366bd8fe271001112341f5dbead8f5558dc0d037a7f2",
+    "ports/erts/tests/wait-trace-controls.py": "5760d77c58b9ed61a4ae3abbc2b294d49dac3bc6841b2058ce8b67fcddcc3667",
+    "ports/erts/tests/check-timer-latency.py": "3c210db74f51de016844b11a5e9be6e036672e8a6a84ccf2352555ca5114ae69",
+    "docs/plans/erlang-m5-counter-deadline.md": "478c456bb03db803d207d1625fb9654ff11718c9ac1bb5d083e1db6fc9b38df9"
+  },
+  "limitations": [
+    "Finite QEMU runs do not establish a latency bound.",
+    "Original-heavy repeats remain one pass and two failures after the counter correction.",
+    "Trace-profile failure and logger removal remain failures; post-verdict snapshot grants no cleanup authority.",
+    "Timer-selection lateness does not distinguish interrupt delivery from work before selection."
+  ],
+  "host_lifecycle_command": {
+    "cwd": "/private/tmp",
+    "command": [
+      "cargo",
+      "+nightly-2026-11-14",
+      "test",
+      "--locked",
+      "--manifest-path",
+      "/Users/froran/Projects/private/knytos/crates/knytos-lifecycle/Cargo.toml",
+      "--target",
+      "aarch64-apple-darwin"
+    ],
+    "passed_unit": 37,
+    "passed_integration": 20,
+    "earlier_configuration_failure": "Root invocation inherited build-std and failed duplicate core; corrected documented host invocation passes."
+  },
+  "final_checks": [
+    "cargo fmt --all -- --check",
+    "git diff --check",
+    "Python py_compile for changed scripts"
+  ]
+}

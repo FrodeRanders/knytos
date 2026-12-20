@@ -355,16 +355,50 @@ pub extern "C" fn irq_dispatcher() {
     if (1020..=1023).contains(&intid) {
         return;
     }
+    #[cfg(feature = "scheduler_trace")]
+    if intid != LAPIC_TIMER_VECTOR {
+        crate::debug_trace::trace(crate::debug_trace::TAG_OTHER_IRQ_BEGIN, intid as u64, 0, 0);
+    }
     match intid {
         LAPIC_TIMER_VECTOR => {
+            #[cfg(feature = "scheduler_trace")]
+            {
+                // Read-only observation after GIC acknowledgement, before any
+                // queue/comparator mutation. This is not vector-entry timing.
+                let comparator: u64;
+                let control: u64;
+                let interrupted_pc: u64;
+                unsafe {
+                    core::arch::asm!(
+                        "mrs {}, cntv_cval_el0",
+                        "mrs {}, cntv_ctl_el0",
+                        "mrs {}, elr_el1",
+                        out(reg) comparator,
+                        out(reg) control,
+                        out(reg) interrupted_pc,
+                        options(nomem, nostack, preserves_flags),
+                    );
+                }
+                crate::debug_trace::trace(
+                    crate::debug_trace::TAG_TIMER_IRQ_BEGIN,
+                    comparator,
+                    control,
+                    interrupted_pc,
+                );
+            }
             // Advance the timer queue, firing any events whose deadline passed
             // (waking their observer threads) and rearming the timer.
             match crate::timers::try_process_local_events() {
-                Ok(()) => {}
-                Err(_) => crate::early_logln!(
-                    "[timer] LP{} IRQ skipped: local timer queue busy",
-                    crate::cpu::isa::lp::ops::get_lp_id()
-                ),
+                Ok(()) => {
+                    crate::debug_trace::trace(crate::debug_trace::TAG_TIMER_IRQ_END, 0, 0, 0);
+                }
+                Err(_) => {
+                    crate::debug_trace::trace(crate::debug_trace::TAG_TIMER_IRQ_END, 1, 0, 0);
+                    crate::early_logln!(
+                        "[timer] LP{} IRQ skipped: local timer queue busy",
+                        crate::cpu::isa::lp::ops::get_lp_id()
+                    );
+                }
             }
         }
         ASYNC_IPI_VECTOR => {
@@ -381,6 +415,12 @@ pub extern "C" fn irq_dispatcher() {
 
         _ => {
             if crate::device::smmu::handle_interrupt(intid) {
+                crate::debug_trace::trace(
+                    crate::debug_trace::TAG_OTHER_IRQ_END,
+                    intid as u64,
+                    0,
+                    0,
+                );
                 gic::end_of_int(intid);
                 cond_yield_lp_from_irq();
                 return;
@@ -393,6 +433,10 @@ pub extern "C" fn irq_dispatcher() {
             // unclaimed INTID is acknowledged below.
             let _ = crate::device::deliver_interrupt(intid);
         }
+    }
+    #[cfg(feature = "scheduler_trace")]
+    if intid != LAPIC_TIMER_VECTOR {
+        crate::debug_trace::trace(crate::debug_trace::TAG_OTHER_IRQ_END, intid as u64, 0, 0);
     }
     gic::end_of_int(intid);
     // Carry out a context switch if the timer or an IPI marked one pending.

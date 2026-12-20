@@ -1,0 +1,45 @@
+[
+  {
+    "name": "timeout-requires-explicit-analysis",
+    "command": [
+      "python3",
+      "ports/erts/tests/check-timer-latency.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/two-run/result.json",
+      "--build-manifest",
+      "/private/tmp/knytos-timer-diagnostic-20261219/two-build/result.json"
+    ],
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "usage: check-timer-latency.py [-h] [--build-manifest BUILD_MANIFEST]\n                              [--host-schedulers {1,2}] [--allow-timeout]\n                              [--output OUTPUT]\n                              capture\ncheck-timer-latency.py: error: capture timed out; use --allow-timeout to analyze retained partial data\n"
+  },
+  {
+    "name": "diagnostics-require-service",
+    "command": [
+      "python3",
+      "ports/erts/build-boot-probe.py",
+      "--platform-build",
+      "/private/tmp/knytos-erts-resume-20261219/platform",
+      "--output",
+      "/private/tmp/knytos-timer-diagnostic-20261219/rejected-clock-option",
+      "--workload",
+      "boot",
+      "--clock-diagnostics"
+    ],
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "usage: build-boot-probe.py [-h] --platform-build PLATFORM_BUILD --output\n                           OUTPUT [--erlc ERLC]\n                           [--workload {boot,messages,otp,restart,application,init,logger,code,io,file,kernel,release,service}]\n                           [--application-dir APPLICATION_DIR]\n                           [--dependency-dir DEPENDENCY_DIR]\n                           [--boot-timeout-ms BOOT_TIMEOUT_MS]\n                           [--normal-schedulers {1,2}] [--clock-diagnostics]\n                           [--boot-image-control {missing,malformed}]\nbuild-boot-probe.py: error: --clock-diagnostics requires --workload service\n"
+  },
+  {
+    "name": "foreign-service-asid",
+    "command": [
+      "python3",
+      "ports/erts/tests/check-timer-latency.py",
+      "/private/tmp/knytos-timer-diagnostic-20261219/wrong-asid/result.json",
+      "--build-manifest",
+      "/private/tmp/knytos-timer-diagnostic-20261219/one-build/result.json"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/froran/Projects/private/knytos/ports/erts/tests/check-timer-latency.py\", line 250, in <module>\n    main()\n  File \"/Users/froran/Projects/private/knytos/ports/erts/tests/check-timer-latency.py\", line 235, in main\n    assert service[\"asid\"] == asid and service[\"application\"] == \"timer_latency_service\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  }
+]

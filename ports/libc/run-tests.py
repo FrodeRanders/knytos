@@ -26,6 +26,44 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def capture_wait_trace(output, transport, diagnostic):
+    """Stop only after the workload verdict; observation grants no cleanup authority."""
+    symbols = [line.split() for line in (output / "kernel.symbols").read_text().splitlines()]
+    matches = [fields for fields in symbols if len(fields) == 4 and fields[3] == "DEBUG_TRACE"]
+    if len(matches) != 1:
+        raise RuntimeError("trace kernel lacks one DEBUG_TRACE symbol")
+    address, size = (int(value, 16) for value in matches[0][:2])
+    if size != 8 + 16384 * 7 * 8:
+        raise RuntimeError("unexpected DEBUG_TRACE layout")
+    debugger = shutil.which("lldb")
+    if debugger is None:
+        raise RuntimeError("wait trace requires LLDB")
+    qmp = diagnostic.Qmp(Path(transport) / "qmp.sock")
+    was_running = None
+    trace = output / "wait-trace.bin"
+    try:
+        was_running = qmp.command("query-status")["running"]
+        qmp.command("stop")
+        commands = [f"process connect --plugin gdb-remote unix-connect://{transport}/gdb.sock",
+                    f'memory read --force --binary --size 1 --count {size} --outfile "{trace}" 0x{address:x}',
+                    "process detach"]
+        command = [debugger, "--batch", "--file", str(output / "kernel.elf")]
+        for item in commands:
+            command.extend(["-o", item])
+        with (output / "wait-trace-lldb.txt").open("w") as log:
+            subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=30, check=True)
+        if trace.stat().st_size != size or "error:" in (output / "wait-trace-lldb.txt").read_text():
+            raise RuntimeError("incomplete wait trace capture")
+        return {"sha256": digest(trace), "bytes": size, "address": address,
+                "trigger": "service-ready-or-aborted", "kernel_sha256": digest(output / "kernel.elf")}
+    finally:
+        try:
+            if was_running is not None:
+                qmp.command("cont" if was_running else "stop")
+        finally:
+            qmp.close()
+
+
 def complete_lines(text):
     """Serial reads may stop inside a record, including its exit statistics."""
     return text[:text.rfind("\n") + 1]
@@ -231,6 +269,8 @@ def main():
                         help="signed NAME=VALUE environment for a packaged service")
     parser.add_argument("--erts-boot-probe-only", action="store_true",
                         help="omit the ordinary C controls during BEAM development iterations")
+    parser.add_argument("--erts-wait-trace", action="store_true",
+                        help="trace short CQ wait stages and capture after the packaged-service verdict")
     parser.add_argument("--atomvm-utc-elf", type=Path)
     parser.add_argument("--atomvm-semantics-elf", type=Path)
     parser.add_argument("--atomvm-overflow-elf", type=Path)
@@ -313,6 +353,8 @@ def main():
                 or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
+    if args.erts_wait_trace and (not args.erts_boot_probe_only or boot_workload != "service"):
+        parser.error("--erts-wait-trace requires a packaged service and --erts-boot-probe-only")
     if boot_workload == "service":
         if args.rolling_deployment or args.atomvm_node_shutdown:
             parser.error("packaged service qualification uses its own signed replacement control")
@@ -2050,7 +2092,8 @@ def main():
             assert diagnostic in (output / (name + ".txt")).read_text(), name
             record["negative_controls"].append({"name": name, "expected_diagnostic": diagnostic, "passed": True})
         record["resource_policy"] = {"path": str(resource_policy), "sha256": digest(resource_policy)}
-        command([ROOT / "scripts/run-aarch64.sh", "release", "--minimal", "--build-only", "--instance", "cabi-m1"],
+        trace_flags = ["--scheduler-trace", "--timeout", "60"] if args.erts_wait_trace else []
+        command([ROOT / "scripts/run-aarch64.sh", "release", "--minimal", "--build-only", "--instance", "cabi-m1", *trace_flags],
                 "baseline-build", env=dict(os.environ, KNYTOS_RESOURCE_POLICY=str(resource_policy)))
         if digest(resource_policy) != record["resource_policy"]["sha256"]:
             raise RuntimeError("resource policy changed during the kernel build")
@@ -2248,6 +2291,11 @@ def main():
                             started = wait_for(service_ready_or_aborted,max(0,case_deadline-time.monotonic()))
                             instance = rolling_transition(started[before:],identity,generation)
                             text = domain_logs(started[before:],instance["asid"])
+                            if args.erts_wait_trace:
+                                record["wait_trace"] = capture_wait_trace(output, transport, diagnostic)
+                                record["wait_trace"]["asid"] = instance["asid"]
+                                record["wait_trace"]["service_ready"] = boot_verdicts["service"] in text
+                                save()
                             assert boot_verdicts["service"] in text,(name,"service aborted before ready")
                             assert "[c-runtime] abort" not in text and "[erts] terminal exit" not in text,name
                             assert "[log level=INFO id=erts.boot]" in text,name

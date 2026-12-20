@@ -1,0 +1,223 @@
+diff --git a/crates/catten/src/cpu/isa/aarch64/interrupts/mod.rs b/crates/catten/src/cpu/isa/aarch64/interrupts/mod.rs
+index 11057a2b..ffca2cd3 100644
+--- a/crates/catten/src/cpu/isa/aarch64/interrupts/mod.rs
++++ b/crates/catten/src/cpu/isa/aarch64/interrupts/mod.rs
+@@ -355,16 +355,50 @@ pub extern "C" fn irq_dispatcher() {
+     if (1020..=1023).contains(&intid) {
+         return;
+     }
++    #[cfg(feature = "scheduler_trace")]
++    if intid != LAPIC_TIMER_VECTOR {
++        crate::debug_trace::trace(crate::debug_trace::TAG_OTHER_IRQ_BEGIN, intid as u64, 0, 0);
++    }
+     match intid {
+         LAPIC_TIMER_VECTOR => {
++            #[cfg(feature = "scheduler_trace")]
++            {
++                // Read-only observation after GIC acknowledgement, before any
++                // queue/comparator mutation. This is not vector-entry timing.
++                let comparator: u64;
++                let control: u64;
++                let interrupted_pc: u64;
++                unsafe {
++                    core::arch::asm!(
++                        "mrs {}, cntv_cval_el0",
++                        "mrs {}, cntv_ctl_el0",
++                        "mrs {}, elr_el1",
++                        out(reg) comparator,
++                        out(reg) control,
++                        out(reg) interrupted_pc,
++                        options(nomem, nostack, preserves_flags),
++                    );
++                }
++                crate::debug_trace::trace(
++                    crate::debug_trace::TAG_TIMER_IRQ_BEGIN,
++                    comparator,
++                    control,
++                    interrupted_pc,
++                );
++            }
+             // Advance the timer queue, firing any events whose deadline passed
+             // (waking their observer threads) and rearming the timer.
+             match crate::timers::try_process_local_events() {
+-                Ok(()) => {}
+-                Err(_) => crate::early_logln!(
+-                    "[timer] LP{} IRQ skipped: local timer queue busy",
+-                    crate::cpu::isa::lp::ops::get_lp_id()
+-                ),
++                Ok(()) => {
++                    crate::debug_trace::trace(crate::debug_trace::TAG_TIMER_IRQ_END, 0, 0, 0);
++                }
++                Err(_) => {
++                    crate::debug_trace::trace(crate::debug_trace::TAG_TIMER_IRQ_END, 1, 0, 0);
++                    crate::early_logln!(
++                        "[timer] LP{} IRQ skipped: local timer queue busy",
++                        crate::cpu::isa::lp::ops::get_lp_id()
++                    );
++                }
+             }
+         }
+         ASYNC_IPI_VECTOR => {
+@@ -381,6 +415,12 @@ pub extern "C" fn irq_dispatcher() {
+ 
+         _ => {
+             if crate::device::smmu::handle_interrupt(intid) {
++                crate::debug_trace::trace(
++                    crate::debug_trace::TAG_OTHER_IRQ_END,
++                    intid as u64,
++                    0,
++                    0,
++                );
+                 gic::end_of_int(intid);
+                 cond_yield_lp_from_irq();
+                 return;
+@@ -394,6 +434,10 @@ pub extern "C" fn irq_dispatcher() {
+             let _ = crate::device::deliver_interrupt(intid);
+         }
+     }
++    #[cfg(feature = "scheduler_trace")]
++    if intid != LAPIC_TIMER_VECTOR {
++        crate::debug_trace::trace(crate::debug_trace::TAG_OTHER_IRQ_END, intid as u64, 0, 0);
++    }
+     gic::end_of_int(intid);
+     // Carry out a context switch if the timer or an IPI marked one pending.
+     cond_yield_lp_from_irq();
+diff --git a/crates/catten/src/cpu/isa/aarch64/lp/ops.rs b/crates/catten/src/cpu/isa/aarch64/lp/ops.rs
+index 4640f310..3b2b85d1 100644
+--- a/crates/catten/src/cpu/isa/aarch64/lp/ops.rs
++++ b/crates/catten/src/cpu/isa/aarch64/lp/ops.rs
+@@ -610,6 +610,24 @@ pub extern "C" fn lp_idle_loop() {
+         // another interrupt the LP would otherwise remain in WFI forever.
+         crate::timers::process_local_events();
+         cond_yield_lp();
++        #[cfg(feature = "scheduler_trace")]
++        {
++            let comparator: u64;
++            let control: u64;
++            let daif: u64;
++            unsafe {
++                core::arch::asm!(
++                    "mrs {}, cntv_cval_el0",
++                    "mrs {}, cntv_ctl_el0",
++                    "mrs {}, daif",
++                    out(reg) comparator,
++                    out(reg) control,
++                    out(reg) daif,
++                    options(nomem, nostack, preserves_flags),
++                );
++            }
++            crate::debug_trace::trace(crate::debug_trace::TAG_IDLE_WAIT, comparator, control, daif);
++        }
+         unsafe {
+             core::arch::asm!(
+                 "msr daifclr, 0b1111",
+diff --git a/crates/catten/src/debug_trace.rs b/crates/catten/src/debug_trace.rs
+index edf74aa0..91a455ef 100644
+--- a/crates/catten/src/debug_trace.rs
++++ b/crates/catten/src/debug_trace.rs
+@@ -339,6 +339,19 @@ fn tag_name(tag: u64) -> &'static str {
+         TAG_STACK_ARENA_ACQUIRED => "STACK_ARENA_ACQUIRED",
+         TAG_STACK_ARENA_RELEASED => "STACK_ARENA_RELEASED",
+         TAG_DEVICE_PHASE => "DEVICE_PHASE",
++        TAG_CQ_ENTER => "CQ_ENTER",
++        TAG_WAIT_PREPARED => "WAIT_PREPARED",
++        TAG_WAIT_PARK => "WAIT_PARK",
++        TAG_WAIT_TIMEOUT => "WAIT_TIMEOUT",
++        TAG_CQ_RETURN => "CQ_RETURN",
++        TAG_COUNTER_RATE => "COUNTER_RATE",
++        TAG_TIMER_IRQ_BEGIN => "TIMER_IRQ_BEGIN",
++        TAG_TIMER_IRQ_END => "TIMER_IRQ_END",
++        TAG_TIMER_SCAN_BEGIN => "TIMER_SCAN_BEGIN",
++        TAG_TIMER_SCAN_END => "TIMER_SCAN_END",
++        TAG_IDLE_WAIT => "IDLE_WAIT",
++        TAG_OTHER_IRQ_BEGIN => "OTHER_IRQ_BEGIN",
++        TAG_OTHER_IRQ_END => "OTHER_IRQ_END",
+         _ => "?",
+     }
+ }
+@@ -358,6 +371,19 @@ pub const TAG_STACK_ARENA_WAIT: u64 = 0xc0_0050;
+ pub const TAG_STACK_ARENA_ACQUIRED: u64 = 0xc0_0051;
+ pub const TAG_STACK_ARENA_RELEASED: u64 = 0xc0_0052;
+ pub const TAG_DEVICE_PHASE: u64 = 0xc0_0060;
++pub const TAG_CQ_ENTER: u64 = 0xc0_0070;
++pub const TAG_WAIT_PREPARED: u64 = 0xc0_0071;
++pub const TAG_WAIT_PARK: u64 = 0xc0_0072;
++pub const TAG_WAIT_TIMEOUT: u64 = 0xc0_0073;
++pub const TAG_CQ_RETURN: u64 = 0xc0_0074;
++pub const TAG_COUNTER_RATE: u64 = 0xc0_0075;
++pub const TAG_TIMER_IRQ_BEGIN: u64 = 0xc0_0076;
++pub const TAG_TIMER_IRQ_END: u64 = 0xc0_0077;
++pub const TAG_TIMER_SCAN_BEGIN: u64 = 0xc0_0078;
++pub const TAG_TIMER_SCAN_END: u64 = 0xc0_0079;
++pub const TAG_IDLE_WAIT: u64 = 0xc0_007a;
++pub const TAG_OTHER_IRQ_BEGIN: u64 = 0xc0_007b;
++pub const TAG_OTHER_IRQ_END: u64 = 0xc0_007c;
+ 
+ /// LP 0's scheduler-liveness heartbeat. Incremented on every LP-0 dispatch and
+ /// idle-loop iteration; a stall means LP 0 is stuck in a non-scheduler spin
+diff --git a/crates/catten/src/timers/mod.rs b/crates/catten/src/timers/mod.rs
+index 382ef33b..85cfaaf1 100644
+--- a/crates/catten/src/timers/mod.rs
++++ b/crates/catten/src/timers/mod.rs
+@@ -266,11 +266,12 @@ pub(crate) fn thread_timer_context(
+     table.get(tid).ok().map(|thread| (thread.generation, thread.timer_sponsor.clone()))
+ }
+ 
+-pub(crate) fn prepare_watchdog(
+-    duration: ExtDuration,
++/// Prepare the complete watchdog without moving the caller's original deadline.
++pub(crate) fn prepare_watchdog_at(
++    deadline: Timestamp,
+     sponsor: &budget::SchedulerSponsor,
+ ) -> Result<(PreparedEvent, TimerEventCancelHandle), ()> {
+-    let (event, handle) = TimerEvent::charged(duration, sponsor.reserve()?)?;
++    let (event, handle) = TimerEvent::charged_at(deadline, sponsor.reserve()?)?;
+     match PreparedEvent::new(event) {
+         Ok(event) => Ok((event, handle)),
+         Err(error) => {
+@@ -659,6 +660,13 @@ impl TimerQueue {
+         // One monotonic cutoff bounds delivery to this already-admitted prefix.
+         // Reentrant enqueue cannot extend it or restart an operation deadline.
+         let cutoff = LpTimer::now();
++        #[cfg(feature = "scheduler_trace")]
++        crate::debug_trace::trace(
++            crate::debug_trace::TAG_TIMER_SCAN_BEGIN,
++            cutoff,
++            self.events.front().map_or(u64::MAX, |event| event.deadline),
++            self.events.len() as u64,
++        );
+         while let Some(event) = self.events.front().filter(|event| event.deadline <= cutoff) {
+             let is_anonymous = event.key.is_none();
+             crate::debug_trace::trace(
+@@ -678,6 +686,7 @@ impl TimerQueue {
+         ready.reverse_nodes();
+         self.rearm_front();
+         self.record_state();
++        crate::debug_trace::trace(crate::debug_trace::TAG_TIMER_SCAN_END, cutoff, 0, 0);
+         Some(PendingDelivery::new(ready, retired))
+     }
+ 
+diff --git a/scripts/decode-scheduler-trace.py b/scripts/decode-scheduler-trace.py
+index d1556c65..498e60c2 100644
+--- a/scripts/decode-scheduler-trace.py
++++ b/scripts/decode-scheduler-trace.py
+@@ -22,6 +22,19 @@ TAGS = {
+     0xC00051: "STACK_ARENA_ACQUIRED",
+     0xC00052: "STACK_ARENA_RELEASED",
+     0xC00060: "DEVICE_PHASE",
++    0xC00070: "CQ_ENTER",
++    0xC00071: "WAIT_PREPARED",
++    0xC00072: "WAIT_PARK",
++    0xC00073: "WAIT_TIMEOUT",
++    0xC00074: "CQ_RETURN",
++    0xC00075: "COUNTER_RATE",
++    0xC00076: "TIMER_IRQ_BEGIN",
++    0xC00077: "TIMER_IRQ_END",
++    0xC00078: "TIMER_SCAN_BEGIN",
++    0xC00079: "TIMER_SCAN_END",
++    0xC0007A: "IDLE_WAIT",
++    0xC0007B: "OTHER_IRQ_BEGIN",
++    0xC0007C: "OTHER_IRQ_END",
+ }
+ 
+ 

@@ -1,0 +1,126 @@
+{
+  "inputs_sha256": {
+    "ports/erts/erts_wait_probe.c": "5a069f6a2f36843c4bf999f059c0c2f1996818fd8179b51fe3abe435d5a31b27",
+    "ports/erts/erts_wait_probe.h": "6928b1ca778af11fed39a16c2c3ae8fa66f81949b2206db97aa977f96fe5e85b",
+    "ports/erts/tests/wait-probe-host.c": "f5d1ff278e5e72fcdc37d0d1fa53a0d262b46d2709b33b65f7f11a4fbdf82c0f",
+    "ports/erts/tests/check-wait-probe.py": "f1efd79625328965acc805986391b47d0a68f003cfcd334dcd1acc382898ad26",
+    "ports/erts/ethr_event.c": "bd8fc44156b23adb763c81bba569315b6c585848873c85d712a220ffb0c1716b",
+    "ports/erts/ethr_event.h": "ad0ccd542b5843f940fdf05424f79c9bf082b1973939af7c7166dd61c5015c63",
+    "ports/erts/erts_clock_reactor.c": "b40fd91ab70fe271473408e97f34ce9eb5769b71665b3a80399e350a746b7808",
+    "ports/libc/include/knytos.h": "272bc1ce74548e159c2e624572bc5b8d40ce9679aac9b966b2b27aee4c0b07e1"
+  },
+  "commands": [
+    [
+      "clang",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-DKNYTOS_NATIVE_WORKERS",
+      "-DERTS_KNYTOS_WAIT_DIAGNOSTICS",
+      "-DERTS_KNYTOS_CLOCK_DIAGNOSTICS",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/erts",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/libc/include",
+      "-fsyntax-only",
+      "/Users/froran/Projects/private/knytos/ports/erts/ethr_event.c",
+      "/Users/froran/Projects/private/knytos/ports/erts/erts_clock_reactor.c"
+    ],
+    [
+      "clang",
+      "-std=c11",
+      "-O1",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pthread",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-DKNYTOS_NATIVE_WORKERS",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/erts",
+      "-I",
+      "/Users/froran/Projects/private/knytos/ports/libc/include",
+      "/Users/froran/Projects/private/knytos/ports/erts/erts_wait_probe.c",
+      "/Users/froran/Projects/private/knytos/ports/erts/tests/wait-probe-host.c",
+      "-o",
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "0"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "1"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "2"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "3"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "4"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "5"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "6"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "7"
+    ],
+    [
+      "/private/tmp/knytos-counter-deadline-20261219/wait-host-final/probe",
+      "8"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "empty-and-rejection",
+      "passed": true
+    },
+    {
+      "name": "separate-ready-and-deadline",
+      "passed": true
+    },
+    {
+      "name": "ring-wrap",
+      "passed": true
+    },
+    {
+      "name": "capture-cap",
+      "passed": true
+    },
+    {
+      "name": "concurrent-coherent-snapshots",
+      "passed": true
+    },
+    {
+      "name": "early-deadline-evidence",
+      "passed": true
+    },
+    {
+      "name": "aggregate-overflow",
+      "passed": true
+    },
+    {
+      "name": "log-rejection",
+      "passed": true
+    },
+    {
+      "name": "log-truncation",
+      "passed": true
+    }
+  ]
+}

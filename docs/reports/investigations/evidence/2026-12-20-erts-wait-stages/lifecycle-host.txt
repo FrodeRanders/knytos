@@ -1,0 +1,76 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/froran/Projects/private/knytos/target/aarch64-apple-darwin/debug/build/knytos-lifecycle/b46a4cec7b3280c6/out/knytos_lifecycle-b46a4cec7b3280c6)
+
+running 37 tests
+test iommu::tests::amd_completion_is_exact_and_contains_the_full_store_address ... ok
+test irq::tests::claim_then_publish_keeps_next_wake ... ok
+test iommu::tests::vtd_requires_both_drains_before_memory_reuse ... ok
+test iommu::tests::command_timeout_does_not_allow_overwrite_of_unconsumed_smmu_work ... ok
+test irq::tests::generation_exhaustion_never_reuses_an_identity ... ok
+test irq::tests::flood_coalesces_without_using_other_routes ... ok
+test irq::tests::retire_rebind_and_late_old_publisher_preserve_new_wake ... ok
+test resources::tests::admission_pool_preserves_platform_reserve_and_original_refunds ... ok
+test resources::tests::admission_pool_rejection_is_atomic_across_pools_and_dimensions ... ok
+test resources::tests::admission_pool_rejects_arithmetic_overflow_without_consumption ... ok
+test irq::tests::concurrent_claimers_receive_one_coalesced_wake ... ok
+test resources::tests::physical_progress_reserve_includes_boundary_and_underflow ... ok
+test resources::tests::event_count_rejection_and_release_are_atomic ... ok
+test resources::tests::queue_backing_rounding_is_checked ... ok
+test resources::tests::rejection_is_atomic_for_each_dimension_and_overflow ... ok
+test resources::tests::release_and_limit_changes_are_checked_and_reusable ... ok
+test resources::tests::reserve_pool_cannot_be_consumed_by_ordinary_admission ... ok
+test resources::tests::vector_reservations_and_releases_are_atomic ... ok
+test shootdown::deadline_tests::final_ack_between_initial_check_and_deadline_observation_completes ... ok
+test shootdown::deadline_tests::pending_observation_keeps_the_same_attempt_without_acknowledging_a_target ... ok
+test shootdown::deadline_tests::stale_ack_at_deadline_cannot_complete_the_current_epoch ... ok
+test shootdown::diagnostic_tests::missing_target_sample_tracks_the_owned_epoch_and_stale_ack ... ok
+test shootdown::tests::duplicate_ack_is_not_another_target ... ok
+test shootdown::tests::epoch_exhaustion_never_reuses_an_acknowledgement ... ok
+test shootdown::tests::failed_send_and_late_ack_do_not_complete_retry ... ok
+test shootdown::tests::old_completion_cannot_regress_new_ack ... ok
+test shootdown::tests::request_is_serialized_until_release ... ok
+test tests::adaptive_heap_bytes_sizes_from_peak_or_default ... ok
+test tests::adaptive_stack_pages_adds_headroom_and_clamps ... ok
+test tests::damp_stack_growth_only_withholds_history_based_growth ... ok
+test tests::generation_claims_fail_closed_before_wrap_or_zero ... ok
+test tests::hardware_timer_checkpoint_stays_representable_and_nonzero ... ok
+test tests::quiescence_rejects_table_gaps_and_transient_retirement ... ok
+test tests::timed_wait_exhaustively_prefers_every_generation_change ... ok
+test tests::join_exhaustively_rejects_other_slots_and_generations ... ok
+test tests::timer_deadline_does_not_truncate_or_wrap ... ok
+test irq::tests::concurrent_stale_publishers_cannot_overwrite_latest_readiness ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/charged_allocator.rs (/Users/froran/Projects/private/knytos/target/aarch64-apple-darwin/debug/build/knytos-lifecycle/c6457728d8daadbc/out/charged_allocator-c6457728d8daadbc)
+
+running 20 tests
+test charged_allocator::tests::abandoned_holder_phases_retain_original_charge ... ok
+test charged_allocator::tests::abandoned_payload_phases_retain_complete_owner ... ok
+test charged_allocator::tests::allocation_owner_failure_returns_unused_charge ... ok
+test charged_allocator::tests::borrowed_holder_rejection_retains_parent_reservation ... ok
+test charged_allocator::tests::allocation_failure_rolls_back_layout_before_retry_and_free_keeps_owner_charge ... ok
+test charged_allocator::tests::captured_backing_funds_actual_holder_payload_and_final_weak_release ... ok
+test charged_allocator::tests::actual_arc_layout_includes_alignment_and_survives_final_weak ... ok
+test charged_allocator::tests::captured_backing_rejects_holder_and_payload_without_losing_original_charge ... ok
+test charged_allocator::tests::cloned_allocators_cannot_multiply_or_revive_allocations ... ok
+test charged_allocator::tests::empty_holder_initialization_preserves_original_charge_and_allowance ... ok
+test charged_allocator::tests::holder_rejection_returns_before_original_charge_disposal ... ok
+test charged_allocator::tests::layout_denial_reaches_no_allocator_and_retains_private_owner ... ok
+test charged_allocator::tests::payload_allocation_failure_drops_payload_before_charge ... ok
+test charged_allocator::tests::payload_initialization_needs_no_allocator_or_payload_disposal ... ok
+test charged_allocator::tests::payload_rejection_returns_before_resource_disposal ... ok
+test charged_allocator::tests::strong_and_weak_storage_return_one_original_charge ... ok
+test charged_allocator::tests::unused_empty_holder_storage_cancels_explicitly ... ok
+test charged_allocator::tests::concurrent_allocator_clones_admit_only_one_backing ... ok
+test charged_allocator::tests::unused_payload_storage_disposes_payload_before_original_admission ... ok
+test charged_allocator::tests::concurrent_last_weak_destruction_refunds_once ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests knytos_lifecycle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

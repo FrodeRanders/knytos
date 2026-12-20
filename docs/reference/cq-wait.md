@@ -29,6 +29,14 @@ adapter or uncharged legacy watchdog remains. Producer and outer IRQ/context
 qualification remains as published; reusing this helper is not a universal
 allocator/IRQ proof.
 
+The checked scheduler captures one hardware-counter deadline and gives that
+unchanged value to `prepare_watchdog_at`. Storage preparation, source registration
+and unrelated wakes cannot rebuild the target from a later millisecond
+remainder. It rechecks expiry after preparation and deferred delivery while
+preserving the caller's IRQ policy. Actual delivery/resumption may occur later
+than the target. Public request units remain milliseconds; scheduler sleep keeps
+its separate minimum-duration relative contract.
+
 Waiter entry preparation runs outside the completion registry. Publication
 matches the prepared original list and captured `CqInterest` before checking
 readiness and linking under that registry. Ready/full/stale preparation remains

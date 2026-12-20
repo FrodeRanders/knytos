@@ -339,6 +339,19 @@ fn tag_name(tag: u64) -> &'static str {
         TAG_STACK_ARENA_ACQUIRED => "STACK_ARENA_ACQUIRED",
         TAG_STACK_ARENA_RELEASED => "STACK_ARENA_RELEASED",
         TAG_DEVICE_PHASE => "DEVICE_PHASE",
+        TAG_CQ_ENTER => "CQ_ENTER",
+        TAG_WAIT_PREPARED => "WAIT_PREPARED",
+        TAG_WAIT_PARK => "WAIT_PARK",
+        TAG_WAIT_TIMEOUT => "WAIT_TIMEOUT",
+        TAG_CQ_RETURN => "CQ_RETURN",
+        TAG_COUNTER_RATE => "COUNTER_RATE",
+        TAG_TIMER_IRQ_BEGIN => "TIMER_IRQ_BEGIN",
+        TAG_TIMER_IRQ_END => "TIMER_IRQ_END",
+        TAG_TIMER_SCAN_BEGIN => "TIMER_SCAN_BEGIN",
+        TAG_TIMER_SCAN_END => "TIMER_SCAN_END",
+        TAG_IDLE_WAIT => "IDLE_WAIT",
+        TAG_OTHER_IRQ_BEGIN => "OTHER_IRQ_BEGIN",
+        TAG_OTHER_IRQ_END => "OTHER_IRQ_END",
         _ => "?",
     }
 }
@@ -358,6 +371,19 @@ pub const TAG_STACK_ARENA_WAIT: u64 = 0xc0_0050;
 pub const TAG_STACK_ARENA_ACQUIRED: u64 = 0xc0_0051;
 pub const TAG_STACK_ARENA_RELEASED: u64 = 0xc0_0052;
 pub const TAG_DEVICE_PHASE: u64 = 0xc0_0060;
+pub const TAG_CQ_ENTER: u64 = 0xc0_0070;
+pub const TAG_WAIT_PREPARED: u64 = 0xc0_0071;
+pub const TAG_WAIT_PARK: u64 = 0xc0_0072;
+pub const TAG_WAIT_TIMEOUT: u64 = 0xc0_0073;
+pub const TAG_CQ_RETURN: u64 = 0xc0_0074;
+pub const TAG_COUNTER_RATE: u64 = 0xc0_0075;
+pub const TAG_TIMER_IRQ_BEGIN: u64 = 0xc0_0076;
+pub const TAG_TIMER_IRQ_END: u64 = 0xc0_0077;
+pub const TAG_TIMER_SCAN_BEGIN: u64 = 0xc0_0078;
+pub const TAG_TIMER_SCAN_END: u64 = 0xc0_0079;
+pub const TAG_IDLE_WAIT: u64 = 0xc0_007a;
+pub const TAG_OTHER_IRQ_BEGIN: u64 = 0xc0_007b;
+pub const TAG_OTHER_IRQ_END: u64 = 0xc0_007c;
 
 /// LP 0's scheduler-liveness heartbeat. Incremented on every LP-0 dispatch and
 /// idle-loop iteration; a stall means LP 0 is stuck in a non-scheduler spin

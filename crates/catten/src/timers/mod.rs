@@ -266,11 +266,12 @@ pub(crate) fn thread_timer_context(
     table.get(tid).ok().map(|thread| (thread.generation, thread.timer_sponsor.clone()))
 }
 
-pub(crate) fn prepare_watchdog(
-    duration: ExtDuration,
+/// Prepare the complete watchdog without moving the caller's original deadline.
+pub(crate) fn prepare_watchdog_at(
+    deadline: Timestamp,
     sponsor: &budget::SchedulerSponsor,
 ) -> Result<(PreparedEvent, TimerEventCancelHandle), ()> {
-    let (event, handle) = TimerEvent::charged(duration, sponsor.reserve()?)?;
+    let (event, handle) = TimerEvent::charged_at(deadline, sponsor.reserve()?)?;
     match PreparedEvent::new(event) {
         Ok(event) => Ok((event, handle)),
         Err(error) => {
@@ -659,6 +660,13 @@ impl TimerQueue {
         // One monotonic cutoff bounds delivery to this already-admitted prefix.
         // Reentrant enqueue cannot extend it or restart an operation deadline.
         let cutoff = LpTimer::now();
+        #[cfg(feature = "scheduler_trace")]
+        crate::debug_trace::trace(
+            crate::debug_trace::TAG_TIMER_SCAN_BEGIN,
+            cutoff,
+            self.events.front().map_or(u64::MAX, |event| event.deadline),
+            self.events.len() as u64,
+        );
         while let Some(event) = self.events.front().filter(|event| event.deadline <= cutoff) {
             let is_anonymous = event.key.is_none();
             crate::debug_trace::trace(
@@ -678,6 +686,7 @@ impl TimerQueue {
         ready.reverse_nodes();
         self.rearm_front();
         self.record_state();
+        crate::debug_trace::trace(crate::debug_trace::TAG_TIMER_SCAN_END, cutoff, 0, 0);
         Some(PendingDelivery::new(ready, retired))
     }
 

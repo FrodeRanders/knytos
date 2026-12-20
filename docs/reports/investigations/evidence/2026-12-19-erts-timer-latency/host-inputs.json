@@ -1,0 +1,40 @@
+{
+  "sources": {
+    "ports/erts/tests/timer_latency_service.erl": "a7b30aa1668e77c47c9201a988938436cc5120b09842730ef1a8ffecca738707",
+    "ports/erts/tests/timer_latency_service.app": "5193ee87b3c36b76e552991a815e9692716a95df772ee09625682e0c06478095"
+  },
+  "commands": [
+    {
+      "command": [
+        "erl",
+        "+S1:1",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-timer-diagnostic-20261219/host",
+        "-s",
+        "timer_latency_service",
+        "reference"
+      ],
+      "exit_code": 0,
+      "output": "host-1.txt"
+    },
+    {
+      "command": [
+        "erl",
+        "+S2:2",
+        "+SDcpu1",
+        "+SDio1",
+        "-noshell",
+        "-pa",
+        "/private/tmp/knytos-timer-diagnostic-20261219/host",
+        "-s",
+        "timer_latency_service",
+        "reference"
+      ],
+      "exit_code": 0,
+      "output": "host-2.txt"
+    }
+  ]
+}

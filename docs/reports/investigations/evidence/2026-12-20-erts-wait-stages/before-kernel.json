@@ -1,0 +1,25 @@
+{
+  "command": [
+    "./scripts/run-aarch64.sh",
+    "release",
+    "--tests",
+    "--smp",
+    "2",
+    "--timeout",
+    "120",
+    "--instance",
+    "erts-counter-before",
+    "--no-network"
+  ],
+  "kernel_sha256": "96d02f9986b43610582f8b265fa78b5a02bf2eef2b078fa92058f0d6774fbdb1",
+  "sources_sha256": {
+    "crates/catten/src/cpu/scheduler/mod.rs": "4e044cd099152f3856eb62ca51bf265ed7f3bd868fb87d978d5346a5f1c6657b",
+    "crates/catten/src/timers/mod.rs": "57a13b933e29fe9fb8183b4f49249a3fb5887802db6bb663999579107c3bd72b",
+    "crates/catten/src/timers/preparation_tests.rs": "7abc4a2aac1c49bfe3747bc5d0b10458f6dd0dc9fdb1580e4032700a03cbc4af",
+    "crates/catten/src/timers/event_tests.rs": "01d2ce2625563bafb14244fb9c97cf8efd6967f789c88f2f384be86bb7065399",
+    "crates/catten/src/timers/cancellation_disposal/tests.rs": "6b80e36241b4f853b58dd1eb5f75ae48e45543a9f9b13053af7d862911c0bc08"
+  },
+  "selftest_verdict": [
+    "[+    13.457565] SELFTEST COMPLETE: passed=17 failed=0 pending=0 passed_bitmap=0x1ffff failed_bitmap=0x0 pending_bitmap=0x0"
+  ]
+}

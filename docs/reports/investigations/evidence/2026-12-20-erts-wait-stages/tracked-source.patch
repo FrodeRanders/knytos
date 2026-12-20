@@ -1,0 +1,698 @@
+diff --git a/crates/catten/src/cpu/scheduler/mod.rs b/crates/catten/src/cpu/scheduler/mod.rs
+index aa277616..1c90d298 100644
+--- a/crates/catten/src/cpu/scheduler/mod.rs
++++ b/crates/catten/src/cpu/scheduler/mod.rs
+@@ -482,19 +482,40 @@ pub(crate) fn try_block_until_with_constraint(
+     struct BlockTimeoutWake {
+         tid: ThreadId,
+         generation: threads::ThreadGeneration,
++        // Diagnostic data only; the existing observer allocation funds its
++        // actual layout in trace builds. No extra registration or timer.
++        #[cfg(feature = "scheduler_trace")]
++        trace_deadline: Option<crate::timers::Timestamp>,
+     }
+     impl Observer for BlockTimeoutWake {
+         fn notify(&self) {
++            #[cfg(feature = "scheduler_trace")]
++            if let Some(deadline) = self.trace_deadline {
++                crate::debug_trace::trace(
++                    crate::debug_trace::TAG_WAIT_TIMEOUT,
++                    self.tid as u64,
++                    self.generation,
++                    deadline,
++                );
++            }
+             let _ = SYSTEM_SCHEDULER.read().submit_woken_thread(self.tid, self.generation);
+         }
+     }
+ 
+-    let deadline = monotonic_millis().saturating_add(timeout_ms);
++    // Keep the original counter deadline through all preparation and wakes.
++    // Flooring the start to milliseconds and later rebasing a relative
++    // remainder can expire before an enclosing precise deadline or move the
++    // watchdog later by a fractional millisecond on every park.
++    let deadline = crate::timers::deadline_after(ExtDuration::from_millis(timeout_ms as u128));
++    #[cfg(feature = "scheduler_trace")]
++    let trace_deadline = (matches!(constraint, threads::MigrationConstraint::CompletionQueueWait)
++        && (1..=10).contains(&timeout_ms))
++    .then_some(deadline);
+     loop {
+         if condition() {
+             return Ok(true);
+         }
+-        let now = monotonic_millis();
++        let now = monotonic_ticks();
+         if now >= deadline {
+             return Ok(false);
+         }
+@@ -513,13 +534,12 @@ pub(crate) fn try_block_until_with_constraint(
+                 .then_some(true)
+                 .ok_or(system_scheduler::Error::WaitRegistrationFailed);
+         };
+-        let remaining = deadline.saturating_sub(monotonic_millis());
+-        if remaining == 0 {
++        if monotonic_ticks() >= deadline {
+             return Ok(condition());
+         }
+         // Full watchdog admission rejects before allocating the observer.
+-        let Ok((mut timer_event, timeout_handle)) =
+-            crate::timers::prepare_watchdog(ExtDuration::from_millis(remaining as u128), &sponsor)
++        let Ok((timer_event, timeout_handle)) =
++            crate::timers::prepare_watchdog_at(deadline, &sponsor)
+         else {
+             return condition()
+                 .then_some(true)
+@@ -529,6 +549,8 @@ pub(crate) fn try_block_until_with_constraint(
+             BlockTimeoutWake {
+                 tid,
+                 generation: expected_generation,
++                #[cfg(feature = "scheduler_trace")]
++                trace_deadline,
+             },
+             timer_event.event().observer_platform(),
+         ) else {
+@@ -539,10 +561,18 @@ pub(crate) fn try_block_until_with_constraint(
+                 .ok_or(system_scheduler::Error::WaitRegistrationFailed);
+         };
+         timer_event.event().register_observer(ObserverRef::downgrade(&timeout_obs).erase());
+-        // Recompute after allocator/scheduler delay, retaining the original
++        #[cfg(feature = "scheduler_trace")]
++        if trace_deadline.is_some() {
++            crate::debug_trace::trace(
++                crate::debug_trace::TAG_WAIT_PREPARED,
++                tid as u64,
++                expected_generation,
++                deadline,
++            );
++        }
++        // Recheck after allocator/scheduler delay, retaining the original
+         // deadline. Unused preparation is disposed before taking this mask.
+-        let remaining = deadline.saturating_sub(monotonic_millis());
+-        if remaining == 0 {
++        if monotonic_ticks() >= deadline {
+             timer_event.cancel_unpublished();
+             timeout_handle.release();
+             return Ok(condition());
+@@ -550,14 +580,12 @@ pub(crate) fn try_block_until_with_constraint(
+         // Flush precursor delivery before Blocked publication; callbacks may
+         // consume time too, so preserve the original absolute deadline.
+         let setup = prepare_park();
+-        let remaining = deadline.saturating_sub(monotonic_millis());
+-        if remaining == 0 {
++        if monotonic_ticks() >= deadline {
+             drop(setup);
+             timer_event.cancel_unpublished();
+             timeout_handle.release();
+             return Ok(condition());
+         }
+-        timer_event.event_mut().reset_after(ExtDuration::from_millis(remaining as u128));
+         // End the IRQ-tracking read guard before an Err arm restores setup or
+         // disposes unused storage; match scrutinee temporaries live into arms.
+         let registration = SYSTEM_SCHEDULER
+@@ -580,6 +608,15 @@ pub(crate) fn try_block_until_with_constraint(
+         // shared observables may wake for an unrelated state transition, so
+         // the outer loop re-checks and parks again with the remaining budget.
+         debug_assert_eq!(generation, expected_generation);
++        #[cfg(feature = "scheduler_trace")]
++        if trace_deadline.is_some() {
++            crate::debug_trace::trace(
++                crate::debug_trace::TAG_WAIT_PARK,
++                tid as u64,
++                generation,
++                deadline,
++            );
++        }
+         timer_event.enqueue();
+ 
+         // Lost-wake guard: if the condition became true while the waker was
+diff --git a/crates/catten/src/debug_trace.rs b/crates/catten/src/debug_trace.rs
+index edf74aa0..4672c11c 100644
+--- a/crates/catten/src/debug_trace.rs
++++ b/crates/catten/src/debug_trace.rs
+@@ -339,6 +339,12 @@ fn tag_name(tag: u64) -> &'static str {
+         TAG_STACK_ARENA_ACQUIRED => "STACK_ARENA_ACQUIRED",
+         TAG_STACK_ARENA_RELEASED => "STACK_ARENA_RELEASED",
+         TAG_DEVICE_PHASE => "DEVICE_PHASE",
++        TAG_CQ_ENTER => "CQ_ENTER",
++        TAG_WAIT_PREPARED => "WAIT_PREPARED",
++        TAG_WAIT_PARK => "WAIT_PARK",
++        TAG_WAIT_TIMEOUT => "WAIT_TIMEOUT",
++        TAG_CQ_RETURN => "CQ_RETURN",
++        TAG_COUNTER_RATE => "COUNTER_RATE",
+         _ => "?",
+     }
+ }
+@@ -358,6 +364,12 @@ pub const TAG_STACK_ARENA_WAIT: u64 = 0xc0_0050;
+ pub const TAG_STACK_ARENA_ACQUIRED: u64 = 0xc0_0051;
+ pub const TAG_STACK_ARENA_RELEASED: u64 = 0xc0_0052;
+ pub const TAG_DEVICE_PHASE: u64 = 0xc0_0060;
++pub const TAG_CQ_ENTER: u64 = 0xc0_0070;
++pub const TAG_WAIT_PREPARED: u64 = 0xc0_0071;
++pub const TAG_WAIT_PARK: u64 = 0xc0_0072;
++pub const TAG_WAIT_TIMEOUT: u64 = 0xc0_0073;
++pub const TAG_CQ_RETURN: u64 = 0xc0_0074;
++pub const TAG_COUNTER_RATE: u64 = 0xc0_0075;
+ 
+ /// LP 0's scheduler-liveness heartbeat. Incremented on every LP-0 dispatch and
+ /// idle-loop iteration; a stall means LP 0 is stuck in a non-scheduler spin
+diff --git a/crates/catten/src/syscall/mod.rs b/crates/catten/src/syscall/mod.rs
+index 315d0f84..7b000a2c 100644
+--- a/crates/catten/src/syscall/mod.rs
++++ b/crates/catten/src/syscall/mod.rs
+@@ -1705,6 +1705,27 @@ fn sys_cq_wait_checked(frame: &mut TrapFrame) {
+             return;
+         }
+     };
++    #[cfg(feature = "scheduler_trace")]
++    let trace_tid = if cq != 0 && timeout.is_some_and(|ms| (1..=10).contains(&ms)) {
++        crate::cpu::scheduler::current_tid_nonblocking()
++    } else {
++        None
++    };
++    #[cfg(feature = "scheduler_trace")]
++    if let Some(tid) = trace_tid {
++        crate::debug_trace::trace(
++            crate::debug_trace::TAG_CQ_ENTER,
++            tid as u64,
++            asid as u64,
++            timeout.unwrap(),
++        );
++        crate::debug_trace::trace(
++            crate::debug_trace::TAG_COUNTER_RATE,
++            tid as u64,
++            crate::cpu::scheduler::counter_frequency_hz(),
++            cq as u64,
++        );
++    }
+     frame.regs[1] = match crate::completion::wait_on_cq_checked(asid, cq, timeout) {
+         Ok(true) => knytos_syscall::completion_status::READY,
+         Ok(false) => knytos_syscall::completion_status::PENDING_OR_TIMEOUT,
+@@ -1716,6 +1737,15 @@ fn sys_cq_wait_checked(frame: &mut TrapFrame) {
+         }
+     };
+     frame.regs[0] = crate::completion::cq_pending(asid, cq) as u64;
++    #[cfg(feature = "scheduler_trace")]
++    if let Some(tid) = trace_tid {
++        crate::debug_trace::trace(
++            crate::debug_trace::TAG_CQ_RETURN,
++            tid as u64,
++            frame.regs[1],
++            cq as u64,
++        );
++    }
+ }
+ 
+ fn sys_ipc_endpoint_bind_cq(frame: &mut TrapFrame) {
+diff --git a/crates/catten/src/timers/cancellation_disposal/tests.rs b/crates/catten/src/timers/cancellation_disposal/tests.rs
+index 00e65b62..c32ad7b2 100644
+--- a/crates/catten/src/timers/cancellation_disposal/tests.rs
++++ b/crates/catten/src/timers/cancellation_disposal/tests.rs
+@@ -28,7 +28,7 @@ use crate::{
+         TIMER_QUEUES,
+         budget,
+         cancel_event,
+-        prepare_watchdog,
++        prepare_watchdog_at,
+         process_local_events,
+     },
+ };
+@@ -46,7 +46,11 @@ fn complete_handbacks() {
+     let mut tokens = Vec::with_capacity(64);
+     let mut receipts = Vec::with_capacity(64);
+     for _ in 0..64 {
+-        let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++        let (node, handle) = prepare_watchdog_at(
++            crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++            &sponsor,
++        )
++        .unwrap();
+         node.event().register_observer(ObserverRef::downgrade(&observer));
+         tokens.push(
+             node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap(),
+@@ -80,7 +84,11 @@ fn complete_handbacks() {
+     drop(mask);
+ 
+     // A stale final reference must survive even a busy queue + heap hold.
+-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (node, handle) = prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     node.cancel_unpublished();
+     let cancelled;
+     let mask = LocalInterruptMask::new();
+@@ -97,7 +105,11 @@ fn complete_handbacks() {
+ 
+     // Remote cancellation retains its reference until explicit finish; flag
+     // delivery and original-owner queue reclamation remain separate.
+-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (node, handle) = prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     handle
+         .state
+         .owner_lp
+@@ -121,7 +133,11 @@ fn guarded_abandonment() {
+     let observer: ObserverRef = CallOnNotify::for_test(move || {
+         count.fetch_add(1, Ordering::Relaxed);
+     });
+-    let (mut node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (mut node, handle) = prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     node.event_mut().deadline = 0;
+     node.event().register_observer(ObserverRef::downgrade(&observer));
+     let identity = Arc::downgrade(&handle.state);
+@@ -140,7 +156,11 @@ fn guarded_abandonment() {
+     assert_eq!(sponsor.used(), 1);
+     drop(identity);
+ 
+-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (node, handle) = prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     node.event().register_observer(ObserverRef::downgrade(&observer));
+     let token =
+         node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap();
+diff --git a/crates/catten/src/timers/event_tests.rs b/crates/catten/src/timers/event_tests.rs
+index 2dfa5672..c5cf214f 100644
+--- a/crates/catten/src/timers/event_tests.rs
++++ b/crates/catten/src/timers/event_tests.rs
+@@ -300,8 +300,11 @@ pub(crate) fn test_scheduled_cleanup() {
+     let observer: ObserverRef = CallOnNotify::for_test(move || {
+         count.fetch_add(1, Ordering::Relaxed);
+     });
+-    let (prepared, handle) =
+-        super::prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (prepared, handle) = super::prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     prepared.event().register_observer(ObserverRef::downgrade(&observer));
+     prepared.enqueue();
+     {
+@@ -316,8 +319,11 @@ pub(crate) fn test_scheduled_cleanup() {
+     super::process_local_events();
+     assert_eq!(sponsor.used(), 0);
+     assert_eq!(hits.load(Ordering::Relaxed), 0);
+-    let (prepared, handle) =
+-        super::prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (prepared, handle) = super::prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     let lp = crate::cpu::isa::lp::ops::get_lp_id();
+     // Simulate preparation before relocation; publication must set the actual
+     // queue owner visible to every clone of the cancellation state.
+@@ -326,8 +332,11 @@ pub(crate) fn test_scheduled_cleanup() {
+     assert_eq!(handle.state.owner_lp.load(Ordering::Acquire), lp);
+     assert!(super::cancel_event(handle).finish());
+     assert_eq!(sponsor.used(), 0);
+-    let (prepared, handle) =
+-        super::prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (prepared, handle) = super::prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     assert!(!super::cancel_event(handle).finish()); // Not yet published.
+     assert_eq!(sponsor.used(), 1);
+     prepared.enqueue(); // Discards the cancelled prepared node, without a wake.
+diff --git a/crates/catten/src/timers/mod.rs b/crates/catten/src/timers/mod.rs
+index 382ef33b..fb70310e 100644
+--- a/crates/catten/src/timers/mod.rs
++++ b/crates/catten/src/timers/mod.rs
+@@ -266,11 +266,12 @@ pub(crate) fn thread_timer_context(
+     table.get(tid).ok().map(|thread| (thread.generation, thread.timer_sponsor.clone()))
+ }
+ 
+-pub(crate) fn prepare_watchdog(
+-    duration: ExtDuration,
++/// Prepare the complete watchdog without moving the caller's original deadline.
++pub(crate) fn prepare_watchdog_at(
++    deadline: Timestamp,
+     sponsor: &budget::SchedulerSponsor,
+ ) -> Result<(PreparedEvent, TimerEventCancelHandle), ()> {
+-    let (event, handle) = TimerEvent::charged(duration, sponsor.reserve()?)?;
++    let (event, handle) = TimerEvent::charged_at(deadline, sponsor.reserve()?)?;
+     match PreparedEvent::new(event) {
+         Ok(event) => Ok((event, handle)),
+         Err(error) => {
+diff --git a/crates/catten/src/timers/preparation_tests.rs b/crates/catten/src/timers/preparation_tests.rs
+index 8edc2cab..be697a54 100644
+--- a/crates/catten/src/timers/preparation_tests.rs
++++ b/crates/catten/src/timers/preparation_tests.rs
+@@ -18,6 +18,27 @@ fn disposal_context(_: &TimerEvent) {
+     assert!(PRIMARY_ALLOCATOR.try_lock().is_some());
+ }
+ 
++fn absolute_watchdogs() {
++    let sponsor = budget::SchedulerSponsor::new(false);
++    let irq = crate::cpu::isa::lp::ops::get_int_state();
++    // Both an already-expired deadline and the last representable counter
++    // value must survive allocation unchanged. Disposal still retains the
++    // original reservation until the cancellation handle is released.
++    for deadline in [0, u64::MAX] {
++        let (node, handle) = prepare_watchdog_at(deadline, &sponsor).unwrap();
++        assert_eq!(node.event().get_deadline(), deadline);
++        node.cancel_unpublished_with(disposal_context);
++        assert_eq!(sponsor.used(), 1);
++        handle.release();
++        assert_eq!(sponsor.used(), 0);
++        assert_eq!(crate::cpu::isa::lp::ops::get_int_state(), irq);
++    }
++    crate::logln!(
++        "[absolute watchdog] past/far-future counter deadlines preserved through admitted \
++         preparation; original cancellation charges and caller IRQ policy reconciled"
++    );
++}
++
+ fn unused_nodes() {
+     let sponsor = budget::SchedulerSponsor::new(false);
+     let waits = WaitSponsor::new(false);
+@@ -27,7 +48,11 @@ fn unused_nodes() {
+     let mut handles = Vec::with_capacity(64);
+     let mut tokens = Vec::with_capacity(64);
+     for _ in 0..64 {
+-        let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++        let (node, handle) = prepare_watchdog_at(
++            crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++            &sponsor,
++        )
++        .unwrap();
+         node.event().register_observer(ObserverRef::downgrade(&observer));
+         tokens.push(
+             node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap(),
+@@ -78,7 +103,11 @@ fn guarded_abandonment() {
+     let sponsor = budget::SchedulerSponsor::new(false);
+     let waits = WaitSponsor::new(false);
+     let observer: ObserverRef = CallOnNotify::for_test(|| panic!("abandoned preparation notified"));
+-    let (node, handle) = prepare_watchdog(ExtDuration::from_millis(60_000), &sponsor).unwrap();
++    let (node, handle) = prepare_watchdog_at(
++        crate::timers::deadline_after(ExtDuration::from_millis(60_000)),
++        &sponsor,
++    )
++    .unwrap();
+     node.event().register_observer(ObserverRef::downgrade(&observer));
+     let token =
+         node.event().try_register_waiter(ObserverRef::downgrade(&observer), &waits).unwrap();
+@@ -111,6 +140,7 @@ fn guarded_abandonment() {
+ pub(super) fn run() {
+     let baseline = budget::node_used();
+     let irq = crate::cpu::isa::lp::ops::get_int_state();
++    absolute_watchdogs();
+     unused_nodes();
+     assert_eq!(budget::node_used(), baseline);
+     guarded_abandonment();
+diff --git a/ports/erts/build-boot-probe.py b/ports/erts/build-boot-probe.py
+index 7245d82e..4dfcd042 100644
+--- a/ports/erts/build-boot-probe.py
++++ b/ports/erts/build-boot-probe.py
+@@ -66,6 +66,10 @@ def main():
+                         help="finite service boot watchdog, 1..60000 ms")
+     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
+                         help="experimental fixed normal scheduler count; 2 requires service")
++    parser.add_argument("--clock-diagnostics", action="store_true",
++                        help="service only: append measured refresh-query duration to clock records")
++    parser.add_argument("--wait-diagnostics", action="store_true",
++                        help="with --clock-diagnostics: sample short native event waits")
+     parser.add_argument("--boot-image-control", choices=("missing","malformed"),
+                         help="test-only service boot-file rejection control")
+     args = parser.parse_args()
+@@ -75,6 +79,10 @@ def main():
+         parser.error("--dependency-dir requires --workload service")
+     if args.normal_schedulers == 2 and args.workload != "service":
+         parser.error("two normal schedulers require --workload service")
++    if args.clock_diagnostics and args.workload != "service":
++        parser.error("--clock-diagnostics requires --workload service")
++    if args.wait_diagnostics and not args.clock_diagnostics:
++        parser.error("--wait-diagnostics requires --clock-diagnostics")
+     if args.boot_image_control and args.workload != "service":
+         parser.error("--boot-image-control requires --workload service")
+     if not 1 <= args.boot_timeout_ms <= 60000:
+@@ -626,6 +634,14 @@ def main():
+     if args.workload == "service":
+         link[1:1] = ["-DERTS_KNYTOS_CLOCK_REACTOR", "-I", str(ROOT / "ports/erts"),
+                      str(ROOT / "ports/erts/erts_clock_reactor.c")]
++        if args.clock_diagnostics:
++            link[1:1] = ["-DERTS_KNYTOS_CLOCK_DIAGNOSTICS"]
++        if args.wait_diagnostics:
++            # Supply the same complete event interface ahead of the immutable
++            # SDK archive, adding only opt-in scalar observation hooks.
++            link[1:1] = ["-DERTS_KNYTOS_WAIT_DIAGNOSTICS",
++                         str(ROOT / "ports/erts/ethr_event.c"),
++                         str(ROOT / "ports/erts/erts_wait_probe.c")]
+     if otp_workload:
+         link[1:1] = ["-DERTS_KNYTOS_OTP_PROBE", "-DSMALL_MEMORY"]
+     a = link.index("-Wl,--start-group") + 1
+@@ -679,6 +695,9 @@ def main():
+     if args.normal_schedulers == 2:
+         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
+                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
++    if args.wait_diagnostics:
++        inputs += [ROOT / "ports/erts/ethr_event.c", ROOT / "ports/erts/erts_wait_probe.c",
++                   ROOT / "ports/erts/erts_wait_probe.h"]
+     tools = {"clang": Path(shutil.which("clang")).resolve(),
+              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
+              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
+@@ -709,6 +728,9 @@ def main():
+                   init_completion_notification=args.workload == "service",
+                   clock_reactor=dict(max_age_ms=age_ms,interval_ms=age_ms/4,
+                                      publication_attempts=4) if args.workload == "service" else None,
++                  clock_diagnostics=args.clock_diagnostics,
++                  wait_diagnostics=dict(capacity=128,max_samples=65536,max_timeout_ns=10000000)
++                      if args.wait_diagnostics else None,
+                   static_nifs=["zlib","erl_tracer","prim_buffer"] if args.workload == "service" else [],
+                   kernel_application=args.workload in ("kernel", "release", "service"),
+                   kernel_profile="minimal" if args.workload in ("kernel", "release", "service") else None,
+diff --git a/ports/erts/erts_clock_reactor.c b/ports/erts/erts_clock_reactor.c
+index a9143ed3..cc889109 100644
+--- a/ports/erts/erts_clock_reactor.c
++++ b/ports/erts/erts_clock_reactor.c
+@@ -3,6 +3,9 @@
+ #include <stdio.h>
+ #include "erts_system_time.h"
+ #include "erts_clock_reactor.h"
++#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
++#include "erts_wait_probe.h"
++#endif
+ 
+ #define SECOND_NS UINT64_C(1000000000)
+ #define PUBLICATION_ATTEMPTS 4
+@@ -12,6 +15,9 @@ static struct {
+     uint64_t max_age, interval, next, sequence;
+     struct knytos_realtime_sample sample;
+     unsigned started, pending, attempts, failed;
++#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
++    uint64_t query_ns;
++#endif
+ } refresh;
+ 
+ int knytos_erts_clock_reactor_start(uint64_t max_age_ns, uint64_t interval_ns)
+@@ -31,6 +37,10 @@ static int update(void)
+     int status = knytos_clock_monotonic_ns(&now);
+     if (status != KNYTOS_OK) return status;
+     if (now < refresh.next) return KNYTOS_OK;
++#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
++    uint64_t query_started = now;
++    int queried = !refresh.pending;
++#endif
+     if (!refresh.pending) {
+         status = knytos_clock_realtime_sample(&refresh.sample);
+         if (status != KNYTOS_OK) return status;
+@@ -39,6 +49,14 @@ static int update(void)
+     }
+     status = knytos_clock_monotonic_ns(&now);
+     if (status != KNYTOS_OK) return status;
++#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
++    if (queried) {
++        if (now < query_started) return KNYTOS_INVALID;
++        /* Retain this with the prepared sample; a publication retry does not
++         * measure a fresh query. Both observations already exist in policy. */
++        refresh.query_ns = now-query_started;
++    }
++#endif
+     if (now > UINT64_MAX-refresh.interval || refresh.sequence == UINT64_MAX)
+         return KNYTOS_OVERFLOW;
+     ++refresh.attempts;
+@@ -55,15 +73,28 @@ static int update(void)
+     refresh.next = now + refresh.interval;
+     ++refresh.sequence;
+     char message[160];
++#ifdef ERTS_KNYTOS_CLOCK_DIAGNOSTICS
++    int length = snprintf(message,sizeof(message),
++        "BEAM clock refresh sequence=%llu attempts=%u age_limit_ms=%llu query_ns=%llu",
++        (unsigned long long)refresh.sequence,refresh.attempts,
++        (unsigned long long)(refresh.max_age/1000000),
++        (unsigned long long)refresh.query_ns);
++#else
+     int length = snprintf(message,sizeof(message),
+         "BEAM clock refresh sequence=%llu attempts=%u age_limit_ms=%llu",
+         (unsigned long long)refresh.sequence,refresh.attempts,
+         (unsigned long long)(refresh.max_age/1000000));
++#endif
+     uint32_t truncated = 0;
+     if (length <= 0 || (size_t)length >= sizeof(message)) return KNYTOS_OVERFLOW;
+     status = knytos_log_event(KNYTOS_LOG_EVENT_INFO,"erts.time",9,
+                              message,(size_t)length,&truncated);
++#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
++    if (status != KNYTOS_OK || truncated) return status != KNYTOS_OK ? status : KNYTOS_OVERFLOW;
++    return knytos_erts_wait_probe_report(refresh.sequence);
++#else
+     return status != KNYTOS_OK ? status : truncated ? KNYTOS_OVERFLOW : KNYTOS_OK;
++#endif
+ }
+ 
+ int knytos_erts_clock_reactor_step(void)
+diff --git a/ports/erts/ethr_event.c b/ports/erts/ethr_event.c
+index f2d147f0..434e37eb 100644
+--- a/ports/erts/ethr_event.c
++++ b/ports/erts/ethr_event.c
+@@ -4,6 +4,9 @@
+ #include <stdlib.h>
+ 
+ #include "ethr_event.h"
++#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
++#include "erts_wait_probe.h"
++#endif
+ 
+ static void require_ok(int status)
+ {
+@@ -61,7 +64,22 @@ int ethr_event_stwait(ethr_event *event, int spincount, int64_t timeout_ns)
+     if (timeout_ns >= 0) {
+         milliseconds = timeout_ns / 1000000 + (timeout_ns % 1000000 != 0);
+     }
++#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
++    uint64_t before=0;
++    bool measured=timeout_ns>0 && (uint64_t)timeout_ns<=KNYTOS_WAIT_PROBE_MAX_NS
++        && knytos_erts_wait_probe_accepting();
++    if (measured) require_ok(knytos_clock_monotonic_ns(&before));
++#endif
+     int status = knytos_event_wait_on(event->native, milliseconds);
++#ifdef ERTS_KNYTOS_WAIT_DIAGNOSTICS
++    if (measured && (status==KNYTOS_OK || status==KNYTOS_DEADLINE)) {
++        uint64_t after;
++        require_ok(knytos_clock_monotonic_ns(&after));
++        if (after<before) require_ok(KNYTOS_INVALID);
++        require_ok(knytos_erts_wait_probe_record((uint64_t)timeout_ns,
++                   (uint64_t)milliseconds,after-before,status));
++    }
++#endif
+     if (status == KNYTOS_DEADLINE) return ETIMEDOUT;
+     require_ok(status);
+     atomic_thread_fence(memory_order_acquire);
+diff --git a/ports/libc/run-tests.py b/ports/libc/run-tests.py
+index 0939cb1d..cfe97dc6 100644
+--- a/ports/libc/run-tests.py
++++ b/ports/libc/run-tests.py
+@@ -26,6 +26,44 @@ def digest(path):
+     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+ 
+ 
++def capture_wait_trace(output, transport, diagnostic):
++    """Stop only after the workload verdict; observation grants no cleanup authority."""
++    symbols = [line.split() for line in (output / "kernel.symbols").read_text().splitlines()]
++    matches = [fields for fields in symbols if len(fields) == 4 and fields[3] == "DEBUG_TRACE"]
++    if len(matches) != 1:
++        raise RuntimeError("trace kernel lacks one DEBUG_TRACE symbol")
++    address, size = (int(value, 16) for value in matches[0][:2])
++    if size != 8 + 16384 * 7 * 8:
++        raise RuntimeError("unexpected DEBUG_TRACE layout")
++    debugger = shutil.which("lldb")
++    if debugger is None:
++        raise RuntimeError("wait trace requires LLDB")
++    qmp = diagnostic.Qmp(Path(transport) / "qmp.sock")
++    was_running = None
++    trace = output / "wait-trace.bin"
++    try:
++        was_running = qmp.command("query-status")["running"]
++        qmp.command("stop")
++        commands = [f"process connect --plugin gdb-remote unix-connect://{transport}/gdb.sock",
++                    f'memory read --force --binary --size 1 --count {size} --outfile "{trace}" 0x{address:x}',
++                    "process detach"]
++        command = [debugger, "--batch", "--file", str(output / "kernel.elf")]
++        for item in commands:
++            command.extend(["-o", item])
++        with (output / "wait-trace-lldb.txt").open("w") as log:
++            subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=30, check=True)
++        if trace.stat().st_size != size or "error:" in (output / "wait-trace-lldb.txt").read_text():
++            raise RuntimeError("incomplete wait trace capture")
++        return {"sha256": digest(trace), "bytes": size, "address": address,
++                "trigger": "service-ready-or-aborted", "kernel_sha256": digest(output / "kernel.elf")}
++    finally:
++        try:
++            if was_running is not None:
++                qmp.command("cont" if was_running else "stop")
++        finally:
++            qmp.close()
++
++
+ def complete_lines(text):
+     """Serial reads may stop inside a record, including its exit statistics."""
+     return text[:text.rfind("\n") + 1]
+@@ -231,6 +269,8 @@ def main():
+                         help="signed NAME=VALUE environment for a packaged service")
+     parser.add_argument("--erts-boot-probe-only", action="store_true",
+                         help="omit the ordinary C controls during BEAM development iterations")
++    parser.add_argument("--erts-wait-trace", action="store_true",
++                        help="trace short CQ wait stages and capture after the packaged-service verdict")
+     parser.add_argument("--atomvm-utc-elf", type=Path)
+     parser.add_argument("--atomvm-semantics-elf", type=Path)
+     parser.add_argument("--atomvm-overflow-elf", type=Path)
+@@ -313,6 +353,8 @@ def main():
+                 or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
+                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
+             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
++    if args.erts_wait_trace and (not args.erts_boot_probe_only or boot_workload != "service"):
++        parser.error("--erts-wait-trace requires a packaged service and --erts-boot-probe-only")
+     if boot_workload == "service":
+         if args.rolling_deployment or args.atomvm_node_shutdown:
+             parser.error("packaged service qualification uses its own signed replacement control")
+@@ -2050,7 +2092,8 @@ def main():
+             assert diagnostic in (output / (name + ".txt")).read_text(), name
+             record["negative_controls"].append({"name": name, "expected_diagnostic": diagnostic, "passed": True})
+         record["resource_policy"] = {"path": str(resource_policy), "sha256": digest(resource_policy)}
+-        command([ROOT / "scripts/run-aarch64.sh", "release", "--minimal", "--build-only", "--instance", "cabi-m1"],
++        trace_flags = ["--scheduler-trace", "--timeout", "60"] if args.erts_wait_trace else []
++        command([ROOT / "scripts/run-aarch64.sh", "release", "--minimal", "--build-only", "--instance", "cabi-m1", *trace_flags],
+                 "baseline-build", env=dict(os.environ, KNYTOS_RESOURCE_POLICY=str(resource_policy)))
+         if digest(resource_policy) != record["resource_policy"]["sha256"]:
+             raise RuntimeError("resource policy changed during the kernel build")
+@@ -2248,6 +2291,11 @@ def main():
+                             started = wait_for(service_ready_or_aborted,max(0,case_deadline-time.monotonic()))
+                             instance = rolling_transition(started[before:],identity,generation)
+                             text = domain_logs(started[before:],instance["asid"])
++                            if args.erts_wait_trace:
++                                record["wait_trace"] = capture_wait_trace(output, transport, diagnostic)
++                                record["wait_trace"]["asid"] = instance["asid"]
++                                record["wait_trace"]["service_ready"] = boot_verdicts["service"] in text
++                                save()
+                             assert boot_verdicts["service"] in text,(name,"service aborted before ready")
+                             assert "[c-runtime] abort" not in text and "[erts] terminal exit" not in text,name
+                             assert "[log level=INFO id=erts.boot]" in text,name
+diff --git a/scripts/decode-scheduler-trace.py b/scripts/decode-scheduler-trace.py
+index d1556c65..b303d905 100644
+--- a/scripts/decode-scheduler-trace.py
++++ b/scripts/decode-scheduler-trace.py
+@@ -22,6 +22,12 @@ TAGS = {
+     0xC00051: "STACK_ARENA_ACQUIRED",
+     0xC00052: "STACK_ARENA_RELEASED",
+     0xC00060: "DEVICE_PHASE",
++    0xC00070: "CQ_ENTER",
++    0xC00071: "WAIT_PREPARED",
++    0xC00072: "WAIT_PARK",
++    0xC00073: "WAIT_TIMEOUT",
++    0xC00074: "CQ_RETURN",
++    0xC00075: "COUNTER_RATE",
+ }
+ 
+ 
