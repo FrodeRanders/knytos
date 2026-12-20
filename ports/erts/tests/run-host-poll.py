@@ -20,12 +20,15 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--timer-policy', action='store_true',
+                        help='compare default/critical absolute Mach timers with GLib')
     args = parser.parse_args()
     assert platform.system() == 'Darwin', 'this profile requires Darwin'
     assert not any(k.startswith('DYLD_') for k in os.environ), 'unqualified dynamic loader override'
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    source = ROOT / 'ports/erts/qemu-probe/host-poll.c'
+    source = ROOT / ('ports/erts/qemu-probe/host-timer-policy.c' if args.timer_policy
+                     else 'ports/erts/qemu-probe/host-poll.c')
     env = dict(os.environ, PKG_CONFIG_LIBDIR='/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig',
                PKG_CONFIG_PATH='/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig')
     flags = shlex.split(subprocess.check_output(
@@ -33,12 +36,14 @@ def main():
     libdir = subprocess.check_output(['/opt/local/bin/pkg-config', '--variable=libdir', 'glib-2.0'],
                                     env=env, text=True).strip()
     library = Path(libdir) / 'libglib-2.0.0.dylib'
-    spec = importlib.util.spec_from_file_location('host_poll', Path(__file__).with_name('check-host-poll.py'))
+    analyzer = Path(__file__).with_name('check-host-timer-policy.py' if args.timer_policy else 'check-host-poll.py')
+    spec = importlib.util.spec_from_file_location('host_poll', analyzer)
     checker = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(checker)
-    record = dict(schema='knytos.host-poll-capture.v1', outcome='running',
+    schema = 'knytos.host-timer-policy-capture.v1' if args.timer_policy else 'knytos.host-poll-capture.v1'
+    record = dict(schema=schema, outcome='running',
         raw_file='observations.jsonl', source_sha256=digest(source),
-        runner_sha256=digest(__file__), analyzer_sha256=digest(Path(__file__).with_name('check-host-poll.py')),
+        runner_sha256=digest(__file__), analyzer_sha256=digest(analyzer),
         glib_library=dict(path=str(library.resolve()), sha256=digest(library)),
         os=platform.platform(), kernel=platform.version(),
         compiler=subprocess.check_output(['/usr/bin/clang', '--version'], text=True),

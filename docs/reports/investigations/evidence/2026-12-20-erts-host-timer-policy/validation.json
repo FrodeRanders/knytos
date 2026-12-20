@@ -1,0 +1,64 @@
+{
+  "schema": "knytos.host-timer-policy-evidence.v1",
+  "base_commit": "a416017b07d906725d90c83e7978c66c47df284b",
+  "commands": [
+    [
+      "python3",
+      "scripts/tests/test-host-timer-policy-analysis.py"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/run-host-poll.py",
+      "--timer-policy",
+      "--output",
+      "/private/tmp/knytos-host-timer-policy-20261220/run-1"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/check-host-timer-policy.py",
+      "/private/tmp/knytos-host-timer-policy-20261220/run-1/result.json",
+      "--output",
+      "/private/tmp/knytos-host-timer-policy-20261220/analysis.json"
+    ],
+    [
+      "python3",
+      "ports/erts/tests/run-host-poll.py",
+      "--output",
+      "/private/tmp/knytos-host-timer-policy-20261220/default-profile-run"
+    ],
+    [
+      "python3",
+      "scripts/tests/test-host-poll-analysis.py"
+    ]
+  ],
+  "sources_sha256": {
+    "ports/erts/qemu-probe/host-timer-policy.c": "d28c3f40e308e6c22b76007dcca4d991e11339db0d904d52439ab351c74fcaef",
+    "ports/erts/qemu-probe/host-poll.c": "d4ebd7b2b50d95645b270418101bbc27d3a53273c02ebd088dcf6bf1e42b0905",
+    "ports/erts/tests/run-host-poll.py": "27bdc1d185f782576ea4b5a6dad608479f6a4e8a388235edf231ffe56fc20ddb",
+    "ports/erts/tests/check-host-timer-policy.py": "f5acab61695d6e93ab564e7bd7ad2e7b6fe3106555624611e505bf89b0c6ccc8",
+    "ports/erts/tests/check-host-poll.py": "34193b0e8edb4d5174f50405c3a26dbe18764d6a5e4dddd7d60af033361202cd",
+    "scripts/tests/test-host-timer-policy-analysis.py": "35d0d844a55989a03ce1bf3be22505a459ddb4c930b8e4aae48ecd34161437dc",
+    "scripts/tests/test-host-poll-analysis.py": "2f9823a84f21803c0535ee7f4c0628a0c124cd1110277d9a2fcd3116c3b3c831",
+    "docs/plans/erlang-m5-host-timer-policy.md": "97b2ebbe04d69258e64bf077121923840820a9f5e626019f95260d208cb9e34d"
+  },
+  "checks": [
+    "10 actual timer/readiness/receipt/EINTR controls under UBSan and optimized execution",
+    "30 analyzer corruptions before timing",
+    "4800 complete policy observations; no tail exclusions",
+    "Default runner profile regression: 4800 observations and 17 controls",
+    "23 original host analyzer controls",
+    "Three changed Python syntax checks",
+    "Live source whitespace and git diff --check",
+    "Archived source/raw/replay identities and prior evidence ledgers"
+  ],
+  "limitations": [
+    "No QEMU/guest timing policy or Rust changes; original native deadline failures remain open.",
+    "One flag differs between sequential paired absolute timer calls; pairs are not simultaneous counterfactuals.",
+    "Requested QoS 33 captured unchanged; overrides and kernel wake instants unobserved.",
+    "Critical timer still has 2.3ms outlier and all durations include negative paired differences.",
+    "GLib contextual timings differ from the prior experiment; input/work profile also differs and prior QoS was not captured.",
+    "Requested flags come from exact identified producer/syscall inputs; returned event fflags are zero.",
+    "Physical clock accuracy/error bounds were not established.",
+    "Executed binaries/system libraries identified by hash but not archived."
+  ]
+}

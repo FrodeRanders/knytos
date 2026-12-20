@@ -43,3 +43,11 @@ and direct poll retain the same pipe owner and positive 1/2-ms budgets. Signed
 wall/CPU estimates preserve clock-only effects; they do not separate actual
 blocking from wake-to-run scheduling. See the [host plan](../../../docs/plans/erlang-m5-host-poll.md)
 and [results](../../../docs/reports/investigations/2026-12-20-erts-host-poll.md).
+
+Add `--timer-policy` to select the separate absolute Mach one-shot comparison;
+analyze it with `ports/erts/tests/check-host-timer-policy.py RUN/result.json
+--output CHECK.json`. It varies default/critical timer flags, captures requested
+QoS, and retains exact epochs/deadlines through EINTR and delete receipts.
+The [plan](../../../docs/plans/erlang-m5-host-timer-policy.md) and
+[results](../../../docs/reports/investigations/2026-12-20-erts-host-timer-policy.md)
+define its scope. It does not install a QEMU wait backend.

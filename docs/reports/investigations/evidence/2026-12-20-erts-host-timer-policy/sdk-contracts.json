@@ -1,0 +1,20 @@
+{
+  "sys/event.h": {
+    "source_sha256": "b09a4fdd9e88a5c1c9a29bded36a6f8b96b39a3054f0075a07c19da587f0e062",
+    "first_line": 296,
+    "last_line": 323,
+    "text": " * data/hint fflags for EVFILT_TIMER, shared with userspace.\n * The default is a (repeating) interval timer with the data\n * specifying the timeout interval in milliseconds.\n *\n * All timeouts are implicitly EV_CLEAR events.\n */\n#define NOTE_SECONDS    0x00000001              /* data is seconds         */\n#define NOTE_USECONDS   0x00000002              /* data is microseconds    */\n#define NOTE_NSECONDS   0x00000004              /* data is nanoseconds     */\n#define NOTE_ABSOLUTE   0x00000008              /* absolute timeout        */\n/* ... implicit EV_ONESHOT, timeout uses the gettimeofday epoch */\n#define NOTE_LEEWAY             0x00000010              /* ext[1] holds leeway for power aware timers */\n#define NOTE_CRITICAL   0x00000020              /* system does minimal timer coalescing */\n#define NOTE_BACKGROUND 0x00000040              /* system does maximum timer coalescing */\n#define NOTE_MACH_CONTINUOUS_TIME       0x00000080\n/*\n * NOTE_MACH_CONTINUOUS_TIME:\n * with NOTE_ABSOLUTE: causes the timer to continue to tick across sleep,\n *      still uses gettimeofday epoch\n * with NOTE_MACHTIME and NOTE_ABSOLUTE: uses mach continuous time epoch\n * without NOTE_ABSOLUTE (interval timer mode): continues to tick across sleep\n */\n#define NOTE_MACHTIME   0x00000100              /* data is mach absolute time units */\n/* timeout uses the mach absolute time epoch */\n\n/*\n * data/hint fflags for EVFILT_MACHPORT, shared with userspace.\n *\n"
+  },
+  "sys/qos.h": {
+    "source_sha256": "3f1e1e9a2b707f22407df44ee8a8b270348d3b4b53313ec52d06a6198716e273",
+    "first_line": 129,
+    "last_line": 143,
+    "text": "\n__QOS_ENUM(qos_class, unsigned int,\n\tQOS_CLASS_USER_INTERACTIVE\n\t\t\t__QOS_CLASS_AVAILABLE(macos(10.10), ios(8.0)) = 0x21,\n\tQOS_CLASS_USER_INITIATED\n\t\t\t__QOS_CLASS_AVAILABLE(macos(10.10), ios(8.0)) = 0x19,\n\tQOS_CLASS_DEFAULT\n\t\t\t__QOS_CLASS_AVAILABLE(macos(10.10), ios(8.0)) = 0x15,\n\tQOS_CLASS_UTILITY\n\t\t\t__QOS_CLASS_AVAILABLE(macos(10.10), ios(8.0)) = 0x11,\n\tQOS_CLASS_BACKGROUND\n\t\t\t__QOS_CLASS_AVAILABLE(macos(10.10), ios(8.0)) = 0x09,\n\tQOS_CLASS_UNSPECIFIED\n\t\t\t__QOS_CLASS_AVAILABLE(macos(10.10), ios(8.0)) = 0x00,\n);\n"
+  },
+  "pthread/qos.h": {
+    "source_sha256": "bfcfcf23501c328f5aa7f3bb39c0c8167730ab111393063c5b5fb4bd72d074f2",
+    "first_line": 198,
+    "last_line": 211,
+    "text": " * work classified with a specific QOS class and relative priority depends on\n * the completion of the work currently being executed by the thread (e.g. due\n * to ordering requirements).\n *\n * While overrides are in effect, the target thread will execute at the maximum\n * QOS class and relative priority of all overrides and of the QOS class\n * requested by the thread itself.\n *\n * A QOS class override does not modify the target thread's requested QOS class\n * value and the effect of an override is not visible to the qos_class_self()\n * and pthread_get_qos_class_np() interfaces.\n */\n\ntypedef struct pthread_override_s* pthread_override_t;\n"
+  }
+}

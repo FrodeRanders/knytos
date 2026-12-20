@@ -20,6 +20,7 @@ execution records. For current knowledge and work, use:
 
 ## Investigations
 
+- [ERTS Darwin one-shot timer policy](investigations/2026-12-20-erts-host-timer-policy.md)
 - [ERTS hosted wait-boundary measurements](investigations/2026-12-20-erts-host-poll.md)
 - [ERTS QEMU poll and virtual-timer expiry](investigations/2026-12-20-erts-qemu-expiry.md)
 - [ERTS host timer/GIC correlation](investigations/2026-12-20-erts-qemu-timer.md)

@@ -1210,6 +1210,16 @@ QEMU “poll span” does not imply the native poll syscall. See the
 [host plan](../plans/erlang-m5-host-poll.md) and
 [qualification](../reports/investigations/2026-12-20-erts-host-poll.md).
 
+The host runner's `--timer-policy` selects an isolated comparison of default and
+`NOTE_CRITICAL` absolute Mach one-shot timers, plus GLib's original conversion.
+`check-host-timer-policy.py RUN/result.json --output CHECK.json` requires all
+4,800 observations with exact policy, deadline and epoch identities. The queue
+owner retains timer state through EINTR and confirms deletion before reuse on
+early readability/cancellation. Requested QoS is captured without changing it;
+overrides and a kernel wake instant remain unobserved. Lower return lateness in
+this [policy checkpoint](../reports/investigations/2026-12-20-erts-host-timer-policy.md)
+does not qualify a QEMU integration or native deadline acceptance.
+
 The [diagnostic plan](../plans/erlang-m5-timer-latency.md) and
 [counter/stage plan](../plans/erlang-m5-counter-deadline.md) fix scope and limits.
 The [stage measurements](../reports/investigations/2026-12-20-erts-wait-stages.md)
