@@ -442,6 +442,13 @@ Knytos ordered shutdown uses an authenticated lifecycle request and its original
 deadline. The official ERTS bridge to drive OTP stop, settle accepted operations
 and join the native cohort remains open; see
 \repofile|docs/reference/erts-lifecycle.md|. No fictitious Unix signal is required.
+The checked C lifecycle request view copies the authenticated reason and absolute
+deadline without transferring acknowledgement or resource-release authority.
+A later authenticated transition can shorten the budget; callers retain the
+earliest deadline. This prerequisite does not implement the orderly OTP shutdown
+bridge. Host/emulator timer optimization is deferred while functional work
+continues; original deadline failures and latency acceptance remain open. See
+\repofile|docs/plans/erlang-m5-deferred-timer-latency.md| for evidence and resumption criteria.
 The earlier startup-rollback signal-queue fault also remains unresolved. Socket/
 distribution, writable storage, external processes, terminal control, dynamic
 native libraries, NIF/driver dispatch, JIT, sustained-pressure and general purge/

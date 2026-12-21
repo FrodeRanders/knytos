@@ -1,0 +1,80 @@
+{
+  "schema": "knytos.lifecycle-request-evidence.v1",
+  "base_commit": "6aa5e023b55012ce5f92ed6b00934a7ffada5853",
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "+nightly-2026-11-14",
+        "test",
+        "--manifest-path",
+        "/Users/froran/Projects/private/knytos/Cargo.toml",
+        "-p",
+        "knytos-cabi",
+        "--lib",
+        "--target-dir",
+        "/private/tmp/knytos-lifecycle-request-20261221/host-vanilla"
+      ],
+      "cwd": "/private/tmp"
+    },
+    {
+      "argv": [
+        "python3",
+        "ports/libc/run-tests.py",
+        "--shutdown-request",
+        "--picolibc-source",
+        ".dependencies/picolibc",
+        "--smp",
+        "2",
+        "--disk-size-mib",
+        "64",
+        "--resource-policy",
+        "crates/catten/src/resource_policy/erts_kernel.rs",
+        "--output",
+        "/private/tmp/knytos-lifecycle-request-20261221/native-repeat"
+      ],
+      "cwd": "/Users/froran/Projects/private/knytos"
+    },
+    {
+      "argv": [
+        "python3",
+        "ports/libc/check-shutdown-request.py",
+        "/private/tmp/knytos-lifecycle-request-20261221/native-repeat/result.json",
+        "--output",
+        "/private/tmp/knytos-lifecycle-request-20261221/request-checker.json"
+      ],
+      "cwd": "/Users/froran/Projects/private/knytos"
+    }
+  ],
+  "sources_sha256": {
+    "crates/knytos-cabi/src/lib.rs": "cfae7edcc6ba04c3ab2684a4da898ef7c1864cc04b95c937f0ec898d3ed655ce",
+    "crates/knytos-cabi/src/native.rs": "7832a00383e185cc83c2512e6242c49769a938b18278129d17441105f4a751df",
+    "crates/knytos-cabi/src/shutdown.rs": "e71119e22aeb6ed5c43f3c9fe71275a6d151aad11582b991f81712d4757ac90d",
+    "ports/libc/include/knytos.h": "fcb3d36c8dd206b3ad38e9cde55bb80bf7c36574fb42248f5cbbbd3800b7cb40",
+    "ports/libc/tests/suite.c": "af3bd815c92aac51d46201cf118ddc2b4686abb9d85d4de6a5285155882aa6fc",
+    "ports/libc/run-tests.py": "3892a66f8e23c81815aee36604e87ae3b50e9b48ed9dfca598ceb918d567a2b4",
+    "ports/libc/check-shutdown-request.py": "3f2552608ea986ea95dd3550fb20ad54be2e7c01052687abf7f2393311cbd5ec",
+    "docs/plans/erlang-m5-deferred-timer-latency.md": "13ace0e276a646f43cb59154fb61b18687587c48dff5cdcc37496f47b0251fae",
+    "docs/plans/erlang-m5-lifecycle-request.md": "d754afe76d8b851ebe75d25ae8c2eaded54c75903cded735f2d76cb42799ae20"
+  },
+  "checks": [
+    "26 C ABI host tests including four request-view groups",
+    "Native 12 C fixtures and three controls",
+    "Eight corrupted verifier captures rejected",
+    "C++17 header syntax and layout",
+    "cargo fmt --all -- --check",
+    "Changed Python compilation and git diff --check",
+    "Captured header/dependency/source identities",
+    "Archived replay and historical evidence ledgers"
+  ],
+  "limitations": [
+    "Host freestanding build-std setup failures preceded the passing explicit host invocation; only second failed log retained.",
+    "First native campaign acknowledged C retirement but successor image was missing from content-addressed cache; preserved separately.",
+    "Positive node shutdown is not qualified natively; reason conversion is unit-tested.",
+    "C view grants no completion authority and adds no atomic-snapshot protocol; later authenticated transitions may shorten/change the request.",
+    "No OTP orderly stop, accepted-operation drain or native cohort join qualification.",
+    "Final header comment differs from compiled header only by clarification; exact compiled bytes retained.",
+    "ASID 28 is reused by successor; exact retirement fence and principal/generation qualify lifetimes.",
+    "Full executables/generated SDKs and credentials not archived."
+  ]
+}

@@ -271,6 +271,8 @@ def main():
                         help="omit the ordinary C controls during BEAM development iterations")
     parser.add_argument("--erts-wait-trace", action="store_true",
                         help="trace short CQ wait stages and capture after the packaged-service verdict")
+    parser.add_argument("--shutdown-request", action="store_true",
+                        help="add a signed cooperative C lifecycle request-copy/retirement fixture")
     parser.add_argument("--erts-qemu-timer-trace", action="store_true",
                         help="with --erts-wait-trace, capture bounded host timer/GIC events around service admission")
     parser.add_argument("--erts-qemu-expiry-trace", action="store_true",
@@ -329,6 +331,8 @@ def main():
     parser.add_argument("--case", action="append", type=int, dest="selected_cases",
                         help="restrict worker-profile case IDs; base C controls and survivor always run")
     args = parser.parse_args()
+    if args.shutdown_request and (args.rolling_deployment or args.erts_boot_probe_elf or args.atomvm_node_shutdown):
+        parser.error("--shutdown-request uses the ordinary standalone C campaign")
     if args.erts_boot_probe_only and not args.erts_boot_probe_elf:
         parser.error("--erts-boot-probe-only requires --erts-boot-probe-elf")
     boot_build = None
@@ -484,6 +488,8 @@ def main():
         if digest(platform_root / "platform/libknytos_erts_clock.a") != platform_build["archive_sha256"]:
             parser.error("native platform clock archive does not match its manifest")
     cases = [] if args.erts_boot_probe_only else CASES[:-1].copy()
+    if args.shutdown_request:
+        cases.append(("c-shutdown-request", 600))
     vm_cases = {
         551: ("erts-boot-probe", args.erts_boot_probe_elf, boot_verdicts[boot_workload]),
         10: ("avm-hello", args.atomvm_elf, "[atomvm] completed status=0"),
@@ -2114,6 +2120,10 @@ def main():
             command(["python3", ROOT / "ports/libc/build.py", ROOT / ("ports/libc/tests/empty.c" if number == 8 else "ports/libc/tests/suite.c"),
                      "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
                      "--output", images / (name + ".elf")], name + "-build")
+        if args.shutdown_request:
+            command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
+                     "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
+                     "--output", images / "c-shutdown-successor.elf"], "c-shutdown-successor-build")
         if boot_workload == "service":
             command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
                      "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
@@ -2190,6 +2200,13 @@ def main():
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
                         name + "-replacement-descriptor")
+        if args.shutdown_request:
+            image = images / "c-shutdown-successor.elf"
+            command([signer, "elf-sign", image, "c-shutdown-request", key, "service", "1", "1", "0x7", "-"],
+                    "c-shutdown-successor-sign")
+            command([signer, "deployment-sign", output / "c-shutdown-successor.cdep", "c-shutdown-request",
+                     "fixture/c-shutdown-successor", image, "0", "2", "16", "1", "5000", key],
+                    "c-shutdown-successor-descriptor")
         if boot_workload == "service":
             image = images / "erts-service-successor.elf"
             command([signer,"elf-sign",image,"erts-boot-probe",key,"service","1","1","0x7","-"],
@@ -2214,12 +2231,14 @@ def main():
         for image in (ROOT / "target/embedded-services/aarch64-unknown-none-minimal").glob("*.elf"):
             shutil.copyfile(image, images / image.name)
         disk_bundle = images
-        if args.rolling_deployment or boot_workload == "service":
+        if args.rolling_deployment or boot_workload == "service" or args.shutdown_request:
             # Keep immutable signed versions of one logical artifact available
             # simultaneously. The agent independently verifies digest + name.
             disk_bundle = output / "disk-bundle"
             disk_bundle.mkdir()
             fixture_names = {name + ".elf" for name, _ in cases}
+            if args.shutdown_request:
+                fixture_names.add("c-shutdown-successor.elf")
             if boot_workload == "service":
                 fixture_names.add("erts-service-successor.elf")
             for image in images.glob("*.elf"):
@@ -2339,6 +2358,33 @@ def main():
                             started = wait_for(lambda s: rolling_transition(s[before:], identity, generation, previous_deployment), max(0, case_deadline-time.monotonic()))
                             transition = rolling_transition(started[before:], identity, generation, previous_deployment)
                             previous_deployment = transition
+                        if number == 600:
+                            initial = wait_for(lambda s: (
+                                (instance := rolling_transition(s[before:], identity, 1)) and
+                                "CABI shutdown request ready" in domain_logs(s[before:], instance["asid"])), 60)
+                            instance = rolling_transition(initial[before:], identity, 1)
+                            replacement_before = len(initial)
+                            command([signer, "deployment-notify", output / "c-shutdown-successor.cdep",
+                                     "127.0.0.1:28081"], "c-shutdown-successor-admission", env=environment, timeout=40)
+                            admitted = json.loads((output / "c-shutdown-successor-admission.txt").read_text())
+                            assert admitted["generation"] == 2, admitted
+                            finished = wait_for(lambda s: (
+                                (successor := rolling_transition(s[replacement_before:], identity, 2, instance)) and
+                                "CABI PASS case=0" in domain_logs(s[replacement_before:], successor["asid"])),
+                                max(0, case_deadline-time.monotonic()))
+                            successor = rolling_transition(finished[replacement_before:], identity, 2, instance)
+                            receipt = successor["previous_retirement"]
+                            assert receipt["acknowledged"] and not receipt["forced"], receipt
+                            old = domain_logs(finished[before:], instance["asid"])
+                            requests = re.findall(r"CABI shutdown request reason=(\d+) deadline_ms=(\d+) repeated=1", old)
+                            assert len(requests) == 1 and requests[0][0] == "1" and int(requests[0][1]) > 0, old
+                            assert "[c-runtime] exit=0" in old and "[c-runtime] abort" not in old, old
+                            record["cases"].append(dict(name=name, case=number, passed=True,
+                                request_reason=1, original_deadline_ms=int(requests[0][1]),
+                                repeated_request_equal=True, asid=instance["asid"],
+                                successor=successor, observation=finished[before:]))
+                            save()
+                            continue
                         if number == 551 and boot_workload == "service":
                             def service_ready_or_aborted(serial_text):
                                 tail = serial_text[before:]

@@ -380,6 +380,28 @@ can keep a reactor from entering `knytos_event_wait`. The checkpoint borrows
 launch state and leaves CQ readiness for the elected poller. Seeing the
 request leaves the terminal cleanup transition pending.
 
+`knytos_shutdown_request(&request)` copies the authenticated reason and original
+absolute `deadline_ms` in the kernel monotonic millisecond epoch into a 16-byte
+`struct knytos_shutdown_request`. Known reasons are
+`KNYTOS_SHUTDOWN_DEPLOYMENT_RETIRED` and `KNYTOS_SHUTDOWN_NODE_SHUTDOWN`; future
+numeric reasons remain explicit. `KNYTOS_OK` fills every field and zeros
+`reserved`. `KNYTOS_UNAVAILABLE` preserves the destination. Null/misaligned
+output returns `KNYTOS_INVALID` before observing state; other C pointer validity
+remains the caller's responsibility. An expired deadline stays expired, and
+the adapter does not extend it. A subsequent authenticated lifecycle transition
+can change the reason and shorten the deadline; retain the earliest operation
+budget. Repeated copies are equal only while the published request is unchanged.
+This adapter adds no atomic-snapshot guarantee beyond the existing runtime view.
+The view transfers no capability or
+cleanup authority. Keep it with the complete operation/stop owner rather than
+reconstructing cleanup from the scalars.
+
+The runner's opt-in `--shutdown-request` adds a native C fixture that blocks on
+the lifecycle CQ, copies a deployment-retirement request twice and requires an
+acknowledged, unforced exact retirement receipt before the C successor. Ordinary
+C absence/null checks also exercise the API. This is separate from the
+unimplemented orderly ERTS shutdown bridge and positive node-shutdown coverage.
+
 Before submitting any worker, startup may call
 `knytos_shutdown_via_reactor()` to route wait-time lifecycle delivery to
 CQ zero. Private waits continue to serve peer predicates during shutdown.

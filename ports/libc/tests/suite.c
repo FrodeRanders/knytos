@@ -65,6 +65,14 @@ int main(int argc, char **argv) {
         assert(sqrt(value) == 3.0);
         printf("CABI formatting: %s\n", text);
     } else if (CASE == 3) {
+        _Static_assert(sizeof(struct knytos_shutdown_request) == 16, "shutdown request ABI size");
+        _Static_assert(offsetof(struct knytos_shutdown_request, deadline_ms) == 8, "shutdown request ABI offset");
+        struct knytos_shutdown_request request, preserved;
+        memset(&request, 0xa5, sizeof(request));
+        preserved = request;
+        assert(knytos_shutdown_request(NULL) == KNYTOS_INVALID);
+        assert(knytos_shutdown_request(&request) == KNYTOS_UNAVAILABLE);
+        assert(memcmp(&request, &preserved, sizeof(request)) == 0);
         uint64_t first, second, untouched = 123;
         assert(knytos_clock_monotonic_ns(&first) == 0);
         assert(knytos_clock_monotonic_ns(&second) == 0 && second >= first);
@@ -97,6 +105,28 @@ int main(int argc, char **argv) {
         abort();
     } else if (CASE == 9) {
         puts("CABI shutdown without request");
+        knytos_shutdown_complete();
+    } else if (CASE == 600) {
+        struct knytos_shutdown_request request, repeated;
+        memset(&request, 0xa5, sizeof(request));
+        repeated = request;
+        assert(knytos_shutdown_request(&request) == KNYTOS_UNAVAILABLE);
+        assert(memcmp(&request, &repeated, sizeof(request)) == 0);
+        puts("CABI shutdown request ready");
+        for (;;) {
+            int status = knytos_shutdown_request(&request);
+            if (status == KNYTOS_OK)
+                break;
+            assert(status == KNYTOS_UNAVAILABLE);
+            status = knytos_event_wait(-1);
+            assert(status == KNYTOS_OK || status == KNYTOS_SHUTDOWN);
+        }
+        assert(request.reason == KNYTOS_SHUTDOWN_DEPLOYMENT_RETIRED);
+        assert(request.reserved == 0 && request.deadline_ms != 0);
+        assert(knytos_shutdown_request(&repeated) == KNYTOS_OK);
+        assert(memcmp(&request, &repeated, sizeof(request)) == 0);
+        printf("CABI shutdown request reason=%u deadline_ms=%llu repeated=1\n",
+               request.reason, (unsigned long long)request.deadline_ms);
         knytos_shutdown_complete();
     }
     printf("CABI PASS case=%d\n", CASE);

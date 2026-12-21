@@ -1,0 +1,77 @@
+   Compiling typenum v1.20.1
+   Compiling proc-macro2 v1.0.106
+   Compiling cmov v0.5.4
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.46
+   Compiling semver v1.0.28
+   Compiling cfg-if v1.0.4
+   Compiling libc v0.2.186
+   Compiling subtle v2.6.1
+   Compiling rand_core v0.10.1
+   Compiling ctutils v0.4.6
+   Compiling rustc_version v0.4.1
+   Compiling scopeguard v1.2.0
+   Compiling ed25519-compact v2.3.1
+   Compiling lock_api v0.4.14
+   Compiling allocator-api2 v0.4.0
+   Compiling curve25519-dalek v5.0.0
+   Compiling knytos-syscall v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-syscall)
+   Compiling knytos-lifecycle v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-lifecycle)
+   Compiling talc v5.0.4
+   Compiling knytos-protocol-time v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-time)
+   Compiling cpufeatures v0.3.1
+   Compiling syn v2.0.118
+   Compiling hybrid-array v0.4.14
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling inout v0.2.2
+   Compiling digest v0.11.3
+   Compiling cipher v0.5.2
+   Compiling universal-hash v0.6.1
+   Compiling aead v0.6.1
+   Compiling poly1305 v0.9.1
+   Compiling hmac v0.13.0
+   Compiling sha2 v0.11.0
+   Compiling chacha20 v0.10.2
+   Compiling hkdf v0.13.0
+   Compiling chacha20poly1305 v0.11.0
+   Compiling zeroize_derive v1.5.0
+   Compiling zeroize v1.9.0
+   Compiling x25519-dalek v3.0.0
+   Compiling hpke v0.14.0
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling knytos-rt v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-rt)
+   Compiling knytos-cabi v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-cabi)
+    Finished `test` profile [optimized + debuginfo] target(s) in 8.37s
+     Running unittests src/lib.rs (knytos-lifecycle-request-20261221/host-vanilla/debug/build/knytos-cabi/daa0e313c80aeab4/out/knytos_cabi-daa0e313c80aeab4)
+
+running 26 tests
+test allocation::tests::aligned_blocks_realloc_failure_and_unordered_release ... ok
+test clock::tests::projection_checks_nominal_scaled_and_utc_overflow_without_saturating ... ok
+test allocation::tests::rejected_layout_does_not_publish_or_allocate ... ok
+test clock::tests::c_layout_is_six_aligned_words_with_explicit_reserved_bytes ... ok
+test allocation::tests::terminal_cleanup_releases_all_retained_blocks ... ok
+test clock::tests::projection_rejects_invalid_metadata_and_changed_or_reversed_counters ... ok
+test clock::tests::projection_uses_rate_and_accepts_the_exact_age_boundary ... ok
+test environment::tests::envp_has_owned_strings_empty_values_and_terminal_null ... ok
+test logging::tests::accepts_each_level_and_borrowed_utf8 ... ok
+test logging::tests::rejects_unknown_levels_ids_invalid_utf8_and_record_separators ... ok
+test pollset_wait::tests::hints_and_early_deadline_wakes_use_the_same_remaining_budget ... ok
+test pollset_wait::tests::interrupt_deadline_and_real_ready_remain_distinct ... ok
+test pollset_wait::tests::wait_admission_rejection_is_distinct_and_does_not_reobserve_or_replay ... ok
+test reactor::tests::rejected_claim_does_not_release_the_live_holder ... ok
+test realtime::tests::converts_epoch_fraction_and_unsigned_limit_without_overflow ... ok
+test realtime::tests::rejects_incomplete_extended_retired_and_noncanonical_frames ... ok
+test allocation::tests::large_alignment_retains_only_requested_data_and_detaches_collision_chains ... ok
+test allocation::tests::concurrent_aligned_resize_preserves_originals_on_failure ... ok
+test realtime::tests::rejects_unavailable_states_and_inconsistent_utc ... ok
+test realtime::tests::sample_preserves_the_service_anchor_rate_and_quality_metadata ... ok
+test shutdown::tests::absence_preserves_the_complete_output ... ok
+test shutdown::tests::c_layout_has_no_implicit_padding ... ok
+test shutdown::tests::invalid_destinations_do_not_observe_or_mark_a_request ... ok
+test shutdown::tests::reasons_and_original_deadlines_survive_repeated_observation ... ok
+test tests::counter_conversion_handles_fraction_zero_and_overflow ... ok
+test tests::native_aligned_bytes_accept_arbitrary_lengths_and_keep_alignment_on_resize ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

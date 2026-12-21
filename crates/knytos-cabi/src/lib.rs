@@ -23,6 +23,8 @@ mod reactor;
 mod realtime;
 #[cfg(all(target_os = "none", feature = "service-worker"))]
 mod service_worker;
+#[cfg(any(target_os = "none", test))]
+mod shutdown;
 #[cfg(all(target_os = "none", feature = "native-workers"))]
 mod sync;
 #[cfg(all(target_os = "none", feature = "native-workers"))]

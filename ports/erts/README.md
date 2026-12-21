@@ -20,6 +20,10 @@ poll/callback epochs. Its [qualification](../../docs/reports/investigations/2026
 places most observed callback delay at the poll boundary while preserving the
 original deadline failures.
 
+Further host/emulator timer optimization is [deferred](../../docs/plans/erlang-m5-deferred-timer-latency.md)
+while functional M5 work continues. The original failures and latency gate stay
+open; the resumption record preserves exact inputs, evidence and acceptance.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

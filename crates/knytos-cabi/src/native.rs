@@ -277,6 +277,22 @@ pub extern "C" fn knytos_shutdown_requested() -> bool {
     knytos_rt::Context.lifecycle().shutdown_requested().is_some()
 }
 
+/// Copy the authenticated request without transferring completion authority.
+///
+/// # Safety
+/// `result` must be null or point to writable caller-owned request storage.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn knytos_shutdown_request(
+    result: *mut crate::shutdown::ShutdownRequest,
+) -> i32 {
+    // SAFETY: the C caller supplies this synchronous output borrow.
+    unsafe {
+        crate::shutdown::copy_request(result, || {
+            knytos_rt::Context.lifecycle().shutdown_requested()
+        })
+    }
+}
+
 pub(crate) fn wait_on_queue(timeout: Option<u64>, queue: u32) -> i32 {
     #[cfg(feature = "native-workers")]
     let check_shutdown = queue == 0 || !crate::workers::reactor_owns_shutdown();

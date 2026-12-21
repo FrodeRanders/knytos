@@ -218,6 +218,25 @@ int32_t knytos_event_wait(int64_t timeout_ms);
 void knytos_event_signal(void);
 /* Read the authenticated lifecycle request and mark it seen when present. */
 bool knytos_shutdown_requested(void);
+enum knytos_shutdown_reason {
+    KNYTOS_SHUTDOWN_DEPLOYMENT_RETIRED = 1,
+    KNYTOS_SHUTDOWN_NODE_SHUTDOWN = 2
+};
+struct knytos_shutdown_request {
+    uint32_t reason;
+    uint32_t reserved;
+    uint64_t deadline_ms;
+};
+/* Copy one authenticated request and mark it seen. The original absolute
+ * deadline uses the kernel monotonic millisecond epoch; it is never rebased.
+ * OK fills all fields, including reserved=0. UNAVAILABLE leaves output intact.
+ * Null/misaligned output returns INVALID without observing launch state.
+ * Other pointer validity is the caller's responsibility. Unknown reason codes
+ * remain explicit. This view grants no completion or resource-release authority. */
+int32_t knytos_shutdown_request(struct knytos_shutdown_request *result);
+/* A later authenticated transition may change the reason/shorten the deadline.
+ * Retain the earliest budget; this copy is not a request-epoch or atomic-snapshot
+ * protocol beyond the runtime lifecycle view. */
 /* Call from startup after exact worker joins and external resource disposal.
  * Runs finalizers and C heap cleanup before acknowledging a pending request. */
 #ifdef __cplusplus

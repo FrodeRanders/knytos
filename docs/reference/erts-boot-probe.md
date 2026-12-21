@@ -1233,6 +1233,13 @@ or orderly-shutdown qualification.
 
 ## Remaining work
 
+Host/emulator timer optimization is **deferred by the 2026-12-21 development
+decision**. The [resumption record](../plans/erlang-m5-deferred-timer-latency.md)
+retains failures, evidence, identities, triggers and acceptance criteria.
+Original budgets and the open latency gate remain; correctness/cleanup findings
+and coordinated shutdown keep their separate obligations. Functional work now
+continues at the lifecycle boundary.
+
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local
 cleanup, embedded application lifecycle APIs and image-backed code-server

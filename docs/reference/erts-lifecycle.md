@@ -40,13 +40,28 @@ The official ERTS shutdown bridge remains **unimplemented**. Its contract is:
    remains authoritative. Never acknowledge completed cleanup to hide expiry or
    uncertain resource completion.
 
-The C ABI currently exposes boolean `knytos_shutdown_requested()` and distinct
-shutdown wake status, plus terminal `knytos_shutdown_complete()`. It does not
-expose the request reason/deadline to C. The ERTS bridge must either retain that
-request in an owning native adapter or add a checked copied reason/deadline
-observation before it can enforce internal budgets. The Rust lifecycle view
-already has the fields. No such C ABI extension is implemented by the time-core
-step, and clock initialization does not qualify orderly shutdown.
+The C ABI exposes boolean `knytos_shutdown_requested()`, distinct shutdown wake
+status and a checked `knytos_shutdown_request(&view)` copy, plus terminal
+`knytos_shutdown_complete()`. The copied view has reason, an explicit zero
+reserved word and the original absolute kernel-monotonic deadline milliseconds.
+`KNYTOS_UNAVAILABLE` leaves all output bytes untouched; null/misaligned output
+returns `KNYTOS_INVALID` before observing/marking launch state. Other ordinary C
+pointer-validity requirements remain the caller's responsibility. Unknown reason
+codes remain explicit, and an expired deadline is copied without rebasing.
+
+This synchronous view borrows the existing authenticated Rust lifecycle state;
+it transfers neither a launch capability nor completion/release authority.
+Repeated observation marks the request seen and recopies the current published
+view. A subsequent authenticated node-shutdown transition can change the reason
+and shorten the enclosing deadline. Retain the earliest admitted deadline and
+never extend/restart the operation budget from a later observation. This C
+adapter adds no atomic-snapshot guarantee beyond the existing runtime view;
+concurrent publication/partial-boot handling remains part of bridge qualification.
+The ERTS bridge must retain that exact request with its native stop/drain state
+and consume the original remaining budget. The copied C fields cannot be used
+to reconstruct an owner or authorize acknowledgement. A checked request view
+and clock initialization do not qualify orderly OTP shutdown. See the
+[C request-view scope](../plans/erlang-m5-lifecycle-request.md).
 
 Acceptance requires signed deployment retirement and whole-node shutdown under
 idle and busy VM workloads, application stop callbacks, a request during boot,
