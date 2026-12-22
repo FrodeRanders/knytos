@@ -414,6 +414,7 @@ knytos_boot_validate_management_startup
 
 cd "$ROOT_DIR"
 knytos_boot_init "$ROOT_DIR"
+knytos_boot_prepare_dependencies
 knytos_boot_require_commands mformat mmd mcopy
 LIMINE_CONFIG="$KNYTOS_BOOT_LIMINE_CONFIG"
 

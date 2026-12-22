@@ -187,6 +187,20 @@ knytos_boot_require_commands() {
     fi
 }
 
+# Cargo validates every workspace member before building a selected package.
+# Keep the pinned Sitas path dependency materialized for fresh checkouts and
+# let the resolver honor KNYTOS_SITAS_DIR when network access is unavailable.
+knytos_boot_prepare_dependencies() {
+    local resolver="${KNYTOS_BOOT_ROOT_DIR}/scripts/resolve-dependencies.py"
+
+    if [ ! -f "$resolver" ]; then
+        echo "error: dependency resolver not found: ${resolver}" >&2
+        return 1
+    fi
+    echo ">>> Resolving pinned workspace dependencies..."
+    python3 "$resolver" --fetch
+}
+
 knytos_boot_validate_positive_integer() {
     local option_name="$1"
     local value="$2"
