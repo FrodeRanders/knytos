@@ -106,28 +106,46 @@ int main(int argc, char **argv) {
     } else if (CASE == 9) {
         puts("CABI shutdown without request");
         knytos_shutdown_complete();
+#if CASE == 600
     } else if (CASE == 600) {
+        struct knytos_pollset *set;
+        struct knytos_poll_result result, sentinel;
+        uint64_t pending, cleanup;
+        memset(&sentinel, 0xa5, sizeof(sentinel));
+        result = sentinel;
+        assert(knytos_pollset_create(&set) == KNYTOS_OK);
+        assert(knytos_pollset_wait_drain(set, -1, 0, &result) == KNYTOS_UNAVAILABLE);
+        assert(!memcmp(&result, &sentinel, sizeof(result)));
+        assert(knytos_pollset_timer(set, 60000, &pending) == KNYTOS_OK);
         struct knytos_shutdown_request request, repeated;
         memset(&request, 0xa5, sizeof(request));
         repeated = request;
         assert(knytos_shutdown_request(&request) == KNYTOS_UNAVAILABLE);
         assert(memcmp(&request, &repeated, sizeof(request)) == 0);
         puts("CABI shutdown request ready");
-        for (;;) {
-            int status = knytos_shutdown_request(&request);
-            if (status == KNYTOS_OK)
-                break;
-            assert(status == KNYTOS_UNAVAILABLE);
-            status = knytos_event_wait(-1);
-            assert(status == KNYTOS_OK || status == KNYTOS_SHUTDOWN);
-        }
+        assert(knytos_pollset_wait(set, -1, &result) == KNYTOS_SHUTDOWN);
+        assert(!memcmp(&result, &sentinel, sizeof(result)));
+        assert(knytos_shutdown_request(&request) == KNYTOS_OK);
         assert(request.reason == KNYTOS_SHUTDOWN_DEPLOYMENT_RETIRED);
         assert(request.reserved == 0 && request.deadline_ms != 0);
         assert(knytos_shutdown_request(&repeated) == KNYTOS_OK);
         assert(memcmp(&request, &repeated, sizeof(request)) == 0);
         printf("CABI shutdown request reason=%u deadline_ms=%llu repeated=1\n",
                request.reason, (unsigned long long)request.deadline_ms);
+        assert(knytos_pollset_interrupt(set, 1) == KNYTOS_OK);
+        assert(knytos_pollset_wait_drain(set, -1, request.deadline_ms, &result) == KNYTOS_POLLSET_INTERRUPTED);
+        assert(knytos_pollset_interrupt(set, 0) == KNYTOS_OK);
+        assert(knytos_pollset_wait_drain(set, 10, request.deadline_ms, &result) == KNYTOS_DEADLINE);
+        assert(!memcmp(&result, &sentinel, sizeof(result)));
+        assert(knytos_pollset_timer(set, 20, &cleanup) == KNYTOS_OK);
+        assert(knytos_pollset_wait_drain(set, -1, request.deadline_ms, &result) == KNYTOS_OK);
+        assert(result.token == cleanup && result.status == KNYTOS_OK && !result.reserved);
+        assert(knytos_pollset_cancel(set, cleanup) == KNYTOS_INVALID);
+        assert(knytos_pollset_cancel(set, pending) == KNYTOS_OK);
+        assert(knytos_pollset_destroy(set) == KNYTOS_OK);
+        puts("CABI shutdown drain interrupted=1 timeout=1 completed=1 cancelled=1 closed=1");
         knytos_shutdown_complete();
+#endif
     }
     printf("CABI PASS case=%d\n", CASE);
     return 0;

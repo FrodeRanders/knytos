@@ -66,6 +66,12 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--busy-join-probe", action="store_true",
+                        help="join two busy scheduler lanes and cancel a retained pollset timer")
+    parser.add_argument("--join-probe", action="store_true",
+                        help="two-scheduler stop_service: join workers and acknowledge retirement")
+    parser.add_argument("--stop-probe", action="store_true",
+                        help="service only: test OTP stop before forced native retirement")
     parser.add_argument("--clock-diagnostics", action="store_true",
                         help="service only: append measured refresh-query duration to clock records")
     parser.add_argument("--wait-diagnostics", action="store_true",
@@ -79,6 +85,16 @@ def main():
         parser.error("--dependency-dir requires --workload service")
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
+    if args.busy_join_probe:
+        if args.join_probe:
+            parser.error("select either the idle or busy join fixture")
+        args.join_probe = True
+    if args.join_probe:
+        if args.normal_schedulers != 2 or args.stop_probe:
+            parser.error("--join-probe requires two schedulers and replaces --stop-probe")
+        args.stop_probe = True
+    if args.stop_probe and (args.workload != "service" or args.boot_image_control):
+        parser.error("--stop-probe requires a normal packaged service")
     if args.clock_diagnostics and args.workload != "service":
         parser.error("--clock-diagnostics requires --workload service")
     if args.wait_diagnostics and not args.clock_diagnostics:
@@ -125,6 +141,19 @@ def main():
             app_name, package_files = capture_bundle(args.application_dir, args.dependency_dir)
         except (ValueError,OSError) as error:
             parser.error(str(error))
+        if args.join_probe:
+            # The terminal barrier only covers this driverless application.
+            # A matching name alone cannot establish that resource inventory.
+            fixture_name = "busy_stop_service" if args.busy_join_probe else "stop_service"
+            fixture = ROOT / "ports/erts/tests" / (fixture_name + ".erl")
+            expected = out / "join-fixture"
+            expected.mkdir()
+            run("join-fixture-compile", [args.erlc, "+deterministic", "+no_debug_info",
+                "+no_line_info", "-o", expected, fixture])
+            if package_files != {fixture_name: {
+                    fixture_name + ".app": fixture.with_suffix(".app").read_bytes(),
+                    fixture_name + ".beam": (expected / (fixture_name + ".beam")).read_bytes()}}:
+                parser.error("join probe requires the exact standalone " + fixture_name + " fixture")
         snapshot = out / "application-inputs"
         snapshot.mkdir()
         for app, files in package_files.items():
@@ -203,6 +232,9 @@ def main():
         run("clock-reactor-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
             ROOT / "ports/erts/otp-29.1.2-clock-reactor.patch"], cwd=tree)
     if args.workload == "service":
+        if args.stop_probe:
+            run("stop-reactor-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+                ROOT / "ports/erts/otp-29.1.2-stop-reactor.patch"], cwd=tree)
         run("dictionary-gc-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
             ROOT / "ports/erts/otp-29.1.2-dictionary-gc.patch"], cwd=tree)
     exit_patch = ROOT / "ports/erts/otp-29.1.2-process-exit-probe.patch"
@@ -228,6 +260,9 @@ def main():
     if args.normal_schedulers == 2:
         run("two-schedulers-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
             ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch"], cwd=tree)
+    if args.join_probe:
+        run("join-workers-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+            ROOT / "ports/erts/otp-29.1.2-join-workers.patch"], cwd=tree)
     emu = tree / "erts/emulator"
     makefile = out / "boot.mk"
     makefile.write_text(f"include {TARGET}/Makefile\n.PHONY: boot-list\nboot-list:\n"
@@ -569,6 +604,12 @@ def main():
         if args.workload == "service":
             run("image-boot-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
                 ROOT / "ports/erts/otp-29.1.2-image-boot.patch"], cwd=tree)
+            if args.stop_probe:
+                run("stop-init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+                    ROOT / "ports/erts/otp-29.1.2-stop-init.patch"], cwd=tree)
+            if args.join_probe:
+                run("join-init-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
+                    ROOT / "ports/erts/otp-29.1.2-join-init.patch"], cwd=tree)
             run("release-startup-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i",
                 ROOT / "ports/erts/otp-29.1.2-release-startup.patch"], cwd=tree)
         if args.workload in ("code", "file", "kernel", "release", "service"):
@@ -634,6 +675,12 @@ def main():
     if args.workload == "service":
         link[1:1] = ["-DERTS_KNYTOS_CLOCK_REACTOR", "-I", str(ROOT / "ports/erts"),
                      str(ROOT / "ports/erts/erts_clock_reactor.c")]
+        if args.busy_join_probe:
+            link[1:1] = ["-DERTS_KNYTOS_BUSY_JOIN_PROBE"]
+        if args.join_probe:
+            link[1:1] = ["-DERTS_KNYTOS_JOIN_PROBE"]
+        if args.stop_probe:
+            link[1:1] = ["-DERTS_KNYTOS_STOP_PROBE"]
         if args.clock_diagnostics:
             link[1:1] = ["-DERTS_KNYTOS_CLOCK_DIAGNOSTICS"]
         if args.wait_diagnostics:
@@ -695,6 +742,13 @@ def main():
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
+    if args.join_probe:
+        inputs += [ROOT / "ports/erts/otp-29.1.2-join-workers.patch",
+                   ROOT / "ports/erts/otp-29.1.2-join-init.patch",
+                   ROOT / "ports/erts/tests/join-probe.h", fixture, fixture.with_suffix(".app")]
+    if args.stop_probe:
+        inputs += [ROOT / "ports/erts/otp-29.1.2-stop-reactor.patch",
+                   ROOT / "ports/erts/otp-29.1.2-stop-init.patch"]
     if args.wait_diagnostics:
         inputs += [ROOT / "ports/erts/ethr_event.c", ROOT / "ports/erts/erts_wait_probe.c",
                    ROOT / "ports/erts/erts_wait_probe.h"]
@@ -702,7 +756,8 @@ def main():
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
-                  workload=args.workload, module_name=module_name,
+                  workload=args.workload, stop_probe=args.stop_probe, join_probe=args.join_probe,
+                  busy_join_probe=args.busy_join_probe, module_name=module_name,
                   normal_schedulers=args.normal_schedulers,
                   normal_scheduler_processors=[1,0] if args.normal_schedulers == 2 else [1],
                   small_memory=otp_workload,

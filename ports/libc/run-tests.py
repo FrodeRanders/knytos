@@ -95,6 +95,67 @@ def rolling_transition(text, identity, generation, previous=None):
     return result
 
 
+def busy_stop_stages(logs):
+    pid = r"(<\d+\.\d+\.\d+>)"
+    started = re.findall(r"\{busy_started,(\d+)," + pid + r",16\}", logs)
+    drained = re.findall(r"\{busy_drained,(\d+)," + pid + r",(\d+),(\d+),(\d+)\}", logs)
+    assert [lane for lane, _ in started] == ["1", "2"] and len(set(dict(started).values())) == 2
+    assert [(lane, worker) for lane, worker, *_ in drained] == started
+    assert logs.count("{busy_started,") == logs.count("{busy_drained,") == logs.count("{busy_shutdown,") == 2
+    before = ["BEAM busy timer armed"]
+    after = []
+    for lane, worker, count, final, total in drained:
+        assert int(count) > 16 and int(final) == int(count) + 1
+        assert int(total) == int(final) * int(lane) * sum(range(1, 257))
+        before.append(f"{{busy_started,{lane},{worker},16}}")
+        after.append(f"{{busy_drained,{lane},{worker},{count},{final},{total}}}")
+    before.append("{knytos_beam_service,busy_stop_service,started}")
+    # OTP terminates the supervised children in reverse startup order.
+    after.extend(f"{{busy_shutdown,{lane},{worker}}}" for lane, worker in reversed(started))
+    return before, after
+
+
+def verify_otp_stop(text, instance, init, observer, joined=None, busy=False):
+    # The successor can reuse the same ASID. Bound observations by the
+    # retirement receipt already validated by rolling_transition.
+    old, fence, _ = text.partition(f'[supervisor] deployment retirement completed asid={instance["asid"]} ')
+    assert fence
+    logs = domain_logs(old, instance["asid"])
+    dispatch = re.findall(r"BEAM stop dispatch reason=(\d+) deadline_ms=(\d+)", logs)
+    assert len(dispatch) == 1 and dispatch[0][0] == "1" and int(dispatch[0][1]) > 0, logs
+    stages = [
+        "BEAM stop dispatch reason=1 deadline_ms=" + dispatch[0][1],
+        "{knytos_beam_stop,requested," + init + "," + observer + "}",
+        "{stop_service,prep_stop}",
+        "{stop_service,child_shutdown}",
+        "{stop_service,stop}",
+        "{knytos_beam_stop,init_drained," + init + "}",
+    ]
+    if busy:
+        assert joined is not None
+        before, drained = busy_stop_stages(logs)
+        stages = before + stages[:3] + drained + stages[4:]
+    if joined is not None:
+        stages.extend(["BEAM stop schedulers idle=5", "BEAM stop dispatcher drained",
+                       "BEAM stop workers joined=6", "BEAM stop pollset closed"])
+        if busy:
+            stages.insert(-1, "BEAM busy timer cancelled")
+        exits = [line for line in logs.splitlines() if "[c-runtime] exit=" in line]
+        assert len(exits) == 1 and re.search(r"exit=0 released_blocks=[1-9]\d* remaining_blocks=0 ", exits[0])
+        assert stages[-1] in logs and logs.index(stages[-1]) < logs.index(exits[0])
+        ack = (f'[supervisor] deployment shutdown acknowledged asid={instance["asid"]} '
+               f'generation={joined["root_generation"]}')
+        assert old.count(ack + "\n") == 1 and old.index(exits[0]) < old.index(ack)
+        assert not joined["forced"] and joined["acknowledged"]
+    previous = -1
+    for stage in stages:
+        matches = [i for i,line in enumerate(logs.splitlines()) if line.endswith(" " + stage)]
+        assert len(matches) == 1 and matches[0] > previous, (stage, logs)
+        previous = matches[0]
+    assert "{init,shutdown_timeout}" not in logs and "partial_boot" not in logs
+    return dict(deadline_ms=int(dispatch[0][1]), stages=stages, native_workers_joined=joined is not None)
+
+
 def domain_logs(text, asid):
     prefix = re.compile(rf"\[EL0 LOG\] lp=\d+ asid={asid} ")
     return "\n".join(line for line in complete_lines(text).splitlines() if prefix.search(line))
@@ -351,6 +412,9 @@ def main():
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
         "service": None,
     }
+    busy_join_probe = False
+    join_probe = False
+    stop_probe = False
     boot_workload = "boot"
     if args.erts_boot_probe_elf:
         build_record = args.erts_boot_probe_elf.resolve().parent / "result.json"
@@ -360,6 +424,15 @@ def main():
                 or digest(args.erts_boot_probe_elf) != boot_build.get("unsigned_elf_sha256")):
             parser.error("BEAM image must match its build-boot-probe.py manifest")
         boot_workload = boot_build.get("workload")
+        stop_probe = boot_build.get("stop_probe") is True
+        join_probe = boot_build.get("join_probe") is True
+        busy_join_probe = boot_build.get("busy_join_probe") is True
+        if busy_join_probe and not join_probe:
+            parser.error("busy shutdown requires native joins")
+        if join_probe and (not stop_probe or boot_build.get("normal_schedulers") != 2):
+            parser.error("native join qualification requires the two-scheduler stop probe")
+        if stop_probe and boot_workload != "service":
+            parser.error("OTP stop probe requires a service")
         if boot_workload not in boot_verdicts:
             parser.error("unknown BEAM execution workload")
         schedulers = boot_build.get("normal_schedulers")
@@ -403,6 +476,9 @@ def main():
         if (not isinstance(package,dict) or not re.fullmatch(r"[a-z][A-Za-z0-9_]{0,63}",package.get("application", ""))
                 or boot_build.get("release_application_image") is not True):
             parser.error("service workload requires a validated application package")
+        expected_app = "busy_stop_service" if busy_join_probe else "stop_service"
+        if stop_probe and package["application"] != expected_app:
+            parser.error("OTP stop qualification requires " + expected_app)
         boot_image = boot_build.get("service_boot_image")
         if (not isinstance(boot_image,dict) or boot_image.get("path") != "/capsule/releases/1/start.boot"
                 or boot_image.get("generator") != "otp_systools_make"
@@ -2118,6 +2194,7 @@ def main():
                              "--output", output / (name + "-codegen.json")], name + "-codegen-check")
                 continue
             command(["python3", ROOT / "ports/libc/build.py", ROOT / ("ports/libc/tests/empty.c" if number == 8 else "ports/libc/tests/suite.c"),
+                     *(["--worker-libc"] if number == 600 else []),
                      "--define", f"CASE={number}", "--picolibc-source", args.picolibc_source,
                      "--output", images / (name + ".elf")], name + "-build")
         if args.shutdown_request:
@@ -2195,7 +2272,7 @@ def main():
                 grants.append("time=call")
             command([signer, "deployment-sign", output / (name + ".cdep"), identity, "fixture/" + name,
                      image, "0", str(generation), "64" if number in vm_cases else "16",
-                     thread_limit, "0" if number == 551 and boot_workload == "service" else "5000", key, *grants], name + "-descriptor")
+                     thread_limit, ("2000" if stop_probe else "0") if number == 551 and boot_workload == "service" else "5000", key, *grants], name + "-descriptor")
             if number in retirement_cases and not args.atomvm_node_shutdown:
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
@@ -2377,6 +2454,7 @@ def main():
                             assert receipt["acknowledged"] and not receipt["forced"], receipt
                             old = domain_logs(finished[before:], instance["asid"])
                             requests = re.findall(r"CABI shutdown request reason=(\d+) deadline_ms=(\d+) repeated=1", old)
+                            assert old.count("CABI shutdown drain interrupted=1 timeout=1 completed=1 cancelled=1 closed=1") == 1, old
                             assert len(requests) == 1 and requests[0][0] == "1" and int(requests[0][1]) > 0, old
                             assert "[c-runtime] exit=0" in old and "[c-runtime] abort" not in old, old
                             record["cases"].append(dict(name=name, case=number, passed=True,
@@ -2446,11 +2524,18 @@ def main():
                             for forbidden in ("[c-runtime] abort","[erts] terminal exit","{knytos_beam_service_failed,"):
                                 assert forbidden not in old_logs,(name,forbidden)
                             receipt = successor["previous_retirement"]
-                            assert receipt["forced"] and not receipt["acknowledged"],receipt
-                            completed = wait_for(lambda s: "CABI PASS case=0" in domain_logs(
-                                s[replacement_before:],successor["asid"]) and "[c-runtime] exit=0 " in domain_logs(
-                                s[replacement_before:],successor["asid"]),max(0,case_deadline-time.monotonic()))
-                            successor_text = domain_logs(completed[replacement_before:],successor["asid"])
+                            assert receipt["forced"] is not join_probe and receipt["acknowledged"] is join_probe, receipt
+                            if stop_probe:
+                                record["erts_boot_probe"]["otp_stop"] = verify_otp_stop(
+                                    replaced[before:] if busy_join_probe else replaced[replacement_before:],
+                                    instance, first[0], roots[0][1], receipt if join_probe else None,
+                                    busy=busy_join_probe)
+                            fence = f'[supervisor] deployment retirement completed asid={instance["asid"]} '
+                            def successor_logs(serial_text):
+                                return domain_logs(serial_text[replacement_before:].partition(fence)[2], successor["asid"])
+                            completed = wait_for(lambda s: "CABI PASS case=0" in successor_logs(s)
+                                and "[c-runtime] exit=0 " in successor_logs(s),max(0,case_deadline-time.monotonic()))
+                            successor_text = successor_logs(completed)
                             assert "remaining_blocks=0" in successor_text,name
                             record["erts_boot_probe"].update(beam_module_executed=True,service={
                                 "application":package["application"],"asid":instance["asid"],

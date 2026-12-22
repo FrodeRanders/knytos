@@ -397,10 +397,12 @@ cleanup authority. Keep it with the complete operation/stop owner rather than
 reconstructing cleanup from the scalars.
 
 The runner's opt-in `--shutdown-request` adds a native C fixture that blocks on
-the lifecycle CQ, copies a deployment-retirement request twice and requires an
+the lifecycle CQ with a pending timer and copies a deployment-retirement request
+twice. It exercises drain interruption, local timeout, a cleanup timer, exact
+cancellation and pollset closure before C finalization. It requires an
 acknowledged, unforced exact retirement receipt before the C successor. Ordinary
 C absence/null checks also exercise the API. This is separate from the
-unimplemented orderly ERTS shutdown bridge and positive node-shutdown coverage.
+[ERTS idle join probe](../../docs/reference/erts-lifecycle.md) and node-shutdown coverage.
 
 Before submitting any worker, startup may call
 `knytos_shutdown_via_reactor()` to route wait-time lifecycle delivery to
@@ -409,7 +411,11 @@ The elected reactor must initiate the terminal path for those peers.
 Use `knytos_shutdown_complete()` from startup after application work has
 stopped, every worker has joined, and external resources are disposed.
 The runtime validates the request and joins, runs C finalizers, releases
-tracked allocations, then acknowledges the request and exits startup.
+tracked allocations, then rechecks the lifecycle request and monotonic clock.
+A missing request, invalid counter frequency or expiry of the earlier of the
+entry and final deadlines aborts without acknowledgement. Callers must also
+preserve earlier phase budgets. An exit log alone does not establish that the
+supervisor received an acknowledgement.
 
 Join admission rejection retains the worker and returns
 `KNYTOS_WAIT_REJECTED`. C must hold its borrow and observe the same worker
@@ -536,6 +542,23 @@ overlapping C event waits return busy. Exclude other CQ-zero readers and work
 that needs independent ring records. The fixed eight-source set owns real
 buffer-free timer completions behind domain-local never-reused tokens. No
 descriptor, socket or common ERTS polling interface is supplied.
+
+During cooperative shutdown, use
+`knytos_pollset_wait_drain(set, timeout_ms, deadline_ms, &result)` to continue
+servicing accepted work. Supply the earliest absolute deadline copied from
+the lifecycle request. Startup rechecks launch state before observing timers
+and before parking, including on unrelated CQ wakes. The pollset retains the
+minimum of the caller's cap and every authenticated deadline seen in drain
+waits. Without a published request the call returns `KNYTOS_UNAVAILABLE`
+without installing a cap. A local timeout of -1 still respects the drain
+limit. Zero checks once without parking.
+
+`KNYTOS_DEADLINE` indicates local timeout. `KNYTOS_SHUTDOWN` indicates observed
+drain expiry. Interrupt and waiter rejection keep their usual statuses. Only
+`KNYTOS_OK` consumes a result and writes output. Retain the request outside
+the pollset, recheck the deadline before acknowledgement and keep ordinary
+work admission closed at the application layer. The wait itself neither
+closes admission nor acknowledges shutdown.
 
 Only startup mutates source custody. Peers may set the interrupt flag and must
 finish their borrows through exact joins before destruction. Wait uses one

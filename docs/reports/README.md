@@ -48,6 +48,9 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Busy ERTS shutdown](milestones/2026-12-22-erts-busy-stop.md) — supervised batch drain on both schedulers and cancellation of a retained native timer.
+- [Native ERTS worker joins](milestones/2026-12-22-erts-native-join.md) — acknowledged retirement of the idle two-scheduler fixture after six exact joins.
+- [Native OTP application stop](milestones/2026-12-22-erts-otp-stop.md) — signed retirement dispatch, supervised callbacks and the remaining native shutdown boundary.
 - [Checked C lifecycle request view](milestones/2026-12-21-erts-lifecycle-request.md) — authenticated reason/deadline copies and acknowledged native C retirement; orderly ERTS shutdown remains open.
 - [Native service UTC refresh and init completion](milestones/2026-12-06-erts-clock-refresh.md) — periodic authorized samples under the original age limit; exact boot-worker completion separates readiness from script progress.
 - [Native OTP code generations and soft purge](milestones/2026-12-06-erts-code-generations.md) — two simultaneous versions, explicit migration, refused/successful soft purge and retained literal values.

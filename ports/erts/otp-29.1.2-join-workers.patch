@@ -1,0 +1,91 @@
+--- a/erts/emulator/beam/bif.c
++++ b/erts/emulator/beam/bif.c
+@@ -4391,5 +4391,7 @@
+ 		("System halted by BIF halt(%T, %T)\n", BIF_ARG_1, BIF_ARG_2));
+ 	if (flush) {
+-	    erts_halt(pos_int_code, halt_flush_timeout);
++            extern int knytos_join_init_halt(Eterm pid);
++            if (code != 0 || !knytos_join_init_halt(BIF_P->common.id))
++                erts_halt(pos_int_code, halt_flush_timeout);
+             /* We lost race against other halt call.
+                Suspend this process and do a dummy trap while waiting
+--- a/erts/emulator/beam/erl_process.c
++++ b/erts/emulator/beam/erl_process.c
+@@ -3251,4 +3251,18 @@
+ }
+ 
++extern int knytos_join_stopping(void);
++extern void knytos_join_idle(void);
++extern void knytos_join_step(void);
++
++void knytos_join_wake_schedulers(void)
++{
++    int ix;
++    for (ix = 0; ix < erts_no_schedulers; ++ix)
++        erts_sched_poke(ERTS_SCHED_SLEEP_INFO_IX(ix));
++    erts_sched_poke(ERTS_DIRTY_CPU_SCHED_SLEEP_INFO_IX(0));
++    erts_sched_poke(ERTS_DIRTY_IO_SCHED_SLEEP_INFO_IX(0));
++    erts_sched_poke(ERTS_SCHED_SLEEP_INFO_IX(-1));
++}
++
+ static void *
+ aux_thread(void *vix)
+@@ -3363,5 +3377,5 @@
+                         ERTS_MSACC_SET_STATE_CACHED(ERTS_MSACC_STATE_SLEEP);
+                         do {
+-                            res = erts_tse_wait(ssi->event);
++                            res = knytos_join_stopping() ? 0 : erts_tse_wait(ssi->event);
+                         } while (res == EINTR);
+                         ERTS_MSACC_SET_STATE_CACHED(ERTS_MSACC_STATE_OTHER);
+@@ -3369,4 +3383,5 @@
+                     erts_tse_return(ssi->event);
+                 }
++                knytos_join_idle();
+                 erts_thr_progress_finalize_wait(tpd);
+             }
+@@ -3447,4 +3462,5 @@
+     while (1) {
+         erts_check_io_interrupt(psi, 0);
++        knytos_join_step();
+         erts_check_io(psi, ERTS_POLL_INF_TIMEOUT, true);
+     }
+@@ -3677,5 +3693,5 @@
+                                 timeout = -1;
+                             ERTS_MSACC_SET_STATE_CACHED(ERTS_MSACC_STATE_SLEEP);
+-                            res = erts_tse_twait(ssi->event, timeout);
++                            res = knytos_join_stopping() ? 0 : erts_tse_twait(ssi->event, timeout);
+                             ERTS_MSACC_POP_STATE();
+                             current_time = ERTS_SCHEDULER_IS_DIRTY(esdp) ? 0 :
+@@ -3685,4 +3701,5 @@
+                     erts_tse_return(ssi->event);
+                 }
++                knytos_join_idle();
+                 if (!ERTS_SCHEDULER_IS_DIRTY(esdp))
+                     erts_thr_progress_finalize_wait(erts_thr_prgr_data(esdp));
+--- a/erts/emulator/beam/erl_trace.c
++++ b/erts/emulator/beam/erl_trace.c
+@@ -2707,4 +2707,13 @@
+ 
+ static ErtsSysMsgQ *local_sys_message_queue = NULL;
++static int knytos_dispatch_closing;
++
++void knytos_join_drain_dispatcher(void)
++{
++    erts_mtx_lock(&smq_mtx);
++    knytos_dispatch_closing = 1;
++    erts_mtx_unlock(&smq_mtx);
++    erts_cnd_signal(&smq_cnd);
++}
+ 
+ static void *
+@@ -2758,4 +2767,10 @@
+ 
+ 	while (!sys_message_queue) {
++            if (knytos_dispatch_closing) {
++                extern void knytos_join_dispatcher_idle(void);
++                erts_mtx_unlock(&smq_mtx);
++                knytos_join_dispatcher_idle();
++                return NULL;
++            }
+             if (wait)
+                 erts_cnd_wait(&smq_cnd, &smq_mtx);

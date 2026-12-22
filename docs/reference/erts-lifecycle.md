@@ -13,7 +13,9 @@ through its generic handler. SIGQUIT and SIGUSR1 select different halt/crash
 behaviors. The native port must preserve the requested lifecycle meaning,
 without representing a Knytos shutdown as a fictitious Unix signal.
 
-The official ERTS shutdown bridge remains **unimplemented**. Its contract is:
+The **join probes** below exercise cooperative retirement for idle and busy
+driverless fixtures. General service and node shutdown remain open. The complete
+contract is as follows.
 
 1. The native reactor observes and retains the original authenticated request,
    reason and deadline. Close ordinary work admission and request the orderly
@@ -62,6 +64,128 @@ and consume the original remaining budget. The copied C fields cannot be used
 to reconstruct an owner or authorize acknowledgement. A checked request view
 and clock initialization do not qualify orderly OTP shutdown. See the
 [C request-view scope](../plans/erlang-m5-lifecycle-request.md).
+
+## Waiting while shutdown is pending
+
+An ordinary blocking CQ-zero wait reports the published request on every
+attempt. Continuing that loop unchanged can starve the producers needed for
+shutdown. After recording the request, startup can instead use the worker
+profile's [pollset drain wait](../../ports/libc/README.md#owning-native-pollset-prerequisite).
+This keeps the same CQ lease, interrupt flag and Rust-owned timers. Pass the
+earliest observed absolute lifecycle deadline across every phase, including
+any earlier observation outside the pollset. The pollset retains tighter limits
+for its own lifetime. A change of reason alone does not interrupt a drain.
+Recheck the request at phase boundaries and before deciding on completion.
+
+A local timeout can leave time for another operation. Drain expiry ends
+cooperative waiting. Neither result settles a source or authorizes cleanup.
+The millisecond wait can return late, and publication can race a readiness
+observation. Check the enclosing deadline again after processing a result.
+The supervisor remains responsible for enforced retirement.
+
+This primitive covers the C reactor's timer and interrupt sources only.
+The default ERTS adapter still uses ordinary waits. The experimental stop profiles
+switch to drain waits.
+
+## Application stop probe
+
+The isolated `--stop-probe` service build assigns delivery to CQ zero before
+worker creation. Private synchronization stays available. Startup records the
+original request and earliest observed deadline, stops starting UTC refreshes
+and queues one immediate atom via the system message dispatcher to the exact
+first PID. The dispatcher takes responsibility for delivery after the poller
+has resumed managed participation. A log of dispatch alone proves no delivery.
+
+In its running loop, init consumes its saved observer and boot reference once.
+The matching observer calls `init:stop()` on an Erlang scheduler. Application
+master deaths are then expected. The native request remains with startup.
+Like OTP's ordinary stop message, the control atom is visible to Erlang code
+in this domain. It carries no authentication or cleanup authority. The probe
+assumes a trusted fixture. A request handled in the boot loop aborts without
+acknowledgement. Other boot races remain unqualified.
+
+The probe initializes the real empty OTP port table so `erlang:ports/0` can
+enumerate it during shutdown. No Unix drivers are installed. After upstream
+`clear_system` and `stop_heart`, init reports its PID and parks instead of
+halting. The table, reactor and native workers remain with the domain.
+An expired drain wait parks startup on its private queue pending forced
+retirement. Failure paths retain the existing terminal policy. No path in the
+probe calls `knytos_shutdown_complete()`. The two-second deployment grace
+bounds this fixture only. UTC freshness during longer drains, pending service
+calls and ordinary work admission during shutdown remain open.
+
+## Cooperative retirement of the idle fixture
+
+`--join-probe` selects the preceding application stop sequence with a different
+terminal transition. The builder compares the complete captured application
+against a deterministic compilation of `stop_service` and the checked-in
+resource. The profile admits two normal schedulers, one dirty CPU scheduler,
+one dirty I/O scheduler, one auxiliary worker, a system message dispatcher
+and the startup poller. There are no async pool workers, external ports or
+application native operations to settle. This inventory is essential.
+
+* The original init process reaches its zero-status halt after OTP cleanup.
+  Only that PID, after native dispatch, can publish stop intent through the
+  patched halt BIF. The upstream suspend/yield releases the running process.
+  No joining or backend notification occurs while the BIF holds its lock.
+* Workers check stop intent after preparing their normal sleep interest.
+  They enter a terminal wait with the run queue unlocked and the temporary
+  thread-event borrow returned. Managed schedulers and the auxiliary worker
+  leave progress in its prepared-wait state. Dirty workers are unmanaged.
+  The first arrival interrupts CQ zero. Startup resets the interrupt before
+  checking arrivals and pokes the existing sleep records to wake peers.
+* Once all five producers have arrived, startup requests dispatcher closure.
+  The dispatcher finishes its local batch, drains queued messages and checks
+  closure under its queue mutex. It releases that mutex before reporting idle.
+  All six workers retain their stacks and thread-local events until startup
+  releases them together. No participant resumes VM work afterward.
+* Arrival bits only identify waiters to wake. Startup closes thread creation
+  and joins the original generation-bound Rust owners via the ethread roster.
+  Failure retains the failed handle and rejects acknowledgement. The supervisor
+  remains the outer bound for blocking joins. Startup then clears its local
+  events, closes the pollset, flushes output and checks the remaining budget.
+  C termination requires an empty roster, runs finalizers and frees the tracked
+  heap. A last request and monotonic deadline check precedes acknowledgement.
+  The check and kernel observation are separate events. Require the exact
+  supervisor receipt before accepting a successful replacement.
+
+OTP metadata still contains pointers into the stopped VM. This path is
+terminal and cannot restart the VM or run ordinary VM callbacks after release.
+It relies on whole-domain C allocation cleanup. The probe does not establish
+safe teardown with arbitrary NIFs, drivers, outstanding loans, new work or
+destructors that need a live scheduler. See the [native join results](../reports/milestones/2026-12-22-erts-native-join.md).
+
+## Cooperative retirement under load
+
+`--busy-join-probe` uses the same fixed worker roster and compares the entire
+captured package against the checked-in `busy_stop_service` fixture and its
+deterministic compilation. Each supervised child runs on a separate normal
+scheduler. It queues one numbered batch at a time and announces its PID after
+16 batches. The supervisor starts the second child after the first announces
+readiness. Both must be active before service readiness.
+
+During `prep_stop` the application sends one reference-tagged drain request
+to each original child. When a child receives it, the child stops admitting
+batches, completes the one already queued, then reports its PID, lane,
+counts and checksum. The application waits for both matching replies.
+The supervisor then shuts down the children in reverse startup order. The
+existing deployment deadline bounds the entire sequence, including joins.
+
+Before starting the cohort, startup submits a 60-second buffer-free timer
+through the owning pollset. The timer has no registered ERTS interest. Only
+startup uses its scalar source selector. After exact joins and before pollset
+closure, startup checks that no result was cached, closes that exact source
+and verifies the selector is stale and the original interval has not elapsed.
+The Rust completion owner performs cancellation, terminal wait and close.
+The timer supplies pending work, never a shutdown deadline or a readiness
+signal for worker retirement.
+
+The [busy fixture results](../reports/milestones/2026-12-22-erts-busy-stop.md)
+cover finite CPU and message load with one local timer. Outstanding RPCs,
+borrowed payloads, unresponsive callbacks, partial boot, node shutdown and
+deadline races still require their own tests.
+
+## Acceptance
 
 Acceptance requires signed deployment retirement and whole-node shutdown under
 idle and busy VM workloads, application stop callbacks, a request during boot,

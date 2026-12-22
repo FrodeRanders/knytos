@@ -43,6 +43,7 @@ static LIVE: AtomicBool = AtomicBool::new(false);
 pub struct PollSet {
     timers: UnsafeCell<TimerSet>,
     interrupted: AtomicBool,
+    drain: crate::pollset_wait::DrainBudget,
     _reactor: ReactorLease<'static>,
 }
 
@@ -83,6 +84,7 @@ pub unsafe extern "C" fn knytos_pollset_create(output: *mut *mut PollSet) -> i32
         pointer.write(PollSet {
             timers: UnsafeCell::new(TimerSet::new()),
             interrupted: AtomicBool::new(false),
+            drain: Default::default(),
             _reactor: reactor,
         });
         output.write(pointer);
@@ -159,6 +161,28 @@ pub unsafe extern "C" fn knytos_pollset_wait(
     timeout_ms: i64,
     output: *mut PollResult,
 ) -> i32 {
+    unsafe { wait(set, timeout_ms, output, None) }
+}
+
+/// # Safety
+/// Same exclusive startup access and output contract as knytos_pollset_wait.
+/// The caller retains the original request and may only shorten its budget.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn knytos_pollset_wait_drain(
+    set: *mut PollSet,
+    timeout_ms: i64,
+    deadline_ms: u64,
+    output: *mut PollResult,
+) -> i32 {
+    unsafe { wait(set, timeout_ms, output, Some(deadline_ms)) }
+}
+
+unsafe fn wait(
+    set: *mut PollSet,
+    timeout_ms: i64,
+    output: *mut PollResult,
+    drain_limit: Option<u64>,
+) -> i32 {
     if !workers::is_main() || !aligned(set) || !aligned(output) || timeout_ms < -1 {
         return INVALID;
     }
@@ -166,8 +190,16 @@ pub unsafe extern "C" fn knytos_pollset_wait(
     let timers = unsafe { &mut *object.timers.get() };
     let deadline = (timeout_ms >= 0).then(|| Deadline::after(timeout_ms as u64));
     let layout = Context.completion_queue_layout();
+    let remaining_drain = |limit| {
+        let published = Context.lifecycle().shutdown_requested().map(|request| request.deadline_ms);
+        object.drain.remaining(limit, published, knytos_rt::abi::monotonic_clock())
+    };
     let outcome = crate::pollset_wait::run(
         || {
+            // Check before consuming a terminal result, including after CQ wakes.
+            if let Some(limit) = drain_limit {
+                remaining_drain(limit)?;
+            }
             // Bounded hint drain. Results always come from the retained owner;
             // stale, cancelled and unrelated entries cannot identify a new token.
             for _ in 0..layout.entries {
@@ -179,7 +211,19 @@ pub unsafe extern "C" fn knytos_pollset_wait(
         },
         || object.interrupted.load(Ordering::Acquire),
         || deadline.as_ref().map(Deadline::remaining_ms),
-        |remaining| wait_on_queue(remaining, 0),
+        |remaining| {
+            let Some(limit) = drain_limit else {
+                return wait_on_queue(remaining, 0);
+            };
+            // Recheck after draining hints. A concurrent lifecycle publication
+            // also wakes CQ zero. Never park indefinitely during shutdown.
+            match remaining_drain(limit) {
+                Ok(ms) => {
+                    crate::native::wait_queue_status(Some(ms.min(remaining.unwrap_or(u64::MAX))), 0)
+                }
+                Err(status) => status,
+            }
+        },
     );
     match outcome {
         Ok(ready) => {

@@ -98,8 +98,60 @@ static void note(const char *text)
 
 extern void erts_knytos_boot_dispatcher(void);
 
+#ifdef ERTS_KNYTOS_STOP_PROBE
+#include "erl_trace.h"
+#include "erl_port.h"
+/* Startup is the only writer and the sole poller. No process pointer or
+ * backend lock survives the handoff to the system message dispatcher. */
+static struct {
+    Eterm init, message;
+    struct knytos_shutdown_request original;
+    uint64_t earliest;
+    int sent;
+} stop;
+
+#ifdef ERTS_KNYTOS_JOIN_PROBE
+int knytos_stop_checkpoint(uint64_t *deadline);
+#include "join-probe.h"
+#endif
+
+int knytos_stop_checkpoint(uint64_t *deadline)
+{
+    struct knytos_shutdown_request request;
+    int status = knytos_shutdown_request(&request);
+    if (!stop.sent && status == KNYTOS_UNAVAILABLE) return 0;
+    assert(status == KNYTOS_OK);
+    if (!stop.sent) {
+        stop.original = request;
+        stop.earliest = request.deadline_ms;
+    }
+    if (request.deadline_ms < stop.earliest) stop.earliest = request.deadline_ms;
+    uint64_t now;
+    assert(knytos_clock_monotonic_ns(&now) == KNYTOS_OK);
+    if (now / 1000000 >= stop.earliest)
+        erts_thr_fatal_error(ETIMEDOUT, "native stop deadline expired");
+    if (!stop.sent) {
+        char text[128];
+        int n = snprintf(text,sizeof(text),"BEAM stop dispatch reason=%u deadline_ms=%llu",
+                         stop.original.reason,(unsigned long long)stop.original.deadline_ms);
+        assert(n > 0 && (size_t)n < sizeof(text));
+        note(text);
+        stop.sent = 1;
+#ifdef ERTS_KNYTOS_JOIN_PROBE
+        atomic_store_explicit(&cohort.dispatched, 1, memory_order_release);
+#endif
+        erts_send_sys_msg_proc(am_system,stop.init,stop.message,NULL);
+    }
+    *deadline = stop.earliest;
+    return 1;
+}
+#endif
+
 int main(void)
 {
+#ifdef ERTS_KNYTOS_STOP_PROBE
+    assert(knytos_shutdown_via_reactor() == KNYTOS_OK);
+#endif
 #ifdef ERTS_KNYTOS_SMP_PROBE
     ethr_tid rejected = {99,99};
     assert(knytos_thread_slot_capacity() >= 6);
@@ -135,6 +187,17 @@ int main(void)
     erts_ptab_init();
     erts_init_binary();
     erts_init_iolist();
+#ifdef ERTS_KNYTOS_STOP_PROBE
+    /* init:clear_system enumerates ports even on this driverless profile.
+     * Use the real OTP index and list lock from erts_init_io, without
+     * registering Unix drivers. The table lives with the complete VM. */
+    UWord port_bytes = ERTS_ALC_DATA_ALIGN_SIZE(sizeof(Port))
+        + ERTS_ALC_DATA_ALIGN_SIZE(sizeof(ErtsPortTaskBusyPortQ))
+        + 10 + sizeof(erts_mtx_t);
+    erts_ptab_init_table(&erts_port, ERTS_ALC_T_PORT_TABLE, NULL,
+        (ErtsPTabElementCommon *)&erts_invalid_port.common,
+        ERTS_MIN_PORTS, port_bytes, "port_table", 0, 1);
+#endif
     erts_init_bif();
     erts_init_bif_chksum();
     erts_init_bif_binary();
@@ -189,10 +252,23 @@ int main(void)
 #ifdef KNYTOS_BOOT_SYSTEM_PROCESSES
     extern void erts_knytos_boot_system_processes(Eterm parent_pid);
     erts_knytos_boot_system_processes(pid);
+#ifdef ERTS_KNYTOS_STOP_PROBE
+#ifdef ERTS_KNYTOS_JOIN_PROBE
+    cohort.set = erts_knytos_check_io_pollset();
+    assert(cohort.set);
+#endif
+    stop.init = pid;
+    static const char control[] = "knytos_native_stop";
+    stop.message = erts_atom_put((byte *)control,sizeof(control)-1,ERTS_ATOM_ENC_LATIN1,1);
+    assert(is_internal_pid(pid) && is_atom(stop.message));
+#endif
 #endif
 #ifdef ERTS_KNYTOS_CLOCK_REACTOR
     assert(knytos_erts_clock_reactor_start(ERTS_KNYTOS_CLOCK_MAX_AGE_NS,
         ERTS_KNYTOS_CLOCK_MAX_AGE_NS/4) == KNYTOS_OK);
+#endif
+#ifdef ERTS_KNYTOS_BUSY_JOIN_PROBE
+    busy_timer_start();
 #endif
     note("BEAM probe: runnable Erlang process published; starting real ERTS cohort");
     erts_knytos_boot_dispatcher();

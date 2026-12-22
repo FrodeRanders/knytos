@@ -85,9 +85,16 @@ boot(Init,Deadline,BootToken) ->
         false -> error(boot_timeout)
     end,
     erlang:display({knytos_beam_service,App,started}),
-    %% Retain the complete running VM graph. Only exact critical-process
-    %% termination wakes this observer; no timer polling or synthetic shutdown ack.
+    %% Only the original init handoff with the boot reference changes how
+    %% master exits are handled. OTP will terminate this observer during stop.
     receive
+        {native_stop,Init,BootToken} ->
+            Init = whereis(init),
+            erlang:display({knytos_beam_stop,requested,Init,self()}),
+            ok = init:stop(),
+            receive
+                {'DOWN',InitRef,process,Init,Why} -> error({init_terminated,Why})
+            end;
         {'DOWN',InitRef,process,Init,Reason} -> error({init_terminated,Reason});
         {'DOWN',Ref,process,Master,Reason} ->
             {Ref,FailedApp,Master} = lists:keyfind(Ref,1,Masters),

@@ -1,0 +1,40 @@
+--- a/erts/emulator/sys/knytos/erts_poll_native.c
++++ b/erts/emulator/sys/knytos/erts_poll_native.c
+@@ -117,2 +117,5 @@
+ #ifdef ERTS_KNYTOS_CLOCK_REACTOR
++        extern int knytos_stop_checkpoint(uint64_t *deadline);
++        uint64_t deadline;
++        int draining = knytos_stop_checkpoint(&deadline);
+         /* Common check-I/O enters with no ERTS locks. Exclude the whole
+@@ -120,3 +123,4 @@
+         if (tpd) erts_thr_progress_prepare_wait(tpd);
+-        int clock_status = knytos_erts_clock_reactor_step();
++        /* Do not admit a fresh time-service RPC during the bounded stop. */
++        int clock_status = draining ? KNYTOS_OK : knytos_erts_clock_reactor_step();
+         if (tpd) erts_thr_progress_finalize_wait(tpd);
+@@ -139,3 +143,3 @@
+ #ifdef ERTS_KNYTOS_CLOCK_REACTOR
+-        if (knytos_erts_clock_reactor_timeout(milliseconds,&milliseconds) != KNYTOS_OK)
++        if (!draining && knytos_erts_clock_reactor_timeout(milliseconds,&milliseconds) != KNYTOS_OK)
+             erts_thr_fatal_error(EINVAL,"bound native clock refresh wait");
+@@ -145,3 +149,5 @@
+ #endif
+-        int status=knytos_pollset_wait(set->backend,milliseconds,&result);
++        int status = draining
++            ? knytos_pollset_wait_drain(set->backend,milliseconds,deadline,&result)
++            : knytos_pollset_wait(set->backend,milliseconds,&result);
+ #ifdef ERTS_KNYTOS_BOOT_PROBE
+@@ -149,2 +155,13 @@
+ #endif
++        if (status==KNYTOS_SHUTDOWN) {
++            if (!draining) continue;
++            /* Budget expired. Retain the graph until supervisor retirement.
++             * No re-entry into VM work, acknowledgement or CQ-zero spin. */
++            if (tpd) erts_thr_progress_prepare_wait(tpd);
++            for (;;) {
++                int parked = knytos_thread_wait_event();
++                if (parked != KNYTOS_OK)
++                    erts_thr_fatal_error(parked,"retain expired native stop");
++            }
++        }
+         if (status==KNYTOS_OK) {

@@ -31,6 +31,7 @@ def verify(text, case):
     query, request = one(r'CABI shutdown request reason=(\d+) deadline_ms=(\d+) repeated=1$', old_lines)
     assert request[1] == '1' and int(request[2]) == case['original_deadline_ms'] > 0
     assert case['request_reason'] == 1 and case['repeated_request_equal'] is True
+    drain, _ = one(r'CABI shutdown drain interrupted=1 timeout=1 completed=1 cancelled=1 closed=1$', old_lines)
     fini, _ = one(r'CABI FINI$', old_lines)
     exited, _ = one(r'\[c-runtime\] exit=0 .*remaining_blocks=0\b', old_lines)
     assert not any('[c-runtime] abort' in line for _, line in old_lines)
@@ -40,9 +41,9 @@ def verify(text, case):
                      str(successor['asid'])+' principal='+hex(successor['principal'])+r'\b', all_lines)
     passed, _ = one(r'\[EL0 LOG\] lp=\d+ asid='+str(successor['asid'])+r' CABI PASS case=0$',
                     [(i, line) for i, line in all_lines if i > retired])
-    assert ready < query < fini < exited < ack <= retired < min(launched, passed)
+    assert ready < query < drain < fini < exited < ack <= retired < min(launched, passed)
     return dict(asid=old, reason=1, original_deadline_ms=int(request[2]),
-        repeated_copy_equal=True, finalizers_before_ack=True, root_generation=receipt['root_generation'],
+        repeated_copy_equal=True, pollset_drained=True, finalizers_before_ack=True, root_generation=receipt['root_generation'],
         principal=receipt['principal'], acknowledged=True, forced=False, successor_asid=successor['asid'])
 
 
@@ -65,6 +66,8 @@ def main():
                                         'deadline_ms=0 repeated=1', 1),
         'wrong-reason': text.replace('CABI shutdown request reason=1', 'CABI shutdown request reason=2', 1),
         'missing-repeat': text.replace(' repeated=1', ' repeated=0', 1),
+        'missing-drain': text.replace('CABI shutdown drain ', 'missing drain ', 1),
+        'unclosed-pollset': text.replace('cancelled=1 closed=1', 'cancelled=1 closed=0', 1),
         'missing-finalizer': re.sub(r'(asid='+old+r' )CABI FINI', r'\1missing FINI', text, count=1),
         'missing-ack': text.replace('deployment shutdown acknowledged asid='+old,
                                     'missing acknowledgement asid='+old, 1),

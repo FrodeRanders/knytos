@@ -1,0 +1,9 @@
+--- a/erts/preloaded/src/init.erl
++++ b/erts/preloaded/src/init.erl
+@@ -985,5 +985,5 @@
+     %% Probe fence after upstream clear_system. Native workers are still live.
+     erlang:display({knytos_beam_stop,init_drained,self()}),
+-    receive after infinity -> ok end;
++    halt();
+ do_stop({stop,Status},State) ->
+     stop_heart(State),

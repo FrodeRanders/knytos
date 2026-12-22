@@ -301,11 +301,17 @@ pub(crate) fn wait_on_queue(timeout: Option<u64>, queue: u32) -> i32 {
     if check_shutdown && knytos_shutdown_requested() {
         return SHUTDOWN;
     }
-    let result = knytos_rt::cq::wait(timeout, queue);
+    let result = wait_queue_status(timeout, queue);
     if check_shutdown && knytos_shutdown_requested() {
         return SHUTDOWN;
     }
-    match result {
+    result
+}
+
+// The pollset drain checks authenticated lifecycle and the remaining budget
+// itself. All ordinary waits retain their pre/post shutdown checks above.
+pub(super) fn wait_queue_status(timeout: Option<u64>, queue: u32) -> i32 {
+    match knytos_rt::cq::wait(timeout, queue) {
         Ok(knytos_rt::cq::WaitOutcome::Ready) => OK,
         Ok(knytos_rt::cq::WaitOutcome::Deadline) => DEADLINE,
         Err(knytos_rt::cq::WaitError::AdmissionRejected) => WAIT_REJECTED,
@@ -480,6 +486,15 @@ fn terminate(status: i32, run_finalizers: bool, shutdown: Option<knytos_rt::Shut
         knytos_rt::domain_abort();
     }
     if let Some(request) = shutdown {
+        let current = knytos_rt::Context.lifecycle().shutdown_requested();
+        if !crate::shutdown::within_budget(
+            request.deadline_ms,
+            current.map(|view| view.deadline_ms),
+            knytos_rt::abi::monotonic_clock(),
+        ) {
+            knytos_rt::logln!("[c-runtime] shutdown budget lost before acknowledgement");
+            knytos_rt::domain_abort();
+        }
         request.complete();
     }
     // All local C allocations are released; no remote owner is bypassed.

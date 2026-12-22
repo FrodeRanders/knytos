@@ -6,6 +6,35 @@ use crate::{
 
 pub(crate) const INTERRUPTED: i32 = 13;
 
+/// Startup-only, scoped to the pollset. Even a later, more generous
+/// publication or caller cannot undo a shortened drain deadline.
+#[derive(Default)]
+pub(crate) struct DrainBudget(core::cell::Cell<Option<u64>>);
+
+impl DrainBudget {
+    pub(crate) fn remaining(
+        &self,
+        caller_limit: u64,
+        published: Option<u64>,
+        (ticks, hz): (u64, u64),
+    ) -> Result<u64, i32> {
+        let deadline = published
+            .ok_or(crate::UNAVAILABLE)?
+            .min(caller_limit)
+            .min(self.0.get().unwrap_or(u64::MAX));
+        self.0.set(Some(deadline));
+        if hz == 0 {
+            return Err(crate::INVALID);
+        }
+        // Floor elapsed milliseconds, rounding only the remaining wait up.
+        let now = u128::from(ticks) * 1000 / u128::from(hz);
+        if now >= u128::from(deadline) {
+            return Err(crate::SHUTDOWN);
+        }
+        Ok(deadline - now as u64)
+    }
+}
+
 pub(crate) fn run<T>(
     mut observe: impl FnMut() -> Result<Option<T>, i32>,
     interrupted: impl Fn() -> bool,
@@ -38,6 +67,60 @@ mod tests {
 
     use super::*;
     use crate::WAIT_REJECTED;
+
+    #[test]
+    fn drain_requires_publication_and_retains_the_earliest_limit() {
+        let drain = DrainBudget::default();
+        assert_eq!(drain.remaining(0, None, (1, 1000)), Err(crate::UNAVAILABLE));
+        assert_eq!(drain.remaining(90, Some(100), (10, 1000)), Ok(80));
+        assert_eq!(drain.remaining(110, Some(100), (20, 1000)), Ok(70));
+        assert_eq!(drain.remaining(110, Some(50), (30, 1000)), Ok(20));
+        assert_eq!(drain.remaining(110, None, (40, 1000)), Err(crate::UNAVAILABLE));
+        assert_eq!(drain.remaining(110, Some(120), (49, 1000)), Ok(1));
+        assert_eq!(drain.remaining(110, Some(120), (50, 1000)), Err(crate::SHUTDOWN));
+    }
+
+    #[test]
+    fn drain_handles_counter_boundaries_without_rebasing() {
+        let drain = DrainBudget::default();
+        let limit = u64::MAX;
+        assert_eq!(drain.remaining(limit, Some(limit), (0, 0)), Err(crate::INVALID));
+        assert_eq!(drain.remaining(limit, Some(limit), (limit, limit)), Ok(limit - 1000));
+        assert_eq!(drain.remaining(limit, Some(limit), (limit, 1)), Err(crate::SHUTDOWN));
+        let drain = DrainBudget::default();
+        assert_eq!(drain.remaining(1, Some(1), (2, 3000)), Ok(1));
+        assert_eq!(drain.remaining(1, Some(1), (3, 3000)), Err(crate::SHUTDOWN));
+        assert_eq!(drain.remaining(1, Some(0), (0, 3000)), Err(crate::SHUTDOWN));
+    }
+
+    #[test]
+    fn shortened_shutdown_after_hint_stops_before_consuming_a_source() {
+        let drain = DrainBudget::default();
+        let mut observations = 0;
+        let mut waits = 0;
+        let result = run::<()>(
+            || {
+                observations += 1;
+                let limit = if observations == 1 {
+                    100
+                } else {
+                    20
+                };
+                drain.remaining(100, Some(limit), (20, 1000))?;
+                assert_eq!(observations, 1);
+                Ok(None)
+            },
+            || false,
+            || None,
+            |_| {
+                waits += 1;
+                assert_eq!(drain.remaining(100, Some(90), (20, 1000)), Ok(70));
+                OK
+            },
+        );
+        assert_eq!(result, Err(crate::SHUTDOWN));
+        assert_eq!((observations, waits), (2, 1));
+    }
 
     #[test]
     fn hints_and_early_deadline_wakes_use_the_same_remaining_budget() {

@@ -77,6 +77,12 @@ int32_t knytos_pollset_timer(struct knytos_pollset *set, uint64_t milliseconds, 
  * keeps one monotonic budget across hints. Wait rejection is not timeout.
  * Deadline/interrupt retains all sources. Reset, recheck, then wait. */
 int32_t knytos_pollset_wait(struct knytos_pollset *set, int64_t timeout_ms, struct knytos_poll_result *output);
+/* During authenticated shutdown only. Pass the earliest absolute lifecycle
+ * deadline_ms observed by startup. The pollset remembers tighter bounds.
+ * UNAVAILABLE without a request, SHUTDOWN on drain expiry, DEADLINE for the
+ * local timeout. Only OK consumes a source and writes output. No cleanup ack. */
+int32_t knytos_pollset_wait_drain(struct knytos_pollset *set, int64_t timeout_ms,
+                                  uint64_t deadline_ms, struct knytos_poll_result *output);
 int32_t knytos_pollset_cancel(struct knytos_pollset *set, uint64_t token);
 /* Peers may only set=1; retain the object through their exact joins. Startup
  * alone may reset=0 or call other methods. All pointers are live/aligned and

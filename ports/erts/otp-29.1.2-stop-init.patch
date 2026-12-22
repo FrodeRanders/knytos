@@ -1,0 +1,28 @@
+--- a/erts/preloaded/src/init.erl
++++ b/erts/preloaded/src/init.erl
+@@ -707,2 +707,6 @@
+     receive
++        knytos_native_stop ->
++            %% No fully booted application graph. Never acknowledge this path.
++            erlang:display({knytos_beam_stop,partial_boot}),
++            erlang:halt(abort);
+ 	{BootPid,loaded,NewlyLoaded} ->
+@@ -811,2 +815,11 @@
+     receive
++        knytos_native_stop ->
++            %% Forward once through the original linked observer. No mailbox
++            %% message grants native completion or retirement authority.
++            case erase('$knytos_boot_completion') of
++                {Observer, Token} ->
++                    Observer ! {native_stop, self(), Token};
++                undefined -> ok
++            end,
++            loop(State);
+ 	{'EXIT',Pid,Reason} ->
+@@ -971,3 +984,5 @@
+     stop_heart(State),
+-    halt();
++    %% Probe fence after upstream clear_system. Native workers are still live.
++    erlang:display({knytos_beam_stop,init_drained,self()}),
++    receive after infinity -> ok end;
+ do_stop({stop,Status},State) ->

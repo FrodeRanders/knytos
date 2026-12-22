@@ -790,7 +790,7 @@ nonloaded symbol metadata; it does not lower runtime memory requirements.
 
 The runner accepts repeated `--erts-service-env NAME=VALUE` signed environment
 entries and `--erts-service-record BODY` ASID-correlated expected records.
-Service qualification uses its own signed replacement control: both versions
+Default service qualification uses its own signed replacement control: both versions
 remain in the content-addressed image cache; a new descriptor generation replaces
 the zero-grace service with a separately signed C successor under the same
 principal. The exact kernel retirement receipt must precede successor publication
@@ -798,6 +798,15 @@ and report `acknowledged=false forced=true`. No native VM terminal failure may
 precede that replacement. A successful C successor and the full campaign's
 survivor qualify that finite idle-service retirement, not native joins, orderly
 application stop, active-I/O cleanup or sustained service operation.
+
+The separate [shutdown fixtures](erts-lifecycle.md) use two seconds of grace
+for the idle `stop_service` package. The `--stop-probe` control requires
+application callbacks before forced retirement. The `--join-probe` build
+requires all six exact joins, idle pollset closure, C cleanup and acknowledged
+retirement without force before the successor. The `--busy-join-probe`
+variant additionally requires two active supervised children, matching final
+batch counts and cancellation of a pending native timer. General service
+shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),
 [manual chapter](../manual-v2/chapters/23-erlang-applications.tex) and

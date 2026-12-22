@@ -24,6 +24,20 @@ Further host/emulator timer optimization is [deferred](../../docs/plans/erlang-m
 while functional M5 work continues. The original failures and latency gate stay
 open; the resumption record preserves exact inputs, evidence and acceptance.
 
+## OTP application stop probe
+
+The [native stop probe](../../docs/reference/erts-lifecycle.md#application-stop-probe)
+exercises an idle signed replacement with a two-second grace period. It
+requires the packaged `stop_service` fixture. Follow the
+[build and replay recipe](../../docs/reports/milestones/2026-12-22-erts-otp-stop.md).
+That control still requires forced retirement. The separate two-scheduler
+`--join-probe` checks the exact fixture bytes, joins all six workers and
+requires acknowledged, unforced replacement. See the [join recipe and limits](../../docs/reports/milestones/2026-12-22-erts-native-join.md).
+
+Use `--busy-join-probe` with the exact `busy_stop_service` package to exercise
+both normal schedulers and cancellation of an outstanding pollset timer.
+See the [busy shutdown recipe](../../docs/reports/milestones/2026-12-22-erts-busy-stop.md).
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from
@@ -2319,7 +2333,7 @@ clocks, finite waits and terminal preparation controls. Success emits INFO
 `erts.startup.time`. Periodic correction/UTC refresh, managed participants and
 timer wheels, driver dispatch and full VM/BEAM boot remain open. Ordered stop
 will use the [native lifecycle contract](../../docs/reference/erts-lifecycle.md)
-instead of Unix signal emulation; that bridge is not implemented yet.
+instead of Unix signal emulation. General native cohort shutdown remains open.
 
 The [qualification](../../docs/reports/milestones/2026-11-30-erts-time-core.md)
 passes 202 unfiltered fixtures and three controls after the corrected 22-fixture

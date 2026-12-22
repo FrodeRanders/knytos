@@ -359,7 +359,7 @@ Exact current signing syntax, key-file handling, publication, TLS inputs and
 readiness semantics are in the \repofiletext|docs/guides/signing-and-trust.md|{signing guide} and
 \repofiletext|docs/reference/deployment-ingress.md|{deployment-ingress contract}. The runner uses public development
 trust; its result supplies no protected production-provisioning guarantee.
-Cooperative ERTS shutdown is still unavailable, so replacement or node shutdown
+Cooperative retirement remains limited to an isolated fixture, so replacement or node shutdown
 must retain the supervisor's forced-retirement policy. This is an experimental
 service profile with bounded qualification, not general OTP compatibility.
 
@@ -445,8 +445,14 @@ and join the native cohort remains open; see
 The checked C lifecycle request view copies the authenticated reason and absolute
 deadline without transferring acknowledgement or resource-release authority.
 A later authenticated transition can shorten the budget; callers retain the
-earliest deadline. This prerequisite does not implement the orderly OTP shutdown
-bridge. Host/emulator timer optimization is deferred while functional work
+earliest deadline. The isolated \texttt{--stop-probe} fixture exercises
+\texttt{init:stop()} and supervised application shutdown during signed replacement.
+That control leaves native workers live for forced retirement. The separate
+\texttt{--join-probe} verifies six exact joins and cooperative retirement for the
+idle test application. The \texttt{--busy-join-probe} variant also drains
+work on both normal schedulers and cancels one outstanding local timer.
+Neither fixture exercises outstanding service calls or whole-node shutdown.
+Host/emulator timer optimization is deferred while functional work
 continues; original deadline failures and latency acceptance remain open. See
 \repofile|docs/plans/erlang-m5-deferred-timer-latency.md| for evidence and resumption criteria.
 The earlier startup-rollback signal-queue fault also remains unresolved. Socket/

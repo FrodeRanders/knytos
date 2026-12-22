@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Replay signed OTP stop ordering and reject corrupted observations."""
+import argparse
+import gzip
+import json
+from pathlib import Path
+import runpy
+
+runner = runpy.run_path(str(Path(__file__).resolve().parents[2] / "libc/run-tests.py"))
+
+
+def check(text, record):
+    service = record["service"]
+    root = service["init"]
+    launch = runner["rolling_transition"](text, "erts-boot-probe", 1)
+    assert launch is not None
+    assert launch["asid"] == service["asid"]
+    successor = runner["rolling_transition"](text, "erts-boot-probe", 2, launch)
+    assert successor == service["successor"]
+    receipt = successor["previous_retirement"]
+    joined = record["otp_stop"]["native_workers_joined"]
+    assert receipt["forced"] is not joined and receipt["acknowledged"] is joined
+    app = service["application"]
+    assert app in ("stop_service", "busy_stop_service")
+    busy = app == "busy_stop_service"
+    ready = "{knytos_beam_service," + app + ",started}"
+    assert text.count(ready) == 1
+    tail = text.split(ready)[1]
+    prior = tail.partition("[supervisor] deployment retirement completed asid=" + str(launch["asid"]) + " ")[0]
+    logs = runner["domain_logs"](prior, launch["asid"])
+    for failure in ("[c-runtime] abort", "[erts] terminal exit", "{knytos_beam_service_failed,"):
+        assert failure not in logs
+    stop = runner["verify_otp_stop"](text if busy else tail, launch, root["pid"],
+                                     root["observer"], receipt if joined else None, busy=busy)
+    assert stop == record["otp_stop"]
+    return stop
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path)
+    args = parser.parse_args()
+    def read(name):
+        path = args.capture / name
+        if path.exists():
+            return path.read_text()
+        with gzip.open(str(path) + ".gz", "rt") as stream:
+            return stream.read()
+
+    result = json.loads(read("result.json"))
+    assert result["outcome"] == "passed"
+    text = read("serial.txt")
+    record = result["erts_boot_probe"]
+    assert record["orderly_shutdown_qualified"] is False
+    stop = check(text, record)
+    stages = stop["stages"]
+    joined = stop["native_workers_joined"]
+    forced, acknowledged = "acknowledged=false forced=true", "acknowledged=true forced=false"
+    controls = [text.replace(stage, "missing", 1) for stage in stages]
+    controls += [
+        text.replace(stages[2], "swap-stage").replace(stages[3], stages[2]).replace("swap-stage", stages[3]),
+        text.replace("reason=1 deadline_ms=", "reason=2 deadline_ms=", 1),
+        text.replace(acknowledged, forced, 1) if joined else text.replace(forced, acknowledged, 1),
+        text.replace(stages[1], stages[1] + "\n[EL0 LOG] lp=0 asid=" + str(record["service"]["asid"]) + " " + stages[1], 1),
+    ]
+    if joined:
+        controls.extend([
+            text.replace("deployment shutdown acknowledged", "missing acknowledgement", 1),
+            text.replace("remaining_blocks=0", "remaining_blocks=1", 1),
+            text.replace("workers joined=6", "workers joined=5", 1),
+        ])
+    if record["service"]["application"] == "busy_stop_service":
+        drain = next(stage for stage in stages if stage.startswith("{busy_drained,1,"))
+        _, lane, pid, count, final, total = drain[1:-1].split(",")
+        def changed(worker=pid, admitted=count, completed=final, checksum=total):
+            body = ",".join(["busy_drained", lane, worker, admitted, completed, checksum])
+            return text.replace(drain, "{" + body + "}", 1)
+        controls.extend([
+            changed(worker="<999.999.999>"),
+            changed(completed=count, checksum=str(int(count)*32896)),
+            changed(checksum=str(int(total)+1)),
+            changed(admitted="16", completed="17", checksum=str(17*32896)),
+            text.replace("{busy_started,2,", "{busy_started,1,", 1),
+            text.replace("BEAM busy timer cancelled", "swap-timer", 1)
+                .replace("BEAM stop workers joined=6", "BEAM busy timer cancelled", 1)
+                .replace("swap-timer", "BEAM stop workers joined=6", 1),
+        ])
+    for index, corrupted in enumerate(controls):
+        assert corrupted != text
+        try:
+            check(corrupted, record)
+        except AssertionError:
+            continue
+        raise AssertionError(f"accepted corrupted stop control {index}")
+    disposition = "acknowledged" if joined else "forced"
+    print(f"OTP stop order verified, {len(controls)} corruptions rejected, native retirement {disposition}")
+
+
+if __name__ == "__main__":
+    main()

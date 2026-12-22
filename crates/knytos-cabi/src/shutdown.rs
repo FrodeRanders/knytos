@@ -13,6 +13,13 @@ pub struct ShutdownRequest {
     pub deadline_ms: u64,
 }
 
+/// Finalizers and heap cleanup consume the same absolute shutdown budget.
+pub(crate) fn within_budget(original: u64, current: Option<u64>, (ticks, hz): (u64, u64)) -> bool {
+    current.is_some_and(|latest| {
+        u128::from(ticks) * 1000 < u128::from(original.min(latest)) * u128::from(hz)
+    })
+}
+
 /// Validate destination shape before observing (and marking) launch state.
 ///
 /// # Safety
@@ -47,6 +54,17 @@ pub(crate) unsafe fn copy_request(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn final_ack_requires_a_live_unexpired_request() {
+        use super::within_budget;
+        assert!(within_budget(10, Some(9), (26, 3000)));
+        assert!(!within_budget(10, Some(9), (27, 3000)));
+        assert!(!within_budget(10, Some(11), (30, 3000)));
+        assert!(!within_budget(10, None, (1, 1000)));
+        assert!(!within_budget(10, Some(10), (0, 0)));
+        assert!(within_budget(u64::MAX, Some(u64::MAX), (u64::MAX, u64::MAX)));
+    }
+
     use super::*;
 
     fn sentinel() -> ShutdownRequest {
