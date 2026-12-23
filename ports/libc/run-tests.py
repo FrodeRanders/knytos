@@ -160,7 +160,7 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
     scope = "node" if node else "deployment"
     reason = "2" if node else "1"
     # The successor can reuse the same ASID. Bound observations by the
-    # retirement receipt already validated by rolling_transition.
+    # retirement receipt already validated by the caller.
     old, fence, _ = text.partition(f'[supervisor] {scope} retirement completed asid={instance["asid"]} ')
     assert fence
     logs = domain_logs(old, instance["asid"])
@@ -183,7 +183,7 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
                        "BEAM stop pollset", "[c-runtime] exit=", "[c-runtime] abort",
                        "[erts] terminal exit", "{knytos_beam_service_failed,"):
             assert marker not in logs, marker
-        assert f'[supervisor] deployment shutdown acknowledged asid={instance["asid"]} ' not in old
+        assert f'[supervisor] {scope} shutdown acknowledged asid={instance["asid"]} ' not in text
         assert not re.search(rf'Aborting user address space {instance["asid"]}\b', old)
     if busy:
         assert joined is not None
@@ -210,9 +210,12 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
     return dict(deadline_ms=int(dispatch[0][1]), stages=stages, native_workers_joined=joined is not None)
 
 
-def verify_erts_node(text, instance, init, observer, busy):
+def verify_erts_node(text, instance, init, observer, busy, stalled=False):
+    assert not (busy and stalled)
     asid = instance["asid"]
     app = "busy_stop_service" if busy else "stop_service"
+    if stalled:
+        app = "stalled_stop_service"
     ready = "{knytos_beam_service," + app + ",started}"
     logs = domain_logs(text, asid)
     assert logs.count(ready) == logs.count("BEAM stop dispatch ") == 1
@@ -225,12 +228,14 @@ def verify_erts_node(text, instance, init, observer, busy):
     end = text.index("[agent] application domains drained; draining connectors")
     prefix = f"[supervisor] node retirement completed asid={asid} "
     assert text.count(prefix) == 1
+    outcome = "acknowledged=false forced=true" if stalled else "acknowledged=true forced=false"
     receipt = re.search(r"(?m)^\[\+\s*\d+\.\d+\] " + re.escape(prefix) +
-                        rf'generation=([1-9]\d*) principal={instance["principal"]:#x} acknowledged=true forced=false\r?$', text)
+                        rf'generation=([1-9]\d*) principal={instance["principal"]:#x} {outcome}\r?$', text)
     assert receipt and request.end() < receipt.start() < end
     retired = dict(asid=asid, principal=instance["principal"], root_generation=int(receipt[1]),
-                   acknowledged=True, forced=False)
-    stop = verify_otp_stop(text, instance, init, observer, retired, busy=busy, node=True)
+                   acknowledged=not stalled, forced=stalled)
+    stop = verify_otp_stop(text, instance, init, observer, None if stalled else retired,
+                           busy=busy, stalled=stalled, node=True)
     assert stop["deadline_ms"] <= int(request[1])
     return dict(application=app, launch=instance, init=init, observer=observer,
                 enclosing_deadline_ms=int(request[1]), retirement=retired, otp_stop=stop)
@@ -442,7 +447,7 @@ def main():
     parser.add_argument("--atomvm-shutdown-parked-elf", type=Path,
                         help="retire an AtomVM VM with unused native workers and no timers")
     parser.add_argument("--erts-node-shutdown", action="store_true",
-                        help="power off through signed node shutdown with one idle or busy OTP join fixture")
+                        help="power off through signed node shutdown with one idle, busy or stalled OTP fixture")
     parser.add_argument("--atomvm-node-shutdown", action="store_true",
                         help="drain all supplied AtomVM shutdown fixtures using one signed node shutdown")
     parser.add_argument("--native-workers", action="store_true")
@@ -531,8 +536,8 @@ def main():
                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
     if args.erts_node_shutdown and (not args.erts_boot_probe_only or not join_probe or
-                                    partial_boot_probe or stalled_stop_probe or args.erts_wait_trace):
-        parser.error("--erts-node-shutdown requires an isolated idle or busy join probe")
+                                    partial_boot_probe or args.erts_wait_trace):
+        parser.error("--erts-node-shutdown requires an isolated idle, busy or stalled shutdown probe")
     if args.erts_wait_trace and (not args.erts_boot_probe_only or boot_workload != "service"):
         parser.error("--erts-wait-trace requires a packaged service and --erts-boot-probe-only")
     if args.erts_qemu_timer_trace and not args.erts_wait_trace:
@@ -3408,7 +3413,8 @@ def main():
                         vm_drain = stopping[positions[0]:positions[1]]
                         for name, number, asid, before in live:
                             if args.erts_node_shutdown:
-                                checked = verify_erts_node(final[before:], instance, first[0], roots[0][1], busy_join_probe)
+                                checked = verify_erts_node(final[before:], instance, first[0], roots[0][1],
+                                                           busy_join_probe, stalled_stop_probe)
                                 record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
                             else:
                                 checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],

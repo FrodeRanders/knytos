@@ -52,7 +52,8 @@ def check_node(text, record):
     assert logs.count("BEAM first process pid=" + info["init"] + " module=init") == 1
     assert logs.count("{knytos_beam_init_root," + info["init"] + "," + info["observer"] + "}") == 1
     busy = info["application"] == "busy_stop_service"
-    assert runner["verify_erts_node"](text, launch, info["init"], info["observer"], busy) == info
+    stalled = info["application"] == "stalled_stop_service"
+    assert runner["verify_erts_node"](text, launch, info["init"], info["observer"], busy, stalled) == info
     ordered = ["[agent] application domains drained; draining connectors",
                "[agent] child domains drained for node shutdown",
                "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
@@ -60,6 +61,20 @@ def check_node(text, record):
     assert all(text.count(stage) == 1 for stage in ordered)
     positions = [text.index(stage) for stage in ordered]
     assert positions == sorted(positions)
+
+
+def stalled_controls(text, marker, asid, scope, generation):
+    controls = []
+    for message in ("{stalled_stop_service,unexpected_stop}", "{knytos_beam_stop,init_drained,<0.0.0>}",
+                    "BEAM stop workers joined=6", "[c-runtime] exit=0", "[c-runtime] abort",
+                    "BEAM stop dispatch reason=2", marker):
+        controls.append(text.replace(marker, marker + f"\n[EL0 LOG] lp=0 asid={asid} " + message, 1))
+    ack = f"[supervisor] {scope} shutdown acknowledged asid={asid} generation={generation}"
+    controls.extend([
+        text.replace("acknowledged=false forced=true", "acknowledged=false forced=false", 1),
+        text.replace(marker, marker + "\n" + ack, 1),
+    ])
+    return controls
 
 
 def node_controls(text, record):
@@ -81,14 +96,20 @@ def node_controls(text, record):
         text.replace(target, f"{receipt} asid={asid} generation={generation + 1}", 1),
         text.replace(target + " principal=", target + " principal=0x1", 1),
         text.replace(request + str(info["enclosing_deadline_ms"]), request + "1", 1),
-        text.replace(ack, "[supervisor] deployment shutdown acknowledged", 1),
         text.replace(receipt, "[supervisor] deployment retirement completed", 1),
-        text.replace("acknowledged=true forced=false", "acknowledged=false forced=true", 1),
-        text.replace("remaining_blocks=0", "remaining_blocks=1", 1),
         text.replace(stages[-2], "swap-stage").replace(stages[-1], stages[-2]).replace("swap-stage", stages[-1]),
         text.replace("[shutdown] POWER-OFF REQUESTED via PSCI", "missing power-off", 1),
         text.replace("[shutdown] DeploymentAgent: acknowledged=1", "[shutdown] DeploymentAgent: acknowledged=0", 1),
     ])
+    if info["application"] == "stalled_stop_service":
+        controls.extend(stalled_controls(text, stages[-1], asid, "node", generation))
+        controls.append(text.replace("acknowledged=false forced=true", "acknowledged=true forced=false", 1))
+    else:
+        controls.extend([
+            text.replace(ack, "[supervisor] deployment shutdown acknowledged", 1),
+            text.replace("acknowledged=true forced=false", "acknowledged=false forced=true", 1),
+            text.replace("remaining_blocks=0", "remaining_blocks=1", 1),
+        ])
     return controls
 
 
@@ -148,15 +169,9 @@ def stop_controls(text, record):
     ]
     if record["service"]["application"] == "stalled_stop_service":
         asid = record["service"]["asid"]
-        for message in ("{stalled_stop_service,unexpected_stop}", "{knytos_beam_stop,init_drained,<0.0.0>}",
-                        "BEAM stop workers joined=6", "[c-runtime] exit=0", "[c-runtime] abort",
-                        "BEAM stop dispatch reason=2", stages[-1]):
-            controls.append(text.replace(stages[-1], stages[-1] + f"\n[EL0 LOG] lp=0 asid={asid} " + message, 1))
-        controls.extend([
-            text.replace(forced, "acknowledged=false forced=false", 1),
-            text.replace("CABI PASS case=0", "missing successor", 1),
-            text.replace(stages[-1], stages[-1] + f"\n[supervisor] deployment shutdown acknowledged asid={asid} generation=1", 1),
-        ])
+        controls.extend(stalled_controls(text, stages[-1], asid, "deployment",
+                                         record["service"]["retirement"]["root_generation"]))
+        controls.append(text.replace("CABI PASS case=0", "missing successor", 1))
     if joined:
         controls.extend([
             text.replace("deployment shutdown acknowledged", "missing acknowledgement", 1),
@@ -206,7 +221,8 @@ def main():
         assert event["data"]["reason"] == "guest-shutdown"
         controls = node_controls(text, record)
         verify = check_node
-        disposition = "acknowledged during node shutdown"
+        forced = record["node_stop"]["retirement"]["forced"]
+        disposition = ("forced" if forced else "acknowledged") + " during node shutdown"
     elif "partial_stop" in record:
         controls = partial_controls(text, record)
         verify = check_partial

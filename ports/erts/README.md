@@ -47,9 +47,11 @@ hold `prep_stop/1` after readiness. The [forced retirement test](../../docs/repo
 requires a forced receipt without acknowledgement before successor launch.
 
 For a signed whole-node shutdown, pass `--erts-node-shutdown` to
-`ports/libc/run-tests.py` with `--erts-boot-probe-only` and an idle or busy
-join image. This [node test](../../docs/reports/milestones/2026-12-23-erts-node-stop.md)
-ends with guest power-off. It deploys no successor.
+`ports/libc/run-tests.py` with `--erts-boot-probe-only` and one ready service.
+The [idle and busy images](../../docs/reports/milestones/2026-12-23-erts-node-stop.md)
+must join their workers. The [stalled image](../../docs/reports/milestones/2026-12-23-erts-node-stalled.md)
+must undergo forced retirement while the agent shuts down cooperatively.
+Each test ends with guest power-off and deploys no successor.
 
 ## Experimental BEAM boot
 

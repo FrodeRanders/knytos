@@ -809,7 +809,8 @@ batch counts and cancellation of a pending native timer. The separate
 `--partial-boot-probe` triggers replacement on application callback entry and
 requires a terminal abort before readiness without acknowledgement.
 `--stalled-stop-probe` instead waits for readiness, then requires entry into
-`prep_stop/1` and forced retirement without acknowledgement. For idle and busy join images, the runner's
+`prep_stop/1` and forced retirement without acknowledgement. For idle, busy and
+stalled shutdown images, the runner's
 `--erts-node-shutdown` option requests [whole-node shutdown](erts-lifecycle.md#signed-node-shutdown)
 after service readiness. It verifies node retirement through guest power-off.
 General service shutdown remains open.

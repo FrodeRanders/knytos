@@ -241,9 +241,20 @@ the agent's transition to connector shutdown. Management ingress must
 drain its clients, the agent must retire cooperatively, and PSCI power-off
 must lead to a guest shutdown event and a successful emulator exit.
 The [captured runs](../reports/milestones/2026-12-23-erts-node-stop.md)
-cover one OTP deployment per guest. Multiple deployments, a shortened
-deadline during replacement, outstanding RPCs and forced node shutdown
-remain outside this qualification.
+cover one OTP deployment per guest.
+
+The same node command accepts the exact `--stalled-stop-probe` image
+as a [forced retirement control](../reports/milestones/2026-12-23-erts-node-stalled.md).
+It requires reason 2 and the same deadline containment. After entry into
+`prep_stop/1` the application remains blocked. Its receipt must identify
+the launch ASID and principal, a nonzero root generation and
+`acknowledged=false forced=true` before connector shutdown. An application
+acknowledgement, worker join, C exit or domain abort fails the control.
+The deployment agent must still retire cooperatively and the guest must
+power off. The agent's acknowledgement applies only to its own shutdown.
+
+Multiple deployments, a shortened deadline during replacement, outstanding
+RPCs and forced termination of the agent remain outside this qualification.
 
 ## Acceptance
 
