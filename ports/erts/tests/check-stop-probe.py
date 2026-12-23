@@ -68,6 +68,8 @@ def check_node(text, record):
     overlap_grace = info["deployment_grace_ms"] if "replacement_generation" in info else None
     assert runner["verify_erts_node"](text, launch, info["init"], info["observer"],
                                       busy, stalled, short_phase, overlap_grace) == info
+    if "rpc_node" in record:
+        assert runner["verify_rpc_node"](text, launch) == record["rpc_node"]
     ordered = ["[agent] application domains drained; draining connectors",
                "[agent] child domains drained for node shutdown",
                "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
@@ -117,6 +119,25 @@ def node_controls(text, record):
         text.replace("[shutdown] POWER-OFF REQUESTED via PSCI", "missing power-off", 1),
         text.replace("[shutdown] DeploymentAgent: acknowledged=1", "[shutdown] DeploymentAgent: acknowledged=0", 1),
     ])
+    if "rpc_node" in record:
+        rpc = record["rpc_node"]
+        server = rpc["server"]["asid"]
+        cancelled = ("BEAM RPC peer cancelled case=551" if rpc["cancellation"] == "peer"
+                     else "BEAM RPC cancelled case=551")
+        joined = "BEAM RPC worker joined"
+        accepted = runner["RPC_ACCEPTED"]
+        controls.extend(text.replace(marker, "missing", 1) for marker in (
+            accepted, "BEAM RPC submitting case=551", "BEAM RPC cancellation requested", cancelled,
+            joined, "[m4 hold] retiring sequence=1", f"{ack} asid={server} ", f"{receipt} asid={server} "))
+        controls.extend([
+            text.replace(accepted, accepted.replace("true", "false"), 1),
+            text.replace(accepted, accepted + " " + accepted, 1),
+            text.replace(cancelled, cancelled + f"\n[EL0 LOG] lp=0 asid={asid} " + cancelled, 1),
+            text.replace(joined, "swap-rpc", 1).replace("BEAM stop pollset closed", joined, 1)
+                .replace("swap-rpc", "BEAM stop pollset closed", 1),
+            text.replace(f"{receipt} asid={server} generation=", f"{receipt} asid={server} generation=9", 1),
+            text.replace(f"{ack} asid={asid} ", "missing client acknowledgement ", 1),
+        ])
     if overlap:
         deadlines = (stop["deadline_ms"], info["enclosing_deadline_ms"])
         prefix = "BEAM stop update reason=2 deadline_ms="

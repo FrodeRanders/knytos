@@ -39,7 +39,7 @@ def verify(text):
         raise ValueError("verified platform power-off is missing")
 
 
-def submit(args):
+def prepare(args, environment=None):
     end = time.monotonic() + 45
     def remaining():
         left = end - time.monotonic()
@@ -58,7 +58,7 @@ def submit(args):
             break
         remaining()
         time.sleep(0.05)  # Bounded host-log observation has no readiness callback.
-    policy = context("reader")
+    policy = context("reader", environment)
     # Healthy observations precede held peers and mutation admission. Transport
     # admission retry lives inside exchange; accepted HTTP is never replayed.
     exchange(policy, args.status_port,
@@ -66,15 +66,20 @@ def submit(args):
     exchange(policy, args.deployment_port,
              b"GET /v1/deployments/audit_missing HTTP/1.1\r\nHost: localhost\r\n\r\n",
              404, remaining())
+    return remaining
+
+
+def submit_prepared(args, remaining, *, environment=None, log=None):
+    remaining()  # Preparation and submission share the original host deadline.
     with ExitStack() as held:
         peers = [held.enter_context(socket.create_connection(("127.0.0.1", port), timeout=remaining()))
                  for port in (args.status_port, args.deployment_port) for _ in range(2)]
         time.sleep(0.2)  # Deliver held TCP peers before the sole mutation request.
-        print("management drain: holding two idle TLS peers on each ingress", flush=True)
+        print("management drain: holding two idle TLS peers on each ingress", file=log, flush=True)
         result = subprocess.run([str(args.client_tool), "shutdown-notify", str(args.intent),
                                  f"127.0.0.1:{args.deployment_port}"],
-                                capture_output=True, text=True, timeout=remaining())
-        print(result.stdout, end="", flush=True)
+                                capture_output=True, text=True, env=environment, timeout=remaining())
+        print(result.stdout, end="", file=log, flush=True)
         if result.returncode:
             raise RuntimeError(f"single shutdown submission failed; no replay: {result.stderr}")
         while peers:
@@ -83,7 +88,11 @@ def submit(args):
                 if peer.recv(4096):
                     raise ValueError("idle TLS peer received unexpected wire output")
                 peers.remove(peer)
-        print("PASS: signed shutdown submitted once; all four held peers closed", flush=True)
+        print("PASS: signed shutdown submitted once; all four held peers closed", file=log, flush=True)
+
+
+def submit(args):
+    submit_prepared(args, prepare(args))
 
 
 def main():

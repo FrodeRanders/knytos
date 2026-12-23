@@ -235,8 +235,7 @@ supervisor receipt because the successor can reuse the predecessor ASID.
 The rejection establishes that the held reply fails after retirement.
 It does not identify the first instant the token became unusable or the
 specific IPC error. The server drops the moved memory after handling the
-original message. Borrowed buffers, Erlang-facing RPC admission and node
-shutdown with active calls remain open.
+original message. Borrowed buffers and Erlang-facing RPC admission remain open.
 
 ## Forced retirement during application shutdown
 
@@ -322,9 +321,32 @@ the admitted successor must never launch before power-off.
 
 This test checks observation by a later startup checkpoint. It does not
 establish immediate wakeup on a changed reason, atomic request snapshots
-or behavior at simultaneous expiry. Multiple
-active deployments, outstanding RPCs and forced termination of the agent
-remain outside this qualification.
+or behavior at simultaneous expiry. Forced
+termination of the agent remains outside this qualification.
+
+### Node shutdown with an accepted call
+
+The [two-service fixture](../reports/milestones/2026-12-23-erts-rpc-node.md)
+pairs `--rpc-node-probe` with `--erts-node-shutdown`. It uses the same
+moved payload and named hold service as the replacement fixture. The host
+completes both TLS health checks before launching the client. The original
+45-second management budget includes this preparation. The 1000 ms call
+budget is unchanged. The host requires client readiness and server
+acceptance before submitting shutdown once with four held ingress peers.
+
+The client and server can observe shutdown in either order. The worker
+must report exactly one outcome. Local cancellation requires the published
+predicate and interrupted wait status. Dropping the server's held token
+can instead produce a successful observation of the scalar IPC cancellation
+result (`-3`). This interpretation is specific to the hold protocol, whose
+opcode 1 never sends a scalar reply. Ordinary responses, timeout and wait
+rejection fail the fixture. The worker must settle before its exact join
+and pollset closure. Both domains require separate acknowledged, unforced
+receipts before the agent starts draining connectors.
+
+This covers a single held call between two deployments. It leaves concurrent
+successful replies, multiple calls, borrowed buffers and forced peer shutdown
+open.
 
 ## Acceptance
 

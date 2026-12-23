@@ -81,6 +81,23 @@ class Submission(unittest.TestCase):
                 self.assertEqual(len(peers), 4)
                 self.assertTrue(all(p.closed for p in peers))
 
+    def test_prepared_submission_keeps_original_deadline(self):
+        startup = ("[http] listening port=443; bounded client reactor\n[deployd] listening port=7444\n"
+                   "[time] synchronized unix_s=1793394483 utc=fixture\n[dns] RAFT STATE state=Leader")
+        args = types.SimpleNamespace(status_port=22681, deployment_port=22445,
+                                     serial_log=types.SimpleNamespace(read_text=lambda: startup))
+        with patch.object(drain, "context"), patch.object(drain, "exchange") as exchange, \
+             patch.object(drain.time, "monotonic", return_value=100) as clock, \
+             patch.object(drain.socket, "create_connection") as connect, \
+             patch.object(drain.subprocess, "run") as command:
+            remaining = drain.prepare(args)
+            self.assertEqual(exchange.call_count, 2)
+            clock.return_value = 146
+            with self.assertRaises(TimeoutError):
+                drain.submit_prepared(args, remaining)
+            connect.assert_not_called()
+            command.assert_not_called()
+
     def test_accepted_shutdown_submits_once(self):
         self.exercise([types.SimpleNamespace(returncode=0, stdout="202 Accepted\n", stderr="")])
 

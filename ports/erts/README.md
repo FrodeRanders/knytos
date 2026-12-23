@@ -69,6 +69,11 @@ moved payload before requesting replacement. Add `--erts-late-reply` to the
 runner to have a [signed successor](../../docs/reports/milestones/2026-12-23-erts-late-reply.md)
 request a late reply and verify the same server still answers a fresh call.
 
+Use `--rpc-node-probe` with the same idle package and pass
+`--erts-node-shutdown` to the runner to [drain the client and server together](../../docs/reports/milestones/2026-12-23-erts-rpc-node.md).
+The runner checks both retirement receipts and distinguishes local
+cancellation from the server dropping its reply token.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

@@ -30,7 +30,19 @@ static bool rpc_cancelled(void)
 
 static void rpc_complete(uint32_t kind, int32_t status, int64_t value)
 {
-    assert(kind == KNYTOS_SERVICE_NAMED_CALL && value == 0);
+    assert(kind == KNYTOS_SERVICE_NAMED_CALL);
+#ifdef ERTS_KNYTOS_RPC_NODE_PROBE
+    /* The hold service never replies to opcode 1. Dropping its token on
+     * shutdown completes the call with knytos_syscall::IPC_REPLY_CANCELLED.
+     * This is a scalar result, distinct from a local wait interruption. */
+    enum { HELD_REPLY_CANCELLED = -3 };
+    if (status == KNYTOS_OK && value == HELD_REPLY_CANCELLED) {
+        note("BEAM RPC peer cancelled case=551");
+        atomic_store_explicit(&rpc.settled, 1, memory_order_release);
+        return;
+    }
+#endif
+    assert(value == 0);
     assert(status == KNYTOS_SERVICE_CANCELLED && rpc_cancelled());
     note("BEAM RPC cancelled case=551");
     atomic_store_explicit(&rpc.settled, 1, memory_order_release);

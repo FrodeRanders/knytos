@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -329,6 +330,47 @@ def verify_rpc_stop(text, instance):
 RPC_SUCCESSOR_PASS = "RPC successor joined rejection=42 sequence=1"
 
 
+def verify_rpc_node(text, instance):
+    server = rolling_transition(text, HOLD_SERVICE, 1)
+    client = instance["asid"]
+    assert server and server["asid"] == published_hold_service(text, 1) != client
+    assert server["principal"] != instance["principal"]
+    assert rolling_transition(text, HOLD_SERVICE, 2) is None
+    remote = server["asid"]
+    logs = domain_logs(text, client)
+    server_logs = domain_logs(text, remote)
+    assert server_logs.count("[m4 hold] accepted") == 1
+    assert "[m4 hold] late reply" not in server_logs and "[m4 hold] closing endpoint" not in server_logs
+    assert logs.count("BEAM RPC ") == 4
+    local = "BEAM RPC cancelled case=551"
+    peer = "BEAM RPC peer cancelled case=551"
+    assert logs.count(local) + logs.count(peer) == 1
+    outcome = local if local in logs else peer
+    published = "[m4 hold] published sequence=1"
+    retiring = "[m4 hold] retiring sequence=1"
+    trigger = "[agent] node shutdown requested deadline_ms="
+    closed = "[agent] application domains drained; draining connectors"
+    signal = "BEAM RPC cancellation requested"
+    joined = "BEAM RPC worker joined"
+    for marker in (published, RPC_ACCEPTED, retiring):
+        assert server_logs.count(marker) == text.count(marker) == 1
+    for marker in ("BEAM RPC submitting case=551", "BEAM stop dispatch reason=2 ", signal,
+                   outcome, "BEAM stop workers joined=6", joined, "BEAM stop pollset closed"):
+        assert logs.count(marker) == text.count(marker) == 1
+    assert text.index(published) < text.index("BEAM RPC submitting") < text.index(RPC_ACCEPTED) < text.index(trigger)
+    assert text.index(trigger) < text.index("BEAM stop dispatch reason=2 ") < text.index(signal) < text.index(joined)
+    assert text.index(signal if outcome == local else trigger) < text.index(outcome) < text.index(joined)
+    assert text.index("BEAM stop workers joined=6") < text.index(joined) < text.index("BEAM stop pollset closed")
+    receipt = re.search(rf"(?m)^\[\+\s*\d+\.\d+\] \[supervisor\] node retirement completed asid={remote} "
+                        rf'generation=([1-9]\d*) principal={server["principal"]:#x} acknowledged=true forced=false$', text)
+    assert receipt and text.count(f"[supervisor] node retirement completed asid={remote} ") == 1
+    ack = f"[supervisor] node shutdown acknowledged asid={remote} generation={receipt[1]}\n"
+    assert text.count(ack) == 1
+    assert text.index(trigger) < text.index(retiring) < text.index(ack) < receipt.start() < text.index(closed)
+    return dict(server=server, server_root_generation=int(receipt[1]),
+                cancellation="client" if outcome == local else "peer", worker_joined=True)
+
+
 def verify_late_reply(text, instance, successor, server):
     fence = f'[supervisor] deployment retirement completed asid={instance["asid"]} '
     assert text.count(fence) == 1
@@ -613,6 +655,7 @@ def main():
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
         "service": None,
     }
+    rpc_node_probe = False
     rpc_stop_probe = False
     overlap_stop_probe = False
     stalled_stop_probe = False
@@ -636,10 +679,13 @@ def main():
         stalled_stop_probe = boot_build.get("stalled_stop_probe") is True
         overlap_stop_probe = boot_build.get("overlap_stop_probe") is True
         rpc_stop_probe = boot_build.get("rpc_stop_probe") is True
-        if rpc_stop_probe and (not join_probe or not args.erts_boot_probe_only or args.erts_node_shutdown or
+        rpc_node_probe = boot_build.get("rpc_node_probe") is True
+        if rpc_node_probe and (not rpc_stop_probe or args.erts_short_node_phase or args.erts_late_reply):
+            parser.error("RPC node shutdown requires its own normal-phase node fixture")
+        if rpc_stop_probe and (not join_probe or not args.erts_boot_probe_only or args.erts_node_shutdown != rpc_node_probe or
                                args.erts_wait_trace or overlap_stop_probe or busy_join_probe or
                                partial_boot_probe or stalled_stop_probe):
-            parser.error("held RPC requires an isolated replacement join fixture")
+            parser.error("held RPC requires the matching isolated node or replacement fixture")
         if overlap_stop_probe and (not args.erts_node_shutdown or args.erts_short_node_phase or
                                    busy_join_probe or partial_boot_probe or stalled_stop_probe):
             parser.error("overlapping shutdown requires its own node shutdown fixture")
@@ -2659,6 +2705,7 @@ def main():
                 try:
                     wait_for(lambda s: "BOOT COMPLETE:" in s and "[deployd] listening" in s
                              and "[time] synchronized" in s and "[dns] proposed filtered capacity" in s, 180)
+                    drain = ROOT / "scripts/tests/test-management-drain.py"
                     live = []
                     previous_deployment = None
                     for name, number in cases:
@@ -2668,6 +2715,19 @@ def main():
                                      "127.0.0.1:28081"], HOLD_SERVICE + "-admission", env=environment, timeout=40)
                             started = wait_for(lambda s: published_hold_service(s, 1), 60)
                             hold_asid = published_hold_service(started, 1)
+                            if rpc_node_probe:
+                                # Complete both TLS health checks before starting the
+                                # one-second call. Do not restart either time budget.
+                                spec = importlib.util.spec_from_file_location("management_drain", drain)
+                                management = importlib.util.module_from_spec(spec)
+                                sys.path.insert(0, str(drain.parent))
+                                try:
+                                    spec.loader.exec_module(management)
+                                finally:
+                                    sys.path.pop(0)
+                                drain_args = argparse.Namespace(serial_log=serial, status_port=28080,
+                                    deployment_port=28081, client_tool=signer, intent=output / "node.cshutdown")
+                                remaining = management.prepare(drain_args, environment)
                         before = len(serial.read_text(errors="replace"))
                         if host_trace:
                             host_trace.start()
@@ -3532,7 +3592,6 @@ def main():
                                                 "deployment": transition, "observation": serial_text[before:]})
                         save()
                     if args.atomvm_node_shutdown or args.erts_node_shutdown:
-                        drain = ROOT / "scripts/tests/test-management-drain.py"
                         command([signer, "node-key", GUEST_MAC], "shutdown-node-key")
                         node = (output / "shutdown-node-key.txt").read_text().strip()
                         now = int(time.time())
@@ -3548,10 +3607,14 @@ def main():
                         qmp = diagnostic.Qmp(transport + "/qmp.sock")
                         try:
                             deadline = time.monotonic() + 90
-                            command(["python3", drain, "submit", "--intent", intent,
-                                     "--client-tool", signer, "--status-port", 28080,
-                                     "--deployment-port", 28081, "--serial-log", serial],
-                                    "shutdown-admission", env=environment, timeout=50)
+                            if rpc_node_probe:
+                                with (output / "shutdown-admission.txt").open("w") as admission:
+                                    management.submit_prepared(drain_args, remaining, environment=environment, log=admission)
+                            else:
+                                command(["python3", drain, "submit", "--intent", intent,
+                                         "--client-tool", signer, "--status-port", 28080,
+                                         "--deployment-port", 28081, "--serial-log", serial],
+                                        "shutdown-admission", env=environment, timeout=50)
                             event = qmp.receive(deadline)
                             while event.get("event") != "SHUTDOWN":
                                 event = qmp.receive(deadline)
@@ -3575,6 +3638,8 @@ def main():
                                 checked = verify_erts_node(final[before:], instance, first[0], roots[0][1],
                                                            busy_join_probe, stalled_stop_probe, args.erts_short_node_phase,
                                                            overlap_grace_ms)
+                                if rpc_node_probe:
+                                    record["erts_boot_probe"]["rpc_node"] = verify_rpc_node(final, instance)
                                 record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
                             else:
                                 checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],
