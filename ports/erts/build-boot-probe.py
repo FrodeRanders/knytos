@@ -66,6 +66,8 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--partial-boot-probe", action="store_true",
+                        help="replace a two-scheduler service while its start callback is held")
     parser.add_argument("--busy-join-probe", action="store_true",
                         help="join two busy scheduler lanes and cancel a retained pollset timer")
     parser.add_argument("--join-probe", action="store_true",
@@ -85,9 +87,9 @@ def main():
         parser.error("--dependency-dir requires --workload service")
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
-    if args.busy_join_probe:
-        if args.join_probe:
-            parser.error("select either the idle or busy join fixture")
+    if args.busy_join_probe or args.partial_boot_probe:
+        if args.join_probe or (args.busy_join_probe and args.partial_boot_probe):
+            parser.error("select exactly one shutdown fixture")
         args.join_probe = True
     if args.join_probe:
         if args.normal_schedulers != 2 or args.stop_probe:
@@ -145,6 +147,8 @@ def main():
             # The terminal barrier only covers this driverless application.
             # A matching name alone cannot establish that resource inventory.
             fixture_name = "busy_stop_service" if args.busy_join_probe else "stop_service"
+            if args.partial_boot_probe:
+                fixture_name = "partial_stop_service"
             fixture = ROOT / "ports/erts/tests" / (fixture_name + ".erl")
             expected = out / "join-fixture"
             expected.mkdir()
@@ -757,7 +761,8 @@ def main():
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
                   workload=args.workload, stop_probe=args.stop_probe, join_probe=args.join_probe,
-                  busy_join_probe=args.busy_join_probe, module_name=module_name,
+                  busy_join_probe=args.busy_join_probe, partial_boot_probe=args.partial_boot_probe,
+                  module_name=module_name,
                   normal_schedulers=args.normal_schedulers,
                   normal_scheduler_processors=[1,0] if args.normal_schedulers == 2 else [1],
                   small_memory=otp_workload,

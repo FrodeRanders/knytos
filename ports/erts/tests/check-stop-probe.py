@@ -36,22 +36,48 @@ def check(text, record):
     return stop
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("capture", type=Path)
-    args = parser.parse_args()
-    def read(name):
-        path = args.capture / name
-        if path.exists():
-            return path.read_text()
-        with gzip.open(str(path) + ".gz", "rt") as stream:
-            return stream.read()
+def check_partial(text, record):
+    partial = record["partial_stop"]
+    launch = runner["rolling_transition"](text, "erts-boot-probe", 1)
+    assert launch is not None
+    successor = runner["rolling_transition"](text, "erts-boot-probe", 2, launch)
+    assert successor is not None
+    assert runner["verify_partial_stop"](text, launch, successor) == partial
+    fence = f'[supervisor] deployment retirement completed asid={launch["asid"]} '
+    logs = runner["domain_logs"](text.partition(fence)[2], successor["asid"])
+    assert "CABI PASS case=0" in logs and "[c-runtime] exit=0 " in logs and "remaining_blocks=0" in logs
+    assert "service" not in record and "otp_stop" not in record
 
-    result = json.loads(read("result.json"))
-    assert result["outcome"] == "passed"
-    text = read("serial.txt")
-    record = result["erts_boot_probe"]
-    assert record["orderly_shutdown_qualified"] is False
+
+def partial_controls(text, record):
+    check_partial(text, record)
+    info = record["partial_stop"]
+    pid = info["init"]
+    marker = "{knytos_beam_stop,partial_boot," + pid + "," + info["boot_worker"] + "}"
+    controls = [
+        text.replace("partial_stop_service,starting", "partial_stop_service,missing", 1),
+        text.replace("BEAM stop dispatch reason=1", "BEAM stop dispatch reason=2", 1),
+        text.replace("deadline_ms=" + str(info["deadline_ms"]), "deadline_ms=0", 1),
+        text.replace(marker, "{knytos_beam_stop,partial_boot,<999.0.0>," + info["boot_worker"] + "}", 1),
+        text.replace(marker, "{knytos_beam_stop,partial_boot," + pid + "," + pid + "}", 1),
+        text.replace("terminal exit code=-2", "terminal exit code=0", 1),
+        text.replace("[c-runtime] abort", "missing abort", 1),
+        text.replace("Aborting user address space", "missing kernel abort", 1),
+        text.replace("acknowledged=false forced=false", "acknowledged=true forced=false", 1),
+        text.replace("acknowledged=false forced=false", "acknowledged=false forced=true", 1),
+        text.replace("CABI PASS case=0", "missing successor", 1),
+    ]
+    for message in ("[erts] terminal exit code=0", "BEAM stop dispatch reason=2",
+                    "{knytos_beam_service,partial_stop_service,started}",
+                    "{knytos_beam_service_failed,boot_timeout}",
+                    "{knytos_beam_init_complete," + pid + "," + info["boot_worker"] + "}",
+                    "BEAM stop workers joined=6", "[c-runtime] exit=0", marker):
+        controls.append(text.replace(marker, marker + "\n[EL0 LOG] lp=0 asid=" +
+                                     str(info["asid"]) + " " + message, 1))
+    return controls
+
+
+def stop_controls(text, record):
     stop = check(text, record)
     stages = stop["stages"]
     joined = stop["native_workers_joined"]
@@ -85,14 +111,41 @@ def main():
                 .replace("BEAM stop workers joined=6", "BEAM busy timer cancelled", 1)
                 .replace("swap-timer", "BEAM stop workers joined=6", 1),
         ])
+    return controls
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path)
+    args = parser.parse_args()
+    def read(name):
+        path = args.capture / name
+        if path.exists():
+            return path.read_text()
+        with gzip.open(str(path) + ".gz", "rt") as stream:
+            return stream.read()
+
+    result = json.loads(read("result.json"))
+    assert result["outcome"] == "passed"
+    text = read("serial.txt")
+    record = result["erts_boot_probe"]
+    assert record["orderly_shutdown_qualified"] is False
+    if "partial_stop" in record:
+        controls = partial_controls(text, record)
+        verify = check_partial
+        disposition = "aborted during boot without acknowledgement"
+    else:
+        verify = check
+        controls = stop_controls(text, record)
+        joined = record["otp_stop"]["native_workers_joined"]
+        disposition = "acknowledged" if joined else "forced"
     for index, corrupted in enumerate(controls):
         assert corrupted != text
         try:
-            check(corrupted, record)
+            verify(corrupted, record)
         except AssertionError:
             continue
         raise AssertionError(f"accepted corrupted stop control {index}")
-    disposition = "acknowledged" if joined else "forced"
     print(f"OTP stop order verified, {len(controls)} corruptions rejected, native retirement {disposition}")
 
 

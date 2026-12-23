@@ -48,6 +48,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Replacement during OTP startup](milestones/2026-12-22-erts-partial-stop.md) — a held application start, unacknowledged domain abort and exact retirement before successor launch.
 - [Busy ERTS shutdown](milestones/2026-12-22-erts-busy-stop.md) — supervised batch drain on both schedulers and cancellation of a retained native timer.
 - [Native ERTS worker joins](milestones/2026-12-22-erts-native-join.md) — acknowledged retirement of the idle two-scheduler fixture after six exact joins.
 - [Native OTP application stop](milestones/2026-12-22-erts-otp-stop.md) — signed retirement dispatch, supervised callbacks and the remaining native shutdown boundary.

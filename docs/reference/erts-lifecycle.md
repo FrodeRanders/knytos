@@ -114,6 +114,26 @@ probe calls `knytos_shutdown_complete()`. The two-second deployment grace
 bounds this fixture only. UTC freshness during longer drains, pending service
 calls and ordinary work admission during shutdown remain open.
 
+## Replacement during application startup
+
+The two-scheduler `--partial-boot-probe` selects the exact
+`partial_stop_service` fixture. It holds the application inside `start/2`
+after init is registered and the boot worker exists. The original boot
+watchdog remains armed. The host requests signed replacement on the callback
+entry record, without waiting for normal service readiness.
+
+When the control message reaches the boot loop, init reports its own PID and
+the live boot worker identity, then invokes the terminal abort path. The
+runner requires the original init PID, distinct observer, callback and boot
+worker PIDs, exactly one request dispatch and a matching kernel abort. It
+rejects a boot timeout, normal boot completion, service readiness, application
+stop, worker join or ordinary C exit record. The exact predecessor receipt
+must report `acknowledged=false forced=false` before the successor launches.
+The domain ended itself. No cooperative cleanup or forced retirement is
+credited. The [fixture results](../reports/milestones/2026-12-22-erts-partial-stop.md)
+cover this boot phase only. Requests before init publication, races at
+boot completion and the historical startup rollback fault remain open.
+
 ## Cooperative retirement of the idle fixture
 
 `--join-probe` selects the preceding application stop sequence with a different
@@ -182,7 +202,7 @@ signal for worker retirement.
 
 The [busy fixture results](../reports/milestones/2026-12-22-erts-busy-stop.md)
 cover finite CPU and message load with one local timer. Outstanding RPCs,
-borrowed payloads, unresponsive callbacks, partial boot, node shutdown and
+borrowed payloads, unresponsive callbacks, other boot phases, node shutdown and
 deadline races still require their own tests.
 
 ## Acceptance

@@ -38,6 +38,10 @@ Use `--busy-join-probe` with the exact `busy_stop_service` package to exercise
 both normal schedulers and cancellation of an outstanding pollset timer.
 See the [busy shutdown recipe](../../docs/reports/milestones/2026-12-22-erts-busy-stop.md).
 
+Use `--partial-boot-probe` with the exact `partial_stop_service` package to
+request replacement during `start/2`. This [terminal control](../../docs/reports/milestones/2026-12-22-erts-partial-stop.md)
+requires a domain abort without service readiness or cleanup acknowledgement.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

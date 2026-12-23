@@ -4,7 +4,7 @@
      receive
 +        knytos_native_stop ->
 +            %% No fully booted application graph. Never acknowledge this path.
-+            erlang:display({knytos_beam_stop,partial_boot}),
++            erlang:display({knytos_beam_stop,partial_boot,self(),BootPid}),
 +            erlang:halt(abort);
  	{BootPid,loaded,NewlyLoaded} ->
 @@ -811,2 +815,11 @@

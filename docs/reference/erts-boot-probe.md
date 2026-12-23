@@ -805,7 +805,9 @@ application callbacks before forced retirement. The `--join-probe` build
 requires all six exact joins, idle pollset closure, C cleanup and acknowledged
 retirement without force before the successor. The `--busy-join-probe`
 variant additionally requires two active supervised children, matching final
-batch counts and cancellation of a pending native timer. General service
+batch counts and cancellation of a pending native timer. The separate
+`--partial-boot-probe` triggers replacement on application callback entry and
+requires a terminal abort before readiness without acknowledgement. General service
 shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),
