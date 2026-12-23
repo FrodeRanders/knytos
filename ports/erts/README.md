@@ -58,6 +58,9 @@ Each test ends with guest power-off and deploys no successor.
 Use `--overlap-stop-probe` with `stop_service` compiled with `-DOVERLAP_STOP`
 and run with `--erts-node-shutdown` to test [node shutdown during signed replacement](../../docs/reports/milestones/2026-12-23-erts-overlap-stop.md).
 The runner submits a successor first and requires its launch to be suppressed.
+By default the node deadline is earlier. Add `--erts-retain-deadline` to
+the runner to [test an earlier replacement deadline](../../docs/reports/milestones/2026-12-23-erts-retain-deadline.md)
+with the same image.
 
 ## Experimental BEAM boot
 

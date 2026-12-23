@@ -22,6 +22,7 @@ HOLD_SERVICE = "m4-hold-service"
 ROLLING_ARTIFACT = "c-runtime-campaign"
 OTP_GRACE_MS = 2000
 OVERLAP_GRACE_MS = 10000
+EARLY_REPLACEMENT_GRACE_MS = 4000
 SHORT_NODE_PHASE_MS = 1000
 
 
@@ -216,7 +217,8 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
     return dict(deadline_ms=int(dispatch[0][1]), stages=stages, native_workers_joined=joined is not None)
 
 
-def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_phase=False, overlap=False):
+def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_phase=False, overlap_grace_ms=None):
+    overlap = overlap_grace_ms is not None
     assert not (busy and stalled)
     asid = instance["asid"]
     app = "busy_stop_service" if busy else "stop_service"
@@ -238,9 +240,9 @@ def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_
         assert text.index(ready) < dispatch < text.index("{stop_service,prep_stop}") < request.start()
         assert request.end() < text.index("{stop_service,resuming}")
         assert logs.count("BEAM stop update ") == 1
-        update = f"BEAM stop update reason=2 deadline_ms={request[1]}"
-        assert sum(line.endswith(" " + update) for line in logs.splitlines()) == 1
-        assert request.end() < text.index(update) < text.index("BEAM stop workers joined=6")
+        # Older shortening captures recorded only the runtime's local minimum.
+        update = re.search(r"(?m) (BEAM stop update reason=2 deadline_ms=(\d+)(?: request_ms=(\d+))?)$", logs)
+        assert update and request.end() < text.index(update[1]) < text.index("BEAM stop workers joined=6")
         assert logs.count("{knytos_beam_stop,requested,") == 1
         assert rolling_transition(text, "erts-boot-probe", 2) is None
         assert f"[supervisor] deployment retirement completed asid={asid} " not in text
@@ -257,14 +259,23 @@ def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_
                    acknowledged=not stalled, forced=stalled)
     stop = verify_otp_stop(text, instance, init, observer, None if stalled else retired,
                            busy=busy, stalled=stalled, node=True, overlap=overlap)
-    if overlap:
-        assert 0 < int(request[1]) < stop["deadline_ms"]
-    else:
+    if not overlap:
         assert stop["deadline_ms"] <= int(request[1])
     result = dict(application=app, launch=instance, init=init, observer=observer,
                   enclosing_deadline_ms=int(request[1]), retirement=retired, otp_stop=stop)
     if overlap:
-        result.update(replacement_generation=2, deployment_grace_ms=OVERLAP_GRACE_MS)
+        agent_deadline = int(request[1])
+        original = stop["deadline_ms"]
+        if overlap_grace_ms == EARLY_REPLACEMENT_GRACE_MS:
+            assert original < agent_deadline and update[3] is not None
+        else:
+            assert overlap_grace_ms == OVERLAP_GRACE_MS and 0 < agent_deadline < original
+        expected = min(original, agent_deadline)
+        assert int(update[2]) == expected
+        if update[3] is not None:
+            assert int(update[3]) == expected
+            result.update(request_deadline_ms=int(update[3]), effective_deadline_ms=int(update[2]))
+        result.update(replacement_generation=2, deployment_grace_ms=overlap_grace_ms)
     if short_phase:
         assert not stalled and SHORT_NODE_PHASE_MS < OTP_GRACE_MS
         assert stop["deadline_ms"] == int(request[1])
@@ -477,6 +488,8 @@ def main():
                         help="retire an AtomVM VM running continuous Erlang work (one or four schedulers)")
     parser.add_argument("--atomvm-shutdown-parked-elf", type=Path,
                         help="retire an AtomVM VM with unused native workers and no timers")
+    parser.add_argument("--erts-retain-deadline", action="store_true",
+                        help="require an earlier OTP replacement deadline to survive a later node deadline")
     parser.add_argument("--erts-short-node-phase", action="store_true",
                         help="require an idle or busy OTP service to inherit the shorter node phase deadline")
     parser.add_argument("--erts-node-shutdown", action="store_true",
@@ -573,6 +586,11 @@ def main():
                 or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
+    if args.erts_retain_deadline and not overlap_stop_probe:
+        parser.error("--erts-retain-deadline requires an overlap stop image and --erts-node-shutdown")
+    overlap_grace_ms = None
+    if overlap_stop_probe:
+        overlap_grace_ms = EARLY_REPLACEMENT_GRACE_MS if args.erts_retain_deadline else OVERLAP_GRACE_MS
     if args.erts_short_node_phase and (not args.erts_node_shutdown or stalled_stop_probe):
         parser.error("--erts-short-node-phase requires --erts-node-shutdown with an idle or busy join probe")
     if args.erts_node_shutdown and (not args.erts_boot_probe_only or not join_probe or
@@ -2414,7 +2432,7 @@ def main():
                 grants.append("time=call")
             grace_ms = 5000
             if number == 551 and boot_workload == "service":
-                grace_ms = OVERLAP_GRACE_MS if overlap_stop_probe else OTP_GRACE_MS if stop_probe else 0
+                grace_ms = (overlap_grace_ms or OTP_GRACE_MS) if stop_probe else 0
             command([signer, "deployment-sign", output / (name + ".cdep"), identity, "fixture/" + name,
                      image, "0", str(generation), "64" if number in vm_cases else "16",
                      thread_limit, str(grace_ms), key, *grants], name + "-descriptor")
@@ -3464,7 +3482,7 @@ def main():
                             if args.erts_node_shutdown:
                                 checked = verify_erts_node(final[before:], instance, first[0], roots[0][1],
                                                            busy_join_probe, stalled_stop_probe, args.erts_short_node_phase,
-                                                           overlap_stop_probe)
+                                                           overlap_grace_ms)
                                 record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
                             else:
                                 checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],

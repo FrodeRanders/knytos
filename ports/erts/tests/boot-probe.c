@@ -146,8 +146,12 @@ int knytos_stop_checkpoint(uint64_t *deadline)
         stop.original.reason == KNYTOS_SHUTDOWN_DEPLOYMENT_RETIRED &&
         request.reason == KNYTOS_SHUTDOWN_NODE_SHUTDOWN) {
         char text[128];
-        int n = snprintf(text, sizeof(text), "BEAM stop update reason=%u deadline_ms=%llu",
-                         request.reason, (unsigned long long)stop.earliest);
+        /* Report both values so the local minimum cannot hide a request
+         * that incorrectly extends the original deployment deadline. */
+        int n = snprintf(text, sizeof(text),
+                         "BEAM stop update reason=%u deadline_ms=%llu request_ms=%llu",
+                         request.reason, (unsigned long long)stop.earliest,
+                         (unsigned long long)request.deadline_ms);
         assert(n > 0 && (size_t)n < sizeof(text));
         note(text);
         stop.node_observed = 1;

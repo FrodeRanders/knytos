@@ -816,8 +816,11 @@ after service readiness. It verifies node retirement through guest power-off.
 For idle and busy images, `--erts-short-node-phase` additionally requires
 the OTP dispatch deadline to equal the agent's shorter phase deadline.
 The separate `--overlap-stop-probe` image requires a signed replacement
-followed by node shutdown while `prep_stop/1` is active. It checks a
-shortened deadline before worker joins and a single stop dispatch.
+followed by node shutdown while `prep_stop/1` is active. It requires a
+single stop dispatch. Before worker joins, the new request and the effective
+runtime deadline must both equal the earlier absolute deadline. The default
+uses the earlier node deadline. `--erts-retain-deadline` instead gives the
+replacement the earlier deadline.
 General service shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),

@@ -54,8 +54,9 @@ def check_node(text, record):
     busy = info["application"] == "busy_stop_service"
     stalled = info["application"] == "stalled_stop_service"
     short_phase = "phase_grace_ms" in info
+    overlap_grace = info["deployment_grace_ms"] if "replacement_generation" in info else None
     assert runner["verify_erts_node"](text, launch, info["init"], info["observer"],
-                                      busy, stalled, short_phase, "replacement_generation" in info) == info
+                                      busy, stalled, short_phase, overlap_grace) == info
     ordered = ["[agent] application domains drained; draining connectors",
                "[agent] child domains drained for node shutdown",
                "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
@@ -106,11 +107,22 @@ def node_controls(text, record):
         text.replace("[shutdown] DeploymentAgent: acknowledged=1", "[shutdown] DeploymentAgent: acknowledged=0", 1),
     ])
     if overlap:
-        update = "BEAM stop update reason=2 deadline_ms=" + str(info["enclosing_deadline_ms"])
+        deadlines = (stop["deadline_ms"], info["enclosing_deadline_ms"])
+        prefix = "BEAM stop update reason=2 deadline_ms="
+        update = prefix + str(min(deadlines))
+        if "request_deadline_ms" in info:
+            suffix = " request_ms=" + str(info["request_deadline_ms"])
+            controls.extend([
+                text.replace(update + suffix, update, 1),
+                text.replace(update + suffix, update + " request_ms=" + str(max(deadlines)), 1),
+                text.replace(update + suffix, update + " request_ms=" + str(min(deadlines) - 1), 1),
+                text.replace(update + suffix, prefix + str(min(deadlines) - 1) + suffix, 1),
+            ])
+            update += suffix
         controls.extend([
             text.replace(update, "missing update", 1),
             text.replace(update, update.replace("reason=2", "reason=1"), 1),
-            text.replace(update, "BEAM stop update reason=2 deadline_ms=" + str(stop["deadline_ms"]), 1),
+            text.replace(update, update.replace(prefix + str(min(deadlines)), prefix + str(max(deadlines))), 1),
             text.replace(update, update + f"\n[EL0 LOG] lp=0 asid={asid} " + update, 1),
             text.replace(update, update + f"\n[EL0 LOG] lp=0 asid={asid} " + stages[1], 1),
             text + '\n[agent] launched "erts-boot-probe" generation=2 asid=19 principal=0x1\n',

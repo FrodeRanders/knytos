@@ -266,23 +266,30 @@ power off. The agent's acknowledgement applies only to its own shutdown.
 ### Node shutdown during replacement
 
 The [overlap fixture](../reports/milestones/2026-12-23-erts-overlap-stop.md)
-uses a 10000 ms deployment grace and the usual 5000 ms node phase budget.
+uses a 10000 ms deployment grace by default. The runner option
+`--erts-retain-deadline` sets a 4000 ms deployment grace. Both variants
+use a 5000 ms node phase budget.
 The exact `stop_service` variant holds `prep_stop/1` for two seconds.
 After admission of generation 2, the host waits for callback entry before
-submitting node shutdown. The agent must announce its earlier deadline
+submitting node shutdown. The agent must announce its deadline
 before the callback resumes. The interval creates an opportunity for
 overlap. The observed ordering establishes whether overlap occurred.
 
 Startup retains the original reason 1 request and takes the minimum
 deadline on subsequent observations. It records the first reason 2 update
-with that effective deadline. This must equal the agent deadline and precede
-the worker join record. The original init and observer receive one stop.
+before the worker join record. The [paired tests](../reports/milestones/2026-12-23-erts-retain-deadline.md)
+check both the deadline copied from the lifecycle request and the deadline
+retained by startup. Each must equal the minimum of the initial replacement
+deadline and the agent deadline. The second request cannot extend the
+original budget. Comparing both values prevents the local minimum from
+concealing an extension in the incoming request. The original init and
+observer receive one stop.
 Generation 1 must retire with an acknowledged, unforced node receipt and
 the admitted successor must never launch before power-off.
 
 This test checks observation by a later startup checkpoint. It does not
 establish immediate wakeup on a changed reason, atomic request snapshots
-or behavior when the replacement deadline is already earlier. Multiple
+or behavior at simultaneous expiry. Multiple
 active deployments, outstanding RPCs and forced termination of the agent
 remain outside this qualification.
 
