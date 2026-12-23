@@ -49,7 +49,9 @@ requires a forced receipt without acknowledgement before successor launch.
 For a signed whole-node shutdown, pass `--erts-node-shutdown` to
 `ports/libc/run-tests.py` with `--erts-boot-probe-only` and one ready service.
 The [idle and busy images](../../docs/reports/milestones/2026-12-23-erts-node-stop.md)
-must join their workers. The [stalled image](../../docs/reports/milestones/2026-12-23-erts-node-stalled.md)
+must join their workers. Add `--erts-short-node-phase` with either image to
+check [exact deadline inheritance](../../docs/reports/milestones/2026-12-23-erts-node-deadline.md).
+The [stalled image](../../docs/reports/milestones/2026-12-23-erts-node-stalled.md)
 must undergo forced retirement while the agent shuts down cooperatively.
 Each test ends with guest power-off and deploys no successor.
 

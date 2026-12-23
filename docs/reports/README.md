@@ -48,6 +48,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [OTP deadline inheritance](milestones/2026-12-23-erts-node-deadline.md) — idle and busy deployments inherit the shorter node phase deadline at dispatch.
 - [Blocked OTP application during node shutdown](milestones/2026-12-23-erts-node-stalled.md) — forced application retirement, cooperative agent shutdown and guest power-off.
 - [Signed node shutdown with OTP](milestones/2026-12-23-erts-node-stop.md) — idle and busy services join their workers before acknowledged node retirement and guest power-off.
 - [Forced retirement during OTP shutdown](milestones/2026-12-23-erts-stalled-stop.md) — a blocked preparation callback and successful replacement without cleanup acknowledgement.

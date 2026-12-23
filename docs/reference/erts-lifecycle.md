@@ -243,6 +243,16 @@ must lead to a guest shutdown event and a successful emulator exit.
 The [captured runs](../reports/milestones/2026-12-23-erts-node-stop.md)
 cover one OTP deployment per guest.
 
+For idle and busy fixtures, add `--erts-short-node-phase` to sign a 1000 ms
+phase budget instead of 5000 ms. The deployment grace remains 2000 ms and
+the overall node budget remains 60000 ms. At initial retirement the kernel
+takes the earlier of the agent's absolute deadline and the local deployment
+deadline. The shorter phase therefore requires the [exact agent deadline](../reports/milestones/2026-12-23-erts-node-deadline.md)
+at OTP dispatch. Replay checks the signing records and rejects even a
+one-millisecond difference. This exercises initial deadline selection.
+An already pending replacement receiving a new node deadline is a separate
+case.
+
 The same node command accepts the exact `--stalled-stop-probe` image
 as a [forced retirement control](../reports/milestones/2026-12-23-erts-node-stalled.md).
 It requires reason 2 and the same deadline containment. After entry into

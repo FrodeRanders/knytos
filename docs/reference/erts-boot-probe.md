@@ -813,6 +813,8 @@ requires a terminal abort before readiness without acknowledgement.
 stalled shutdown images, the runner's
 `--erts-node-shutdown` option requests [whole-node shutdown](erts-lifecycle.md#signed-node-shutdown)
 after service readiness. It verifies node retirement through guest power-off.
+For idle and busy images, `--erts-short-node-phase` additionally requires
+the OTP dispatch deadline to equal the agent's shorter phase deadline.
 General service shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),

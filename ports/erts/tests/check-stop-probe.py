@@ -53,7 +53,9 @@ def check_node(text, record):
     assert logs.count("{knytos_beam_init_root," + info["init"] + "," + info["observer"] + "}") == 1
     busy = info["application"] == "busy_stop_service"
     stalled = info["application"] == "stalled_stop_service"
-    assert runner["verify_erts_node"](text, launch, info["init"], info["observer"], busy, stalled) == info
+    short_phase = "phase_grace_ms" in info
+    assert runner["verify_erts_node"](text, launch, info["init"], info["observer"],
+                                      busy, stalled, short_phase) == info
     ordered = ["[agent] application domains drained; draining connectors",
                "[agent] child domains drained for node shutdown",
                "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
@@ -101,6 +103,11 @@ def node_controls(text, record):
         text.replace("[shutdown] POWER-OFF REQUESTED via PSCI", "missing power-off", 1),
         text.replace("[shutdown] DeploymentAgent: acknowledged=1", "[shutdown] DeploymentAgent: acknowledged=0", 1),
     ])
+    if "phase_grace_ms" in info:
+        # A smaller dispatch deadline would pass the ordinary containment check.
+        for delta in (-1, 1):
+            changed = "BEAM stop dispatch reason=2 deadline_ms=" + str(stop["deadline_ms"] + delta)
+            controls.append(text.replace(dispatch, changed, 1))
     if info["application"] == "stalled_stop_service":
         controls.extend(stalled_controls(text, stages[-1], asid, "node", generation))
         controls.append(text.replace("acknowledged=false forced=true", "acknowledged=true forced=false", 1))
@@ -219,6 +226,11 @@ def main():
         event = node["qmp_event"]
         assert event["event"] == "SHUTDOWN" and event["data"]["guest"] is True
         assert event["data"]["reason"] == "guest-shutdown"
+        info = record["node_stop"]
+        if "phase_grace_ms" in info:
+            assert read("shutdown-sign.txt").rstrip().endswith(
+                f' node_grace_ms=60000 phase_grace_ms={info["phase_grace_ms"]}')
+            assert f' shutdown_grace_ms={info["deployment_grace_ms"]} ' in read("erts-boot-probe-descriptor.txt")
         controls = node_controls(text, record)
         verify = check_node
         forced = record["node_stop"]["retirement"]["forced"]

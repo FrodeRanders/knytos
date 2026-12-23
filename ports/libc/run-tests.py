@@ -20,6 +20,8 @@ CASES = [("c-hello", 0), ("c-memory", 1), ("c-format", 2), ("c-clock", 3),
          ("c-shutdown-without-request", 9), ("c-survivor", 0)]
 HOLD_SERVICE = "m4-hold-service"
 ROLLING_ARTIFACT = "c-runtime-campaign"
+OTP_GRACE_MS = 2000
+SHORT_NODE_PHASE_MS = 1000
 
 
 def digest(path):
@@ -210,7 +212,7 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
     return dict(deadline_ms=int(dispatch[0][1]), stages=stages, native_workers_joined=joined is not None)
 
 
-def verify_erts_node(text, instance, init, observer, busy, stalled=False):
+def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_phase=False):
     assert not (busy and stalled)
     asid = instance["asid"]
     app = "busy_stop_service" if busy else "stop_service"
@@ -237,8 +239,13 @@ def verify_erts_node(text, instance, init, observer, busy, stalled=False):
     stop = verify_otp_stop(text, instance, init, observer, None if stalled else retired,
                            busy=busy, stalled=stalled, node=True)
     assert stop["deadline_ms"] <= int(request[1])
-    return dict(application=app, launch=instance, init=init, observer=observer,
-                enclosing_deadline_ms=int(request[1]), retirement=retired, otp_stop=stop)
+    result = dict(application=app, launch=instance, init=init, observer=observer,
+                  enclosing_deadline_ms=int(request[1]), retirement=retired, otp_stop=stop)
+    if short_phase:
+        assert not stalled and SHORT_NODE_PHASE_MS < OTP_GRACE_MS
+        assert stop["deadline_ms"] == int(request[1])
+        result.update(phase_grace_ms=SHORT_NODE_PHASE_MS, deployment_grace_ms=OTP_GRACE_MS)
+    return result
 
 
 def domain_logs(text, asid):
@@ -446,6 +453,8 @@ def main():
                         help="retire an AtomVM VM running continuous Erlang work (one or four schedulers)")
     parser.add_argument("--atomvm-shutdown-parked-elf", type=Path,
                         help="retire an AtomVM VM with unused native workers and no timers")
+    parser.add_argument("--erts-short-node-phase", action="store_true",
+                        help="require an idle or busy OTP service to inherit the shorter node phase deadline")
     parser.add_argument("--erts-node-shutdown", action="store_true",
                         help="power off through signed node shutdown with one idle, busy or stalled OTP fixture")
     parser.add_argument("--atomvm-node-shutdown", action="store_true",
@@ -535,6 +544,8 @@ def main():
                 or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
+    if args.erts_short_node_phase and (not args.erts_node_shutdown or stalled_stop_probe):
+        parser.error("--erts-short-node-phase requires --erts-node-shutdown with an idle or busy join probe")
     if args.erts_node_shutdown and (not args.erts_boot_probe_only or not join_probe or
                                     partial_boot_probe or args.erts_wait_trace):
         parser.error("--erts-node-shutdown requires an isolated idle, busy or stalled shutdown probe")
@@ -2374,7 +2385,7 @@ def main():
                 grants.append("time=call")
             command([signer, "deployment-sign", output / (name + ".cdep"), identity, "fixture/" + name,
                      image, "0", str(generation), "64" if number in vm_cases else "16",
-                     thread_limit, ("2000" if stop_probe else "0") if number == 551 and boot_workload == "service" else "5000", key, *grants], name + "-descriptor")
+                     thread_limit, (str(OTP_GRACE_MS) if stop_probe else "0") if number == 551 and boot_workload == "service" else "5000", key, *grants], name + "-descriptor")
             if number in retirement_cases and not args.atomvm_node_shutdown:
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
@@ -3380,7 +3391,8 @@ def main():
                         now = int(time.time())
                         intent = output / "node.cshutdown"
                         command([signer, "shutdown-sign", intent, now, node, now, now + 300,
-                                 60000, 5000, key], "shutdown-sign")
+                                 60000, SHORT_NODE_PHASE_MS if args.erts_short_node_phase else 5000, key],
+                                "shutdown-sign")
                         initial = serial.read_text(errors="replace")
                         if args.erts_node_shutdown:
                             assert len(live) == 1 and live[0][1] == 551
@@ -3414,7 +3426,7 @@ def main():
                         for name, number, asid, before in live:
                             if args.erts_node_shutdown:
                                 checked = verify_erts_node(final[before:], instance, first[0], roots[0][1],
-                                                           busy_join_probe, stalled_stop_probe)
+                                                           busy_join_probe, stalled_stop_probe, args.erts_short_node_phase)
                                 record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
                             else:
                                 checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],
