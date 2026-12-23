@@ -21,6 +21,7 @@ CASES = [("c-hello", 0), ("c-memory", 1), ("c-format", 2), ("c-clock", 3),
 HOLD_SERVICE = "m4-hold-service"
 ROLLING_ARTIFACT = "c-runtime-campaign"
 OTP_GRACE_MS = 2000
+OVERLAP_GRACE_MS = 10000
 SHORT_NODE_PHASE_MS = 1000
 
 
@@ -158,9 +159,9 @@ def busy_stop_stages(logs):
     return before, after
 
 
-def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, stalled=False, node=False):
+def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, stalled=False, node=False, overlap=False):
     scope = "node" if node else "deployment"
-    reason = "2" if node else "1"
+    reason = "2" if node and not overlap else "1"
     # The successor can reuse the same ASID. Bound observations by the
     # retirement receipt already validated by the caller.
     old, fence, _ = text.partition(f'[supervisor] {scope} retirement completed asid={instance["asid"]} ')
@@ -176,6 +177,9 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
         "{stop_service,stop}",
         "{knytos_beam_stop,init_drained," + init + "}",
     ]
+    if overlap:
+        assert node and joined and not busy and not stalled
+        stages.insert(3, "{stop_service,resuming}")
     if stalled:
         assert joined is None and not busy
         stages = stages[:2] + ["{stalled_stop_service,prep_stop}"]
@@ -212,7 +216,7 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
     return dict(deadline_ms=int(dispatch[0][1]), stages=stages, native_workers_joined=joined is not None)
 
 
-def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_phase=False):
+def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_phase=False, overlap=False):
     assert not (busy and stalled)
     asid = instance["asid"]
     app = "busy_stop_service" if busy else "stop_service"
@@ -226,7 +230,22 @@ def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_
     requests = list(re.finditer(r"\[agent\] node shutdown requested deadline_ms=(\d+)", text))
     assert len(requests) == 1
     request = requests[0]
-    assert text.index(ready) < request.start() < text.index("BEAM stop dispatch ")
+    dispatch = text.index("BEAM stop dispatch ")
+    if overlap:
+        assert not (busy or stalled or short_phase)
+        for marker in ("{stop_service,prep_stop}", "{stop_service,resuming}", "BEAM stop workers joined=6"):
+            assert logs.count(marker) == 1
+        assert text.index(ready) < dispatch < text.index("{stop_service,prep_stop}") < request.start()
+        assert request.end() < text.index("{stop_service,resuming}")
+        assert logs.count("BEAM stop update ") == 1
+        update = f"BEAM stop update reason=2 deadline_ms={request[1]}"
+        assert sum(line.endswith(" " + update) for line in logs.splitlines()) == 1
+        assert request.end() < text.index(update) < text.index("BEAM stop workers joined=6")
+        assert logs.count("{knytos_beam_stop,requested,") == 1
+        assert rolling_transition(text, "erts-boot-probe", 2) is None
+        assert f"[supervisor] deployment retirement completed asid={asid} " not in text
+    else:
+        assert text.index(ready) < request.start() < dispatch
     end = text.index("[agent] application domains drained; draining connectors")
     prefix = f"[supervisor] node retirement completed asid={asid} "
     assert text.count(prefix) == 1
@@ -237,10 +256,15 @@ def verify_erts_node(text, instance, init, observer, busy, stalled=False, short_
     retired = dict(asid=asid, principal=instance["principal"], root_generation=int(receipt[1]),
                    acknowledged=not stalled, forced=stalled)
     stop = verify_otp_stop(text, instance, init, observer, None if stalled else retired,
-                           busy=busy, stalled=stalled, node=True)
-    assert stop["deadline_ms"] <= int(request[1])
+                           busy=busy, stalled=stalled, node=True, overlap=overlap)
+    if overlap:
+        assert 0 < int(request[1]) < stop["deadline_ms"]
+    else:
+        assert stop["deadline_ms"] <= int(request[1])
     result = dict(application=app, launch=instance, init=init, observer=observer,
                   enclosing_deadline_ms=int(request[1]), retirement=retired, otp_stop=stop)
+    if overlap:
+        result.update(replacement_generation=2, deployment_grace_ms=OVERLAP_GRACE_MS)
     if short_phase:
         assert not stalled and SHORT_NODE_PHASE_MS < OTP_GRACE_MS
         assert stop["deadline_ms"] == int(request[1])
@@ -508,6 +532,7 @@ def main():
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
         "service": None,
     }
+    overlap_stop_probe = False
     stalled_stop_probe = False
     partial_boot_probe = False
     busy_join_probe = False
@@ -527,6 +552,10 @@ def main():
         busy_join_probe = boot_build.get("busy_join_probe") is True
         partial_boot_probe = boot_build.get("partial_boot_probe") is True
         stalled_stop_probe = boot_build.get("stalled_stop_probe") is True
+        overlap_stop_probe = boot_build.get("overlap_stop_probe") is True
+        if overlap_stop_probe and (not args.erts_node_shutdown or args.erts_short_node_phase or
+                                   busy_join_probe or partial_boot_probe or stalled_stop_probe):
+            parser.error("overlapping shutdown requires its own node shutdown fixture")
         if stalled_stop_probe and (not join_probe or busy_join_probe or partial_boot_probe or args.erts_wait_trace):
             parser.error("stalled stop requires its own two-scheduler shutdown fixture")
         if partial_boot_probe and (not join_probe or busy_join_probe or args.erts_wait_trace):
@@ -2314,7 +2343,7 @@ def main():
             command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
                      "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
                      "--output", images / "c-shutdown-successor.elf"], "c-shutdown-successor-build")
-        if boot_workload == "service" and not args.erts_node_shutdown:
+        if boot_workload == "service" and (not args.erts_node_shutdown or overlap_stop_probe):
             command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
                      "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
                      "--output", images / "erts-service-successor.elf"], "erts-service-successor-build")
@@ -2383,9 +2412,12 @@ def main():
                 grants.append("m4.hold=call")
             if number in retirement_cases and number in service_workers:
                 grants.append("time=call")
+            grace_ms = 5000
+            if number == 551 and boot_workload == "service":
+                grace_ms = OVERLAP_GRACE_MS if overlap_stop_probe else OTP_GRACE_MS if stop_probe else 0
             command([signer, "deployment-sign", output / (name + ".cdep"), identity, "fixture/" + name,
                      image, "0", str(generation), "64" if number in vm_cases else "16",
-                     thread_limit, (str(OTP_GRACE_MS) if stop_probe else "0") if number == 551 and boot_workload == "service" else "5000", key, *grants], name + "-descriptor")
+                     thread_limit, str(grace_ms), key, *grants], name + "-descriptor")
             if number in retirement_cases and not args.atomvm_node_shutdown:
                 command([signer, "deployment-sign", output / (name + "-replacement.cdep"),
                          name, "fixture/" + name, image, "0", "2", "64", thread_limit, "5000", key, *grants],
@@ -2397,7 +2429,7 @@ def main():
             command([signer, "deployment-sign", output / "c-shutdown-successor.cdep", "c-shutdown-request",
                      "fixture/c-shutdown-successor", image, "0", "2", "16", "1", "5000", key],
                     "c-shutdown-successor-descriptor")
-        if boot_workload == "service" and not args.erts_node_shutdown:
+        if boot_workload == "service" and (not args.erts_node_shutdown or overlap_stop_probe):
             image = images / "erts-service-successor.elf"
             command([signer,"elf-sign",image,"erts-boot-probe",key,"service","1","1","0x7","-"],
                     "erts-service-successor-sign")
@@ -2429,7 +2461,7 @@ def main():
             fixture_names = {name + ".elf" for name, _ in cases}
             if args.shutdown_request:
                 fixture_names.add("c-shutdown-successor.elf")
-            if boot_workload == "service" and not args.erts_node_shutdown:
+            if boot_workload == "service" and (not args.erts_node_shutdown or overlap_stop_probe):
                 fixture_names.add("erts-service-successor.elf")
             for image in images.glob("*.elf"):
                 cache_name = "sha256-" + digest(image) + ".elf" if image.name in fixture_names else image.name
@@ -2627,7 +2659,7 @@ def main():
                                 "signals_high":1,"signals_max":0,"traces":2},name
                             for body in args.erts_service_record:
                                 assert text.count("] " + body + "\n") + int(text.endswith("] " + body)) == 1,body
-                            if args.erts_node_shutdown:
+                            if args.erts_node_shutdown and not overlap_stop_probe:
                                 live.append((name, number, instance["asid"], before))
                                 continue
                             replacement_before = len(started)
@@ -2635,6 +2667,11 @@ def main():
                                      "127.0.0.1:28081"],"erts-service-successor-admission",env=environment,timeout=40)
                             admitted = json.loads((output / "erts-service-successor-admission.txt").read_text())
                             assert admitted["generation"] == 2,admitted
+                            if overlap_stop_probe:
+                                wait_for(lambda s: "{stop_service,prep_stop}" in domain_logs(
+                                    s[replacement_before:], instance["asid"]), max(0,case_deadline-time.monotonic()))
+                                live.append((name, number, instance["asid"], before))
+                                continue
                             replaced = wait_for(lambda s: rolling_transition(
                                 s[replacement_before:],identity,2,instance),max(0,case_deadline-time.monotonic()))
                             successor = rolling_transition(replaced[replacement_before:],identity,2,instance)
@@ -3426,7 +3463,8 @@ def main():
                         for name, number, asid, before in live:
                             if args.erts_node_shutdown:
                                 checked = verify_erts_node(final[before:], instance, first[0], roots[0][1],
-                                                           busy_join_probe, stalled_stop_probe, args.erts_short_node_phase)
+                                                           busy_join_probe, stalled_stop_probe, args.erts_short_node_phase,
+                                                           overlap_stop_probe)
                                 record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
                             else:
                                 checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],

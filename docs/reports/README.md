@@ -48,6 +48,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Node shutdown during OTP replacement](milestones/2026-12-23-erts-overlap-stop.md) — a shorter deadline with one stop dispatch and no successor launch.
 - [OTP deadline inheritance](milestones/2026-12-23-erts-node-deadline.md) — idle and busy deployments inherit the shorter node phase deadline at dispatch.
 - [Blocked OTP application during node shutdown](milestones/2026-12-23-erts-node-stalled.md) — forced application retirement, cooperative agent shutdown and guest power-off.
 - [Signed node shutdown with OTP](milestones/2026-12-23-erts-node-stop.md) — idle and busy services join their workers before acknowledged node retirement and guest power-off.

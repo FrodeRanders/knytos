@@ -815,6 +815,9 @@ stalled shutdown images, the runner's
 after service readiness. It verifies node retirement through guest power-off.
 For idle and busy images, `--erts-short-node-phase` additionally requires
 the OTP dispatch deadline to equal the agent's shorter phase deadline.
+The separate `--overlap-stop-probe` image requires a signed replacement
+followed by node shutdown while `prep_stop/1` is active. It checks a
+shortened deadline before worker joins and a single stop dispatch.
 General service shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),

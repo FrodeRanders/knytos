@@ -55,6 +55,10 @@ The [stalled image](../../docs/reports/milestones/2026-12-23-erts-node-stalled.m
 must undergo forced retirement while the agent shuts down cooperatively.
 Each test ends with guest power-off and deploys no successor.
 
+Use `--overlap-stop-probe` with `stop_service` compiled with `-DOVERLAP_STOP`
+and run with `--erts-node-shutdown` to test [node shutdown during signed replacement](../../docs/reports/milestones/2026-12-23-erts-overlap-stop.md).
+The runner submits a successor first and requires its launch to be suppressed.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

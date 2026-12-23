@@ -25,9 +25,18 @@ start_child() ->
     end),
     receive {started, Child} -> {ok, Child} end.
 
+-ifdef(OVERLAP_STOP).
+%% Keep the callback live for a bounded interval. Only the authenticated
+%% request observed by startup establishes that the two drains overlapped.
+-define(PREPARE, receive after 2000 -> erlang:display({stop_service,resuming}) end).
+-else.
+-define(PREPARE, ok).
+-endif.
+
 prep_stop(Sup) ->
     true = is_process_alive(Sup),
     erlang:display({stop_service,prep_stop}),
+    ?PREPARE,
     Sup.
 
 stop(Sup) ->

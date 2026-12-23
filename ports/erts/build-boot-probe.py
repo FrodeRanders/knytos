@@ -66,6 +66,8 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--overlap-stop-probe", action="store_true",
+                        help="hold application shutdown for a node request during replacement")
     parser.add_argument("--stalled-stop-probe", action="store_true",
                         help="block prep_stop until forced retirement of a two-scheduler service")
     parser.add_argument("--partial-boot-probe", action="store_true",
@@ -89,8 +91,9 @@ def main():
         parser.error("--dependency-dir requires --workload service")
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
-    if args.busy_join_probe or args.partial_boot_probe or args.stalled_stop_probe:
-        if sum((args.join_probe, args.busy_join_probe, args.partial_boot_probe, args.stalled_stop_probe)) != 1:
+    variants = (args.busy_join_probe, args.partial_boot_probe, args.stalled_stop_probe, args.overlap_stop_probe)
+    if any(variants):
+        if args.join_probe or sum(variants) != 1:
             parser.error("select exactly one shutdown fixture")
         args.join_probe = True
     if args.join_probe:
@@ -157,7 +160,7 @@ def main():
             expected = out / "join-fixture"
             expected.mkdir()
             run("join-fixture-compile", [args.erlc, "+deterministic", "+no_debug_info",
-                "+no_line_info", "-o", expected, fixture])
+                "+no_line_info", *(["-DOVERLAP_STOP"] if args.overlap_stop_probe else []), "-o", expected, fixture])
             if package_files != {fixture_name: {
                     fixture_name + ".app": fixture.with_suffix(".app").read_bytes(),
                     fixture_name + ".beam": (expected / (fixture_name + ".beam")).read_bytes()}}:
@@ -766,7 +769,7 @@ def main():
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
                   workload=args.workload, stop_probe=args.stop_probe, join_probe=args.join_probe,
                   busy_join_probe=args.busy_join_probe, partial_boot_probe=args.partial_boot_probe,
-                  stalled_stop_probe=args.stalled_stop_probe,
+                  stalled_stop_probe=args.stalled_stop_probe, overlap_stop_probe=args.overlap_stop_probe,
                   module_name=module_name,
                   normal_schedulers=args.normal_schedulers,
                   normal_scheduler_processors=[1,0] if args.normal_schedulers == 2 else [1],

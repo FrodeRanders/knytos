@@ -55,7 +55,7 @@ def check_node(text, record):
     stalled = info["application"] == "stalled_stop_service"
     short_phase = "phase_grace_ms" in info
     assert runner["verify_erts_node"](text, launch, info["init"], info["observer"],
-                                      busy, stalled, short_phase) == info
+                                      busy, stalled, short_phase, "replacement_generation" in info) == info
     ordered = ["[agent] application domains drained; draining connectors",
                "[agent] child domains drained for node shutdown",
                "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
@@ -90,10 +90,12 @@ def node_controls(text, record):
     request = "[agent] node shutdown requested deadline_ms="
     asid = info["launch"]["asid"]
     generation = info["retirement"]["root_generation"]
-    dispatch = "BEAM stop dispatch reason=2 deadline_ms=" + str(stop["deadline_ms"])
+    overlap = "replacement_generation" in info
+    reason = 1 if overlap else 2
+    dispatch = f"BEAM stop dispatch reason={reason} deadline_ms=" + str(stop["deadline_ms"])
     target = f"{receipt} asid={asid} generation={generation}"
     controls.extend([
-        text.replace("BEAM stop dispatch reason=2", "BEAM stop dispatch reason=1", 1),
+        text.replace(dispatch, dispatch.replace(f"reason={reason}", f"reason={3-reason}"), 1),
         text.replace(dispatch, dispatch + f"\n[EL0 LOG] lp=0 asid={asid} " + dispatch, 1),
         text.replace(target, f"{receipt} asid={asid} generation={generation + 1}", 1),
         text.replace(target + " principal=", target + " principal=0x1", 1),
@@ -103,6 +105,16 @@ def node_controls(text, record):
         text.replace("[shutdown] POWER-OFF REQUESTED via PSCI", "missing power-off", 1),
         text.replace("[shutdown] DeploymentAgent: acknowledged=1", "[shutdown] DeploymentAgent: acknowledged=0", 1),
     ])
+    if overlap:
+        update = "BEAM stop update reason=2 deadline_ms=" + str(info["enclosing_deadline_ms"])
+        controls.extend([
+            text.replace(update, "missing update", 1),
+            text.replace(update, update.replace("reason=2", "reason=1"), 1),
+            text.replace(update, "BEAM stop update reason=2 deadline_ms=" + str(stop["deadline_ms"]), 1),
+            text.replace(update, update + f"\n[EL0 LOG] lp=0 asid={asid} " + update, 1),
+            text.replace(update, update + f"\n[EL0 LOG] lp=0 asid={asid} " + stages[1], 1),
+            text + '\n[agent] launched "erts-boot-probe" generation=2 asid=19 principal=0x1\n',
+        ])
     if "phase_grace_ms" in info:
         # A smaller dispatch deadline would pass the ordinary containment check.
         for delta in (-1, 1):
@@ -227,6 +239,10 @@ def main():
         assert event["event"] == "SHUTDOWN" and event["data"]["guest"] is True
         assert event["data"]["reason"] == "guest-shutdown"
         info = record["node_stop"]
+        if "replacement_generation" in info:
+            assert json.loads(read("erts-service-successor-admission.txt"))["generation"] == 2
+            assert read("shutdown-sign.txt").rstrip().endswith(" node_grace_ms=60000 phase_grace_ms=5000")
+            assert f' shutdown_grace_ms={info["deployment_grace_ms"]} ' in read("erts-boot-probe-descriptor.txt")
         if "phase_grace_ms" in info:
             assert read("shutdown-sign.txt").rstrip().endswith(
                 f' node_grace_ms=60000 phase_grace_ms={info["phase_grace_ms"]}')

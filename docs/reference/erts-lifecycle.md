@@ -263,8 +263,28 @@ acknowledgement, worker join, C exit or domain abort fails the control.
 The deployment agent must still retire cooperatively and the guest must
 power off. The agent's acknowledgement applies only to its own shutdown.
 
-Multiple deployments, a shortened deadline during replacement, outstanding
-RPCs and forced termination of the agent remain outside this qualification.
+### Node shutdown during replacement
+
+The [overlap fixture](../reports/milestones/2026-12-23-erts-overlap-stop.md)
+uses a 10000 ms deployment grace and the usual 5000 ms node phase budget.
+The exact `stop_service` variant holds `prep_stop/1` for two seconds.
+After admission of generation 2, the host waits for callback entry before
+submitting node shutdown. The agent must announce its earlier deadline
+before the callback resumes. The interval creates an opportunity for
+overlap. The observed ordering establishes whether overlap occurred.
+
+Startup retains the original reason 1 request and takes the minimum
+deadline on subsequent observations. It records the first reason 2 update
+with that effective deadline. This must equal the agent deadline and precede
+the worker join record. The original init and observer receive one stop.
+Generation 1 must retire with an acknowledged, unforced node receipt and
+the admitted successor must never launch before power-off.
+
+This test checks observation by a later startup checkpoint. It does not
+establish immediate wakeup on a changed reason, atomic request snapshots
+or behavior when the replacement deadline is already earlier. Multiple
+active deployments, outstanding RPCs and forced termination of the agent
+remain outside this qualification.
 
 ## Acceptance
 

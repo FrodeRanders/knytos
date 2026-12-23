@@ -107,7 +107,7 @@ static struct {
     Eterm init, message;
     struct knytos_shutdown_request original;
     uint64_t earliest;
-    int sent;
+    int sent, node_observed;
 } stop;
 
 #ifdef ERTS_KNYTOS_JOIN_PROBE
@@ -141,6 +141,16 @@ int knytos_stop_checkpoint(uint64_t *deadline)
         atomic_store_explicit(&cohort.dispatched, 1, memory_order_release);
 #endif
         erts_send_sys_msg_proc(am_system,stop.init,stop.message,NULL);
+    }
+    if (!stop.node_observed &&
+        stop.original.reason == KNYTOS_SHUTDOWN_DEPLOYMENT_RETIRED &&
+        request.reason == KNYTOS_SHUTDOWN_NODE_SHUTDOWN) {
+        char text[128];
+        int n = snprintf(text, sizeof(text), "BEAM stop update reason=%u deadline_ms=%llu",
+                         request.reason, (unsigned long long)stop.earliest);
+        assert(n > 0 && (size_t)n < sizeof(text));
+        note(text);
+        stop.node_observed = 1;
     }
     *deadline = stop.earliest;
     return 1;
