@@ -326,6 +326,40 @@ def verify_rpc_stop(text, instance):
     return dict(server=server, payload_moved=True, cancelled=True, worker_joined=True)
 
 
+RPC_SUCCESSOR_PASS = "RPC successor joined rejection=42 sequence=1"
+
+
+def verify_late_reply(text, instance, successor, server):
+    fence = f'[supervisor] deployment retirement completed asid={instance["asid"]} '
+    assert text.count(fence) == 1
+    tail = text.partition(fence)[2]
+    remote, client = server["asid"], successor["asid"]
+    assert remote != client and server["principal"] != successor["principal"]
+    assert rolling_transition(text, HOLD_SERVICE, 1) == server
+    assert rolling_transition(text, HOLD_SERVICE, 2) is None
+    assert f"[supervisor] deployment retirement completed asid={remote} " not in text
+    assert f"Aborting user address space {remote}\n" not in text
+    server_logs = domain_logs(text, remote)
+    client_logs = domain_logs(tail, client)
+    assert server_logs.count("[m4 hold] accepted") == server_logs.count("[m4 hold] late reply") == 1
+    assert "[m4 hold] retiring" not in server_logs and "[m4 hold] closing endpoint" not in server_logs
+    assert "[c-runtime] abort" not in client_logs and client_logs.count("[c-runtime] exit=") == 1
+    stages = [(client, "RPC successor checking case=551"),
+              (remote, "[m4 hold] late reply rejected case=551"),
+              (remote, "[m4 hold] reported sequence=1"),
+              (client, RPC_SUCCESSOR_PASS)]
+    previous = -1
+    for asid, marker in stages:
+        assert tail.count(marker) == 1
+        assert sum(line.endswith(" " + marker) for line in domain_logs(tail, asid).splitlines()) == 1
+        assert tail.index(marker) > previous
+        previous = tail.index(marker)
+    exit_line = next(line for line in client_logs.splitlines() if "[c-runtime] exit=" in line)
+    assert re.search(r"\[c-runtime\] exit=0 released_blocks=\d+ remaining_blocks=0 ", exit_line)
+    assert previous < tail.index(exit_line)
+    return dict(rejected=True, server_sequence=1, successor_worker_joined=True)
+
+
 def verify_active_cancel(text, server_asid, client_asid, successor_asid):
     stages = [
         (server_asid, "[m4 hold] accepted case=1 payload=true"),
@@ -520,6 +554,8 @@ def main():
                         help="retire an AtomVM VM running continuous Erlang work (one or four schedulers)")
     parser.add_argument("--atomvm-shutdown-parked-elf", type=Path,
                         help="retire an AtomVM VM with unused native workers and no timers")
+    parser.add_argument("--erts-late-reply", action="store_true",
+                        help="have the signed RPC successor test the held reply and reuse the server")
     parser.add_argument("--erts-retain-deadline", action="store_true",
                         help="require an earlier OTP replacement deadline to survive a later node deadline")
     parser.add_argument("--erts-short-node-phase", action="store_true",
@@ -624,6 +660,8 @@ def main():
                 or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
+    if args.erts_late_reply and not rpc_stop_probe:
+        parser.error("--erts-late-reply requires an isolated --rpc-stop-probe image")
     if args.erts_retain_deadline and not overlap_stop_probe:
         parser.error("--erts-retain-deadline requires an overlap stop image and --erts-node-shutdown")
     overlap_grace_ms = None
@@ -2400,8 +2438,10 @@ def main():
                      "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
                      "--output", images / "c-shutdown-successor.elf"], "c-shutdown-successor-build")
         if boot_workload == "service" and (not args.erts_node_shutdown or overlap_stop_probe):
-            command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
-                     "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
+            successor_build = ([ROOT / "ports/erts/tests/rpc-successor.c", "--service-worker"]
+                               if args.erts_late_reply else [ROOT / "ports/libc/tests/suite.c", "--define", "CASE=0"])
+            command(["python3", ROOT / "ports/libc/build.py", *successor_build,
+                     "--picolibc-source", args.picolibc_source,
                      "--output", images / "erts-service-successor.elf"], "erts-service-successor-build")
         for source, diagnostic in (("tls-rejected.c", "TLS is unsupported"),
                                    ("unsupported-rejected.c", "undefined symbol: open")):
@@ -2491,7 +2531,8 @@ def main():
             command([signer,"elf-sign",image,"erts-boot-probe",key,"service","1","1","0x7","-"],
                     "erts-service-successor-sign")
             command([signer,"deployment-sign",output / "erts-service-successor.cdep","erts-boot-probe",
-                     "fixture/erts-service-successor",image,"0","2","16","1","0",key],
+                     "fixture/erts-service-successor",image,"0","2","16","2" if args.erts_late_reply else "1",
+                     "0",key, *(["m4.hold=call"] if args.erts_late_reply else [])],
                     "erts-service-successor-descriptor")
         signature_control = "erts-boot-probe" if args.erts_boot_probe_only else "c-hello"
         tampered = bytearray((images / (signature_control + ".elf")).read_bytes())
@@ -2756,10 +2797,15 @@ def main():
                             fence = f'[supervisor] deployment retirement completed asid={instance["asid"]} '
                             def successor_logs(serial_text):
                                 return domain_logs(serial_text[replacement_before:].partition(fence)[2], successor["asid"])
-                            completed = wait_for(lambda s: "CABI PASS case=0" in successor_logs(s)
+                            verdict = RPC_SUCCESSOR_PASS if args.erts_late_reply else "CABI PASS case=0"
+                            completed = wait_for(lambda s: verdict in successor_logs(s)
                                 and "[c-runtime] exit=0 " in successor_logs(s),max(0,case_deadline-time.monotonic()))
                             successor_text = successor_logs(completed)
                             assert "remaining_blocks=0" in successor_text,name
+                            if args.erts_late_reply:
+                                probe = record["erts_boot_probe"]
+                                probe["late_reply"] = verify_late_reply(
+                                    completed, instance, successor, probe["rpc_stop"]["server"])
                             if partial_boot_probe:
                                 record["erts_boot_probe"].update(beam_module_executed=True, partial_stop=partial)
                             else:

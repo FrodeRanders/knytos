@@ -65,7 +65,9 @@ with the same image.
 Use `--rpc-stop-probe` with the ordinary two-scheduler `stop_service`
 package to [cancel a held native call during replacement](../../docs/reports/milestones/2026-12-23-erts-rpc-stop.md).
 The runner deploys the signed hold service and waits for acceptance of a
-moved payload before requesting replacement.
+moved payload before requesting replacement. Add `--erts-late-reply` to the
+runner to have a [signed successor](../../docs/reports/milestones/2026-12-23-erts-late-reply.md)
+request a late reply and verify the same server still answers a fresh call.
 
 ## Experimental BEAM boot
 

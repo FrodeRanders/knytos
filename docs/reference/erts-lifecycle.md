@@ -223,9 +223,20 @@ completion callback. Startup requires cancellation status and an exact
 worker join after the six ERTS joins and before pollset closure. Only then
 can C cleanup and acknowledged retirement complete.
 
-This covers a native call alongside the VM. The server drops the moved
-memory after handling the message. Borrowed buffers, late reply attempts,
-Erlang-facing RPC admission and node shutdown with active calls remain open.
+The [late reply variant](../reports/milestones/2026-12-23-erts-late-reply.md)
+uses `--erts-late-reply` to grant the signed C successor call access to
+the same server. After predecessor retirement, the successor binds one
+connection. Opcode 2 asks the server to consume the held token once.
+Only a failed reply attempt returns 42. A fresh opcode 6 call on the same
+connection must return deployment sequence 1. Startup joins the worker
+before reporting success. Verification separates the generations at the
+supervisor receipt because the successor can reuse the predecessor ASID.
+
+The rejection establishes that the held reply fails after retirement.
+It does not identify the first instant the token became unusable or the
+specific IPC error. The server drops the moved memory after handling the
+original message. Borrowed buffers, Erlang-facing RPC admission and node
+shutdown with active calls remain open.
 
 ## Forced retirement during application shutdown
 

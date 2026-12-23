@@ -42,10 +42,14 @@ def check(text, record):
     if "rpc_stop" in record:
         assert joined and app == "stop_service"
         assert runner["verify_rpc_stop"](text, launch) == record["rpc_stop"]
-        fence = f'[supervisor] deployment retirement completed asid={launch["asid"]} '
-        successor_logs = runner["domain_logs"](text.partition(fence)[2], successor["asid"])
-        assert "CABI PASS case=0" in successor_logs and "[c-runtime] exit=0 " in successor_logs
-        assert "remaining_blocks=0" in successor_logs
+        if "late_reply" in record:
+            server = record["rpc_stop"]["server"]
+            assert runner["verify_late_reply"](text, launch, successor, server) == record["late_reply"]
+        else:
+            fence = f'[supervisor] deployment retirement completed asid={launch["asid"]} '
+            successor_logs = runner["domain_logs"](text.partition(fence)[2], successor["asid"])
+            assert "CABI PASS case=0" in successor_logs and "[c-runtime] exit=0 " in successor_logs
+            assert "remaining_blocks=0" in successor_logs
     assert stop == record["otp_stop"]
     return stop
 
@@ -212,7 +216,27 @@ def stop_controls(text, record):
         joined_rpc = "BEAM RPC worker joined"
         controls.extend(text.replace(marker, "missing", 1) for marker in (
             "BEAM RPC submitting case=551", accepted, "BEAM RPC cancellation requested",
-            cancelled, joined_rpc, "CABI PASS case=0"))
+            cancelled, joined_rpc))
+        if "late_reply" in record:
+            checking = "RPC successor checking case=551"
+            rejected = "[m4 hold] late reply rejected case=551"
+            report = "[m4 hold] reported sequence=1"
+            passed = runner["RPC_SUCCESSOR_PASS"]
+            controls.extend(text.replace(marker, "missing", 1) for marker in (checking, rejected, report, passed))
+            before, after = text.split(passed)
+            exit_record = "[c-runtime] exit=0 " + after.split("[c-runtime] exit=0 ", 1)[1].splitlines()[0]
+            controls.extend([
+                text.replace(rejected, rejected + f"\n[EL0 LOG] lp=0 asid={server} " + rejected, 1),
+                text.replace(rejected, "swap-reply", 1).replace(report, rejected, 1).replace("swap-reply", report, 1),
+                text.replace(report, "[m4 hold] reported sequence=2", 1),
+                text.replace(rejected, f"wrong source\n[EL0 LOG] lp=0 asid={server + 1} " + rejected, 1),
+                before + passed + after.replace("remaining_blocks=0", "remaining_blocks=1", 1),
+                before + passed + after.replace("[c-runtime] exit=0 ", "[c-runtime] exit=1 ", 1),
+                before + exit_record + after.replace(exit_record, passed, 1),
+                text.replace(checking, checking + f"\n[EL0 LOG] lp=0 asid={server} [m4 hold] retiring sequence=1", 1),
+            ])
+        else:
+            controls.append(text.replace("CABI PASS case=0", "missing successor", 1))
         controls.extend([
             text.replace(accepted, accepted.replace("true", "false"), 1),
             text.replace(accepted, accepted + " " + accepted, 1),

@@ -822,7 +822,9 @@ runtime deadline must both equal the earlier absolute deadline. The default
 uses the earlier node deadline. `--erts-retain-deadline` instead gives the
 replacement the earlier deadline.
 The isolated [RPC replacement test](erts-lifecycle.md#replacement-with-an-accepted-native-call)
-adds a seventh native worker for a moved-payload call. General service
+adds a seventh native worker for a moved-payload call. With
+`--erts-late-reply` the replacement checks rejection of the old reply and
+a fresh call on the same connection. General service
 shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),
