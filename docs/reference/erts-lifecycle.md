@@ -202,8 +202,27 @@ signal for worker retirement.
 
 The [busy fixture results](../reports/milestones/2026-12-22-erts-busy-stop.md)
 cover finite CPU and message load with one local timer. Outstanding RPCs,
-borrowed payloads, unresponsive callbacks, other boot phases, node shutdown and
-deadline races still require their own tests.
+borrowed payloads, other boot phases, node shutdown and deadline races still
+require their own tests.
+
+## Forced retirement during application shutdown
+
+The two-scheduler `--stalled-stop-probe` accepts only the standalone
+`stalled_stop_service` package. The service reaches readiness with a live
+supervisor. On signed replacement the original init observer requests
+shutdown. The application verifies its supervisor is alive, records entry
+into `prep_stop/1` and waits indefinitely. No application timer ends this
+wait. The signed deployment grace remains 2000 ms.
+
+The runner requires a single dispatch and callback entry. It rejects a
+completed application stop, init drain, native shutdown stages, C exit,
+domain abort or acknowledgement. The supervisor must report forced
+retirement of the captured generation and principal before the successor
+launches. Only the successor may claim clean C exit after that receipt.
+The [two runs](../reports/milestones/2026-12-23-erts-stalled-stop.md)
+exercise fallback with an unresponsive callback. A forced receipt alone
+cannot distinguish explicit force from deadline expiry. Exact timing,
+completion races and cleanup of outstanding calls remain separate gates.
 
 ## Acceptance
 

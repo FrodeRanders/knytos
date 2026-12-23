@@ -807,7 +807,9 @@ retirement without force before the successor. The `--busy-join-probe`
 variant additionally requires two active supervised children, matching final
 batch counts and cancellation of a pending native timer. The separate
 `--partial-boot-probe` triggers replacement on application callback entry and
-requires a terminal abort before readiness without acknowledgement. General service
+requires a terminal abort before readiness without acknowledgement.
+`--stalled-stop-probe` instead waits for readiness, then requires entry into
+`prep_stop/1` and forced retirement without acknowledgement. General service
 shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),

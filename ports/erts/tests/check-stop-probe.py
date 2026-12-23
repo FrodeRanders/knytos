@@ -21,7 +21,14 @@ def check(text, record):
     joined = record["otp_stop"]["native_workers_joined"]
     assert receipt["forced"] is not joined and receipt["acknowledged"] is joined
     app = service["application"]
-    assert app in ("stop_service", "busy_stop_service")
+    assert app in ("stop_service", "busy_stop_service", "stalled_stop_service")
+    stalled = app == "stalled_stop_service"
+    if stalled:
+        assert not joined
+        fence = f'[supervisor] deployment retirement completed asid={launch["asid"]} '
+        successor_logs = runner["domain_logs"](text.partition(fence)[2], successor["asid"])
+        assert "CABI PASS case=0" in successor_logs and "[c-runtime] exit=0 " in successor_logs
+        assert "remaining_blocks=0" in successor_logs
     busy = app == "busy_stop_service"
     ready = "{knytos_beam_service," + app + ",started}"
     assert text.count(ready) == 1
@@ -31,7 +38,7 @@ def check(text, record):
     for failure in ("[c-runtime] abort", "[erts] terminal exit", "{knytos_beam_service_failed,"):
         assert failure not in logs
     stop = runner["verify_otp_stop"](text if busy else tail, launch, root["pid"],
-                                     root["observer"], receipt if joined else None, busy=busy)
+                                     root["observer"], receipt if joined else None, busy=busy, stalled=stalled)
     assert stop == record["otp_stop"]
     return stop
 
@@ -83,12 +90,24 @@ def stop_controls(text, record):
     joined = stop["native_workers_joined"]
     forced, acknowledged = "acknowledged=false forced=true", "acknowledged=true forced=false"
     controls = [text.replace(stage, "missing", 1) for stage in stages]
+    first, second = stages[1:3] if len(stages) == 3 else stages[2:4]
     controls += [
-        text.replace(stages[2], "swap-stage").replace(stages[3], stages[2]).replace("swap-stage", stages[3]),
+        text.replace(first, "swap-stage").replace(second, first).replace("swap-stage", second),
         text.replace("reason=1 deadline_ms=", "reason=2 deadline_ms=", 1),
         text.replace(acknowledged, forced, 1) if joined else text.replace(forced, acknowledged, 1),
         text.replace(stages[1], stages[1] + "\n[EL0 LOG] lp=0 asid=" + str(record["service"]["asid"]) + " " + stages[1], 1),
     ]
+    if record["service"]["application"] == "stalled_stop_service":
+        asid = record["service"]["asid"]
+        for message in ("{stalled_stop_service,unexpected_stop}", "{knytos_beam_stop,init_drained,<0.0.0>}",
+                        "BEAM stop workers joined=6", "[c-runtime] exit=0", "[c-runtime] abort",
+                        "BEAM stop dispatch reason=2", stages[-1]):
+            controls.append(text.replace(stages[-1], stages[-1] + f"\n[EL0 LOG] lp=0 asid={asid} " + message, 1))
+        controls.extend([
+            text.replace(forced, "acknowledged=false forced=false", 1),
+            text.replace("CABI PASS case=0", "missing successor", 1),
+            text.replace(stages[-1], stages[-1] + f"\n[supervisor] deployment shutdown acknowledged asid={asid} generation=1", 1),
+        ])
     if joined:
         controls.extend([
             text.replace("deployment shutdown acknowledged", "missing acknowledgement", 1),

@@ -156,7 +156,7 @@ def busy_stop_stages(logs):
     return before, after
 
 
-def verify_otp_stop(text, instance, init, observer, joined=None, busy=False):
+def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, stalled=False):
     # The successor can reuse the same ASID. Bound observations by the
     # retirement receipt already validated by rolling_transition.
     old, fence, _ = text.partition(f'[supervisor] deployment retirement completed asid={instance["asid"]} ')
@@ -172,6 +172,17 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False):
         "{stop_service,stop}",
         "{knytos_beam_stop,init_drained," + init + "}",
     ]
+    if stalled:
+        assert joined is None and not busy
+        stages = stages[:2] + ["{stalled_stop_service,prep_stop}"]
+        assert logs.count("BEAM stop dispatch") == logs.count("{knytos_beam_stop,") == 1
+        assert logs.count("{stalled_stop_service,") == 1
+        for marker in ("BEAM stop schedulers", "BEAM stop dispatcher", "BEAM stop workers",
+                       "BEAM stop pollset", "[c-runtime] exit=", "[c-runtime] abort",
+                       "[erts] terminal exit", "{knytos_beam_service_failed,"):
+            assert marker not in logs, marker
+        assert f'[supervisor] deployment shutdown acknowledged asid={instance["asid"]} ' not in old
+        assert not re.search(rf'Aborting user address space {instance["asid"]}\b', old)
     if busy:
         assert joined is not None
         before, drained = busy_stop_stages(logs)
@@ -453,6 +464,7 @@ def main():
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
         "service": None,
     }
+    stalled_stop_probe = False
     partial_boot_probe = False
     busy_join_probe = False
     join_probe = False
@@ -470,6 +482,9 @@ def main():
         join_probe = boot_build.get("join_probe") is True
         busy_join_probe = boot_build.get("busy_join_probe") is True
         partial_boot_probe = boot_build.get("partial_boot_probe") is True
+        stalled_stop_probe = boot_build.get("stalled_stop_probe") is True
+        if stalled_stop_probe and (not join_probe or busy_join_probe or partial_boot_probe or args.erts_wait_trace):
+            parser.error("stalled stop requires its own two-scheduler shutdown fixture")
         if partial_boot_probe and (not join_probe or busy_join_probe or args.erts_wait_trace):
             parser.error("partial boot requires its own two-scheduler shutdown fixture")
         if busy_join_probe and not join_probe:
@@ -524,6 +539,8 @@ def main():
         expected_app = "busy_stop_service" if busy_join_probe else "stop_service"
         if partial_boot_probe:
             expected_app = "partial_stop_service"
+        elif stalled_stop_probe:
+            expected_app = "stalled_stop_service"
         if stop_probe and package["application"] != expected_app:
             parser.error("OTP stop qualification requires " + expected_app)
         boot_image = boot_build.get("service_boot_image")
@@ -2576,12 +2593,13 @@ def main():
                                 for forbidden in ("[c-runtime] abort","[erts] terminal exit","{knytos_beam_service_failed,"):
                                     assert forbidden not in old_logs,(name,forbidden)
                                 receipt = successor["previous_retirement"]
-                                assert receipt["forced"] is not join_probe and receipt["acknowledged"] is join_probe, receipt
+                                expect_join = join_probe and not stalled_stop_probe
+                                assert receipt["forced"] is not expect_join and receipt["acknowledged"] is expect_join, receipt
                                 if stop_probe:
                                     record["erts_boot_probe"]["otp_stop"] = verify_otp_stop(
                                         replaced[before:] if busy_join_probe else replaced[replacement_before:],
-                                        instance, first[0], roots[0][1], receipt if join_probe else None,
-                                        busy=busy_join_probe)
+                                        instance, first[0], roots[0][1], receipt if expect_join else None,
+                                        busy=busy_join_probe, stalled=stalled_stop_probe)
                             fence = f'[supervisor] deployment retirement completed asid={instance["asid"]} '
                             def successor_logs(serial_text):
                                 return domain_logs(serial_text[replacement_before:].partition(fence)[2], successor["asid"])

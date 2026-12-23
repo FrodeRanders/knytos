@@ -42,6 +42,10 @@ Use `--partial-boot-probe` with the exact `partial_stop_service` package to
 request replacement during `start/2`. This [terminal control](../../docs/reports/milestones/2026-12-22-erts-partial-stop.md)
 requires a domain abort without service readiness or cleanup acknowledgement.
 
+Use `--stalled-stop-probe` with the exact `stalled_stop_service` package to
+hold `prep_stop/1` after readiness. The [forced retirement test](../../docs/reports/milestones/2026-12-23-erts-stalled-stop.md)
+requires a forced receipt without acknowledgement before successor launch.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from
