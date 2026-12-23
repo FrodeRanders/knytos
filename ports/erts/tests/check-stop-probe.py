@@ -43,6 +43,55 @@ def check(text, record):
     return stop
 
 
+def check_node(text, record):
+    info = record["node_stop"]
+    launch = runner["rolling_transition"](text, "erts-boot-probe", 1)
+    assert launch == info["launch"]
+    assert runner["rolling_transition"](text, "erts-boot-probe", 2) is None
+    logs = runner["domain_logs"](text, launch["asid"])
+    assert logs.count("BEAM first process pid=" + info["init"] + " module=init") == 1
+    assert logs.count("{knytos_beam_init_root," + info["init"] + "," + info["observer"] + "}") == 1
+    busy = info["application"] == "busy_stop_service"
+    assert runner["verify_erts_node"](text, launch, info["init"], info["observer"], busy) == info
+    ordered = ["[agent] application domains drained; draining connectors",
+               "[agent] child domains drained for node shutdown",
+               "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
+               "[shutdown] POWER-OFF REQUESTED via PSCI"]
+    assert all(text.count(stage) == 1 for stage in ordered)
+    positions = [text.index(stage) for stage in ordered]
+    assert positions == sorted(positions)
+
+
+def node_controls(text, record):
+    check_node(text, record)
+    info = record["node_stop"]
+    stop = info["otp_stop"]
+    stages = stop["stages"]
+    controls = [text.replace(stage, "missing", 1) for stage in stages]
+    ack = "[supervisor] node shutdown acknowledged"
+    receipt = "[supervisor] node retirement completed"
+    request = "[agent] node shutdown requested deadline_ms="
+    asid = info["launch"]["asid"]
+    generation = info["retirement"]["root_generation"]
+    dispatch = "BEAM stop dispatch reason=2 deadline_ms=" + str(stop["deadline_ms"])
+    target = f"{receipt} asid={asid} generation={generation}"
+    controls.extend([
+        text.replace("BEAM stop dispatch reason=2", "BEAM stop dispatch reason=1", 1),
+        text.replace(dispatch, dispatch + f"\n[EL0 LOG] lp=0 asid={asid} " + dispatch, 1),
+        text.replace(target, f"{receipt} asid={asid} generation={generation + 1}", 1),
+        text.replace(target + " principal=", target + " principal=0x1", 1),
+        text.replace(request + str(info["enclosing_deadline_ms"]), request + "1", 1),
+        text.replace(ack, "[supervisor] deployment shutdown acknowledged", 1),
+        text.replace(receipt, "[supervisor] deployment retirement completed", 1),
+        text.replace("acknowledged=true forced=false", "acknowledged=false forced=true", 1),
+        text.replace("remaining_blocks=0", "remaining_blocks=1", 1),
+        text.replace(stages[-2], "swap-stage").replace(stages[-1], stages[-2]).replace("swap-stage", stages[-1]),
+        text.replace("[shutdown] POWER-OFF REQUESTED via PSCI", "missing power-off", 1),
+        text.replace("[shutdown] DeploymentAgent: acknowledged=1", "[shutdown] DeploymentAgent: acknowledged=0", 1),
+    ])
+    return controls
+
+
 def check_partial(text, record):
     partial = record["partial_stop"]
     launch = runner["rolling_transition"](text, "erts-boot-probe", 1)
@@ -149,7 +198,16 @@ def main():
     text = read("serial.txt")
     record = result["erts_boot_probe"]
     assert record["orderly_shutdown_qualified"] is False
-    if "partial_stop" in record:
+    if "node_stop" in record:
+        node = result["node_shutdown"]
+        assert node["admitted_generation"] == 1 and node["qemu_exit_status"] == 0
+        event = node["qmp_event"]
+        assert event["event"] == "SHUTDOWN" and event["data"]["guest"] is True
+        assert event["data"]["reason"] == "guest-shutdown"
+        controls = node_controls(text, record)
+        verify = check_node
+        disposition = "acknowledged during node shutdown"
+    elif "partial_stop" in record:
         controls = partial_controls(text, record)
         verify = check_partial
         disposition = "aborted during boot without acknowledgement"

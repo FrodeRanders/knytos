@@ -46,6 +46,11 @@ Use `--stalled-stop-probe` with the exact `stalled_stop_service` package to
 hold `prep_stop/1` after readiness. The [forced retirement test](../../docs/reports/milestones/2026-12-23-erts-stalled-stop.md)
 requires a forced receipt without acknowledgement before successor launch.
 
+For a signed whole-node shutdown, pass `--erts-node-shutdown` to
+`ports/libc/run-tests.py` with `--erts-boot-probe-only` and an idle or busy
+join image. This [node test](../../docs/reports/milestones/2026-12-23-erts-node-stop.md)
+ends with guest power-off. It deploys no successor.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

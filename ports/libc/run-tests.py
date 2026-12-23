@@ -156,16 +156,18 @@ def busy_stop_stages(logs):
     return before, after
 
 
-def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, stalled=False):
+def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, stalled=False, node=False):
+    scope = "node" if node else "deployment"
+    reason = "2" if node else "1"
     # The successor can reuse the same ASID. Bound observations by the
     # retirement receipt already validated by rolling_transition.
-    old, fence, _ = text.partition(f'[supervisor] deployment retirement completed asid={instance["asid"]} ')
+    old, fence, _ = text.partition(f'[supervisor] {scope} retirement completed asid={instance["asid"]} ')
     assert fence
     logs = domain_logs(old, instance["asid"])
     dispatch = re.findall(r"BEAM stop dispatch reason=(\d+) deadline_ms=(\d+)", logs)
-    assert len(dispatch) == 1 and dispatch[0][0] == "1" and int(dispatch[0][1]) > 0, logs
+    assert len(dispatch) == 1 and dispatch[0][0] == reason and int(dispatch[0][1]) > 0, logs
     stages = [
-        "BEAM stop dispatch reason=1 deadline_ms=" + dispatch[0][1],
+        f"BEAM stop dispatch reason={reason} deadline_ms=" + dispatch[0][1],
         "{knytos_beam_stop,requested," + init + "," + observer + "}",
         "{stop_service,prep_stop}",
         "{stop_service,child_shutdown}",
@@ -175,7 +177,7 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
     if stalled:
         assert joined is None and not busy
         stages = stages[:2] + ["{stalled_stop_service,prep_stop}"]
-        assert logs.count("BEAM stop dispatch") == logs.count("{knytos_beam_stop,") == 1
+        assert logs.count("BEAM stop dispatch ") == logs.count("{knytos_beam_stop,") == 1
         assert logs.count("{stalled_stop_service,") == 1
         for marker in ("BEAM stop schedulers", "BEAM stop dispatcher", "BEAM stop workers",
                        "BEAM stop pollset", "[c-runtime] exit=", "[c-runtime] abort",
@@ -195,7 +197,7 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
         exits = [line for line in logs.splitlines() if "[c-runtime] exit=" in line]
         assert len(exits) == 1 and re.search(r"exit=0 released_blocks=[1-9]\d* remaining_blocks=0 ", exits[0])
         assert stages[-1] in logs and logs.index(stages[-1]) < logs.index(exits[0])
-        ack = (f'[supervisor] deployment shutdown acknowledged asid={instance["asid"]} '
+        ack = (f'[supervisor] {scope} shutdown acknowledged asid={instance["asid"]} '
                f'generation={joined["root_generation"]}')
         assert old.count(ack + "\n") == 1 and old.index(exits[0]) < old.index(ack)
         assert not joined["forced"] and joined["acknowledged"]
@@ -206,6 +208,32 @@ def verify_otp_stop(text, instance, init, observer, joined=None, busy=False, sta
         previous = matches[0]
     assert "{init,shutdown_timeout}" not in logs and "partial_boot" not in logs
     return dict(deadline_ms=int(dispatch[0][1]), stages=stages, native_workers_joined=joined is not None)
+
+
+def verify_erts_node(text, instance, init, observer, busy):
+    asid = instance["asid"]
+    app = "busy_stop_service" if busy else "stop_service"
+    ready = "{knytos_beam_service," + app + ",started}"
+    logs = domain_logs(text, asid)
+    assert logs.count(ready) == logs.count("BEAM stop dispatch ") == 1
+    assert all(marker not in logs for marker in ("[c-runtime] abort", "[erts] terminal exit",
+                                                 "{knytos_beam_service_failed,"))
+    requests = list(re.finditer(r"\[agent\] node shutdown requested deadline_ms=(\d+)", text))
+    assert len(requests) == 1
+    request = requests[0]
+    assert text.index(ready) < request.start() < text.index("BEAM stop dispatch ")
+    end = text.index("[agent] application domains drained; draining connectors")
+    prefix = f"[supervisor] node retirement completed asid={asid} "
+    assert text.count(prefix) == 1
+    receipt = re.search(r"(?m)^\[\+\s*\d+\.\d+\] " + re.escape(prefix) +
+                        rf'generation=([1-9]\d*) principal={instance["principal"]:#x} acknowledged=true forced=false\r?$', text)
+    assert receipt and request.end() < receipt.start() < end
+    retired = dict(asid=asid, principal=instance["principal"], root_generation=int(receipt[1]),
+                   acknowledged=True, forced=False)
+    stop = verify_otp_stop(text, instance, init, observer, retired, busy=busy, node=True)
+    assert stop["deadline_ms"] <= int(request[1])
+    return dict(application=app, launch=instance, init=init, observer=observer,
+                enclosing_deadline_ms=int(request[1]), retirement=retired, otp_stop=stop)
 
 
 def domain_logs(text, asid):
@@ -413,6 +441,8 @@ def main():
                         help="retire an AtomVM VM running continuous Erlang work (one or four schedulers)")
     parser.add_argument("--atomvm-shutdown-parked-elf", type=Path,
                         help="retire an AtomVM VM with unused native workers and no timers")
+    parser.add_argument("--erts-node-shutdown", action="store_true",
+                        help="power off through signed node shutdown with one idle or busy OTP join fixture")
     parser.add_argument("--atomvm-node-shutdown", action="store_true",
                         help="drain all supplied AtomVM shutdown fixtures using one signed node shutdown")
     parser.add_argument("--native-workers", action="store_true")
@@ -500,6 +530,9 @@ def main():
                 or boot_build.get("normal_scheduler_processors") != ([1,0] if schedulers == 2 else [1])
                 or (schedulers == 2 and boot_workload != "service") or args.smp < 2):
             parser.error("BEAM workload requires its fixed scheduler profile and at least two logical processors")
+    if args.erts_node_shutdown and (not args.erts_boot_probe_only or not join_probe or
+                                    partial_boot_probe or stalled_stop_probe or args.erts_wait_trace):
+        parser.error("--erts-node-shutdown requires an isolated idle or busy join probe")
     if args.erts_wait_trace and (not args.erts_boot_probe_only or boot_workload != "service"):
         parser.error("--erts-wait-trace requires a packaged service and --erts-boot-probe-only")
     if args.erts_qemu_timer_trace and not args.erts_wait_trace:
@@ -2265,7 +2298,7 @@ def main():
             command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
                      "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
                      "--output", images / "c-shutdown-successor.elf"], "c-shutdown-successor-build")
-        if boot_workload == "service":
+        if boot_workload == "service" and not args.erts_node_shutdown:
             command(["python3", ROOT / "ports/libc/build.py", ROOT / "ports/libc/tests/suite.c",
                      "--define", "CASE=0", "--picolibc-source", args.picolibc_source,
                      "--output", images / "erts-service-successor.elf"], "erts-service-successor-build")
@@ -2348,7 +2381,7 @@ def main():
             command([signer, "deployment-sign", output / "c-shutdown-successor.cdep", "c-shutdown-request",
                      "fixture/c-shutdown-successor", image, "0", "2", "16", "1", "5000", key],
                     "c-shutdown-successor-descriptor")
-        if boot_workload == "service":
+        if boot_workload == "service" and not args.erts_node_shutdown:
             image = images / "erts-service-successor.elf"
             command([signer,"elf-sign",image,"erts-boot-probe",key,"service","1","1","0x7","-"],
                     "erts-service-successor-sign")
@@ -2380,7 +2413,7 @@ def main():
             fixture_names = {name + ".elf" for name, _ in cases}
             if args.shutdown_request:
                 fixture_names.add("c-shutdown-successor.elf")
-            if boot_workload == "service":
+            if boot_workload == "service" and not args.erts_node_shutdown:
                 fixture_names.add("erts-service-successor.elf")
             for image in images.glob("*.elf"):
                 cache_name = "sha256-" + digest(image) + ".elf" if image.name in fixture_names else image.name
@@ -2578,6 +2611,9 @@ def main():
                                 "signals_high":1,"signals_max":0,"traces":2},name
                             for body in args.erts_service_record:
                                 assert text.count("] " + body + "\n") + int(text.endswith("] " + body)) == 1,body
+                            if args.erts_node_shutdown:
+                                live.append((name, number, instance["asid"], before))
+                                continue
                             replacement_before = len(started)
                             command([signer,"deployment-notify",output / "erts-service-successor.cdep",
                                      "127.0.0.1:28081"],"erts-service-successor-admission",env=environment,timeout=40)
@@ -3332,7 +3368,7 @@ def main():
                         record["cases"].append({"name": name, "case": number, "passed": True,
                                                 "deployment": transition, "observation": serial_text[before:]})
                         save()
-                    if args.atomvm_node_shutdown:
+                    if args.atomvm_node_shutdown or args.erts_node_shutdown:
                         drain = ROOT / "scripts/tests/test-management-drain.py"
                         command([signer, "node-key", GUEST_MAC], "shutdown-node-key")
                         node = (output / "shutdown-node-key.txt").read_text().strip()
@@ -3341,6 +3377,8 @@ def main():
                         command([signer, "shutdown-sign", intent, now, node, now, now + 300,
                                  60000, 5000, key], "shutdown-sign")
                         initial = serial.read_text(errors="replace")
+                        if args.erts_node_shutdown:
+                            assert len(live) == 1 and live[0][1] == 551
                         for name, _, asid, before in live:
                             assert "[c-runtime] exit=" not in domain_logs(initial[before:], asid), name
                         qmp = diagnostic.Qmp(transport + "/qmp.sock")
@@ -3369,8 +3407,12 @@ def main():
                         assert positions == sorted(positions), positions
                         vm_drain = stopping[positions[0]:positions[1]]
                         for name, number, asid, before in live:
-                            checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],
-                                                         scheduler_cases[number], "node", number in service_workers)
+                            if args.erts_node_shutdown:
+                                checked = verify_erts_node(final[before:], instance, first[0], roots[0][1], busy_join_probe)
+                                record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
+                            else:
+                                checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],
+                                                             scheduler_cases[number], "node", number in service_workers)
                             record["cases"].append({"name": name, "case": number, "passed": True,
                                                     **checked, "observation": final[before:]})
                         admitted = [json.loads(line)["generation"]

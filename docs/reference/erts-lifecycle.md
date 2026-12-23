@@ -14,7 +14,7 @@ behaviors. The native port must preserve the requested lifecycle meaning,
 without representing a Knytos shutdown as a fictitious Unix signal.
 
 The **join probes** below exercise cooperative retirement for idle and busy
-driverless fixtures. General service and node shutdown remain open. The complete
+driverless fixtures during replacement and node shutdown. General service shutdown remains open. The complete
 contract is as follows.
 
 1. The native reactor observes and retains the original authenticated request,
@@ -202,7 +202,7 @@ signal for worker retirement.
 
 The [busy fixture results](../reports/milestones/2026-12-22-erts-busy-stop.md)
 cover finite CPU and message load with one local timer. Outstanding RPCs,
-borrowed payloads, other boot phases, node shutdown and deadline races still
+borrowed payloads, other boot phases and deadline races still
 require their own tests.
 
 ## Forced retirement during application shutdown
@@ -223,6 +223,27 @@ The [two runs](../reports/milestones/2026-12-23-erts-stalled-stop.md)
 exercise fallback with an unresponsive callback. A forced receipt alone
 cannot distinguish explicit force from deadline expiry. Exact timing,
 completion races and cleanup of outstanding calls remain separate gates.
+
+## Signed node shutdown
+
+Run one ready idle or busy join fixture with `--erts-node-shutdown` and
+`--erts-boot-probe-only`. The host submits one signed shutdown intent
+with live management clients. This path omits the replacement image.
+The agent announces its enclosing deadline. The fixture must receive
+reason 2 with a positive deadline at or before that limit, drain through
+the original init and observer, join all six workers, close the pollset
+and finish C cleanup before the supervisor acknowledges node shutdown.
+The busy fixture also drains both lanes and cancels its pending timer.
+
+The node retirement receipt must match the launch ASID and principal,
+carry the same nonzero root generation as the acknowledgement, and precede
+the agent's transition to connector shutdown. Management ingress must
+drain its clients, the agent must retire cooperatively, and PSCI power-off
+must lead to a guest shutdown event and a successful emulator exit.
+The [captured runs](../reports/milestones/2026-12-23-erts-node-stop.md)
+cover one OTP deployment per guest. Multiple deployments, a shortened
+deadline during replacement, outstanding RPCs and forced node shutdown
+remain outside this qualification.
 
 ## Acceptance
 
