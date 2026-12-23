@@ -137,6 +137,9 @@ int knytos_stop_checkpoint(uint64_t *deadline)
         assert(n > 0 && (size_t)n < sizeof(text));
         note(text);
         stop.sent = 1;
+#ifdef ERTS_KNYTOS_RPC_STOP_PROBE
+        rpc_cancel();
+#endif
 #ifdef ERTS_KNYTOS_JOIN_PROBE
         atomic_store_explicit(&cohort.dispatched, 1, memory_order_release);
 #endif
@@ -283,6 +286,10 @@ int main(void)
 #endif
 #ifdef ERTS_KNYTOS_BUSY_JOIN_PROBE
     busy_timer_start();
+#endif
+#ifdef ERTS_KNYTOS_RPC_STOP_PROBE
+    assert(knytos_thread_slot_capacity() >= RPC_SLOT);
+    assert(knytos_thread_start(RPC_SLOT, 1, rpc_worker, NULL) == KNYTOS_OK);
 #endif
     note("BEAM probe: runnable Erlang process published; starting real ERTS cohort");
     erts_knytos_boot_dispatcher();

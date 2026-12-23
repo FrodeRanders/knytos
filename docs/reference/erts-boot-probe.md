@@ -821,7 +821,9 @@ single stop dispatch. Before worker joins, the new request and the effective
 runtime deadline must both equal the earlier absolute deadline. The default
 uses the earlier node deadline. `--erts-retain-deadline` instead gives the
 replacement the earlier deadline.
-General service shutdown remains open.
+The isolated [RPC replacement test](erts-lifecycle.md#replacement-with-an-accepted-native-call)
+adds a seventh native worker for a moved-payload call. General service
+shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),
 [manual chapter](../manual-v2/chapters/23-erlang-applications.tex) and

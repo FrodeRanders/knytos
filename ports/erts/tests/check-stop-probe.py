@@ -39,6 +39,13 @@ def check(text, record):
         assert failure not in logs
     stop = runner["verify_otp_stop"](text if busy else tail, launch, root["pid"],
                                      root["observer"], receipt if joined else None, busy=busy, stalled=stalled)
+    if "rpc_stop" in record:
+        assert joined and app == "stop_service"
+        assert runner["verify_rpc_stop"](text, launch) == record["rpc_stop"]
+        fence = f'[supervisor] deployment retirement completed asid={launch["asid"]} '
+        successor_logs = runner["domain_logs"](text.partition(fence)[2], successor["asid"])
+        assert "CABI PASS case=0" in successor_logs and "[c-runtime] exit=0 " in successor_logs
+        assert "remaining_blocks=0" in successor_logs
     assert stop == record["otp_stop"]
     return stop
 
@@ -198,6 +205,25 @@ def stop_controls(text, record):
         text.replace(acknowledged, forced, 1) if joined else text.replace(forced, acknowledged, 1),
         text.replace(stages[1], stages[1] + "\n[EL0 LOG] lp=0 asid=" + str(record["service"]["asid"]) + " " + stages[1], 1),
     ]
+    if "rpc_stop" in record:
+        accepted = runner["RPC_ACCEPTED"]
+        server = record["rpc_stop"]["server"]["asid"]
+        cancelled = "BEAM RPC cancelled case=551"
+        joined_rpc = "BEAM RPC worker joined"
+        controls.extend(text.replace(marker, "missing", 1) for marker in (
+            "BEAM RPC submitting case=551", accepted, "BEAM RPC cancellation requested",
+            cancelled, joined_rpc, "CABI PASS case=0"))
+        controls.extend([
+            text.replace(accepted, accepted.replace("true", "false"), 1),
+            text.replace(accepted, accepted + " " + accepted, 1),
+            text.replace(accepted, accepted + f"\n[EL0 LOG] lp=0 asid={server} [m4 hold] retiring sequence=1", 1),
+            text.replace(accepted, accepted + f"\nAborting user address space {server}", 1),
+            text.replace(accepted, accepted + f"\n[EL0 LOG] lp=0 asid={server} [m4 hold] closing endpoint", 1),
+            text.replace(cancelled, "swap-rpc", 1).replace(joined_rpc, cancelled, 1)
+                .replace("swap-rpc", joined_rpc, 1),
+            text.replace(joined_rpc, "swap-rpc", 1).replace("BEAM stop pollset closed", joined_rpc, 1)
+                .replace("swap-rpc", "BEAM stop pollset closed", 1),
+        ])
     if record["service"]["application"] == "stalled_stop_service":
         asid = record["service"]["asid"]
         controls.extend(stalled_controls(text, stages[-1], asid, "deployment",

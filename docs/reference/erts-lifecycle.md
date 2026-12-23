@@ -201,9 +201,31 @@ The timer supplies pending work, never a shutdown deadline or a readiness
 signal for worker retirement.
 
 The [busy fixture results](../reports/milestones/2026-12-22-erts-busy-stop.md)
-cover finite CPU and message load with one local timer. Outstanding RPCs,
-borrowed payloads, other boot phases and deadline races still
-require their own tests.
+cover finite CPU and message load with one local timer.
+
+## Replacement with an accepted native call
+
+The [RPC fixture](../reports/milestones/2026-12-23-erts-rpc-stop.md)
+selects the exact idle application with `--rpc-stop-probe`. The host
+deploys a separate signed `m4.hold` publisher and grants the OTP deployment
+call access. Startup reserves C worker slot 7 outside the six ERTS records.
+That worker copies two bytes into an owned payload and submits one named
+call through the Rust service adapter. The server takes the moved memory
+and retains the reply token. Replacement requires both application readiness
+and server acceptance. The adapter's original one-second call budget remains
+in force. Timeout, rejection and ordinary completion fail this test.
+
+On authenticated stop, startup publishes cancellation before signalling
+the worker's private queue. The interruptible wait observes the predicate
+on the same queue as the pending call. The Rust adapter retains the
+connection through observation and settles the pending owner before the
+completion callback. Startup requires cancellation status and an exact
+worker join after the six ERTS joins and before pollset closure. Only then
+can C cleanup and acknowledged retirement complete.
+
+This covers a native call alongside the VM. The server drops the moved
+memory after handling the message. Borrowed buffers, late reply attempts,
+Erlang-facing RPC admission and node shutdown with active calls remain open.
 
 ## Forced retirement during application shutdown
 

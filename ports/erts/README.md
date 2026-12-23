@@ -62,6 +62,11 @@ By default the node deadline is earlier. Add `--erts-retain-deadline` to
 the runner to [test an earlier replacement deadline](../../docs/reports/milestones/2026-12-23-erts-retain-deadline.md)
 with the same image.
 
+Use `--rpc-stop-probe` with the ordinary two-scheduler `stop_service`
+package to [cancel a held native call during replacement](../../docs/reports/milestones/2026-12-23-erts-rpc-stop.md).
+The runner deploys the signed hold service and waits for acceptance of a
+moved payload before requesting replacement.
+
 ## Experimental BEAM boot
 
 `build-boot-probe.py` builds an isolated official interpreter executable from

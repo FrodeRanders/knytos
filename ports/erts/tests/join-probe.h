@@ -3,6 +3,9 @@
 #include <stdatomic.h>
 #include "erts_poll_native.h"
 #include "ethr_extensions.h"
+#ifdef ERTS_KNYTOS_RPC_STOP_PROBE
+#include "rpc-stop-probe.h"
+#endif
 
 extern void knytos_join_wake_schedulers(void);
 extern void knytos_join_drain_dispatcher(void);
@@ -113,6 +116,9 @@ void knytos_join_step(void)
     assert(knytos_ethr_threads_shutdown() == 0);
     assert(knytos_stop_checkpoint(&deadline));
     note("BEAM stop workers joined=6");
+#ifdef ERTS_KNYTOS_RPC_STOP_PROBE
+    rpc_join();
+#endif
     assert(knytos_ethr_ts_events_clear() == 0);
 #ifdef ERTS_KNYTOS_BUSY_JOIN_PROBE
     busy_timer_cancel();

@@ -66,6 +66,8 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--rpc-stop-probe", action="store_true",
+                        help="cancel a held native service call during signed OTP replacement")
     parser.add_argument("--overlap-stop-probe", action="store_true",
                         help="hold application shutdown for a node request during replacement")
     parser.add_argument("--stalled-stop-probe", action="store_true",
@@ -91,7 +93,8 @@ def main():
         parser.error("--dependency-dir requires --workload service")
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
-    variants = (args.busy_join_probe, args.partial_boot_probe, args.stalled_stop_probe, args.overlap_stop_probe)
+    variants = (args.busy_join_probe, args.partial_boot_probe, args.stalled_stop_probe,
+                args.overlap_stop_probe, args.rpc_stop_probe)
     if any(variants):
         if args.join_probe or sum(variants) != 1:
             parser.error("select exactly one shutdown fixture")
@@ -686,6 +689,8 @@ def main():
     if args.workload == "service":
         link[1:1] = ["-DERTS_KNYTOS_CLOCK_REACTOR", "-I", str(ROOT / "ports/erts"),
                      str(ROOT / "ports/erts/erts_clock_reactor.c")]
+        if args.rpc_stop_probe:
+            link[1:1] = ["-DERTS_KNYTOS_RPC_STOP_PROBE"]
         if args.busy_join_probe:
             link[1:1] = ["-DERTS_KNYTOS_BUSY_JOIN_PROBE"]
         if args.join_probe:
@@ -753,6 +758,8 @@ def main():
     if args.normal_schedulers == 2:
         inputs += [ROOT / "ports/erts/otp-29.1.2-two-schedulers.patch",
                    ROOT / "ports/erts/ethr_thread.c", ROOT / "ports/erts/erts_smp_probe.h"]
+    if args.rpc_stop_probe:
+        inputs.append(ROOT / "ports/erts/tests/rpc-stop-probe.h")
     if args.join_probe:
         inputs += [ROOT / "ports/erts/otp-29.1.2-join-workers.patch",
                    ROOT / "ports/erts/otp-29.1.2-join-init.patch",
@@ -770,6 +777,7 @@ def main():
                   workload=args.workload, stop_probe=args.stop_probe, join_probe=args.join_probe,
                   busy_join_probe=args.busy_join_probe, partial_boot_probe=args.partial_boot_probe,
                   stalled_stop_probe=args.stalled_stop_probe, overlap_stop_probe=args.overlap_stop_probe,
+                  rpc_stop_probe=args.rpc_stop_probe,
                   module_name=module_name,
                   normal_schedulers=args.normal_schedulers,
                   normal_scheduler_processors=[1,0] if args.normal_schedulers == 2 else [1],

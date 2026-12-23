@@ -294,6 +294,38 @@ def published_hold_service(text, sequence):
         return int(launch[1])
 
 
+RPC_ACCEPTED = "[m4 hold] accepted case=551 payload=true"
+
+
+def verify_rpc_stop(text, instance):
+    client = instance["asid"]
+    old, fence, _ = text.partition(f"[supervisor] deployment retirement completed asid={client} ")
+    assert fence
+    server = rolling_transition(old, HOLD_SERVICE, 1)
+    assert server and server["asid"] == published_hold_service(old, 1) != client
+    assert server["principal"] != instance["principal"]
+    client_logs = domain_logs(old, client)
+    server_logs = domain_logs(old, server["asid"])
+    assert server_logs.count("[m4 hold] accepted") == 1
+    for marker in ("[m4 hold] retiring", "[m4 hold] closing endpoint", "[m4 hold] late reply"):
+        assert marker not in server_logs
+    assert f'Aborting user address space {server["asid"]}\n' not in old
+    assert f'[supervisor] deployment retirement completed asid={server["asid"]} ' not in old
+    assert "[c-runtime] abort" not in client_logs
+    assert client_logs.count("BEAM RPC ") == 4
+    markers = ["BEAM RPC submitting case=551", RPC_ACCEPTED, "BEAM stop dispatch reason=1 ",
+               "BEAM RPC cancellation requested", "BEAM RPC cancelled case=551",
+               "BEAM RPC worker joined", "BEAM stop pollset closed"]
+    for marker in markers:
+        logs = server_logs if marker == RPC_ACCEPTED else client_logs
+        assert logs.count(marker) == old.count(marker) == 1, marker
+    positions = [old.index(marker) for marker in markers]
+    assert positions == sorted(positions)
+    assert old.index("[m4 hold] published sequence=1") < positions[0]
+    assert old.index("BEAM stop workers joined=6") < positions[-2]
+    return dict(server=server, payload_moved=True, cancelled=True, worker_joined=True)
+
+
 def verify_active_cancel(text, server_asid, client_asid, successor_asid):
     stages = [
         (server_asid, "[m4 hold] accepted case=1 payload=true"),
@@ -545,6 +577,7 @@ def main():
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
         "service": None,
     }
+    rpc_stop_probe = False
     overlap_stop_probe = False
     stalled_stop_probe = False
     partial_boot_probe = False
@@ -566,6 +599,11 @@ def main():
         partial_boot_probe = boot_build.get("partial_boot_probe") is True
         stalled_stop_probe = boot_build.get("stalled_stop_probe") is True
         overlap_stop_probe = boot_build.get("overlap_stop_probe") is True
+        rpc_stop_probe = boot_build.get("rpc_stop_probe") is True
+        if rpc_stop_probe and (not join_probe or not args.erts_boot_probe_only or args.erts_node_shutdown or
+                               args.erts_wait_trace or overlap_stop_probe or busy_join_probe or
+                               partial_boot_probe or stalled_stop_probe):
+            parser.error("held RPC requires an isolated replacement join fixture")
         if overlap_stop_probe and (not args.erts_node_shutdown or args.erts_short_node_phase or
                                    busy_join_probe or partial_boot_probe or stalled_stop_probe):
             parser.error("overlapping shutdown requires its own node shutdown fixture")
@@ -2383,7 +2421,7 @@ def main():
             raise RuntimeError("resource policy changed during the kernel build")
         signer = ROOT / "target/debug/cluster-sign"
         key = ROOT / "tools/cluster-sign/dev-key.hex"
-        if args.atomvm_active_cancel_elf:
+        if args.atomvm_active_cancel_elf or rpc_stop_probe:
             service_target = ROOT / "crates/knytos-services/target"
             command(["cargo", "build", "--locked", "-p", "knytos-app", "--features", "test-support",
                      "--example", "atomvm_cancel_fixture", "--target", "crates/knytos-services/aarch64-unknown-none.json",
@@ -2396,10 +2434,11 @@ def main():
             command([signer, "deployment-sign", output / (HOLD_SERVICE + ".cdep"), HOLD_SERVICE,
                      "fixture/" + HOLD_SERVICE, hold_image, "0", "1", "16", "1", "5000", key,
                      "m4.hold=publish"], HOLD_SERVICE + "-descriptor")
-            hold_replacement = output / (HOLD_SERVICE + "-replacement.cdep")
-            command([signer, "deployment-sign", hold_replacement, HOLD_SERVICE,
-                     "fixture/" + HOLD_SERVICE, hold_image, "0", "2", "16", "1", "5000", key,
-                     "m4.hold=publish"], HOLD_SERVICE + "-replacement-descriptor")
+            if args.atomvm_active_cancel_elf:
+                hold_replacement = output / (HOLD_SERVICE + "-replacement.cdep")
+                command([signer, "deployment-sign", hold_replacement, HOLD_SERVICE,
+                         "fixture/" + HOLD_SERVICE, hold_image, "0", "2", "16", "1", "5000", key,
+                         "m4.hold=publish"], HOLD_SERVICE + "-replacement-descriptor")
         for name, number in cases:
             identity, generation = deployments[name]
             image = images / (name + ".elf")
@@ -2426,7 +2465,7 @@ def main():
                 grants.append("--env=FLOAT_LABEL=native-platform")
             if number in (241,248):
                 grants.extend(("--env=LAUNCH_GREETING=native-\u03bb", "--env=EMPTY="))
-            if number == active_cancel_case:
+            if number == active_cancel_case or (number == 551 and rpc_stop_probe):
                 grants.append("m4.hold=call")
             if number in retirement_cases and number in service_workers:
                 grants.append("time=call")
@@ -2477,6 +2516,8 @@ def main():
             disk_bundle = output / "disk-bundle"
             disk_bundle.mkdir()
             fixture_names = {name + ".elf" for name, _ in cases}
+            if rpc_stop_probe:
+                fixture_names.add(HOLD_SERVICE + ".elf")
             if args.shutdown_request:
                 fixture_names.add("c-shutdown-successor.elf")
             if boot_workload == "service" and (not args.erts_node_shutdown or overlap_stop_probe):
@@ -2581,7 +2622,7 @@ def main():
                     previous_deployment = None
                     for name, number in cases:
                         identity, generation = deployments[name]
-                        if number == active_cancel_case:
+                        if number == active_cancel_case or (number == 551 and rpc_stop_probe):
                             command([signer, "deployment-notify", output / (HOLD_SERVICE + ".cdep"),
                                      "127.0.0.1:28081"], HOLD_SERVICE + "-admission", env=environment, timeout=40)
                             started = wait_for(lambda s: published_hold_service(s, 1), 60)
@@ -2634,7 +2675,10 @@ def main():
                                 if not instance:
                                     return False
                                 logs = domain_logs(tail,instance["asid"])
-                                return (trigger in logs or
+                                ready = trigger in logs
+                                if rpc_stop_probe:
+                                    ready = ready and RPC_ACCEPTED in domain_logs(tail, hold_asid)
+                                return (ready or
                                     ("[c-runtime] abort" in logs and re.search(
                                         rf'Aborting user address space {instance["asid"]}\b',
                                         complete_lines(tail)) is not None))
@@ -2707,6 +2751,8 @@ def main():
                                         replaced[before:] if busy_join_probe else replaced[replacement_before:],
                                         instance, first[0], roots[0][1], receipt if expect_join else None,
                                         busy=busy_join_probe, stalled=stalled_stop_probe)
+                            if rpc_stop_probe:
+                                record["erts_boot_probe"]["rpc_stop"] = verify_rpc_stop(replaced, instance)
                             fence = f'[supervisor] deployment retirement completed asid={instance["asid"]} '
                             def successor_logs(serial_text):
                                 return domain_logs(serial_text[replacement_before:].partition(fence)[2], successor["asid"])
