@@ -69,7 +69,8 @@ def check_node(text, record):
     assert runner["verify_erts_node"](text, launch, info["init"], info["observer"],
                                       busy, stalled, short_phase, overlap_grace) == info
     if "rpc_node" in record:
-        assert runner["verify_rpc_node"](text, launch) == record["rpc_node"]
+        rpc = record["rpc_node"]
+        assert runner["verify_rpc_node"](text, launch, rpc.get("client_first", False)) == rpc
     ordered = ["[agent] application domains drained; draining connectors",
                "[agent] child domains drained for node shutdown",
                "[shutdown] DeploymentAgent: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2",
@@ -138,6 +139,26 @@ def node_controls(text, record):
             text.replace(f"{receipt} asid={server} generation=", f"{receipt} asid={server} generation=9", 1),
             text.replace(f"{ack} asid={asid} ", "missing client acknowledgement ", 1),
         ])
+        if rpc.get("client_first"):
+            retained = "[m4 hold] retaining reply during shutdown case=551 delay_ms=250"
+            rejected = "[m4 hold] shutdown late reply rejected case=551"
+            def reordered(first, second):
+                # Preserve source identities, so these controls exercise order
+                # independently of the wrong-source rejection below.
+                lines = text.splitlines(keepends=True)
+                a, = [i for i, line in enumerate(lines) if first in line]
+                b, = [i for i, line in enumerate(lines) if second in line]
+                lines[a], lines[b] = lines[b], lines[a]
+                return "".join(lines)
+            controls.extend(text.replace(marker, "missing", 1) for marker in (retained, rejected))
+            controls.extend([
+                text.replace(cancelled, "BEAM RPC peer cancelled case=551", 1),
+                text.replace(retained, retained.replace("250", "0"), 1),
+                text.replace(rejected, rejected + f"\n[EL0 LOG] lp=0 asid={server} " + rejected, 1),
+                text.replace(rejected, f"wrong source\n[EL0 LOG] lp=0 asid={server + 1} " + rejected, 1),
+                reordered(cancelled, rejected),
+                reordered(rejected, "[m4 hold] retiring sequence=1"),
+            ])
     if overlap:
         deadlines = (stop["deadline_ms"], info["enclosing_deadline_ms"])
         prefix = "BEAM stop update reason=2 deadline_ms="

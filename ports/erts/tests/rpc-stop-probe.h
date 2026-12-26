@@ -17,7 +17,13 @@ static uint32_t rpc_next(struct knytos_service_command *command)
     rpc.bytes[1] = 255;
     *command = (struct knytos_service_command) {
         .name = (const uint8_t *)"m4.hold", .length = 7,
-        .argument = 551, .opcode = 1, .bytes = &rpc.bytes, .bytes_len = 2
+        .argument = 551,
+#ifdef ERTS_KNYTOS_RPC_CLIENT_NODE_PROBE
+        .opcode = 7,
+#else
+        .opcode = 1,
+#endif
+        .bytes = &rpc.bytes, .bytes_len = 2
     };
     note("BEAM RPC submitting case=551");
     return KNYTOS_SERVICE_NAMED_CALL;
@@ -31,7 +37,7 @@ static bool rpc_cancelled(void)
 static void rpc_complete(uint32_t kind, int32_t status, int64_t value)
 {
     assert(kind == KNYTOS_SERVICE_NAMED_CALL);
-#ifdef ERTS_KNYTOS_RPC_NODE_PROBE
+#if defined(ERTS_KNYTOS_RPC_NODE_PROBE) && !defined(ERTS_KNYTOS_RPC_CLIENT_NODE_PROBE)
     /* The hold service never replies to opcode 1. Dropping its token on
      * shutdown completes the call with knytos_syscall::IPC_REPLY_CANCELLED.
      * This is a scalar result, distinct from a local wait interruption. */

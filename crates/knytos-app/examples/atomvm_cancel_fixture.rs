@@ -31,6 +31,7 @@ pub enum Error {
     Ipc(IpcError),
     Serve(ServeError<HandlerError>),
     Delay(CompletionError),
+    ClientCancellationMissing,
 }
 
 #[derive(Debug)]
@@ -62,12 +63,17 @@ pub fn run(ctx: &Context) -> Result<AppExit, Error> {
     logln!("[m4 hold] published sequence={}", sequence);
 
     let mut held: Option<ReplyToken> = None;
+    let mut retain_during_shutdown = false;
     let result = server.serve(|mut message| {
         let Some(reply) = message.reply.take() else {
             return Ok(());
         };
         let result = match message.opcode {
-            1 if held.is_none() => {
+            1 | 7 if held.is_none() && (message.opcode == 1 || message.arg0 == 551) => {
+                // Opcode 7 is the isolated client-first node shutdown fixture.
+                // It retains the token after lifecycle observation, so dropping
+                // the server's owner cannot produce the client's cancellation.
+                retain_during_shutdown = message.opcode == 7 && message.arg0 == 551;
                 held = Some(reply);
                 logln!(
                     "[m4 hold] accepted case={} payload={}",
@@ -111,14 +117,28 @@ pub fn run(ctx: &Context) -> Result<AppExit, Error> {
         reply.reply(result)?;
         Ok(())
     });
-    drop(held);
     match result {
         Ok(shutdown) => {
+            if retain_during_shutdown {
+                logln!("[m4 hold] retaining reply during shutdown case=551 delay_ms=250");
+                // One deliberate bounded fixture stall, not readiness polling.
+                // The original signed deadline still bounds this entire scope.
+                // Only the client's terminal result and the failed reply below
+                // qualify cancellation; elapsed time supplies no such proof.
+                let result =
+                    Completion::timer(250).and_then(Completion::wait).map_err(Error::Delay)?;
+                if result != 0 || !held.take().is_some_and(|reply| reply.reply(1).is_err()) {
+                    return Err(Error::ClientCancellationMissing);
+                }
+                logln!("[m4 hold] shutdown late reply rejected case=551");
+            }
+            drop(held);
             logln!("[m4 hold] retiring sequence={}", sequence);
             drop(server);
             Ok(AppExit::Shutdown(shutdown))
         }
         Err(ServeError::Handler(HandlerError::CloseEndpoint)) => {
+            drop(held);
             // Give the client the scalar acknowledgement first. Its next
             // wait has only the endpoint-close completion as a producer.
             Completion::timer(100).and_then(Completion::wait).map_err(Error::Delay)?;

@@ -48,6 +48,7 @@ execution records. For current knowledge and work, use:
 
 ## Milestone records
 
+- [Client cancellation during node shutdown](milestones/2026-12-26-erts-client-node.md) — a retained server reply token, local client cancellation, exact joins and separate cooperative retirement receipts.
 - [Active RPC during node shutdown](milestones/2026-12-23-erts-rpc-node.md) — a held call, separate client and server receipts, and the initial failed run.
 - [Late reply after OTP retirement](milestones/2026-12-23-erts-late-reply.md) — a signed successor verifies rejection of the held reply and a fresh call to the original server.
 - [Accepted RPC during OTP replacement](milestones/2026-12-23-erts-rpc-stop.md) — a held reply, moved payload and exact service worker join before acknowledged retirement.

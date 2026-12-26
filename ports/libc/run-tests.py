@@ -330,7 +330,7 @@ def verify_rpc_stop(text, instance):
 RPC_SUCCESSOR_PASS = "RPC successor joined rejection=42 sequence=1"
 
 
-def verify_rpc_node(text, instance):
+def verify_rpc_node(text, instance, client_first=False):
     server = rolling_transition(text, HOLD_SERVICE, 1)
     client = instance["asid"]
     assert server and server["asid"] == published_hold_service(text, 1) != client
@@ -346,6 +346,14 @@ def verify_rpc_node(text, instance):
     peer = "BEAM RPC peer cancelled case=551"
     assert logs.count(local) + logs.count(peer) == 1
     outcome = local if local in logs else peer
+    retained = "[m4 hold] retaining reply during shutdown case=551 delay_ms=250"
+    rejected = "[m4 hold] shutdown late reply rejected case=551"
+    if client_first:
+        assert outcome == local
+        for marker in (retained, rejected):
+            assert server_logs.count(marker) == text.count(marker) == 1
+    else:
+        assert retained not in text and rejected not in text
     published = "[m4 hold] published sequence=1"
     retiring = "[m4 hold] retiring sequence=1"
     trigger = "[agent] node shutdown requested deadline_ms="
@@ -367,8 +375,13 @@ def verify_rpc_node(text, instance):
     ack = f"[supervisor] node shutdown acknowledged asid={remote} generation={receipt[1]}\n"
     assert text.count(ack) == 1
     assert text.index(trigger) < text.index(retiring) < text.index(ack) < receipt.start() < text.index(closed)
-    return dict(server=server, server_root_generation=int(receipt[1]),
-                cancellation="client" if outcome == local else "peer", worker_joined=True)
+    result = dict(server=server, server_root_generation=int(receipt[1]),
+                  cancellation="client" if outcome == local else "peer", worker_joined=True)
+    if client_first:
+        assert text.index(trigger) < text.index(retained) < text.index(rejected) < text.index(retiring)
+        assert text.index(outcome) < text.index(rejected)
+        result.update(client_first=True, retained_reply_rejected=True)
+    return result
 
 
 def verify_late_reply(text, instance, successor, server):
@@ -655,6 +668,7 @@ def main():
         "release": "{knytos_beam_release,2,200,10214,applications_pass}",
         "service": None,
     }
+    rpc_client_node_probe = False
     rpc_node_probe = False
     rpc_stop_probe = False
     overlap_stop_probe = False
@@ -680,6 +694,9 @@ def main():
         overlap_stop_probe = boot_build.get("overlap_stop_probe") is True
         rpc_stop_probe = boot_build.get("rpc_stop_probe") is True
         rpc_node_probe = boot_build.get("rpc_node_probe") is True
+        rpc_client_node_probe = boot_build.get("rpc_client_node_probe") is True
+        if rpc_client_node_probe and not rpc_node_probe:
+            parser.error("client-first RPC requires its node shutdown fixture")
         if rpc_node_probe and (not rpc_stop_probe or args.erts_short_node_phase or args.erts_late_reply):
             parser.error("RPC node shutdown requires its own normal-phase node fixture")
         if rpc_stop_probe and (not join_probe or not args.erts_boot_probe_only or args.erts_node_shutdown != rpc_node_probe or
@@ -3639,7 +3656,8 @@ def main():
                                                            busy_join_probe, stalled_stop_probe, args.erts_short_node_phase,
                                                            overlap_grace_ms)
                                 if rpc_node_probe:
-                                    record["erts_boot_probe"]["rpc_node"] = verify_rpc_node(final, instance)
+                                    record["erts_boot_probe"]["rpc_node"] = verify_rpc_node(
+                                        final, instance, rpc_client_node_probe)
                                 record["erts_boot_probe"].update(beam_module_executed=True, node_stop=checked)
                             else:
                                 checked = verify_vm_shutdown(vm_drain, name, asid, retirement_cases[number],

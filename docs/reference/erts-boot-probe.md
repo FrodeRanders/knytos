@@ -826,7 +826,9 @@ adds a seventh native worker for a moved-payload call. With
 `--erts-late-reply` the replacement checks rejection of the old reply and
 a fresh call on the same connection. The separate `--rpc-node-probe`
 requires [node shutdown with an accepted call](erts-lifecycle.md#node-shutdown-with-an-accepted-call)
-and cooperative retirement of both endpoints. General service
+and cooperative retirement of both endpoints. `--rpc-client-node-probe`
+requires local client cancellation while the server retains the held token,
+followed by rejection of a late reply before server retirement. General service
 shutdown remains open.
 
 The [counter source](../../ports/erts/examples/counter/src/counter_service.erl),

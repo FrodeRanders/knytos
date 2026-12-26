@@ -344,6 +344,22 @@ rejection fail the fixture. The worker must settle before its exact join
 and pollset closure. Both domains require separate acknowledged, unforced
 receipts before the agent starts draining connectors.
 
+The separate `--rpc-client-node-probe` selects hold opcode 7. After observing
+shutdown, the server retains the original reply token through one 250 ms
+timer, without receiving further requests. This is a deliberate bounded
+fixture stall, not a cancellation-readiness wait. It neither restarts the
+signed deadline nor establishes completion. The client must observe local
+interruption after publishing its cancellation predicate; peer cancellation,
+timeout and successful replies reject this variant. After the pause the
+server consumes the token with one late reply attempt, which must fail after
+the client's terminal cancellation record and before server retirement.
+The timer and token use the existing Rust owners. Exact client joins and
+both acknowledged retirement receipts remain required. This fixture adds
+no reply-token cancellation notification or production drain protocol.
+The [captured runs](../reports/milestones/2026-12-26-erts-client-node.md)
+observe local cancellation and client retirement before the retained late
+reply attempt and server retirement.
+
 This covers a single held call between two deployments. It leaves concurrent
 successful replies, multiple calls, borrowed buffers and forced peer shutdown
 open.

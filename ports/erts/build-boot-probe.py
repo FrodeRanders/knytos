@@ -66,6 +66,8 @@ def main():
                         help="finite service boot watchdog, 1..60000 ms")
     parser.add_argument("--normal-schedulers", type=int, choices=(1,2), default=1,
                         help="experimental fixed normal scheduler count; 2 requires service")
+    parser.add_argument("--rpc-client-node-probe", action="store_true",
+                        help="require client cancellation while the node's hold server retains its reply")
     parser.add_argument("--rpc-node-probe", action="store_true",
                         help="shut down the OTP RPC client and its hold server together")
     parser.add_argument("--rpc-stop-probe", action="store_true",
@@ -96,11 +98,12 @@ def main():
     if args.normal_schedulers == 2 and args.workload != "service":
         parser.error("two normal schedulers require --workload service")
     variants = (args.busy_join_probe, args.partial_boot_probe, args.stalled_stop_probe,
-                args.overlap_stop_probe, args.rpc_stop_probe, args.rpc_node_probe)
+                args.overlap_stop_probe, args.rpc_stop_probe, args.rpc_node_probe, args.rpc_client_node_probe)
     if any(variants):
         if args.join_probe or sum(variants) != 1:
             parser.error("select exactly one shutdown fixture")
         args.join_probe = True
+        args.rpc_node_probe |= args.rpc_client_node_probe
         args.rpc_stop_probe |= args.rpc_node_probe
     if args.join_probe:
         if args.normal_schedulers != 2 or args.stop_probe:
@@ -692,6 +695,8 @@ def main():
     if args.workload == "service":
         link[1:1] = ["-DERTS_KNYTOS_CLOCK_REACTOR", "-I", str(ROOT / "ports/erts"),
                      str(ROOT / "ports/erts/erts_clock_reactor.c")]
+        if args.rpc_client_node_probe:
+            link[1:1] = ["-DERTS_KNYTOS_RPC_CLIENT_NODE_PROBE"]
         if args.rpc_node_probe:
             link[1:1] = ["-DERTS_KNYTOS_RPC_NODE_PROBE"]
         if args.rpc_stop_probe:
@@ -783,6 +788,7 @@ def main():
                   busy_join_probe=args.busy_join_probe, partial_boot_probe=args.partial_boot_probe,
                   stalled_stop_probe=args.stalled_stop_probe, overlap_stop_probe=args.overlap_stop_probe,
                   rpc_stop_probe=args.rpc_stop_probe, rpc_node_probe=args.rpc_node_probe,
+                  rpc_client_node_probe=args.rpc_client_node_probe,
                   module_name=module_name,
                   normal_schedulers=args.normal_schedulers,
                   normal_scheduler_processors=[1,0] if args.normal_schedulers == 2 else [1],

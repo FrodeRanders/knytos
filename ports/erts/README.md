@@ -73,6 +73,10 @@ Use `--rpc-node-probe` with the same idle package and pass
 `--erts-node-shutdown` to the runner to [drain the client and server together](../../docs/reports/milestones/2026-12-23-erts-rpc-node.md).
 The runner checks both retirement receipts and distinguishes local
 cancellation from the server dropping its reply token.
+Select `--rpc-client-node-probe` instead to require local client cancellation
+while the server retains its token through a bounded fixture pause. The server
+must then reject the late reply before its own cooperative retirement; see the
+[lifecycle contract](../../docs/reference/erts-lifecycle.md#node-shutdown-with-an-accepted-call).
 
 ## Experimental BEAM boot
 
