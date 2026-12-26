@@ -7,7 +7,7 @@ under the included Apache-2.0 LICENSE. The 52 source files, upstream README and
 license are retained. The crate's own rustfmt configuration preserves upstream
 formatting; `cargo fmt --all -- --check` includes this member.
 
-Five source files contain the protocol changes:
+Five source files implement the signature-offer corrections.
 
 - `extensions/extension_data/signature_algorithms.rs`: validate a complete,
   nonempty, even-width vector; ignore complete unrecognized offers; retain
@@ -23,22 +23,23 @@ Five source files contain the protocol changes:
 - `handshake/certificate_verify.rs`: reject unknown and legacy certificate-only
   schemes when selected for a TLS 1.3 handshake signature.
 
-Three additional source files accommodate workspace linting: `lib.rs` lists the
-pre-existing upstream style/prototype lint exceptions that Cargo previously
-capped for a Git dependency; `handshake/client_hello.rs` removes a redundant
-single-condition `cfg(all(...))`; `config.rs` supplies the source-copy version
-for its existing deprecation attributes. These changes do not alter the crypto
-implementation.
+Knytos also selects a single P-384 group. `config.rs` advertises secp384r1,
+`handshake/client_hello.rs` emits the Embassy P-384 key share and
+`handshake/server_hello.rs` accepts that group for ECDHE and retains the
+selected cipher suite. `connection.rs` owns the matching secret and checks
+the selection against the one suite offered before key derivation in both
+connection paths. Knytos selects the upstream AES-256-GCM/SHA-384 suite.
+The original file hashes in `UPSTREAM-SHA256.json` identify the source
+before these local changes. Keep them unchanged when reviewing the patch.
 
-Unknown selected signatures still reject. This patch adds no crypto algorithm, verifier
-bypass, transcript rewrite, retry, TLS-version fallback or kernel adapter.
-
-The workspace manifest exposes only the configurations used or qualified here:
-`rustpki`, P-256, P-384, Ed25519, optional logging and host `std`; default features
-are empty. Other upstream source branches remain inactive and are listed in
-`check-cfg`. Enabling another configuration requires its own backend, advisory
-and target review. This avoids adding unused RSA/KEM/provider dependencies to the
-complete lockfile. Existing enabled dependency versions remain unchanged.
+Workspace lint adjustments remain in `lib.rs`, `handshake/client_hello.rs`
+and `config.rs`. The workspace manifest exposes `rustpki`, P-384,
+optional logging and host `std`. Default features are empty. Inactive
+upstream branches such as P-256, Ed25519, RSA and hybrid exchange are
+listed in `check-cfg`. Re-enabling a branch requires a new review of group
+selection, key sizes, backend registration, advisories and target behavior.
+The [Knytos profile](../../docs/reference/tls-client.md) governs this build.
+The upstream README describes upstream capabilities.
 
 Upstream's test/example dependency graph is not imported: its `all` crypto-driver
 feature would conflict with Knytos' erasing SHA/GCM registrations. The

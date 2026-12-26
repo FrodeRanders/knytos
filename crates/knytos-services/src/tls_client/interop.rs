@@ -91,7 +91,7 @@ impl Fixture {
             fixture.openssl(&[
                 "ecparam",
                 "-name",
-                "prime256v1",
+                "secp384r1",
                 "-genkey",
                 "-noout",
                 "-out",
@@ -102,6 +102,7 @@ impl Fixture {
             "req",
             "-x509",
             "-new",
+            "-sha384",
             "-key",
             "ca.key",
             "-days",
@@ -117,6 +118,7 @@ impl Fixture {
             fixture.openssl(&[
                 "req",
                 "-new",
+                "-sha384",
                 "-key",
                 &std::format!("{name}.key"),
                 "-subj",
@@ -139,6 +141,7 @@ impl Fixture {
             fixture.openssl(&[
                 "x509",
                 "-req",
+                "-sha384",
                 "-in",
                 &std::format!("{name}.csr"),
                 "-CA",
@@ -159,6 +162,7 @@ impl Fixture {
             "req",
             "-x509",
             "-new",
+            "-sha384",
             "-key",
             "client.key",
             "-days",
@@ -221,9 +225,9 @@ impl Fixture {
             "server.key",
             "-tls1_3",
             "-groups",
-            "P-256",
+            "P-384",
             "-ciphersuites",
-            "TLS_AES_128_GCM_SHA256",
+            "TLS_AES_256_GCM_SHA384",
             "-naccept",
             "1",
             "-www",
@@ -419,6 +423,49 @@ fn openssl_wire_tamper_truncation_and_write_failure_reject() {
     }
 }
 
+// Inspect the actual first flight independently of the server's preference.
+// A successful handshake alone would also allow extra fallback offers.
+fn assert_client_profile(wire: &[u8]) {
+    fn vector<'a>(input: &mut &'a [u8]) -> &'a [u8] {
+        let length = usize::from(u16::from_be_bytes(input[..2].try_into().unwrap()));
+        let (value, rest) = input[2..].split_at(length);
+        *input = rest;
+        value
+    }
+
+    assert_eq!(wire[0], 22); // handshake record
+    let mut record = vector(&mut &wire[3..]);
+    assert_eq!(record[0], 1); // ClientHello
+    // Skip the handshake header, legacy version, random and session ID.
+    record = &record[39 + usize::from(record[38])..];
+    assert_eq!(vector(&mut record), [0x13, 0x02]); // TLS_AES_256_GCM_SHA384
+    record = &record[1 + usize::from(record[0])..]; // legacy compression
+    let mut extensions = vector(&mut record);
+    let mut seen = Vec::new();
+    while !extensions.is_empty() {
+        let kind = u16::from_be_bytes(extensions[..2].try_into().unwrap());
+        extensions = &extensions[2..];
+        let mut data = vector(&mut extensions);
+        match kind {
+            10 => assert_eq!(vector(&mut data), [0, 0x18]), // secp384r1
+            13 => assert_eq!(vector(&mut data), [5, 3]),    // ecdsa_secp384r1_sha384
+            51 => {
+                let mut share = vector(&mut data);
+                assert_eq!(&share[..2], &[0, 0x18]);
+                share = &share[2..];
+                let point = vector(&mut share);
+                assert_eq!((point.len(), point[0]), (97, 4));
+                assert!(share.is_empty());
+            }
+            _ => continue,
+        }
+        assert!(data.is_empty());
+        seen.push(kind);
+    }
+    seen.sort_unstable();
+    assert_eq!(seen, [10, 13, 51]);
+}
+
 #[test]
 fn openssl_server_authentication_and_client_identity_roundtrip() {
     let _serial = super::tests::host_crypto();
@@ -433,6 +480,7 @@ fn openssl_server_authentication_and_client_identity_roundtrip() {
             config.client_private_key_der = Some(&key);
         }
         assert_eq!(roundtrip(fixture.connect(client_required), &config), Ok(()));
+        assert_client_profile(&fixture.bytes("client-to-server.tls"));
         assert_eq!(SynchronizedClock::now(), None);
     }
 }
@@ -441,7 +489,8 @@ fn openssl_server_authentication_and_client_identity_roundtrip() {
 fn client_identity_requires_an_offered_signature_scheme() {
     let _serial = super::tests::host_crypto();
     for (algorithms, expected) in [
-        ("rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256", Ok(())),
+        ("rsa_pss_rsae_sha256:ecdsa_secp384r1_sha384", Ok(())),
+        ("ecdsa_secp256r1_sha256", Err(OpenError::Handshake(16))),
         ("ed25519", Err(OpenError::Handshake(16))),
         ("rsa_pss_rsae_sha256", Err(OpenError::Handshake(16))),
     ] {

@@ -99,7 +99,7 @@ pub enum PolicyError {
 }
 
 pub fn fingerprint(certificate: &[u8]) -> [u8; 32] {
-    embassy_crypto::Sha256::digest(certificate)
+    knytos_launch::sha256::digest(certificate)
 }
 
 #[derive(Clone)]

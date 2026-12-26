@@ -96,7 +96,7 @@ extern "C" fn verify_el0_kafka() {
             max_produce_routes: 64,
             group: GROUP_ID,
             transactional_id: TRANSACTIONAL_ID,
-            authentication: KafkaAuthentication::ScramSha256AndMtlsP256 {
+            authentication: KafkaAuthentication::ScramSha256AndMtlsP384 {
                 username: b"knytos",
                 password: b"knytos-kafka-test",
                 certificate_der: client_certificate_der,
@@ -457,7 +457,7 @@ fn verify_producer_fencing(
             max_produce_routes: 64,
             group: b"knytos-qemu-fencer-group",
             transactional_id: TRANSACTIONAL_ID,
-            authentication: KafkaAuthentication::ScramSha256AndMtlsP256 {
+            authentication: KafkaAuthentication::ScramSha256AndMtlsP384 {
                 username: b"knytos",
                 password: b"knytos-kafka-test",
                 certificate_der: client_certificate_der,

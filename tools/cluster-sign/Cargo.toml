@@ -9,6 +9,7 @@ knytos-launch = { path = "../../crates/knytos-launch" }
 getrandom = { version = "0.4", features = ["sys_rng"] }
 rand_core = "0.10.0"
 zeroize = "1.9"
+webpki = { package = "rustls-webpki", version = "0.103.16", default-features = false, features = ["ring"] }
 rustls = { version = "=0.23.46", default-features = false, features = ["std", "ring"] }
 
 [target.'cfg(unix)'.dependencies]

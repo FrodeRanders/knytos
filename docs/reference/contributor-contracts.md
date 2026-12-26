@@ -298,7 +298,7 @@ the corrected RPC polling paths, and the remaining notification gaps.
   require the complete immutable CHS3PF1 profile in read-only launch memory;
   per-field manifest aliases and defaults supply no fallback. See
   `docs/reference/catalog-snapshots.md` and `docs/reference/s3-client.md`.
-  Kafka uses the fixed CHKAFP7 profile and one explicit authentication choice.
+  Kafka uses the fixed CHKAFP8 profile and one explicit authentication choice.
   Copy borrowed credential fields directly into the existing zeroizing launch
   buffer; reject unknown choices, disabled-field material and retired section
   formats. Broker protocol negotiation remains a separate external boundary.

@@ -1,5 +1,5 @@
 #[cfg(not(feature = "x25519"))]
-use embassy_crypto::p256::{PublicKey, SecretKey};
+use embassy_crypto::p384::{PublicKey, SecretKey};
 #[cfg(feature = "x25519")]
 use embassy_crypto::x25519::{PublicKey, SecretKey};
 use heapless::Vec;
@@ -16,6 +16,7 @@ use crate::{TlsError, unused};
 #[derive(Debug)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct ServerHello<'a> {
+    pub(crate) cipher_suite: CipherSuite,
     extensions: Vec<ServerHelloExtension<'a>, 4>,
 }
 
@@ -45,7 +46,10 @@ impl<'a> ServerHello<'a> {
         debug!("server extensions {:?}", extensions);
 
         unused(session_id);
-        Ok(Self { extensions })
+        Ok(Self {
+            cipher_suite,
+            extensions,
+        })
     }
 
     pub fn key_share(&self) -> Option<&KeyShareEntry<'_>> {
@@ -79,7 +83,7 @@ impl<'a> ServerHello<'a> {
         let server_key_share = self.key_share()?;
         match server_key_share.group {
             #[cfg(not(feature = "x25519"))]
-            NamedGroup::Secp256r1 => {
+            NamedGroup::Secp384r1 => {
                 let server_public_key =
                     PublicKey::from_sec1(server_key_share.opaque.try_into().ok()?).ok()?;
                 let shared = secret.diffie_hellman(&server_public_key).ok()?;

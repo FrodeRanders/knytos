@@ -17,7 +17,7 @@ use embedded_io::{
     Write as EmbeddedWrite,
 };
 use embedded_tls::{
-    Aes128GcmSha256,
+    Aes256GcmSha384,
     Certificate,
     PrivateKey,
     TlsClock,
@@ -64,20 +64,20 @@ use runtime::{
 const TLS_RECORD_BUFFER_LEN: usize = 16_640;
 const TLS_CERTIFICATE_LEN: usize = 16_384;
 
-// The selected TLS AES-128-GCM implementation uses these AES owners. Require
+// The selected TLS AES-256-GCM implementation uses these AES owners. Require
 // their erasing Drop even if another workspace package changes its features.
 // This does not cover TLS traffic secrets, HKDF state or GHASH/POLYVAL.
 const _: fn() = || {
     fn erases_on_drop<T: zeroize::ZeroizeOnDrop>() {}
-    erases_on_drop::<aes::Aes128>();
-    erases_on_drop::<aes::Aes128Enc>();
-    erases_on_drop::<aes::Aes128Dec>();
+    erases_on_drop::<aes::Aes256>();
+    erases_on_drop::<aes::Aes256Enc>();
+    erases_on_drop::<aes::Aes256Dec>();
 };
 
 // The selected TLS cipher dispatches to the sole registered erasing driver.
 const _: fn(
-    <Aes128GcmSha256 as embedded_tls::TlsCipherSuite>::Cipher,
-) -> embassy_crypto::Aes128Gcm = |cipher| cipher;
+    <Aes256GcmSha384 as embedded_tls::TlsCipherSuite>::Cipher,
+) -> embassy_crypto::Aes256Gcm = |cipher| cipher;
 
 // Require the selected authentication-state owners to have Drop. AArch64's
 // default software backend erases its fields. Freestanding x86 selects it with
@@ -368,10 +368,10 @@ impl<'config, 'data> PreparedHandshake<'config, 'data> {
 
     fn open<Socket: Read + EmbeddedWrite>(
         self,
-        connection: &mut TlsConnection<'_, Socket, Aes128GcmSha256>,
+        connection: &mut TlsConnection<'_, Socket, Aes256GcmSha384>,
     ) -> Result<(), TlsError> {
         let config = TlsConfig::new().with_server_name(self.config.server_name);
-        let verifier = CertVerifier::<Aes128GcmSha256, SynchronizedClock, TLS_CERTIFICATE_LEN>::new(
+        let verifier = CertVerifier::<Aes256GcmSha384, SynchronizedClock, TLS_CERTIFICATE_LEN>::new(
             Certificate::X509(self.config.ca_certificate_der),
         );
         let mut context = TlsContext::new(&config, verifier);
@@ -384,7 +384,7 @@ impl<'config, 'data> PreparedHandshake<'config, 'data> {
     }
 }
 
-type KnytosTls<'connection> = TlsConnection<'connection, SocketIo<'connection>, Aes128GcmSha256>;
+type KnytosTls<'connection> = TlsConnection<'connection, SocketIo<'connection>, Aes256GcmSha384>;
 
 fn tls_error_code(error: &TlsError) -> u32 {
     match error {
@@ -461,25 +461,24 @@ mod tests {
 
     #[test]
     fn erasing_aes_owners_preserve_block_encryption_and_decryption() {
-        // Public AES-128 fixture, also checked independently with OpenSSL in
-        // the audit evidence. No TLS or application credential is used here.
-        let key = core::array::from_fn::<_, 16, _>(|i| i as u8);
+        // Public AES-256 example from FIPS 197.
+        let key = core::array::from_fn::<_, 32, _>(|i| i as u8);
         let plaintext = core::array::from_fn::<_, 16, _>(|i| (i * 0x11) as u8);
         let ciphertext = [
-            0x69, 0xc4, 0xe0, 0xd8, 0x6a, 0x7b, 0x04, 0x30, 0xd8, 0xcd, 0xb7, 0x80, 0x70, 0xb4,
-            0xc5, 0x5a,
+            0x8e, 0xa2, 0xb7, 0xca, 0x51, 0x67, 0x45, 0xbf, 0xea, 0xfc, 0x49, 0x90, 0x4b, 0x49,
+            0x60, 0x89,
         ];
-        let cipher = aes::Aes128::new(&key.into());
+        let cipher = aes::Aes256::new(&key.into());
         let mut block = plaintext.into();
         cipher.encrypt_block(&mut block);
         assert_eq!(block.as_slice(), ciphertext);
         cipher.decrypt_block(&mut block);
         assert_eq!(block.as_slice(), plaintext);
 
-        let encrypt = aes::Aes128Enc::new(&key.into());
+        let encrypt = aes::Aes256Enc::new(&key.into());
         encrypt.encrypt_block(&mut block);
         assert_eq!(block.as_slice(), ciphertext);
-        let decrypt = aes::Aes128Dec::new(&key.into());
+        let decrypt = aes::Aes256Dec::new(&key.into());
         decrypt.decrypt_block(&mut block);
         assert_eq!(block.as_slice(), plaintext);
     }

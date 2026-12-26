@@ -26,21 +26,21 @@ def prepare_credentials(directory, addresses=(), *, authority_name="Knytos dispo
         subprocess.run(["openssl", *arguments], cwd=directory, check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     for name in ("ca", "server", "reader", "administrator", "unknown"):
-        openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", name + ".key")
+        openssl("ecparam", "-name", "secp384r1", "-genkey", "-noout", "-out", name + ".key")
         (directory / (name + ".key")).chmod(0o600)
-    openssl("req", "-x509", "-new", "-key", "ca.key", "-days", "2", "-subj",
+    openssl("req", "-x509", "-new", "-sha384", "-key", "ca.key", "-days", "2", "-subj",
             "/CN=" + authority_name, "-addext", "basicConstraints=critical,CA:TRUE",
             "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-out", "ca.pem")
     ips = {"127.0.0.1", "10.0.2.15", *(str(ipaddress.ip_address(ip)) for ip in addresses)}
     san = "DNS:localhost,DNS:management.test," + ",".join("IP:" + ip for ip in sorted(ips))
     for serial, name in enumerate(("server", "reader", "administrator", "unknown"), 2):
-        openssl("req", "-new", "-key", name + ".key", "-subj", "/CN=" + name,
+        openssl("req", "-new", "-sha384", "-key", name + ".key", "-subj", "/CN=" + name,
                 "-out", name + ".csr")
         purpose = "serverAuth" if name == "server" else "clientAuth"
         (directory / "extensions").write_text(
             "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
             + "extendedKeyUsage=" + purpose + "\nsubjectAltName=" + san + "\n")
-        openssl("x509", "-req", "-in", name + ".csr", "-CA", "ca.pem", "-CAkey", "ca.key",
+        openssl("x509", "-req", "-sha384", "-in", name + ".csr", "-CA", "ca.pem", "-CAkey", "ca.key",
                 "-set_serial", str(serial), "-days", "2", "-extfile", "extensions", "-out", name + ".pem")
     for name in ("ca", "server", "reader", "administrator"):
         openssl("x509", "-in", name + ".pem", "-outform", "DER", "-out", name + ".der")
@@ -53,15 +53,15 @@ def prepare_credentials(directory, addresses=(), *, authority_name="Knytos dispo
         (directory / "validity-ca.conf").write_text(
             "[ca]\ndefault_ca=fixture\n[fixture]\ndatabase=validity-index\n"
             "new_certs_dir=.\ncertificate=ca.pem\nprivate_key=ca.key\nserial=validity-serial\n"
-            "default_md=sha256\npolicy=fixture_policy\n[fixture_policy]\ncommonName=supplied\n")
+            "default_md=sha384\npolicy=fixture_policy\n[fixture_policy]\ncommonName=supplied\n")
         now = datetime.now(timezone.utc).replace(microsecond=0)
         records = []
         for category, start, end in (("expired", -2, -1), ("future", 1, 2)):
             for role in ("reader", "administrator"):
                 name = category + "-" + role
-                openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", name + ".key")
+                openssl("ecparam", "-name", "secp384r1", "-genkey", "-noout", "-out", name + ".key")
                 (directory / (name + ".key")).chmod(0o600)
-                openssl("req", "-new", "-key", name + ".key", "-subj", "/CN=" + name, "-out", name + ".csr")
+                openssl("req", "-new", "-sha384", "-key", name + ".key", "-subj", "/CN=" + name, "-out", name + ".csr")
                 before, after = (now + timedelta(days=offset) for offset in (start, end))
                 openssl("ca", "-batch", "-notext", "-config", "validity-ca.conf", "-extfile", "extensions",
                         "-startdate", before.strftime("%Y%m%d%H%M%SZ"), "-enddate", after.strftime("%Y%m%d%H%M%SZ"),
@@ -99,7 +99,7 @@ def prepare_chain_controls(directory, openssl):
     (directory / "chain-ca.conf").write_text(
         "[ca]\ndefault_ca=fixture\n[fixture]\ndatabase=chain-index\nnew_certs_dir=.\n"
         "certificate=ca.pem\nprivate_key=ca.key\nserial=chain-serial\nunique_subject=no\n"
-        "default_md=sha256\npolicy=fixture_policy\n[fixture_policy]\ncommonName=supplied\n")
+        "default_md=sha384\npolicy=fixture_policy\n[fixture_policy]\ncommonName=supplied\n")
     (directory / "chain-issuer.ext").write_text(
         "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n"
         "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n")
@@ -110,19 +110,19 @@ def prepare_chain_controls(directory, openssl):
     records = []
     for category, start, end in (("expired", -2, -1), ("future", 1, 2), ("session", -1, 1)):
         issuer = category + "-issuer"
-        openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", issuer + ".key")
+        openssl("ecparam", "-name", "secp384r1", "-genkey", "-noout", "-out", issuer + ".key")
         (directory / (issuer + ".key")).chmod(0o600)
-        openssl("req", "-new", "-key", issuer + ".key", "-subj", "/CN=" + issuer, "-out", issuer + ".csr")
+        openssl("req", "-new", "-sha384", "-key", issuer + ".key", "-subj", "/CN=" + issuer, "-out", issuer + ".csr")
         before, after = (now + timedelta(days=value) for value in (start, end))
         openssl("ca", "-batch", "-notext", "-config", "chain-ca.conf", "-extfile", "chain-issuer.ext",
                 "-startdate", before.strftime("%Y%m%d%H%M%SZ"), "-enddate", after.strftime("%Y%m%d%H%M%SZ"),
                 "-in", issuer + ".csr", "-out", issuer + ".pem")
         for role in (("administrator",) if category == "session" else ("reader", "administrator")):
             name = "session-administrator" if category == "session" else "issuer-" + category + "-" + role
-            openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", name + ".key")
+            openssl("ecparam", "-name", "secp384r1", "-genkey", "-noout", "-out", name + ".key")
             (directory / (name + ".key")).chmod(0o600)
-            openssl("req", "-new", "-key", name + ".key", "-subj", "/CN=" + name, "-out", name + ".csr")
-            openssl("x509", "-req", "-in", name + ".csr", "-CA", issuer + ".pem", "-CAkey", issuer + ".key",
+            openssl("req", "-new", "-sha384", "-key", name + ".key", "-subj", "/CN=" + name, "-out", name + ".csr")
+            openssl("x509", "-req", "-sha384", "-in", name + ".csr", "-CA", issuer + ".pem", "-CAkey", issuer + ".key",
                     "-set_serial", "7000" if role == "reader" else "7001", "-days", "2",
                     "-extfile", "chain-client.ext", "-out", name + "-leaf.pem")
             openssl("x509", "-in", name + "-leaf.pem", "-outform", "DER", "-out", name + ".der")

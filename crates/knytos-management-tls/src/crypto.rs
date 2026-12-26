@@ -1,8 +1,8 @@
 //! Rustls provider over Knytos' existing portable crypto operations.
 //!
-//! Only TLS 1.3 AES-128-GCM/SHA-256, P-256 ECDH and P-256/SHA-256 ECDSA.
+//! Only TLS 1.3 AES-256-GCM/SHA-384, P-384 ECDH and P-384/SHA-384 ECDSA.
 //! Hash/HMAC state uses Knytos' erasing owners. The embedding domain
-//! supplies the pinned Embassy P-256/RNG drivers.
+//! supplies the pinned Embassy P-384/RNG drivers.
 //! RNG callbacks are infallible: the domain's existing entropy owner must abort
 //! on unavailable entropy, never invent bytes or replay accepted work.
 
@@ -18,13 +18,8 @@ use aes_gcm::{
     AeadInPlace,
     KeyInit,
 };
-use embassy_crypto::p256 as ec;
-use knytos_launch::sha256::{
-    HmacSha256,
-    Sha256,
-    digest,
-};
-use p256::pkcs8::{
+use embassy_crypto::p384 as ec;
+use p384::pkcs8::{
     DecodePrivateKey,
     EncodePublicKey,
 };
@@ -77,48 +72,104 @@ use rustls::{
         SigningKey,
     },
 };
+use sha2::{
+    Digest,
+    Sha384,
+};
 use zeroize::Zeroizing;
 
-// One link-time SHA-256/HMAC backend serves both TLS adapters, including
+// Match knytos_launch's HMAC ownership contract. RustCrypto's SHA-384
+// zeroize feature erases both the hash state and partial block. Keep the
+// normalization block and intermediate digests in erasing owners as well.
+fn finish_hash(hash: Sha384) -> Zeroizing<[u8; 48]> {
+    let mut output = Zeroizing::new([0; 48]);
+    hash.finalize_into((&mut *output).into());
+    output
+}
+
+#[derive(Clone)]
+struct HmacSha384 {
+    inner: Sha384,
+    outer: Sha384,
+}
+
+// Both fields are checked below, including for abandoned clones.
+impl zeroize::ZeroizeOnDrop for HmacSha384 {}
+
+impl HmacSha384 {
+    fn new(key: &[u8]) -> Self {
+        let mut block = Zeroizing::new([0u8; 128]);
+        if key.len() > block.len() {
+            let hash = finish_hash(Sha384::new_with_prefix(key));
+            block[..48].copy_from_slice(&*hash);
+        } else {
+            block[..key.len()].copy_from_slice(key);
+        }
+        for byte in block.iter_mut() {
+            *byte ^= 0x36;
+        }
+        let inner = Sha384::new_with_prefix(&block[..]);
+        for byte in block.iter_mut() {
+            *byte ^= 0x36 ^ 0x5c;
+        }
+        let outer = Sha384::new_with_prefix(&block[..]);
+        Self {
+            inner,
+            outer,
+        }
+    }
+
+    fn update(&mut self, bytes: &[u8]) {
+        self.inner.update(bytes);
+    }
+
+    fn finalize(mut self) -> Zeroizing<[u8; 48]> {
+        let inner = finish_hash(self.inner);
+        self.outer.update(&inner[..]);
+        finish_hash(self.outer)
+    }
+}
+
+// One link-time SHA-384/HMAC backend serves both TLS adapters, including
 // Embassy's opaque transcript/HKDF contexts. Each opaque destructor forwards
 // to the concrete erasing owner. Do not also register the stock hash drivers.
-struct ErasingSha256;
-impl embassy_crypto::driver::Sha256 for ErasingSha256 {
-    type Context = Sha256;
+struct ErasingSha384;
+impl embassy_crypto::driver::Sha384 for ErasingSha384 {
+    type Context = Sha384;
 
     fn init() -> Self::Context {
-        Sha256::new()
+        Sha384::new()
     }
 
     fn update(ctx: &mut Self::Context, bytes: &[u8]) {
         ctx.update(bytes);
     }
 
-    fn finalize(ctx: Self::Context, out: &mut [u8; 32]) {
-        let digest = Zeroizing::new(ctx.finalize());
+    fn finalize(ctx: Self::Context, out: &mut [u8; 48]) {
+        let digest = finish_hash(ctx);
         out.copy_from_slice(&*digest);
     }
 }
-embassy_crypto::sha256_impl!(ErasingSha256);
+embassy_crypto::sha384_impl!(ErasingSha384);
 
-struct ErasingHmacSha256;
-impl embassy_crypto::driver::HmacSha256 for ErasingHmacSha256 {
-    type Context = HmacSha256;
+struct ErasingHmacSha384;
+impl embassy_crypto::driver::HmacSha384 for ErasingHmacSha384 {
+    type Context = HmacSha384;
 
     fn init(key: &[u8]) -> Self::Context {
-        HmacSha256::new(key)
+        HmacSha384::new(key)
     }
 
     fn update(ctx: &mut Self::Context, bytes: &[u8]) {
         ctx.update(bytes);
     }
 
-    fn finalize(ctx: Self::Context, out: &mut [u8; 32]) {
+    fn finalize(ctx: Self::Context, out: &mut [u8; 48]) {
         let tag = ctx.finalize();
         out.copy_from_slice(&*tag);
     }
 }
-embassy_crypto::hmac_sha256_impl!(ErasingHmacSha256);
+embassy_crypto::hmac_sha384_impl!(ErasingHmacSha384);
 
 // Match the already-qualified TLS client's destructor selection. ring remains
 // a host-test dependency; kernel/service builds use this erasing owner.
@@ -133,32 +184,32 @@ const _: () = {
 
 const _: fn() = || {
     fn erases<T: zeroize::ZeroizeOnDrop>() {}
-    erases::<aes::Aes128>();
-    erases::<aes::Aes128Enc>();
-    erases::<aes::Aes128Dec>();
-    erases::<Sha256>();
-    erases::<HmacSha256>();
-    erases::<<ErasingSha256 as embassy_crypto::driver::Sha256>::Context>();
-    erases::<<ErasingHmacSha256 as embassy_crypto::driver::HmacSha256>::Context>();
+    erases::<aes::Aes256>();
+    erases::<aes::Aes256Enc>();
+    erases::<aes::Aes256Dec>();
+    erases::<Sha384>();
+    erases::<HmacSha384>();
+    erases::<<ErasingSha384 as embassy_crypto::driver::Sha384>::Context>();
+    erases::<<ErasingHmacSha384 as embassy_crypto::driver::HmacSha384>::Context>();
 };
 
 pub(super) fn provider() -> CryptoProvider {
     CryptoProvider {
         cipher_suites: vec![SupportedCipherSuite::Tls13(&Tls13CipherSuite {
             common: CipherSuiteCommon {
-                suite: CipherSuite::TLS13_AES_128_GCM_SHA256,
+                suite: CipherSuite::TLS13_AES_256_GCM_SHA384,
                 hash_provider: &Hash,
-                // RFC 8446 section 5.5 / Rustls's AES-128-GCM suite policy.
+                // RFC 8446 section 5.5 / Rustls's AES-256-GCM suite policy.
                 confidentiality_limit: 1 << 24,
             },
             hkdf_provider: &crypto::tls13::HkdfUsingHmac(&Hmac),
             aead_alg: &Aead,
             quic: None,
         })],
-        kx_groups: vec![&P256],
+        kx_groups: vec![&P384],
         signature_verification_algorithms: WebPkiSupportedAlgorithms {
-            all: &[&VerifyP256],
-            mapping: &[(SignatureScheme::ECDSA_NISTP256_SHA256, &[&VerifyP256])],
+            all: &[&VerifyP384],
+            mapping: &[(SignatureScheme::ECDSA_NISTP384_SHA384, &[&VerifyP384])],
         },
         secure_random: &Random,
         key_provider: &Keys,
@@ -177,26 +228,26 @@ impl SecureRandom for Random {
 struct Hash;
 impl crypto::hash::Hash for Hash {
     fn start(&self) -> Box<dyn crypto::hash::Context> {
-        Box::new(HashContext(Sha256::new()))
+        Box::new(HashContext(Sha384::new()))
     }
 
     fn hash(&self, bytes: &[u8]) -> crypto::hash::Output {
-        let digest = Zeroizing::new(digest(bytes));
+        let digest = finish_hash(Sha384::new_with_prefix(bytes));
         crypto::hash::Output::new(&*digest)
     }
 
     fn output_len(&self) -> usize {
-        32
+        48
     }
 
     fn algorithm(&self) -> rustls::crypto::hash::HashAlgorithm {
-        rustls::crypto::hash::HashAlgorithm::SHA256
+        rustls::crypto::hash::HashAlgorithm::SHA384
     }
 }
-struct HashContext(Sha256);
+struct HashContext(Sha384);
 impl crypto::hash::Context for HashContext {
     fn fork_finish(&self) -> crypto::hash::Output {
-        let digest = Zeroizing::new(self.0.clone().finalize());
+        let digest = finish_hash(self.0.clone());
         crypto::hash::Output::new(&*digest)
     }
 
@@ -205,7 +256,7 @@ impl crypto::hash::Context for HashContext {
     }
 
     fn finish(self: Box<Self>) -> crypto::hash::Output {
-        let digest = Zeroizing::new(self.0.finalize());
+        let digest = finish_hash(self.0);
         crypto::hash::Output::new(&*digest)
     }
 
@@ -217,14 +268,14 @@ impl crypto::hash::Context for HashContext {
 struct Hmac;
 impl crypto::hmac::Hmac for Hmac {
     fn with_key(&self, key: &[u8]) -> Box<dyn crypto::hmac::Key> {
-        Box::new(HmacKey(HmacSha256::new(key)))
+        Box::new(HmacKey(HmacSha384::new(key)))
     }
 
     fn hash_output_len(&self) -> usize {
-        32
+        48
     }
 }
-struct HmacKey(HmacSha256);
+struct HmacKey(HmacSha384);
 impl crypto::hmac::Key for HmacKey {
     fn sign_concat(&self, first: &[u8], middle: &[&[u8]], last: &[u8]) -> crypto::hmac::Tag {
         let mut context = self.0.clone();
@@ -238,13 +289,13 @@ impl crypto::hmac::Key for HmacKey {
     }
 
     fn tag_len(&self) -> usize {
-        32
+        48
     }
 }
 
 #[derive(Debug)]
-struct P256;
-impl SupportedKxGroup for P256 {
+struct P384;
+impl SupportedKxGroup for P384 {
     fn start(&self) -> Result<Box<dyn ActiveKeyExchange>, Error> {
         let key = ec::SecretKey::generate().map_err(|_| Error::FailedToGetRandomBytes)?;
         let public = key.public_key().map_err(|_| Error::FailedToGetRandomBytes)?.to_sec1();
@@ -255,16 +306,16 @@ impl SupportedKxGroup for P256 {
     }
 
     fn name(&self) -> NamedGroup {
-        NamedGroup::secp256r1
+        NamedGroup::secp384r1
     }
 }
 struct Exchange {
     key: ec::SecretKey,
-    public: [u8; 65],
+    public: [u8; 97],
 }
 impl ActiveKeyExchange for Exchange {
     fn complete(self: Box<Self>, peer: &[u8]) -> Result<SharedSecret, Error> {
-        let peer: &[u8; 65] = peer
+        let peer: &[u8; 97] = peer
             .try_into()
             .map_err(|_| Error::PeerMisbehaved(rustls::PeerMisbehaved::InvalidKeyShare))?;
         if peer[0] != 4 {
@@ -284,7 +335,7 @@ impl ActiveKeyExchange for Exchange {
     }
 
     fn group(&self) -> NamedGroup {
-        NamedGroup::secp256r1
+        NamedGroup::secp384r1
     }
 }
 
@@ -296,14 +347,14 @@ impl KeyProvider for Keys {
         // generic Embassy SEC1 parser alone accepts mismatched curve OIDs.
         let key = match &der {
             PrivateKeyDer::Pkcs8(bytes) => {
-                p256::SecretKey::from_pkcs8_der(bytes.secret_pkcs8_der()).map_err(|_| ())
+                p384::SecretKey::from_pkcs8_der(bytes.secret_pkcs8_der()).map_err(|_| ())
             }
             PrivateKeyDer::Sec1(bytes) => {
-                p256::SecretKey::from_sec1_der(bytes.secret_sec1_der()).map_err(|_| ())
+                p384::SecretKey::from_sec1_der(bytes.secret_sec1_der()).map_err(|_| ())
             }
-            _ => return Err(Error::General("management requires a P-256 key".into())),
+            _ => return Err(Error::General("management requires a P-384 key".into())),
         }
-        .map_err(|_| Error::General("invalid management P-256 key".into()))?;
+        .map_err(|_| Error::General("invalid management P-384 key".into()))?;
         let scalar = Zeroizing::new(key.to_bytes());
         let signing = ec::SigningKey::from_bytes((&*scalar).into())
             .map_err(|_| Error::General("invalid management scalar".into()))?;
@@ -326,14 +377,14 @@ struct Key {
 }
 impl fmt::Debug for Key {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        out.write_str("ManagementP256Key")
+        out.write_str("ManagementP384Key")
     }
 }
 impl SigningKey for Key {
     fn choose_scheme(&self, offered: &[SignatureScheme]) -> Option<Box<dyn Signer>> {
         offered
-            .contains(&SignatureScheme::ECDSA_NISTP256_SHA256)
-            .then(|| Box::new(P256Signer(self.signing.clone())) as Box<dyn Signer>)
+            .contains(&SignatureScheme::ECDSA_NISTP384_SHA384)
+            .then(|| Box::new(P384Signer(self.signing.clone())) as Box<dyn Signer>)
     }
 
     fn algorithm(&self) -> SignatureAlgorithm {
@@ -344,37 +395,37 @@ impl SigningKey for Key {
         Some(self.public.as_slice().into())
     }
 }
-struct P256Signer(ec::SigningKey);
-impl fmt::Debug for P256Signer {
+struct P384Signer(ec::SigningKey);
+impl fmt::Debug for P384Signer {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        out.write_str("ManagementP256Signer")
+        out.write_str("ManagementP384Signer")
     }
 }
-impl Signer for P256Signer {
+impl Signer for P384Signer {
     fn sign(&self, message: &[u8]) -> Result<Vec<u8>, Error> {
         let signature = self
             .0
-            .sign_prehash(&digest(message))
+            .sign_prehash(&finish_hash(Sha384::new_with_prefix(message)))
             .map_err(|_| Error::General("management signing failed".into()))?;
-        let signature = p256::ecdsa::Signature::from_slice(&signature.to_bytes())
+        let signature = p384::ecdsa::Signature::from_slice(&signature.to_bytes())
             .map_err(|_| Error::General("management signature encoding failed".into()))?;
         Ok(signature.to_der().as_bytes().to_vec())
     }
 
     fn scheme(&self) -> SignatureScheme {
-        SignatureScheme::ECDSA_NISTP256_SHA256
+        SignatureScheme::ECDSA_NISTP384_SHA384
     }
 }
 
 #[derive(Debug)]
-struct VerifyP256;
-impl SignatureVerificationAlgorithm for VerifyP256 {
+struct VerifyP384;
+impl SignatureVerificationAlgorithm for VerifyP384 {
     fn public_key_alg_id(&self) -> AlgorithmIdentifier {
-        alg_id::ECDSA_P256
+        alg_id::ECDSA_P384
     }
 
     fn signature_alg_id(&self) -> AlgorithmIdentifier {
-        alg_id::ECDSA_SHA256
+        alg_id::ECDSA_SHA384
     }
 
     fn verify_signature(
@@ -383,13 +434,14 @@ impl SignatureVerificationAlgorithm for VerifyP256 {
         message: &[u8],
         signature: &[u8],
     ) -> Result<(), InvalidSignature> {
-        let public_key: &[u8; 65] = public_key.try_into().map_err(|_| InvalidSignature)?;
+        let public_key: &[u8; 97] = public_key.try_into().map_err(|_| InvalidSignature)?;
         let key = ec::VerifyingKey::from_sec1(public_key).map_err(|_| InvalidSignature)?;
         let signature =
-            p256::ecdsa::Signature::from_der(signature).map_err(|_| InvalidSignature)?;
+            p384::ecdsa::Signature::from_der(signature).map_err(|_| InvalidSignature)?;
         let signature = ec::Signature::from_bytes((&signature.to_bytes()).into())
             .map_err(|_| InvalidSignature)?;
-        key.verify_prehash(&digest(message), &signature).map_err(|_| InvalidSignature)
+        key.verify_prehash(&finish_hash(Sha384::new_with_prefix(message)), &signature)
+            .map_err(|_| InvalidSignature)
     }
 }
 
@@ -404,7 +456,7 @@ impl Tls13AeadAlgorithm for Aead {
     }
 
     fn key_len(&self) -> usize {
-        16
+        32
     }
 
     fn extract_keys(
@@ -416,7 +468,7 @@ impl Tls13AeadAlgorithm for Aead {
     }
 }
 struct RecordCipher {
-    cipher: aes_gcm::Aes128Gcm,
+    cipher: aes_gcm::Aes256Gcm,
     iv: Zeroizing<[u8; 12]>,
 }
 impl RecordCipher {
@@ -424,8 +476,8 @@ impl RecordCipher {
         let mut nonce = Zeroizing::new([0; 12]);
         nonce.copy_from_slice(iv.as_ref());
         Self {
-            cipher: aes_gcm::Aes128Gcm::new_from_slice(key.as_ref())
-                .expect("Rustls supplies AES-128 key"),
+            cipher: aes_gcm::Aes256Gcm::new_from_slice(key.as_ref())
+                .expect("Rustls supplies AES-256 key"),
             iv: nonce,
         }
     }

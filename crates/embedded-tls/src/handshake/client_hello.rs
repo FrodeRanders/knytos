@@ -4,7 +4,7 @@ use embassy_crypto::rng_fill_bytes;
 use heapless::Vec;
 
 #[cfg(not(feature = "x25519"))]
-use embassy_crypto::p256::SecretKey;
+use embassy_crypto::p384::SecretKey;
 #[cfg(feature = "x25519")]
 use embassy_crypto::x25519::SecretKey;
 #[cfg(feature = "mlkem")]
@@ -201,7 +201,7 @@ where
             client_shares: Vec::from_slice(&[
                 #[cfg(not(feature = "x25519"))]
                 KeyShareEntry {
-                    group: NamedGroup::Secp256r1,
+                    group: NamedGroup::Secp384r1,
                     opaque: &public_key,
                 },
                 #[cfg(all(feature = "mlkem", not(feature = "x25519")))]

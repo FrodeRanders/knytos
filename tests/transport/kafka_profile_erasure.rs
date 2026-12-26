@@ -33,7 +33,7 @@ fn fixture() -> wire::Profile<'static> {
         max_produce_routes: 1,
         group: b"ZZZZZZZZ-group",
         transactional_id: b"ZZZZZZZZ-transaction",
-        authentication: wire::Authentication::ScramSha256AndMtlsP256 {
+        authentication: wire::Authentication::ScramSha256AndMtlsP384 {
             username: b"ZZZZZZZZ-user",
             password: b"ZZZZZZZZ-password",
             certificate_der: b"ZZZZZZZZ-certificate",
@@ -59,7 +59,7 @@ fn encoded_profile_erases_all_field_ranges() {
     let profile = fixture();
     let reference = profile.encode().unwrap();
     let decoded = wire::Profile::decode(&reference).unwrap();
-    let wire::Authentication::ScramSha256AndMtlsP256 {
+    let wire::Authentication::ScramSha256AndMtlsP384 {
         username,
         password,
         certificate_der,
@@ -103,7 +103,7 @@ fn abandoning_encoded_profile_erases_credentials() {
         None
     }
     let profile = fixture();
-    let wire::Authentication::ScramSha256AndMtlsP256 {
+    let wire::Authentication::ScramSha256AndMtlsP384 {
         username,
         ..
     } = profile.authentication
@@ -147,7 +147,7 @@ fn all_authentication_choices_round_trip_under_owner() {
             username: b"ZZZZZZZZ-user",
             password: b"ZZZZZZZZ-password",
         },
-        wire::Authentication::MtlsP256 {
+        wire::Authentication::MtlsP384 {
             certificate_der: b"ZZZZZZZZ-certificate",
             private_key_der: b"ZZZZZZZZ-private-key",
         },
@@ -184,7 +184,7 @@ fn invalid_profiles_reject_before_frame_allocation() {
     };
     cases.push(p);
     let mut p = fixture();
-    p.authentication = wire::Authentication::MtlsP256 {
+    p.authentication = wire::Authentication::MtlsP384 {
         certificate_der: b"certificate",
         private_key_der: b"",
     };
@@ -247,6 +247,7 @@ fn maximum_profile_erases_and_oversize_rejects_without_allocation() {
 #[test]
 fn encoder_preserves_independent_wire_fixture() {
     let encoded = fixture().encode().unwrap();
-    assert_eq!(encoded.as_slice(), include_bytes!("fixtures/kafka-profile-v7.bin"));
+    assert_eq!(encoded.as_slice(), include_bytes!("fixtures/kafka-profile-v8.bin"));
     assert!(wire::Profile::decode(&encoded).unwrap() == fixture());
+    assert!(wire::Profile::decode(include_bytes!("fixtures/kafka-profile-v7.bin")).is_err());
 }

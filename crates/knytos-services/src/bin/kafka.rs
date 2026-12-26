@@ -190,14 +190,14 @@ impl Profile {
                 scram: Some(scram_credentials(username, password)?),
                 tls_identity: None,
             },
-            Authentication::MtlsP256 {
+            Authentication::MtlsP384 {
                 certificate_der,
                 private_key_der,
             } => ConnectorAuthentication {
                 scram: None,
                 tls_identity: Some(client_identity(certificate_der, private_key_der)),
             },
-            Authentication::ScramSha256AndMtlsP256 {
+            Authentication::ScramSha256AndMtlsP384 {
                 username,
                 password,
                 certificate_der,

@@ -11,6 +11,7 @@ import select
 import socket
 import ssl
 import subprocess
+import tempfile
 import time
 
 from management_tls import ProbeFailure, context, exchange
@@ -78,7 +79,7 @@ def held_upload(policy, directory, port, body, log, end, window, observe_clock):
     with socket.create_connection(("127.0.0.1", port), timeout=remaining()) as raw:
         raw.settimeout(remaining())
         with policy.wrap_socket(raw, server_hostname="127.0.0.1") as peer:
-            if peer.version() != "TLSv1.3" or peer.cipher()[0] != "TLS_AES_128_GCM_SHA256" or peer.session_reused:
+            if peer.version() != "TLSv1.3" or peer.cipher()[0] != "TLS_AES_256_GCM_SHA384" or peer.session_reused:
                 raise ProbeFailure("unexpected established-session TLS negotiation")
             peer.settimeout(remaining()); peer.sendall(request+body[:-1])
             episode = wait_event(log, lambda text: admissions(text, digest), previous, end)
@@ -122,18 +123,26 @@ def held_upload(policy, directory, port, body, log, end, window, observe_clock):
             "transport_result": terminal, "final_body_byte_submitted": sent_final, "application_bytes": 0}
 
 
+def signed_bodies(directory):
+    # Architectures share the enrolled fixtures. Each probe must own fresh
+    # output paths because the signer deliberately requires exclusive creation.
+    cluster_id = (directory / "policy.bin").read_bytes()[24:56].hex()
+    bodies = []
+    with tempfile.TemporaryDirectory(dir=directory, prefix="session-ingress-") as work:
+        now = int(time.time())
+        for sequence in (1, 2):
+            path = Path(work) / str(sequence)
+            subprocess.run([ROOT / "target/debug/cluster-sign", "ingress-policy-sign", path, str(sequence), str(now-60), str(now+1800),
+                            cluster_id, ROOT / "tools/cluster-sign/dev-operations-key.hex", "10.0.2.42:443", "10.0.2.42:7444"],
+                           check=True, stdout=subprocess.DEVNULL)
+            bodies.append(path.read_bytes())
+    return bodies
+
+
 def probe(log, status_port, deployment_port, budget=12):
     validity.probe(log, status_port, deployment_port, budget, scope="issuer")
     directory = Path(os.environ["KNYTOS_MANAGEMENT_VALIDITY_DIR"])
-    cluster_id = (directory / "policy.bin").read_bytes()[24:56].hex()
-    bodies = []
-    for sequence in (1, 2):
-        path = directory / ("session-ingress-"+str(sequence))
-        now = int(time.time())
-        subprocess.run([ROOT / "target/debug/cluster-sign", "ingress-policy-sign", path, str(sequence), str(now-60), str(now+1800),
-                        cluster_id, ROOT / "tools/cluster-sign/dev-operations-key.hex", "10.0.2.42:443", "10.0.2.42:7444"],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        bodies.append(path.read_bytes())
+    bodies = signed_bodies(directory)
     positive, window = issuer(directory, 12)
     request = f"POST /v1/ingress-policy HTTP/1.1\r\nHost: localhost\r\nContent-Length: {len(bodies[0])}\r\n\r\n".encode()+bodies[0]
     receipt, _ = exchange(positive, deployment_port, request, 202, budget, include_body=True)

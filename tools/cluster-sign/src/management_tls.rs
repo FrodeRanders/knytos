@@ -100,14 +100,25 @@ fn configuration() -> crate::Result<ClientConfig> {
     let key = PrivateKeyDer::from_pem_slice(bytes.as_bytes())
         .map_err(|_| "invalid management private-key PEM".to_owned())?;
     let mut provider = rustls::crypto::ring::default_provider();
-    provider.cipher_suites = vec![rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256];
-    provider.kx_groups = vec![rustls::crypto::ring::kx_group::SECP256R1];
+    provider.cipher_suites = vec![rustls::crypto::ring::cipher_suite::TLS13_AES_256_GCM_SHA384];
+    provider.kx_groups = vec![rustls::crypto::ring::kx_group::SECP384R1];
+    const SCHEME: rustls::SignatureScheme = rustls::SignatureScheme::ECDSA_NISTP384_SHA384;
+    const ALGORITHMS: rustls::crypto::WebPkiSupportedAlgorithms =
+        rustls::crypto::WebPkiSupportedAlgorithms {
+            all: &[webpki::ring::ECDSA_P384_SHA384],
+            mapping: &[(SCHEME, &[webpki::ring::ECDSA_P384_SHA384])],
+        };
+    provider.signature_verification_algorithms = ALGORITHMS;
+    let identity = rustls::sign::CertifiedKey::from_der(chain, key, &provider)
+        .map_err(|_| "management client certificate/key mismatch".to_owned())?;
+    if identity.key.choose_scheme(&[SCHEME]).is_none() {
+        return Err("management client requires a P-384 key".into());
+    }
     let mut config = ClientConfig::builder_with_provider(Arc::new(provider))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(|_| "management TLS versions".to_owned())?
         .with_root_certificates(roots)
-        .with_client_auth_cert(chain, key)
-        .map_err(|_| "management client certificate/key mismatch".to_owned())?;
+        .with_client_cert_resolver(Arc::new(rustls::sign::SingleCertAndKey::from(identity)));
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
     config.enable_early_data = false;
     Ok(config)

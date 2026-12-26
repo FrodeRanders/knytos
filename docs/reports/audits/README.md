@@ -17,6 +17,13 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [27 December dependency and P-384 qualification](2026-12-27-security-dependencies.md)
+  covers the clean lockfile scan, TLS profiles, host checks and guest campaigns.
+
+- [26 December security review](2026-12-26-security-review.md) records the
+  rejected dependency gate, five fresh guest campaigns, host and resource
+  checks, and [recovery of historical evidence](2026-12-26-security-review.md#historical-evidence).
+
 - [Non-minimal boot logging review](2026-11-22-boot-logging.md) records removed bring-up chatter, retained diagnostics, quieter heartbeat defaults and full AArch64/x86 test-boot qualification.
 
 - [Broker business futures and TCP progress](2026-11-21-broker-async-dispatch.md) records delayed-business concurrency, owned-buffer/retention changes, comparable native measurements and signed shutdown qualification.

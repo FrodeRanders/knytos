@@ -143,7 +143,7 @@ finalization uses the same hash owner. The [secret-state inventory](secret-state
 records the scope and the remaining library/compiler-copy limits.
 
 Setting `s3_tls=1` selects the owned TLS transport and never downgrades to
-plaintext. It currently implements TLS 1.3 with AES-128-GCM-SHA-256 using
+plaintext. It currently implements TLS 1.3 with P-384 and AES-256-GCM-SHA-384 using
 `embedded-tls`. SNI and hostname verification both use `s3_host`; chain and
 validity-time verification use the DER trust anchor in `s3_ca` and synchronized
 UTC from the time service. A TLS profile without a trust anchor is rejected at
@@ -162,7 +162,9 @@ that authenticates the managed endpoint. Do not place a public Web PKI root
 bundle or credentials in application memory.
 
 TLS 1.2 is not implemented. Verify that a managed Dell ECS listener permits
-TLS 1.3 before deploying this client against it. The selected TLS engine also
+TLS 1.3 with P-384 key exchange, P-384/SHA-384 ECDSA certificates signed
+directly by the configured root and `TLS_AES_256_GCM_SHA384`. The client
+cannot negotiate a different suite. The selected TLS engine also
 does not currently document guaranteed in-memory zeroization of its complete
 session key schedule; treat that as remaining hardening work for hostile
 memory-forensics threat models.
@@ -173,7 +175,7 @@ Plain HTTP remains available only when an explicitly provisioned profile sets
 ## RustFS integration test
 
 The opt-in runner path starts an ephemeral RustFS container with a freshly
-generated P-256 test CA and server certificate, provisions the
+generated P-384 test CA and server certificate, provisions the
 `knytos-test` bucket, then boots Knytos. The in-guest smoke application
 performs PUT, HEAD, GET, body verification, and DELETE through the same owned
 client API applications use:

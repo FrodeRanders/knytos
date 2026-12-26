@@ -4,7 +4,7 @@
 mod limits;
 pub mod sealed;
 
-/// Native Rustls/P-256 call frames exceed the general four-page service stack.
+/// Native Rustls/P-384 call frames exceed the general four-page service stack.
 /// Reserve this centrally for both management services; pages commit on demand.
 /// Requalify both architectures when changing providers or this build-time knob.
 pub const USER_STACK_PAGES: usize = 32;

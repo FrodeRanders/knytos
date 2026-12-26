@@ -23,13 +23,29 @@ class ChainObservations(unittest.TestCase):
         self.log = self.directory / "serial"; self.log.write_text("")
         self.peer = MagicMock(); self.peer.__enter__.return_value = self.peer
         self.peer.version.return_value = "TLSv1.3"
-        self.peer.cipher.return_value = ("TLS_AES_128_GCM_SHA256", "TLSv1.3", 128)
+        self.peer.cipher.return_value = ("TLS_AES_256_GCM_SHA384", "TLSv1.3", 256)
         self.peer.session_reused = False
         self.peer.recv.return_value = b""
         self.policy = MagicMock(); self.policy.wrap_socket.return_value = self.peer
         self.raw = MagicMock(); self.raw.__enter__.return_value = self.raw
         patcher = patch.object(probe.socket, "create_connection", return_value=self.raw)
         patcher.start(); self.addCleanup(patcher.stop)
+
+    def test_repeated_probes_share_credentials_but_own_fresh_signer_outputs(self):
+        (self.directory / "policy.bin").write_bytes(bytes(56))
+        paths = []
+
+        def sign(command, **kwargs):
+            path = command[2]
+            with path.open("xb") as output:
+                output.write(command[3].encode())
+            paths.append(path)
+
+        with patch.object(probe.subprocess, "run", side_effect=sign):
+            for _ in range(2):
+                self.assertEqual(probe.signed_bodies(self.directory), [b"1", b"2"])
+        self.assertEqual(len(set(paths)), 4)
+        self.assertFalse(any(path.exists() for path in paths))
 
     def run_upload(self, observation=None):
         with patch.object(probe, "authority_times", return_value={(13,4): int(time.time())}):

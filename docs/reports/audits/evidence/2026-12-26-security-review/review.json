@@ -1,0 +1,2441 @@
+{
+  "capacity": {
+    "defaults": {
+      "byte_ceiling_sums": {
+        "ordinary": 161808384,
+        "total": 215744512
+      },
+      "byte_pool_count": 19,
+      "host_pointer_bits": 64,
+      "interpretation": [
+        "Independent ceilings, not allocated usage, disjoint partitions or jointly reachable maxima.",
+        "Count-only account/control allocations, allocator overhead and boot/transient/retained backing are not converted into bytes here.",
+        "Queue ceilings remain separate; this report does not assert absence of accounting overlap.",
+        "Usable-RAM samples are inputs to the real heap formula, not guest RAM or native measurements.",
+        "Reported principal ceilings do not prove complete coverage, cleanup progress or aggregate acceptance; they overlap applicable family ceilings."
+      ],
+      "kernel_heap": {
+        "growth_max_bytes": 268435456,
+        "growth_min_bytes": 67108864,
+        "initial_bytes": 8388608,
+        "ram_divisor": 64
+      },
+      "local": {
+        "telemetry_working_bytes": 1048576
+      },
+      "metadata_pools": [
+        {
+          "dimensions": 2,
+          "name": "root_metadata",
+          "ordinary": [
+            3145728,
+            12288
+          ],
+          "total": [
+            4194304,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "namespace_nodes",
+          "ordinary": [
+            6291456,
+            30720
+          ],
+          "total": [
+            8388608,
+            40960
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "authority_nodes",
+          "ordinary": [
+            12582912,
+            98304
+          ],
+          "total": [
+            16777216,
+            131072
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mailbox_nodes",
+          "ordinary": [
+            1572864,
+            12288
+          ],
+          "total": [
+            2097152,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "deferred_nodes",
+          "ordinary": [
+            786432,
+            12288
+          ],
+          "total": [
+            1048576,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "observer_backing",
+          "ordinary": [
+            12582912,
+            49152
+          ],
+          "total": [
+            16777216,
+            65536
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "completion_nodes",
+          "ordinary": [
+            6291456,
+            15360
+          ],
+          "total": [
+            8388608,
+            20480
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "device_nodes",
+          "ordinary": [
+            12582912,
+            104448
+          ],
+          "total": [
+            16777216,
+            139264
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "iommu_nodes",
+          "ordinary": [
+            18874368,
+            196608
+          ],
+          "total": [
+            25165824,
+            262144
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "principal_history",
+          "ordinary": [
+            786432,
+            3072
+          ],
+          "total": [
+            1048576,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_metadata",
+          "ordinary": [
+            6291456,
+            3072
+          ],
+          "total": [
+            8388608,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_table",
+          "ordinary": [
+            25165824,
+            24576
+          ],
+          "total": [
+            33554432,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "root_table",
+          "ordinary": [
+            12582912,
+            12288
+          ],
+          "total": [
+            16777216,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "waiter_accounts",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "timer_accounts",
+          "ordinary": [
+            12288
+          ],
+          "total": [
+            16384
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "completion_accounts",
+          "ordinary": [
+            18432
+          ],
+          "total": [
+            24576
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "namespace_accounts",
+          "ordinary": [
+            24576
+          ],
+          "total": [
+            32768
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "scratch_nodes",
+          "ordinary": [
+            491520,
+            6144
+          ],
+          "total": [
+            655360,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "snapshot_buffers",
+          "ordinary": [
+            12582912,
+            6144
+          ],
+          "total": [
+            16777216,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "buffers"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mapping_nodes",
+          "ordinary": [
+            884736,
+            6144
+          ],
+          "total": [
+            1179648,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "memory_capability_nodes",
+          "ordinary": [
+            3145728,
+            24576
+          ],
+          "total": [
+            4194304,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "observer_lists",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "allocations"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "ipc_nodes",
+          "ordinary": [
+            12582912,
+            73728
+          ],
+          "total": [
+            16777216,
+            98304
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "service_images",
+          "ordinary": [
+            12582912,
+            48
+          ],
+          "total": [
+            16777216,
+            64
+          ],
+          "units": [
+            "bytes",
+            "images"
+          ]
+        }
+      ],
+      "principal_byte_limits": {
+        "kernel_buffer_bytes": 16777216,
+        "metadata_bytes": 8388608,
+        "namespace_account_bytes": 1048576,
+        "reactor_account_bytes": 1048576
+      },
+      "rust_toolchain": "nightly-2026-11-14",
+      "schema": "knytos.resource-capacity.v2",
+      "selected_policy": "crates/catten/src/resource_policy/defaults.rs",
+      "separate_queue_byte_ceilings": [
+        {
+          "name": "mailbox_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        },
+        {
+          "name": "completion_queues",
+          "ordinary_bytes": 3145728,
+          "total_bytes": 4194304
+        }
+      ],
+      "source_sha256": {
+        "crates/catten/src/resource_policy.rs": "20b022957515f241fac295130e3ee28aaf4be7a47fcf0c105744750dc2dc1dbf",
+        "crates/catten/src/resource_policy/defaults.rs": "341ce1866c3fccf132f7dad67d07652a4d37d73fff58254aec8fc4b4ff5e722b",
+        "crates/knytos-syscall/src/cq_ring_tests.rs": "b7d03a0597a776a31d1bde5dd46e3a778ec13f85cba8fdde82da554c1779d48c",
+        "crates/knytos-syscall/src/lib.rs": "bf3bb8739f906f78c6530a392c1906c690cc5cb5fdc52340fcb9242a7bf2800f",
+        "crates/knytos-syscall/src/metadata_pools.rs": "4d226d4e741ef991e73a50111d797a1094c77f504be8e2a0f04ae7cacc087bed",
+        "crates/knytos-syscall/src/metadata_pools/tests.rs": "31b2869464675a8075e2e790437bb249212ff09c9942f56fd15d8b6b3924f464",
+        "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+        "scripts/audit-resource-capacity.py": "201c8b274919380769c4c581440cb14221cb8ba17a6f678ade29c6af7a701f3c"
+      },
+      "usable_ram_samples": [
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 392167424
+        },
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 376438784
+        }
+      ]
+    },
+    "deployment_campaign": {
+      "byte_ceiling_sums": {
+        "ordinary": 161808384,
+        "total": 215744512
+      },
+      "byte_pool_count": 19,
+      "host_pointer_bits": 64,
+      "interpretation": [
+        "Independent ceilings, not allocated usage, disjoint partitions or jointly reachable maxima.",
+        "Count-only account/control allocations, allocator overhead and boot/transient/retained backing are not converted into bytes here.",
+        "Queue ceilings remain separate; this report does not assert absence of accounting overlap.",
+        "Usable-RAM samples are inputs to the real heap formula, not guest RAM or native measurements.",
+        "Reported principal ceilings do not prove complete coverage, cleanup progress or aggregate acceptance; they overlap applicable family ceilings."
+      ],
+      "kernel_heap": {
+        "growth_max_bytes": 268435456,
+        "growth_min_bytes": 67108864,
+        "initial_bytes": 8388608,
+        "ram_divisor": 64
+      },
+      "local": {
+        "telemetry_working_bytes": 1048576
+      },
+      "metadata_pools": [
+        {
+          "dimensions": 2,
+          "name": "root_metadata",
+          "ordinary": [
+            3145728,
+            12288
+          ],
+          "total": [
+            4194304,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "namespace_nodes",
+          "ordinary": [
+            6291456,
+            30720
+          ],
+          "total": [
+            8388608,
+            40960
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "authority_nodes",
+          "ordinary": [
+            12582912,
+            98304
+          ],
+          "total": [
+            16777216,
+            131072
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mailbox_nodes",
+          "ordinary": [
+            1572864,
+            12288
+          ],
+          "total": [
+            2097152,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "deferred_nodes",
+          "ordinary": [
+            786432,
+            12288
+          ],
+          "total": [
+            1048576,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "observer_backing",
+          "ordinary": [
+            12582912,
+            49152
+          ],
+          "total": [
+            16777216,
+            65536
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "completion_nodes",
+          "ordinary": [
+            6291456,
+            15360
+          ],
+          "total": [
+            8388608,
+            20480
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "device_nodes",
+          "ordinary": [
+            12582912,
+            104448
+          ],
+          "total": [
+            16777216,
+            139264
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "iommu_nodes",
+          "ordinary": [
+            18874368,
+            196608
+          ],
+          "total": [
+            25165824,
+            262144
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "principal_history",
+          "ordinary": [
+            786432,
+            3072
+          ],
+          "total": [
+            1048576,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_metadata",
+          "ordinary": [
+            6291456,
+            3072
+          ],
+          "total": [
+            8388608,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_table",
+          "ordinary": [
+            25165824,
+            24576
+          ],
+          "total": [
+            33554432,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "root_table",
+          "ordinary": [
+            12582912,
+            12288
+          ],
+          "total": [
+            16777216,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "waiter_accounts",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "timer_accounts",
+          "ordinary": [
+            12288
+          ],
+          "total": [
+            16384
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "completion_accounts",
+          "ordinary": [
+            18432
+          ],
+          "total": [
+            24576
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "namespace_accounts",
+          "ordinary": [
+            24576
+          ],
+          "total": [
+            32768
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "scratch_nodes",
+          "ordinary": [
+            491520,
+            6144
+          ],
+          "total": [
+            655360,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "snapshot_buffers",
+          "ordinary": [
+            12582912,
+            6144
+          ],
+          "total": [
+            16777216,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "buffers"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mapping_nodes",
+          "ordinary": [
+            884736,
+            6144
+          ],
+          "total": [
+            1179648,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "memory_capability_nodes",
+          "ordinary": [
+            3145728,
+            24576
+          ],
+          "total": [
+            4194304,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "observer_lists",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "allocations"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "ipc_nodes",
+          "ordinary": [
+            12582912,
+            73728
+          ],
+          "total": [
+            16777216,
+            98304
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "service_images",
+          "ordinary": [
+            12582912,
+            48
+          ],
+          "total": [
+            16777216,
+            64
+          ],
+          "units": [
+            "bytes",
+            "images"
+          ]
+        }
+      ],
+      "principal_byte_limits": {
+        "kernel_buffer_bytes": 16777216,
+        "metadata_bytes": 8388608,
+        "namespace_account_bytes": 1048576,
+        "reactor_account_bytes": 1048576
+      },
+      "rust_toolchain": "nightly-2026-11-14",
+      "schema": "knytos.resource-capacity.v2",
+      "selected_policy": "crates/catten/src/resource_policy/deployment_campaign.rs",
+      "separate_queue_byte_ceilings": [
+        {
+          "name": "mailbox_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        },
+        {
+          "name": "completion_queues",
+          "ordinary_bytes": 3145728,
+          "total_bytes": 4194304
+        }
+      ],
+      "source_sha256": {
+        "crates/catten/src/resource_policy.rs": "20b022957515f241fac295130e3ee28aaf4be7a47fcf0c105744750dc2dc1dbf",
+        "crates/catten/src/resource_policy/defaults.rs": "341ce1866c3fccf132f7dad67d07652a4d37d73fff58254aec8fc4b4ff5e722b",
+        "crates/catten/src/resource_policy/deployment_campaign.rs": "3e5ae48ac72a105bfbdde34f92910c7ada8004c7b49c576cb5ee604bf7aad735",
+        "crates/knytos-syscall/src/cq_ring_tests.rs": "b7d03a0597a776a31d1bde5dd46e3a778ec13f85cba8fdde82da554c1779d48c",
+        "crates/knytos-syscall/src/lib.rs": "bf3bb8739f906f78c6530a392c1906c690cc5cb5fdc52340fcb9242a7bf2800f",
+        "crates/knytos-syscall/src/metadata_pools.rs": "4d226d4e741ef991e73a50111d797a1094c77f504be8e2a0f04ae7cacc087bed",
+        "crates/knytos-syscall/src/metadata_pools/tests.rs": "31b2869464675a8075e2e790437bb249212ff09c9942f56fd15d8b6b3924f464",
+        "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+        "scripts/audit-resource-capacity.py": "201c8b274919380769c4c581440cb14221cb8ba17a6f678ade29c6af7a701f3c"
+      },
+      "usable_ram_samples": [
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 392167424
+        },
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 376438784
+        }
+      ]
+    },
+    "deployment_campaign_256": {
+      "byte_ceiling_sums": {
+        "ordinary": 161808384,
+        "total": 215744512
+      },
+      "byte_pool_count": 19,
+      "host_pointer_bits": 64,
+      "interpretation": [
+        "Independent ceilings, not allocated usage, disjoint partitions or jointly reachable maxima.",
+        "Count-only account/control allocations, allocator overhead and boot/transient/retained backing are not converted into bytes here.",
+        "Queue ceilings remain separate; this report does not assert absence of accounting overlap.",
+        "Usable-RAM samples are inputs to the real heap formula, not guest RAM or native measurements.",
+        "Reported principal ceilings do not prove complete coverage, cleanup progress or aggregate acceptance; they overlap applicable family ceilings."
+      ],
+      "kernel_heap": {
+        "growth_max_bytes": 268435456,
+        "growth_min_bytes": 67108864,
+        "initial_bytes": 8388608,
+        "ram_divisor": 64
+      },
+      "local": {
+        "telemetry_working_bytes": 1048576
+      },
+      "metadata_pools": [
+        {
+          "dimensions": 2,
+          "name": "root_metadata",
+          "ordinary": [
+            3145728,
+            12288
+          ],
+          "total": [
+            4194304,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "namespace_nodes",
+          "ordinary": [
+            6291456,
+            30720
+          ],
+          "total": [
+            8388608,
+            40960
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "authority_nodes",
+          "ordinary": [
+            12582912,
+            98304
+          ],
+          "total": [
+            16777216,
+            131072
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mailbox_nodes",
+          "ordinary": [
+            1572864,
+            12288
+          ],
+          "total": [
+            2097152,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "deferred_nodes",
+          "ordinary": [
+            786432,
+            12288
+          ],
+          "total": [
+            1048576,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "observer_backing",
+          "ordinary": [
+            12582912,
+            49152
+          ],
+          "total": [
+            16777216,
+            65536
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "completion_nodes",
+          "ordinary": [
+            6291456,
+            15360
+          ],
+          "total": [
+            8388608,
+            20480
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "device_nodes",
+          "ordinary": [
+            12582912,
+            104448
+          ],
+          "total": [
+            16777216,
+            139264
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "iommu_nodes",
+          "ordinary": [
+            18874368,
+            196608
+          ],
+          "total": [
+            25165824,
+            262144
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "principal_history",
+          "ordinary": [
+            786432,
+            3072
+          ],
+          "total": [
+            1048576,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_metadata",
+          "ordinary": [
+            6291456,
+            3072
+          ],
+          "total": [
+            8388608,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_table",
+          "ordinary": [
+            25165824,
+            24576
+          ],
+          "total": [
+            33554432,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "root_table",
+          "ordinary": [
+            12582912,
+            12288
+          ],
+          "total": [
+            16777216,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "waiter_accounts",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "timer_accounts",
+          "ordinary": [
+            12288
+          ],
+          "total": [
+            16384
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "completion_accounts",
+          "ordinary": [
+            18432
+          ],
+          "total": [
+            24576
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "namespace_accounts",
+          "ordinary": [
+            24576
+          ],
+          "total": [
+            32768
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "scratch_nodes",
+          "ordinary": [
+            491520,
+            6144
+          ],
+          "total": [
+            655360,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "snapshot_buffers",
+          "ordinary": [
+            12582912,
+            6144
+          ],
+          "total": [
+            16777216,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "buffers"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mapping_nodes",
+          "ordinary": [
+            884736,
+            6144
+          ],
+          "total": [
+            1179648,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "memory_capability_nodes",
+          "ordinary": [
+            3145728,
+            24576
+          ],
+          "total": [
+            4194304,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "observer_lists",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "allocations"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "ipc_nodes",
+          "ordinary": [
+            12582912,
+            73728
+          ],
+          "total": [
+            16777216,
+            98304
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "service_images",
+          "ordinary": [
+            12582912,
+            48
+          ],
+          "total": [
+            16777216,
+            64
+          ],
+          "units": [
+            "bytes",
+            "images"
+          ]
+        }
+      ],
+      "principal_byte_limits": {
+        "kernel_buffer_bytes": 16777216,
+        "metadata_bytes": 8388608,
+        "namespace_account_bytes": 1048576,
+        "reactor_account_bytes": 1048576
+      },
+      "rust_toolchain": "nightly-2026-11-14",
+      "schema": "knytos.resource-capacity.v2",
+      "selected_policy": "crates/catten/src/resource_policy/deployment_campaign_256.rs",
+      "separate_queue_byte_ceilings": [
+        {
+          "name": "mailbox_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        },
+        {
+          "name": "completion_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        }
+      ],
+      "source_sha256": {
+        "crates/catten/src/resource_policy.rs": "20b022957515f241fac295130e3ee28aaf4be7a47fcf0c105744750dc2dc1dbf",
+        "crates/catten/src/resource_policy/defaults.rs": "341ce1866c3fccf132f7dad67d07652a4d37d73fff58254aec8fc4b4ff5e722b",
+        "crates/catten/src/resource_policy/deployment_campaign_256.rs": "332a45d20154961cd7a931c6db408c5a436eeaaaa9e927edc781bb34708bc998",
+        "crates/knytos-syscall/src/cq_ring_tests.rs": "b7d03a0597a776a31d1bde5dd46e3a778ec13f85cba8fdde82da554c1779d48c",
+        "crates/knytos-syscall/src/lib.rs": "bf3bb8739f906f78c6530a392c1906c690cc5cb5fdc52340fcb9242a7bf2800f",
+        "crates/knytos-syscall/src/metadata_pools.rs": "4d226d4e741ef991e73a50111d797a1094c77f504be8e2a0f04ae7cacc087bed",
+        "crates/knytos-syscall/src/metadata_pools/tests.rs": "31b2869464675a8075e2e790437bb249212ff09c9942f56fd15d8b6b3924f464",
+        "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+        "scripts/audit-resource-capacity.py": "201c8b274919380769c4c581440cb14221cb8ba17a6f678ade29c6af7a701f3c"
+      },
+      "usable_ram_samples": [
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 392167424
+        },
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 376438784
+        }
+      ]
+    },
+    "erts_kernel": {
+      "byte_ceiling_sums": {
+        "ordinary": 161808384,
+        "total": 215744512
+      },
+      "byte_pool_count": 19,
+      "host_pointer_bits": 64,
+      "interpretation": [
+        "Independent ceilings, not allocated usage, disjoint partitions or jointly reachable maxima.",
+        "Count-only account/control allocations, allocator overhead and boot/transient/retained backing are not converted into bytes here.",
+        "Queue ceilings remain separate; this report does not assert absence of accounting overlap.",
+        "Usable-RAM samples are inputs to the real heap formula, not guest RAM or native measurements.",
+        "Reported principal ceilings do not prove complete coverage, cleanup progress or aggregate acceptance; they overlap applicable family ceilings."
+      ],
+      "kernel_heap": {
+        "growth_max_bytes": 268435456,
+        "growth_min_bytes": 67108864,
+        "initial_bytes": 8388608,
+        "ram_divisor": 64
+      },
+      "local": {
+        "telemetry_working_bytes": 1048576
+      },
+      "metadata_pools": [
+        {
+          "dimensions": 2,
+          "name": "root_metadata",
+          "ordinary": [
+            3145728,
+            12288
+          ],
+          "total": [
+            4194304,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "namespace_nodes",
+          "ordinary": [
+            6291456,
+            30720
+          ],
+          "total": [
+            8388608,
+            40960
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "authority_nodes",
+          "ordinary": [
+            12582912,
+            98304
+          ],
+          "total": [
+            16777216,
+            131072
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mailbox_nodes",
+          "ordinary": [
+            1572864,
+            12288
+          ],
+          "total": [
+            2097152,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "deferred_nodes",
+          "ordinary": [
+            786432,
+            12288
+          ],
+          "total": [
+            1048576,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "observer_backing",
+          "ordinary": [
+            12582912,
+            49152
+          ],
+          "total": [
+            16777216,
+            65536
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "completion_nodes",
+          "ordinary": [
+            6291456,
+            15360
+          ],
+          "total": [
+            8388608,
+            20480
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "device_nodes",
+          "ordinary": [
+            12582912,
+            104448
+          ],
+          "total": [
+            16777216,
+            139264
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "iommu_nodes",
+          "ordinary": [
+            18874368,
+            196608
+          ],
+          "total": [
+            25165824,
+            262144
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "principal_history",
+          "ordinary": [
+            786432,
+            3072
+          ],
+          "total": [
+            1048576,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_metadata",
+          "ordinary": [
+            6291456,
+            3072
+          ],
+          "total": [
+            8388608,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_table",
+          "ordinary": [
+            25165824,
+            24576
+          ],
+          "total": [
+            33554432,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "root_table",
+          "ordinary": [
+            12582912,
+            12288
+          ],
+          "total": [
+            16777216,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "waiter_accounts",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "timer_accounts",
+          "ordinary": [
+            12288
+          ],
+          "total": [
+            16384
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "completion_accounts",
+          "ordinary": [
+            18432
+          ],
+          "total": [
+            24576
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "namespace_accounts",
+          "ordinary": [
+            24576
+          ],
+          "total": [
+            32768
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "scratch_nodes",
+          "ordinary": [
+            491520,
+            6144
+          ],
+          "total": [
+            655360,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "snapshot_buffers",
+          "ordinary": [
+            12582912,
+            6144
+          ],
+          "total": [
+            16777216,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "buffers"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mapping_nodes",
+          "ordinary": [
+            884736,
+            6144
+          ],
+          "total": [
+            1179648,
+            8192
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "memory_capability_nodes",
+          "ordinary": [
+            3145728,
+            24576
+          ],
+          "total": [
+            4194304,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "observer_lists",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "allocations"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "ipc_nodes",
+          "ordinary": [
+            12582912,
+            73728
+          ],
+          "total": [
+            16777216,
+            98304
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "service_images",
+          "ordinary": [
+            12582912,
+            48
+          ],
+          "total": [
+            16777216,
+            64
+          ],
+          "units": [
+            "bytes",
+            "images"
+          ]
+        }
+      ],
+      "principal_byte_limits": {
+        "kernel_buffer_bytes": 16777216,
+        "metadata_bytes": 8388608,
+        "namespace_account_bytes": 1048576,
+        "reactor_account_bytes": 1048576
+      },
+      "rust_toolchain": "nightly-2026-11-14",
+      "schema": "knytos.resource-capacity.v2",
+      "selected_policy": "crates/catten/src/resource_policy/erts_kernel.rs",
+      "separate_queue_byte_ceilings": [
+        {
+          "name": "mailbox_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        },
+        {
+          "name": "completion_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        }
+      ],
+      "source_sha256": {
+        "crates/catten/src/resource_policy.rs": "20b022957515f241fac295130e3ee28aaf4be7a47fcf0c105744750dc2dc1dbf",
+        "crates/catten/src/resource_policy/defaults.rs": "341ce1866c3fccf132f7dad67d07652a4d37d73fff58254aec8fc4b4ff5e722b",
+        "crates/catten/src/resource_policy/erts_kernel.rs": "70d0e9aeffa0b229ad103fb0dbc6bab99fdb814d5f66f1f7742c21138efdaa5b",
+        "crates/knytos-syscall/src/cq_ring_tests.rs": "b7d03a0597a776a31d1bde5dd46e3a778ec13f85cba8fdde82da554c1779d48c",
+        "crates/knytos-syscall/src/lib.rs": "bf3bb8739f906f78c6530a392c1906c690cc5cb5fdc52340fcb9242a7bf2800f",
+        "crates/knytos-syscall/src/metadata_pools.rs": "4d226d4e741ef991e73a50111d797a1094c77f504be8e2a0f04ae7cacc087bed",
+        "crates/knytos-syscall/src/metadata_pools/tests.rs": "31b2869464675a8075e2e790437bb249212ff09c9942f56fd15d8b6b3924f464",
+        "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+        "scripts/audit-resource-capacity.py": "201c8b274919380769c4c581440cb14221cb8ba17a6f678ade29c6af7a701f3c"
+      },
+      "usable_ram_samples": [
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 392167424
+        },
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 376438784
+        }
+      ]
+    },
+    "larger": {
+      "byte_ceiling_sums": {
+        "ordinary": 165298176,
+        "total": 220397568
+      },
+      "byte_pool_count": 19,
+      "host_pointer_bits": 64,
+      "interpretation": [
+        "Independent ceilings, not allocated usage, disjoint partitions or jointly reachable maxima.",
+        "Count-only account/control allocations, allocator overhead and boot/transient/retained backing are not converted into bytes here.",
+        "Queue ceilings remain separate; this report does not assert absence of accounting overlap.",
+        "Usable-RAM samples are inputs to the real heap formula, not guest RAM or native measurements.",
+        "Reported principal ceilings do not prove complete coverage, cleanup progress or aggregate acceptance; they overlap applicable family ceilings."
+      ],
+      "kernel_heap": {
+        "growth_max_bytes": 268435456,
+        "growth_min_bytes": 67108864,
+        "initial_bytes": 8388608,
+        "ram_divisor": 64
+      },
+      "local": {
+        "telemetry_working_bytes": 1048576
+      },
+      "metadata_pools": [
+        {
+          "dimensions": 2,
+          "name": "root_metadata",
+          "ordinary": [
+            3145728,
+            12288
+          ],
+          "total": [
+            4194304,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "namespace_nodes",
+          "ordinary": [
+            6291456,
+            30720
+          ],
+          "total": [
+            8388608,
+            40960
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "authority_nodes",
+          "ordinary": [
+            12582912,
+            98304
+          ],
+          "total": [
+            16777216,
+            131072
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mailbox_nodes",
+          "ordinary": [
+            1572864,
+            12288
+          ],
+          "total": [
+            2097152,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "deferred_nodes",
+          "ordinary": [
+            786432,
+            12288
+          ],
+          "total": [
+            1048576,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "observer_backing",
+          "ordinary": [
+            12582912,
+            49152
+          ],
+          "total": [
+            16777216,
+            65536
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "completion_nodes",
+          "ordinary": [
+            6291456,
+            15360
+          ],
+          "total": [
+            8388608,
+            20480
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "device_nodes",
+          "ordinary": [
+            12582912,
+            104448
+          ],
+          "total": [
+            16777216,
+            139264
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "iommu_nodes",
+          "ordinary": [
+            18874368,
+            196608
+          ],
+          "total": [
+            25165824,
+            262144
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "principal_history",
+          "ordinary": [
+            786432,
+            3072
+          ],
+          "total": [
+            1048576,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_metadata",
+          "ordinary": [
+            6291456,
+            3072
+          ],
+          "total": [
+            8388608,
+            4096
+          ],
+          "units": [
+            "bytes",
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "thread_table",
+          "ordinary": [
+            25165824,
+            24576
+          ],
+          "total": [
+            33554432,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "root_table",
+          "ordinary": [
+            12582912,
+            12288
+          ],
+          "total": [
+            16777216,
+            16384
+          ],
+          "units": [
+            "bytes",
+            "slots"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "waiter_accounts",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "timer_accounts",
+          "ordinary": [
+            12288
+          ],
+          "total": [
+            16384
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "completion_accounts",
+          "ordinary": [
+            18432
+          ],
+          "total": [
+            24576
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "namespace_accounts",
+          "ordinary": [
+            24576
+          ],
+          "total": [
+            32768
+          ],
+          "units": [
+            "bundles"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "scratch_nodes",
+          "ordinary": [
+            614400,
+            7680
+          ],
+          "total": [
+            819200,
+            10240
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "snapshot_buffers",
+          "ordinary": [
+            15728640,
+            7680
+          ],
+          "total": [
+            20971520,
+            10240
+          ],
+          "units": [
+            "bytes",
+            "buffers"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "mapping_nodes",
+          "ordinary": [
+            1105920,
+            7680
+          ],
+          "total": [
+            1474560,
+            10240
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "memory_capability_nodes",
+          "ordinary": [
+            3145728,
+            24576
+          ],
+          "total": [
+            4194304,
+            32768
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 1,
+          "name": "observer_lists",
+          "ordinary": [
+            6144
+          ],
+          "total": [
+            8192
+          ],
+          "units": [
+            "allocations"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "ipc_nodes",
+          "ordinary": [
+            12582912,
+            73728
+          ],
+          "total": [
+            16777216,
+            98304
+          ],
+          "units": [
+            "bytes",
+            "nodes"
+          ]
+        },
+        {
+          "dimensions": 2,
+          "name": "service_images",
+          "ordinary": [
+            12582912,
+            48
+          ],
+          "total": [
+            16777216,
+            64
+          ],
+          "units": [
+            "bytes",
+            "images"
+          ]
+        }
+      ],
+      "principal_byte_limits": {
+        "kernel_buffer_bytes": 16777216,
+        "metadata_bytes": 8388608,
+        "namespace_account_bytes": 1048576,
+        "reactor_account_bytes": 1048576
+      },
+      "rust_toolchain": "nightly-2026-11-14",
+      "schema": "knytos.resource-capacity.v2",
+      "selected_policy": "crates/catten/src/resource_policy/larger.rs",
+      "separate_queue_byte_ceilings": [
+        {
+          "name": "mailbox_queues",
+          "ordinary_bytes": 6291456,
+          "total_bytes": 8388608
+        },
+        {
+          "name": "completion_queues",
+          "ordinary_bytes": 3145728,
+          "total_bytes": 4194304
+        }
+      ],
+      "source_sha256": {
+        "crates/catten/src/resource_policy.rs": "20b022957515f241fac295130e3ee28aaf4be7a47fcf0c105744750dc2dc1dbf",
+        "crates/catten/src/resource_policy/defaults.rs": "341ce1866c3fccf132f7dad67d07652a4d37d73fff58254aec8fc4b4ff5e722b",
+        "crates/catten/src/resource_policy/larger.rs": "1b1931ff708012be415b6f6f28429ab77fc919c79613025aefedc764d23a885c",
+        "crates/knytos-syscall/src/cq_ring_tests.rs": "b7d03a0597a776a31d1bde5dd46e3a778ec13f85cba8fdde82da554c1779d48c",
+        "crates/knytos-syscall/src/lib.rs": "bf3bb8739f906f78c6530a392c1906c690cc5cb5fdc52340fcb9242a7bf2800f",
+        "crates/knytos-syscall/src/metadata_pools.rs": "4d226d4e741ef991e73a50111d797a1094c77f504be8e2a0f04ae7cacc087bed",
+        "crates/knytos-syscall/src/metadata_pools/tests.rs": "31b2869464675a8075e2e790437bb249212ff09c9942f56fd15d8b6b3924f464",
+        "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+        "scripts/audit-resource-capacity.py": "201c8b274919380769c4c581440cb14221cb8ba17a6f678ade29c6af7a701f3c"
+      },
+      "usable_ram_samples": [
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 392167424
+        },
+        {
+          "growth_reserve_bytes": 67108864,
+          "total_mapped_heap_bytes": 75497472,
+          "usable_bytes": 376438784
+        }
+      ]
+    }
+  },
+  "checks": {
+    "arm-strict-minimal": {
+      "exit": 0,
+      "log": [
+        "    Blocking waiting for file lock on build directory",
+        "   Compiling catten v0.8.1 ($ROOT/crates/catten)",
+        "warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production",
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 9.26s"
+      ]
+    },
+    "arm-strict-test": {
+      "exit": 0,
+      "log": [
+        "    Checking hpke v0.14.0",
+        "    Checking knytos-protocol-kafka v0.1.0 ($ROOT/crates/knytos-protocol-kafka)",
+        "    Checking knytos-kafka-step v0.1.0 ($ROOT/crates/knytos-kafka-step)",
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 7.28s"
+      ]
+    },
+    "cargo fmt --all -- --check": {
+      "exit": 0
+    },
+    "mir-arm": {
+      "exit": 0,
+      "log": [
+        "    Blocking waiting for file lock on build directory",
+        "   Compiling catten v0.8.1 ($ROOT/crates/catten)",
+        "warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production",
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 3.90s"
+      ]
+    },
+    "mir-x86": {
+      "exit": 0,
+      "log": [
+        "   Compiling catten v0.8.1 ($ROOT/crates/catten)",
+        "warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production",
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 4.13s"
+      ]
+    },
+    "python3 scripts/resolve-dependencies.py --check": {
+      "exit": 0
+    },
+    "x86-strict-minimal": {
+      "exit": 0,
+      "log": [
+        "    Blocking waiting for file lock on build directory",
+        "   Compiling catten v0.8.1 ($ROOT/crates/catten)",
+        "warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production",
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 8.84s"
+      ]
+    },
+    "x86-strict-test": {
+      "exit": 0,
+      "log": [
+        "    Checking knytos-launch v0.1.0 ($ROOT/crates/knytos-launch)",
+        "    Checking knytos-protocol-kafka v0.1.0 ($ROOT/crates/knytos-protocol-kafka)",
+        "    Checking knytos-kafka-step v0.1.0 ($ROOT/crates/knytos-kafka-step)",
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 7.26s"
+      ]
+    }
+  },
+  "commands": {
+    "advisory": "python3 scripts/check-dependency-advisories.py",
+    "amd": "KNYTOS_HTTP_HOST_PORT=19744 KNYTOS_DEPLOY_HOST_PORT=19745 scripts/run-x86_64.sh debug --tests --security-test --smp 4 --iommu amd --instance rev2612amd --fresh-storage --timeout 180",
+    "arm": "KNYTOS_HTTP_HOST_PORT=19740 KNYTOS_DEPLOY_HOST_PORT=19741 scripts/run-aarch64.sh debug --tests --security-test --smp 4 --instance rev2612arm --fresh-storage --timeout 180",
+    "arm-boot": "KNYTOS_HTTP_HOST_PORT=19746 KNYTOS_DEPLOY_HOST_PORT=19747 scripts/run-aarch64.sh release --minimal --smp 4 --instance rev2612armmin --fresh-storage --timeout 180",
+    "arm-strict-minimal": "KNYTOS_AARCH64_SERVICE_BUNDLE=\"$PWD/target/embedded-services/aarch64-unknown-none-minimal\" cargo clippy --locked -p catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi -- -D warnings",
+    "arm-strict-test": "KNYTOS_AARCH64_SERVICE_BUNDLE=\"$PWD/target/embedded-services/aarch64-unknown-none\" cargo clippy --locked -p catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings",
+    "capacity": "python3 scripts/audit-resource-capacity.py --usable-mib 374 --usable-mib 359 --policy crates/catten/src/resource_policy/{profile}.rs",
+    "host": "scripts/run-host-tests.sh",
+    "host-full": "scripts/run-host-tests.sh",
+    "intel": "KNYTOS_HTTP_HOST_PORT=19742 KNYTOS_DEPLOY_HOST_PORT=19743 scripts/run-x86_64.sh debug --tests --security-test --smp 4 --iommu intel --instance rev2612intel --fresh-storage --timeout 180",
+    "inventory": "python3 scripts/audit-resource-inventory.py --mir arm-acpi-minimal=target/audit-20261226/arm.mir --mir x86-acpi-minimal=target/audit-20261226/x86.mir --date 2026-12-26 --output target/audit-20261226/resources.json",
+    "mir-arm": "scripts/build-knytos-services.sh --embed --mode minimal > target/audit-20261226/minimal-arm.log 2>&1 && KNYTOS_AARCH64_SERVICE_BUNDLE=\"$PWD/target/embedded-services/aarch64-unknown-none-minimal\" cargo rustc --locked -p catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi -- -Zunpretty=mir -Zmir-include-spans=yes -Zdump-mir-exclude-alloc-bytes=yes > target/audit-20261226/arm.mir 2> target/audit-20261226/mir-arm.log",
+    "mir-x86": "scripts/build-knytos-services-x86_64.sh --mode minimal > target/audit-20261226/minimal-x86.log 2>&1 && KNYTOS_X86_64_SERVICE_BUNDLE=\"$PWD/target/embedded-services/x86_64-unknown-none-minimal\" cargo rustc --locked -p catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi -- -Zunpretty=mir -Zmir-include-spans=yes -Zdump-mir-exclude-alloc-bytes=yes > target/audit-20261226/x86.mir 2> target/audit-20261226/mir-x86.log",
+    "update": "cargo update --dry-run -p curve25519-dalek@5.0.0 -p ecdsa@0.17.0 -p ed25519-dalek@2.2.0",
+    "x86-boot": "KNYTOS_HTTP_HOST_PORT=19748 KNYTOS_DEPLOY_HOST_PORT=19749 scripts/run-x86_64.sh release --minimal --smp 4 --instance rev2612x86min --fresh-storage --timeout 180",
+    "x86-strict-minimal": "KNYTOS_X86_64_SERVICE_BUNDLE=\"$PWD/target/embedded-services/x86_64-unknown-none-minimal\" cargo clippy --locked -p catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi -- -D warnings",
+    "x86-strict-test": "KNYTOS_X86_64_SERVICE_BUNDLE=\"$PWD/target/embedded-services/x86_64-unknown-none\" cargo clippy --locked -p catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings"
+  },
+  "commands_cwd": "repository root",
+  "dependencies": {
+    "advisories": [
+      {
+        "advisory": "RUSTSEC-2026-0620",
+        "package": "curve25519-dalek",
+        "patched": [
+          ">=5.1.0"
+        ],
+        "version": "4.1.3"
+      },
+      {
+        "advisory": "RUSTSEC-2026-0620",
+        "package": "curve25519-dalek",
+        "patched": [
+          ">=5.1.0"
+        ],
+        "version": "5.0.0"
+      }
+    ],
+    "database": {
+      "advisory-count": 1691,
+      "last-commit": "bc59f0e1a3b483937cc168f612e1fee83e0216ec",
+      "last-updated": "2026-12-24T13:07:25+01:00"
+    },
+    "dry_run": {
+      "exit": 0,
+      "output": [
+        "    Updating crates.io index",
+        "     Locking 2 packages to highest Rust 1.102.0-nightly compatible versions",
+        "    Updating curve25519-dalek v5.0.0 -> v5.1.0",
+        "    Updating ecdsa v0.17.0 -> v0.17.1",
+        "note: pass `--verbose` to see 70 unchanged dependencies behind latest",
+        "warning: not updating lockfile due to dry run"
+      ]
+    },
+    "exit": 1,
+    "initial_tool_rejection": {
+      "diagnostic": "error: dependency advisory gate: expected cargo-audit 0.22.2, got cargo-audit-audit 0.23.0",
+      "exit": 2
+    },
+    "lockfile": {
+      "dependency-count": 209
+    },
+    "original_report_sha256": "c6f3cb102433895b8be8ae4dddb6877829c52f04d2f988f626e93655adeaa15c",
+    "policy": {
+      "ignore": [],
+      "informational_warnings": [
+        "unmaintained",
+        "unsound",
+        "notice"
+      ],
+      "severity": null,
+      "target_arch": [],
+      "target_os": []
+    },
+    "scanner": "cargo-audit 0.22.2",
+    "warnings": [
+      {
+        "kind": "yanked",
+        "package": "ecdsa",
+        "version": "0.17.0"
+      }
+    ]
+  },
+  "guest": {
+    "amd": {
+      "exit": 0,
+      "kernel_sha256": "7d1ecefdecef21c5aaae07d2b1930917741c69521b33d818cb5a68ff57be11de",
+      "manifest_sha256": "67e7c3a9be97e3fe3d1820b2c87ab27dabf8c7aa93d7e3686bba1ead14871999",
+      "runner_sha256": "89306370798b66644415bdd69a80e03e8251ab8393d417ddfed476e45debe499",
+      "serial_sha256": "5a9afaa1a32a5e766889fb6b0c846104181e304a1e700d54604c33ff0bb9713c",
+      "verdict": [
+        "[+   102.023943] SELFTEST COMPLETE: passed=17 failed=0 pending=0 passed_bitmap=0x2003bbff failed_bitmap=0x0 pending_bitmap=0x0"
+      ]
+    },
+    "arm": {
+      "exit": 0,
+      "kernel_sha256": "5d8b40bca5aaa666d429535a0d0426bb19d62746d1e01be5fa6ac03c64bc27a0",
+      "manifest_sha256": "5c2a4346d479eb3d6ed378ba8e09f3fb5b55f146e4a3c0a961f0efc7df7d92f1",
+      "runner_sha256": "3fb2b5af1c784eca2e8fb6237bdfeb30991f056e8c2f19313e16fb7b007e8b16",
+      "serial_sha256": "7e568e7bff596b9a0cb558c1f166cfce8fd7344bddcec5ef3051482df712dbe4",
+      "verdict": [
+        "[+    90.713896] SELFTEST COMPLETE: passed=19 failed=0 pending=0 passed_bitmap=0x2003ffff failed_bitmap=0x0 pending_bitmap=0x0"
+      ]
+    },
+    "arm-boot": {
+      "exit": 0,
+      "kernel_sha256": "44522e6884473c34be07e9e124f0824e1f72eccb09877972514194fce984e283",
+      "manifest_sha256": "eaa29f79c73fc38fe21bb4b3960f9b954c4eb5f6f8b4dd23d8976018c6ce949e",
+      "runner_sha256": "f0d90ead27c268bacd0c002743ef4b13659e6c4b1502ee08ab838254583a7f98",
+      "serial_sha256": "f3c5201385bf6adf234185a0499daf1d395556848d4f5960b874c803966d8888",
+      "verdict": [
+        "[+     3.921479] BOOT COMPLETE: validation passed; local storage ready; services submitted"
+      ]
+    },
+    "intel": {
+      "exit": 0,
+      "kernel_sha256": "98c98b1271712b5b2738c7b64c297ca881ad3eabfc6c7ab56e70c17d2e517132",
+      "manifest_sha256": "3b24b4b2c7eec24572da05095069b447f5c7fe0308074828f0990f276430dace",
+      "runner_sha256": "4654b321379b043eebfe99a64f4a62e4b255db22ffc87a231bc4eb103fd9130a",
+      "serial_sha256": "c020a16f848b9c25490a225bce954bc6c175b871acb2da5b0f6f53e9c5daaabc",
+      "verdict": [
+        "[+   101.705003] SELFTEST COMPLETE: passed=17 failed=0 pending=0 passed_bitmap=0x2003bbff failed_bitmap=0x0 pending_bitmap=0x0"
+      ]
+    },
+    "x86-boot": {
+      "exit": 0,
+      "kernel_sha256": "719daa93ed3f96d22a768ad9f7833cc56df0a06f4fc6d40687572a0ada011a21",
+      "manifest_sha256": "59a137c02e81f882321f7b314eb7706cbb5dc2eaeb7f4371811e1c6fa4dfd4c8",
+      "runner_sha256": "ed778a9ec1853b3195ee72f971dabfb4124b66a7287035edc239809d4ac19722",
+      "serial_sha256": "f7db001354b1aaf6980dd0b69bd16abfdb1b185e14271311a062b2287452e6e5",
+      "verdict": [
+        "[+     3.769027] BOOT COMPLETE: validation passed; local storage ready; services submitted"
+      ]
+    }
+  },
+  "host": {
+    "host": {
+      "exit": 1,
+      "original_log_sha256": "eed7dad22455e4a07797ced3df841d83b38011a9f7ae87eb011f25afbb0ca12b",
+      "rust_harness_summaries": 0,
+      "rust_totals": {},
+      "unittest_method_sum": 129
+    },
+    "host-full": {
+      "exit": 0,
+      "original_log_sha256": "48594a1adbb94a013316f342dbfe93eeb95753afdf3ff0f88265cec8d2d1172d",
+      "rust_harness_summaries": 100,
+      "rust_totals": {
+        "failed": 0,
+        "filtered_out": 1,
+        "ignored": 5,
+        "measured": 0,
+        "passed": 1487
+      },
+      "unittest_method_sum": 187
+    }
+  },
+  "inputs": {
+    ".cargo/audit-version": "76dff43b6331e7f1a4f0d1b14bbc1c3e001190af5a7ed008ab165bbc3c815e12",
+    ".cargo/audit.toml": "6dedf4733a1def7aab3bb002f58c005b1d0d05d7a54dea7308847b90e60d3fdd",
+    ".github/workflows/ci.yml": "2ba41c9a6b42b4e8e1a3ca544550be576764a776be13372cb0466679ec2fa991",
+    ".github/workflows/dependency-advisories.yml": "0d307bc8b7f4e1fd523b3572af19d0a231365ca7f5fd992f9853888a0efcecd9",
+    "Cargo.lock": "7bf0f8f93a16e528bb15655f0ae205ac84ecc6a808362e4c2982b089cabf010a",
+    "Cargo.toml": "34cfdef777b84e4cbad80468d1dd089bb2174e71b7d3c7ee2d39cba6c50a0880",
+    "dependencies.lock": "12085706abb6291de5c1cd94236a06ceeee02346f4f6f91a3b8b6ef1c1d2b2ca",
+    "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+    "scripts/check-dependency-advisories.py": "f0d601732ebf1beef98c10742121c224d38d026d2df41df06e90463a7e8bb379",
+    "scripts/run-aarch64.sh": "1aa056fd82f5be585ca166690322f4877fd4c67078e02f40db79c4623b78307c",
+    "scripts/run-host-tests.sh": "45a8965ea816392f061155dc48316b383508bc3a81c93b1cce38eb5594bd9b26",
+    "scripts/run-x86_64.sh": "fc58c9c966ee81df771256aa0d1ada4d2ca7f948be34dcd50548571326e9af51"
+  },
+  "subject": "304569d9603d3101c4ee224ec10949726d6c1913",
+  "versions": {
+    "cargo": "cargo 1.102.0-nightly (ede6cefea 2026-11-11)",
+    "git": "git version 2.98.0",
+    "host": "Darwin 27.3.0 arm64",
+    "python3": "Python 3.11.18",
+    "qemu-system-aarch64": "QEMU emulator version 11.2.0",
+    "qemu-system-x86_64": "QEMU emulator version 11.2.0",
+    "rustc": "rustc 1.102.0-nightly (5f4effd57 2026-11-13)"
+  }
+}

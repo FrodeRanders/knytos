@@ -137,9 +137,18 @@ def main():
             save()
         for architecture in args.architectures:
             if not args.reuse_bundle:
-                builder = [ROOT / "scripts/build-knytos-services.sh", "--embed"] if architecture == "aarch64" else [ROOT / "scripts/build-knytos-services-x86_64.sh"]
-                if command(builder, output / (architecture + "-bundle.log"), timeout=args.build_timeout) != 0:
-                    raise RuntimeError("service bundle build failed")
+                # The guest skips all embedding below. Match the regular test
+                # runner even after a minimal build removed test-only images.
+                if architecture == "aarch64":
+                    builders = [
+                        [ROOT / "scripts/build-knytos-services.sh", "--embed", "--mode", "test"],
+                        [ROOT / "scripts/build-knytos-user.sh", "--embed"],
+                    ]
+                else:
+                    builders = [[ROOT / "scripts/build-knytos-services-x86_64.sh", "--mode", "test"]]
+                for builder in builders:
+                    if command(builder, output / (architecture + "-bundle.log"), timeout=args.build_timeout) != 0:
+                        raise RuntimeError(f"{builder[0].name} failed for {architecture}")
             for case in args.cases:
                 instance = f"management-startup-{architecture[:3]}-{case}-{private.name[-6:]}"
                 environment = dict(os.environ)

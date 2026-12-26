@@ -253,11 +253,11 @@ pub enum KafkaAuthentication<'a> {
         username: &'a [u8],
         password: &'a [u8],
     },
-    MtlsP256 {
+    MtlsP384 {
         certificate_der: &'a [u8],
         private_key_der: &'a [u8],
     },
-    ScramSha256AndMtlsP256 {
+    ScramSha256AndMtlsP384 {
         username: &'a [u8],
         password: &'a [u8],
         certificate_der: &'a [u8],
@@ -955,19 +955,19 @@ pub fn launch_kafka_profile(ns: &NameServiceHandle, profile: &KafkaProfile<'_>) 
                 username,
                 password,
             },
-            KafkaAuthentication::MtlsP256 {
+            KafkaAuthentication::MtlsP384 {
                 certificate_der,
                 private_key_der,
-            } => knytos_protocol_kafka::Authentication::MtlsP256 {
+            } => knytos_protocol_kafka::Authentication::MtlsP384 {
                 certificate_der,
                 private_key_der,
             },
-            KafkaAuthentication::ScramSha256AndMtlsP256 {
+            KafkaAuthentication::ScramSha256AndMtlsP384 {
                 username,
                 password,
                 certificate_der,
                 private_key_der,
-            } => knytos_protocol_kafka::Authentication::ScramSha256AndMtlsP256 {
+            } => knytos_protocol_kafka::Authentication::ScramSha256AndMtlsP384 {
                 username,
                 password,
                 certificate_der,

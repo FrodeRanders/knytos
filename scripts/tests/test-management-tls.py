@@ -56,7 +56,7 @@ def healthy(port, payload, code, role="reader"):
             time.sleep(0.25)
     with client:
         assert client.version() == "TLSv1.3", client.version()
-        assert client.cipher()[0] == "TLS_AES_128_GCM_SHA256", client.cipher()
+        assert client.cipher()[0] == "TLS_AES_256_GCM_SHA384", client.cipher()
         assert client.selected_alpn_protocol() == "http/1.1"
         actual, body = response(client, payload)
         assert actual == code, (actual, body)

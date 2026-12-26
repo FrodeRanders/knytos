@@ -12,7 +12,7 @@ keywords = ["embedded", "async", "tls", "no_std", "network"]
 exclude = [".github", ".cargo"]
 
 [package.metadata.docs.rs]
-features = ["rustpki", "ed25519", "p256", "p384"]
+features = ["rustpki", "p384"]
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
@@ -40,11 +40,9 @@ revision = "6487c62bb084c33361822022e21836ddfd48388f"
 default = []
 std = ["embedded-io/std", "embedded-io-async/std"]
 rustpki = []
-ed25519 = []
-p256 = []
 p384 = []
 
 # Source branches for upstream-only configurations remain inactive. Adding one
 # to this manifest requires separate backend/advisory/target qualification.
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)', 'cfg(feature, values("rsa", "defmt", "webpki", "x25519", "mlkem", "tokio"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)', 'cfg(feature, values("p256", "ed25519", "rsa", "defmt", "webpki", "x25519", "mlkem", "tokio"))'] }

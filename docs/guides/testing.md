@@ -808,7 +808,7 @@ consume-transform-produce transaction with the consumer offset included. The
 runner creates a fresh single-partition `knytos-events` topic and removes
 the fixture and its volumes on exit. See
 [Kafka client service](../reference/kafka-client.md#docker-integration-test).
-The launcher and connector use the sole `CHKAFP7` profile. Host controls reject
+The launcher and connector use the sole `CHKAFP8` profile. Host controls reject
 retired section layouts, unknown authentication choices, credentials for disabled
 mechanisms, incomplete records and trailing data; they do not establish TLS
 validity. The native fixture exercises verified TLS with combined SCRAM/mTLS

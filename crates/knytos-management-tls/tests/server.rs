@@ -71,7 +71,7 @@ impl Fixture {
             fixture.command(&[
                 "ecparam",
                 "-name",
-                "prime256v1",
+                "secp384r1",
                 "-genkey",
                 "-noout",
                 "-out",
@@ -82,6 +82,7 @@ impl Fixture {
             "req",
             "-x509",
             "-new",
+            "-sha384",
             "-key",
             "ca.key",
             "-days",
@@ -95,6 +96,7 @@ impl Fixture {
             fixture.command(&[
                 "req",
                 "-new",
+                "-sha384",
                 "-key",
                 &format!("{name}.key"),
                 "-subj",
@@ -122,6 +124,7 @@ impl Fixture {
             fixture.command(&[
                 "x509",
                 "-req",
+                "-sha384",
                 "-in",
                 &format!("{name}.csr"),
                 "-CA",
@@ -142,6 +145,7 @@ impl Fixture {
             "req",
             "-x509",
             "-new",
+            "-sha384",
             "-key",
             "foreign.key",
             "-days",
@@ -261,10 +265,18 @@ fn serialized_profile_prepares_without_clock_and_activates_only_after_real_time(
 }
 
 fn client_config(fixture: &Fixture, name: Option<&str>, root: &str) -> Arc<ClientConfig> {
+    client_with_provider(fixture, name, root, rustls::crypto::ring::default_provider())
+}
+
+fn client_with_provider(
+    fixture: &Fixture,
+    name: Option<&str>,
+    root: &str,
+    provider: rustls::crypto::CryptoProvider,
+) -> Arc<ClientConfig> {
     let mut roots = RootCertStore::empty();
     roots.add(fixture.cert(root)).unwrap();
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
-    let builder = ClientConfig::builder_with_provider(provider)
+    let builder = ClientConfig::builder_with_provider(Arc::new(provider))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .unwrap()
         .with_root_certificates(roots);
@@ -344,6 +356,32 @@ fn handshake(
 }
 
 #[test]
+fn management_rejects_retired_group_and_suite_independently() {
+    use rustls::crypto::ring::{
+        cipher_suite,
+        default_provider,
+        kx_group,
+    };
+
+    let fixture = Fixture::new();
+    let mut group = default_provider();
+    group.kx_groups = vec![kx_group::SECP256R1];
+    let mut suite = default_provider();
+    suite.cipher_suites = vec![cipher_suite::TLS13_AES_128_GCM_SHA256];
+    for provider in [group, suite] {
+        let mut server =
+            Session::new(config(fixture.credentials(), clock(), Limits::DEFAULT), 0).unwrap();
+        let config = client_with_provider(&fixture, Some("reader"), "ca", provider);
+        let mut peer = ClientConnection::new(config, "tls.test".try_into().unwrap()).unwrap();
+        assert!(matches!(
+            handshake(&mut server, &mut peer, 97),
+            Err(Error::Tls(rustls::Error::PeerIncompatible(_)))
+        ));
+        assert!(server.identity(10).is_err());
+    }
+}
+
+#[test]
 fn tls13_authenticates_enrolled_roles_with_fragmented_receipts() {
     let fixture = Fixture::new();
     for (name, role) in [("reader", Role::Reader), ("admin", Role::Administrator)] {
@@ -351,6 +389,14 @@ fn tls13_authenticates_enrolled_roles_with_fragmented_receipts() {
             Session::new(config(fixture.credentials(), clock(), Limits::DEFAULT), 0).unwrap();
         let mut client = client(&fixture, Some(name), "ca");
         handshake(&mut server, &mut client, 7).unwrap();
+        assert_eq!(
+            client.negotiated_cipher_suite().unwrap().suite(),
+            rustls::CipherSuite::TLS13_AES_256_GCM_SHA384
+        );
+        assert_eq!(
+            client.negotiated_key_exchange_group().unwrap().name(),
+            rustls::NamedGroup::secp384r1
+        );
         let identity = server.identity(10).unwrap().unwrap();
         assert_eq!(identity.certificate_sha256(), fixture.identity(name, role).certificate_sha256);
         assert_eq!(identity.role(), role);
@@ -610,10 +656,11 @@ fn established_identity_revalidates_intermediate_before_its_leaf_expires() {
     fixture.command(&[
         "req",
         "-new",
+        "-sha384",
         "-newkey",
         "ec",
         "-pkeyopt",
-        "ec_paramgen_curve:prime256v1",
+        "ec_paramgen_curve:secp384r1",
         "-noenc",
         "-subj",
         "/CN=Short issuer",
@@ -630,6 +677,7 @@ fn established_identity_revalidates_intermediate_before_its_leaf_expires() {
     fixture.command(&[
         "x509",
         "-req",
+        "-sha384",
         "-in",
         "issuer.csr",
         "-CA",
@@ -657,6 +705,7 @@ fn established_identity_revalidates_intermediate_before_its_leaf_expires() {
     fixture.command(&[
         "x509",
         "-req",
+        "-sha384",
         "-in",
         "admin.csr",
         "-CA",

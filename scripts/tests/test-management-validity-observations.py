@@ -101,7 +101,7 @@ class ValidityObservations(unittest.TestCase):
         raw, client, policy = MagicMock(), MagicMock(), MagicMock()
         client.__enter__.return_value = client
         client.version.return_value = "TLSv1.3"
-        client.cipher.return_value = ("TLS_AES_128_GCM_SHA256", "TLSv1.3", 128)
+        client.cipher.return_value = ("TLS_AES_256_GCM_SHA384", "TLSv1.3", 256)
         policy.wrap_socket.return_value = client
         for data in (b"H", b"HTTP/1.1 403 Forbidden\r\n"):
             client.recv.side_effect = [data, b""]

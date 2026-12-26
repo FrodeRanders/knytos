@@ -430,21 +430,21 @@ if [ "$S3_TEST" = "1" ]; then
     export KNYTOS_RUSTFS_CERT_DIR="${RUSTFS_TEST_DIR}/certs"
     export KNYTOS_RUSTFS_PORT="19000"
     mkdir -p "$KNYTOS_RUSTFS_CERT_DIR"
-    openssl ecparam -name prime256v1 -genkey -noout \
+    openssl ecparam -name secp384r1 -genkey -noout \
         -out "$KNYTOS_RUSTFS_CERT_DIR/ca.key"
-    openssl req -x509 -new -sha256 -days 2 \
+    openssl req -x509 -new -sha384 -days 2 \
         -key "$KNYTOS_RUSTFS_CERT_DIR/ca.key" \
         -subj "/CN=Knytos RustFS test CA" \
         -addext "basicConstraints=critical,CA:TRUE" \
         -addext "keyUsage=critical,keyCertSign,cRLSign" \
         -out "$KNYTOS_RUSTFS_CERT_DIR/ca.crt"
-    openssl ecparam -name prime256v1 -genkey -noout \
+    openssl ecparam -name secp384r1 -genkey -noout \
         -out "$KNYTOS_RUSTFS_CERT_DIR/rustfs_key.pem"
-    openssl req -new -sha256 \
+    openssl req -new -sha384 \
         -key "$KNYTOS_RUSTFS_CERT_DIR/rustfs_key.pem" \
         -subj "/CN=rustfs.test" \
         -out "$KNYTOS_RUSTFS_CERT_DIR/rustfs.csr"
-    openssl x509 -req -sha256 -days 2 \
+    openssl x509 -req -sha384 -days 2 \
         -in "$KNYTOS_RUSTFS_CERT_DIR/rustfs.csr" \
         -CA "$KNYTOS_RUSTFS_CERT_DIR/ca.crt" \
         -CAkey "$KNYTOS_RUSTFS_CERT_DIR/ca.key" \

@@ -1,16 +1,29 @@
 # Owned TLS client
 
 S3 and Kafka use `knytos_services::tls_client::OwnedTlsStream` for TLS 1.3 with
-AES-128-GCM-SHA-256. The stream owns its socket and stable read/write record
-buffers together. Explicit consuming close returns the socket's logical close
-result; ordinary Drop destroys the connection before wiping the buffers.
+P-384 ECDHE, ECDSA P-384/SHA-384 and `TLS_AES_256_GCM_SHA384`.
+The client advertises one group, one signature scheme and one suite. The
+first flight includes a 97-byte uncompressed P-384 point. The client rejects
+a different ServerHello suite or group before deriving handshake keys.
+Configure the server and its issuing CA for this profile. A peer with only
+the [TLS 1.3 baseline algorithms](https://www.rfc-editor.org/rfc/rfc9846.html#section-9.1)
+cannot connect. Knytos provides no fallback to P-256, Ed25519 or RSA in TLS.
+
+[NIST SP 800-57 Part 1, Table 2](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf#page=68)
+assigns P-384 about 192 bits of classical security strength, up from 128 for
+P-256. These estimates describe the curve operations. The amount and quality
+of fresh randomness still depend on the domain's entropy source.
+
+The stream owns its socket and stable read/write record buffers together.
+Explicit consuming close returns the socket's logical close result.
+Ordinary Drop destroys the connection before wiping the buffers.
 Neither logical close nor byte erasure proves physical retirement.
 
 ## Pinned backend
 
 The workspace uses a [reviewed source copy](../../crates/embedded-tls/UPSTREAM.md)
 of Embassy-based embedded-tls at
-`6487c62bb084c33361822022e21836ddfd48388f`, with the signature-offer corrections
+`6487c62bb084c33361822022e21836ddfd48388f`, with the P-384 and signature-offer changes
 described below. Embassy crypto/backend remains at
 `822a76ea91f2c0885c6eb0c65fe91181e31133e1`, and transitive unitrait at
 `bb96601b3d293fa27d1ca2891f6ea148e534e433`. Upstream still labels this TLS
@@ -21,17 +34,16 @@ manifest exposes only qualified configurations and avoids upstream's `all`
 test-driver dependency graph. Original file hashes, license and local source
 differences are recorded with that workspace member.
 
-TLS enables `rustpki,p256,p384,ed25519`. The RustCrypto backend registers only
-SHA-384/512, HMAC-SHA-384, P-256 ECDH/ECDSA, P-384 ECDSA and Ed25519 operations.
-`knytos-management-tls` registers the shared SHA-256/HMAC-SHA-256 drivers
-over `knytos_launch::sha256`'s erasing owners. Domains supply the sole RNG
-and AES-128-GCM drivers. Do not enable the stock SHA-256, HMAC-SHA-256 or GCM
-drivers, including through another workspace consumer's test dependencies;
-duplicate exported driver symbols reject the linked build. Avoid the backend
-`all` feature. The source pins
-select crypto implementations; they do not introduce an Embassy executor.
+TLS enables `rustpki,p384`. The pinned RustCrypto backend registers only
+P-384 ECDH and ECDSA. `knytos-management-tls` registers SHA-384 and HMAC-SHA-384
+using the same erasing owners as the management server. Domains supply the
+sole RNG and AES-256-GCM drivers. Keep the stock hash, HMAC and GCM drivers
+disabled, including through another workspace consumer's test dependencies.
+The linker rejects duplicate exported driver symbols. Avoid the backend
+`all` feature. The source pins select crypto implementations without
+introducing an Embassy executor.
 
-The sole crypto-bigint version is 0.7.10, with P-256/P-384 0.14.0 and
+The sole crypto-bigint version is 0.7.10, with P-384 0.14.0 and
 elliptic-curve 0.14.3. The [advisory gate](dependency-advisories.md) checks the
 complete root graph, including independent consumers of SHA/signature APIs.
 
@@ -154,7 +166,7 @@ plaintext fallback. The verifier authenticates a leaf signed directly by the
 configured root, checks its hostname and dates, and verifies the handshake
 signature. It does not validate general intermediate chains.
 
-mTLS accepts a typed P-256 SEC1 private key. P-256's parser preserves curve OID
+mTLS accepts a typed P-384 SEC1 private key. P-384's parser preserves curve OID
 and optional public-key consistency checks; the upstream scalar-length-only
 convenience parser is not used. Conversion to Embassy's signing key uses a
 zeroizing scalar temporary. The owning prepared handshake retains that key and
@@ -170,15 +182,18 @@ cipher vectors and tamper controls run on the host and signed native probe.
 The AES erasure bounds, authentication-state destructor guards and freestanding
 x86 `polyval_force_soft` selection remain enforced.
 
-Selected SHA-256 transcript and HMAC contexts retain the shared erasing owners
+Selected SHA-384 transcript and HMAC contexts retain the shared erasing owners
 through Embassy's opaque Drop/Clone forwarding. Normalization, pads, unfinished
 states and finalization scratch follow those owners' existing erasure policy;
 the plain ABI digest/tag outputs remain with their TLS callers. Compile-time
 `ZeroizeOnDrop` bounds apply to the drivers' concrete associated context types.
-The [shared-owner checks](../reports/audits/evidence/2026-10-31-embassy-hash-owners.json)
-cover initialized owner fields, selected-suite vectors, registration collisions
-and interoperability. Opaque padding and every compiler copy have no new memory
-measurement. Other hash families retain their separate policies.
+Host tests inspect the encoded ClientHello and require OpenSSL to authenticate
+both service-only and mutual TLS sessions. Host and signed guest controls use
+the selected suite for AES-256-GCM and SHA-384/HMAC reference vectors, including
+HMAC key normalization and clone/finalize paths. The
+[earlier SHA-256 checks](../reports/audits/evidence/2026-10-31-embassy-hash-owners.json)
+apply only to the earlier provider. No new measurement covers opaque padding,
+compiler copies or physical storage.
 
 Curve secret/signing/shared-secret owners have erasing destructors. TLS traffic
 secrets, IVs, HKDF PRK, signature-library intermediates, compiler copies and

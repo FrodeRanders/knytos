@@ -68,7 +68,7 @@ def exchange(policy, port, payload, expected, budget, session=None, *, include_b
                 raw.close()
             raise
     with client:
-        if client.version() != "TLSv1.3" or client.cipher()[0] != "TLS_AES_128_GCM_SHA256":
+        if client.version() != "TLSv1.3" or client.cipher()[0] != "TLS_AES_256_GCM_SHA384":
             raise ProbeFailure("unexpected TLS negotiation")
         client.settimeout(remaining())
         client.sendall(payload)  # Accepted HTTP uncertainty is never retried.

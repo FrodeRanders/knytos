@@ -8,8 +8,12 @@ appendix, and the living [`architecture/`](../architecture/README.md) and
 
 ## Audits
 
-The [audit archive](audits/README.md) indexes the dated reports and their retained
-execution records. For current knowledge and work, use:
+The [audit archive](audits/README.md) indexes dated execution records. The
+[December security review](audits/2026-12-26-security-review.md) includes
+the original gate failure and a digest-based recovery procedure for pre-rename
+records. The [P-384 follow-up](audits/2026-12-27-security-dependencies.md)
+records the changed graph and fresh qualification. The following references
+track ongoing work.
 
 | Need | Document |
 | --- | --- |

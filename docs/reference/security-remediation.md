@@ -1,6 +1,6 @@
 # Security remediation status and completion criteria
 
-Current status updated 2026-11-11. This page records implemented scope,
+Current status updated 2026-12-26. This page records implemented scope,
 remaining acceptance gates and unresolved incidents. Finding dispositions are
 unchanged by documentation consolidation. Source and executable tests define
 current behavior; qualification records cover only their executed scope.
@@ -10,6 +10,13 @@ the reusable reasoning and [subsystem contributor contracts](contributor-contrac
 for implementation requirements. [Historical audits](../reports/README.md#audits)
 retain their original findings and execution records. Their old remaining-work
 paragraphs are not the current backlog.
+
+The [December security review](../reports/audits/2026-12-26-security-review.md)
+records the original dependency rejection, a fresh resource inventory and
+digest-based recovery of historical evidence after the rename. The
+[P-384 qualification](../reports/audits/2026-12-27-security-dependencies.md)
+clears the dependency scan on the changed graph. Production trust remains
+disabled and all aggregate resource gates remain open.
 
 The [SEC-07/18 closure plan](security-closure-plan.md) defines eight work packages:
 Q1's snapshot/scratch batch, Q2's launch/handoff/cache batch and
@@ -167,10 +174,10 @@ Preserve exact owners, fences and charges throughout either milestone.
 | --- | --- | --- |
 | SEC-04, partial | One immutable kernel trust policy, signed policy/key binding and an x86 disposable Secure Boot fixture | Protected executable boot/enrollment, rollback-resistant installed state, independent authorities and recipient-key custody. Public fixture keys/state never qualify production. |
 | SEC-08, open | Bounded discovery and reliable-message session/sequence checks | Enrolled cryptographic node identities; authenticated/encrypted node/control/data channels bound to cluster, role, session and freshness; substitution/replay/revocation/restart controls. |
-| SEC-10, partial | Native TLS 1.3 management, enrolled reader/administrator roles, signed mutations, x86 restart revocation, native date/session checks and scoped post-leader-loss direct/VIP progress | Protected credential installation/custody, ARM rotation, broader live replacement/revocation, session interruption and pressure/fault qualification. |
+| SEC-10, partial | P-384 management TLS, enrolled reader/administrator roles and signed mutations. Earlier provider checks covered x86 restart revocation and scoped post-leader-loss direct/VIP progress. | Protected credential installation/custody, P-384 rotation on both architectures, broader live replacement/revocation, session interruption and pressure/fault qualification. |
 | SEC-09, open | SNTP/holdover, uncertainty reporting and fail-closed management checks on observed UTC loss/rollback | Authenticated security-time provenance and freshness/uncertainty across loss, rollback and restart. Deployment-agent-supplied expiry time and nonzero SNTP cannot establish this. |
-| SEC-14, partial | Locked/pinned build inputs, a fail-closed complete-lockfile CI gate and a weekly/manual advisory workflow; the October 30 fresh 205-package scan has zero vulnerabilities/warnings | Hosted workflow activation and required-check enforcement, license policy and protected release provenance. Local workflow validation is not hosted execution; a recorded scan is point-in-time evidence. See [advisory operation](dependency-advisories.md). |
-| SEC-15, partial | Specific credential/profile/SCRAM/hash/AES-GCM owners erase named storage; management and connector TLS share erasing SHA-256/HMAC contexts, including unfinished contexts and forks; domain-owned entropy and selected backend guards | Complete TLS/library state and copy inventory, remaining connector key-schedule/other hash state, compiler/allocator/physical copies, forced termination and custody qualification. Ordinary Drop cannot promise erasure after abort. See [secret-state lifetimes](secret-state-lifetimes.md). |
+| SEC-14, partial | The [unfiltered gate](dependency-advisories.md) passed for 200 packages with no warnings. Both native targets and the affected TLS clients passed local qualification. | Hosted workflow activation, required-check enforcement, license policy, protected release provenance and third-party qualification remain open. |
+| SEC-15, partial | Specific credential/profile/SCRAM/hash/AES-GCM owners erase named storage; management and connector TLS share erasing SHA-384/HMAC contexts, including unfinished contexts and forks; domain-owned entropy and selected backend guards | Complete TLS/library state and copy inventory, remaining connector key-schedule/other hash state, compiler/allocator/physical copies, forced termination and custody qualification. Ordinary Drop cannot promise erasure after abort. See [secret-state lifetimes](secret-state-lifetimes.md). |
 
 Trust installation/custody precedes production enrollment and authenticated
 channels; authenticated security time is required before relying on expiry as a

@@ -21,7 +21,7 @@ broker, group, transactional identity, or topic. A deployment controller can
 therefore replace or rotate the connector profile independently of rebuilding
 the producer, consumer, transactional-step, or procedure artifacts.
 
-Profile version 7 separates a diagnostic connector instance name from a
+Profile version 8 separates a diagnostic connector instance name from a
 bounded set of application-facing authority endpoints. Each endpoint has a
 non-empty printable-ASCII name of at most 256 bytes and a Kafka-rights ceiling
 that must be a subset of the connector's profile ceiling. The connector checks
@@ -34,8 +34,8 @@ an access point.
 
 ![Secrets remain in connectors while applications receive attenuated capabilities](../manual-v2/figures/external-service-capabilities.svg)
 
-Connector-only authentication uses the fixed `CHKAFP7` profile header and
-one explicit choice: none, SCRAM-SHA-256, P-256 mTLS, or both. Four credential
+Connector-only authentication uses the fixed `CHKAFP8` profile header and
+one explicit choice: none, SCRAM-SHA-256, P-384 mTLS, or both. Four credential
 lengths delimit bounded fields; disabled mechanisms require empty fields.
 Unknown choices, missing required material and retired section-based profiles
 reject before broker connection. The shared encoder copies borrowed fields
@@ -52,7 +52,7 @@ kafka-step        --bounded invocation----------> activity procedure
 ```
 
 The current data-plane supports verified TLS trust anchors, connector-only
-SASL/SCRAM-SHA-256 credentials, and connector-only P-256 mTLS identities.
+SASL/SCRAM-SHA-256 credentials, and connector-only P-384 mTLS identities.
 Usernames, passwords, client private keys, salted keys, nonces, and broker
 challenges never cross the application IPC boundary; password, private-key,
 and derived-key copies use zeroizing storage. SCRAM and mTLS may be provisioned

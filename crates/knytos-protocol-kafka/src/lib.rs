@@ -91,8 +91,8 @@ pub const MAX_INSTANCE_NAME_BYTES: usize = 256;
 /// Bounded number of separately published capability-bearing access points.
 pub const MAX_AUTHORITY_ENDPOINTS: usize = 64;
 pub const DEFAULT_ROUTE: u16 = 0;
-pub const PROFILE_MAGIC: [u8; 8] = *b"CHKAFP7\0";
-pub const PROFILE_VERSION: u16 = 7;
+pub const PROFILE_MAGIC: [u8; 8] = *b"CHKAFP8\0";
+pub const PROFILE_VERSION: u16 = 8;
 pub const PROFILE_HEADER_LEN: usize = 112;
 pub const PROFILE_DIGEST_OFFSET: usize = 16;
 pub const PROFILE_DIGEST_LEN: usize = 32;
@@ -103,8 +103,8 @@ pub const MAX_PROFILE_BYTES: usize = 64 * 1024;
 pub const PROFILE_FLAG_TLS: u16 = 1;
 const AUTH_NONE: u16 = 0;
 const AUTH_SCRAM_SHA_256: u16 = 1;
-const AUTH_MTLS_P256: u16 = 2;
-const AUTH_SCRAM_SHA_256_AND_MTLS_P256: u16 = 3;
+const AUTH_MTLS_P384: u16 = 2;
+const AUTH_SCRAM_SHA_256_AND_MTLS_P384: u16 = 3;
 pub const RECORD_REQUEST_MAGIC: u32 = 0x3152_464b; // "KFR1" LE
 pub const RECORD_REQUEST_HEADER_LEN: usize = 24;
 pub const FLAG_NULL_KEY: u16 = 1 << 0;
@@ -157,11 +157,11 @@ pub enum Authentication<'a> {
         username: &'a [u8],
         password: &'a [u8],
     },
-    MtlsP256 {
+    MtlsP384 {
         certificate_der: &'a [u8],
         private_key_der: &'a [u8],
     },
-    ScramSha256AndMtlsP256 {
+    ScramSha256AndMtlsP384 {
         username: &'a [u8],
         password: &'a [u8],
         certificate_der: &'a [u8],
@@ -673,7 +673,7 @@ fn validate_profile(profile: &ProfileView<'_, '_>) -> Result<(), ProfileError> {
                 return Err(ProfileError::InvalidField);
             }
         }
-        Authentication::MtlsP256 {
+        Authentication::MtlsP384 {
             certificate_der,
             private_key_der,
         } => {
@@ -681,7 +681,7 @@ fn validate_profile(profile: &ProfileView<'_, '_>) -> Result<(), ProfileError> {
                 return Err(ProfileError::InvalidField);
             }
         }
-        Authentication::ScramSha256AndMtlsP256 {
+        Authentication::ScramSha256AndMtlsP384 {
             username,
             password,
             certificate_der,
@@ -757,17 +757,17 @@ fn authentication_fields(authentication: Authentication<'_>) -> (u16, [&[u8]; 4]
             username,
             password,
         } => (AUTH_SCRAM_SHA_256, [username, password, &[], &[]]),
-        Authentication::MtlsP256 {
+        Authentication::MtlsP384 {
             certificate_der,
             private_key_der,
-        } => (AUTH_MTLS_P256, [&[], &[], certificate_der, private_key_der]),
-        Authentication::ScramSha256AndMtlsP256 {
+        } => (AUTH_MTLS_P384, [&[], &[], certificate_der, private_key_der]),
+        Authentication::ScramSha256AndMtlsP384 {
             username,
             password,
             certificate_der,
             private_key_der,
         } => (
-            AUTH_SCRAM_SHA_256_AND_MTLS_P256,
+            AUTH_SCRAM_SHA_256_AND_MTLS_P384,
             [username, password, certificate_der, private_key_der],
         ),
     }
@@ -791,19 +791,19 @@ fn decode_authentication<'a>(
                 password,
             })
         }
-        AUTH_MTLS_P256 if username.is_empty() && password.is_empty() => {
-            Ok(Authentication::MtlsP256 {
+        AUTH_MTLS_P384 if username.is_empty() && password.is_empty() => {
+            Ok(Authentication::MtlsP384 {
                 certificate_der,
                 private_key_der,
             })
         }
-        AUTH_SCRAM_SHA_256_AND_MTLS_P256 => Ok(Authentication::ScramSha256AndMtlsP256 {
+        AUTH_SCRAM_SHA_256_AND_MTLS_P384 => Ok(Authentication::ScramSha256AndMtlsP384 {
             username,
             password,
             certificate_der,
             private_key_der,
         }),
-        AUTH_NONE | AUTH_SCRAM_SHA_256 | AUTH_MTLS_P256 => Err(ProfileError::InvalidField),
+        AUTH_NONE | AUTH_SCRAM_SHA_256 | AUTH_MTLS_P384 => Err(ProfileError::InvalidField),
         _ => Err(ProfileError::UnsupportedAuthentication),
     }
 }
@@ -1138,7 +1138,7 @@ mod tests {
             max_produce_routes: 64,
             group: b"workers",
             transactional_id: b"worker-1",
-            authentication: Authentication::ScramSha256AndMtlsP256 {
+            authentication: Authentication::ScramSha256AndMtlsP384 {
                 username: b"worker",
                 password: b"secret",
                 certificate_der: b"client-certificate",
@@ -1166,11 +1166,11 @@ mod tests {
                 username: b"worker",
                 password: b"secret",
             },
-            Authentication::MtlsP256 {
+            Authentication::MtlsP384 {
                 certificate_der: b"certificate",
                 private_key_der: b"private-key",
             },
-            Authentication::ScramSha256AndMtlsP256 {
+            Authentication::ScramSha256AndMtlsP384 {
                 username: b"worker",
                 password: b"secret",
                 certificate_der: b"certificate",
@@ -1200,7 +1200,7 @@ mod tests {
             refresh_profile_digest(&mut encoded);
             assert!(Profile::decode(&encoded) == Err(ProfileError::UnsupportedAuthentication));
         }
-        profile.authentication = Authentication::ScramSha256AndMtlsP256 {
+        profile.authentication = Authentication::ScramSha256AndMtlsP384 {
             username: b"worker",
             password: b"secret",
             certificate_der: b"certificate",
@@ -1212,14 +1212,14 @@ mod tests {
         }
         // A supported mode must not silently discard credentials belonging to
         // another mode, even when the lengths and integrity digest are valid.
-        for kind in [AUTH_NONE, AUTH_SCRAM_SHA_256, AUTH_MTLS_P256] {
+        for kind in [AUTH_NONE, AUTH_SCRAM_SHA_256, AUTH_MTLS_P384] {
             let mut encoded = full.clone();
             put_u16(&mut encoded, 90, kind);
             refresh_profile_digest(&mut encoded);
             assert!(Profile::decode(&encoded) == Err(ProfileError::InvalidField));
         }
         // Selecting a supported mode does not synthesize absent material.
-        for kind in [AUTH_SCRAM_SHA_256, AUTH_MTLS_P256, AUTH_SCRAM_SHA_256_AND_MTLS_P256] {
+        for kind in [AUTH_SCRAM_SHA_256, AUTH_MTLS_P384, AUTH_SCRAM_SHA_256_AND_MTLS_P384] {
             let mut encoded = plain.clone();
             put_u16(&mut encoded, 90, kind);
             refresh_profile_digest(&mut encoded);
@@ -1467,7 +1467,7 @@ mod tests {
             max_produce_routes: 64,
             group: b"workers",
             transactional_id: b"worker-1",
-            authentication: Authentication::MtlsP256 {
+            authentication: Authentication::MtlsP384 {
                 certificate_der: b"client-certificate",
                 private_key_der: b"client-private-key",
             },
@@ -1478,14 +1478,14 @@ mod tests {
 
         profile.tls = true;
         profile.ca_certificate_der = b"certificate";
-        profile.authentication = Authentication::MtlsP256 {
+        profile.authentication = Authentication::MtlsP384 {
             certificate_der: b"",
             private_key_der: b"client-private-key",
         };
         assert_eq!(profile.encode(), Err(ProfileError::InvalidField));
 
         let oversized_private_key = alloc::vec![0; MAX_MTLS_PRIVATE_KEY_BYTES + 1];
-        profile.authentication = Authentication::MtlsP256 {
+        profile.authentication = Authentication::MtlsP384 {
             certificate_der: b"client-certificate",
             private_key_der: &oversized_private_key,
         };

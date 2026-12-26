@@ -38,7 +38,7 @@ config-page entries. It contains broker addresses and TLS identities/trust
 anchor, consume route, ordered produce routes, consumer group, transactional
 identity, optional connector-only SASL credentials, rights, transaction timeout,
 and an operator-selected route ceiling.
-The launcher encodes profile version 7 (`CHKAFP7`), calculates a SHA-256
+The launcher encodes profile version 8 (`CHKAFP8`), calculates a SHA-256
 integrity digest, and transfers its memory capability with kernel-enforced
 `MAP_READ` rights only.
 Typed profile-capability metadata carries the exact meaningful byte length; it
@@ -54,8 +54,8 @@ not the profile or its broker/TLS/SASL configuration. Client-certificate
 secrets reside in the same connector-only profile and remain absent from the
 application-facing IPC protocol.
 
-Authentication is one closed choice: `None`, `ScramSha256`, `MtlsP256`,
-or `ScramSha256AndMtlsP256`. The fixed header declares the four credential
+Authentication is one closed choice: `None`, `ScramSha256`, `MtlsP384`,
+or `ScramSha256AndMtlsP384`. The fixed header declares the four credential
 lengths; fields for disabled mechanisms must be empty and fields for selected
 mechanisms must satisfy their existing nonempty size/syntax bounds. Unknown
 choices and retired formats reject before broker connection. There are no
@@ -71,15 +71,15 @@ same borrowed parser/field validator as owned decode. It uses 3840 bytes of fixe
 list scratch (compile-time ceiling 4096), makes no heap allocation and retains
 credential bytes behind the input borrow. The userspace decoder materializes
 its three vectors only after complete validation. The full 64 KiB frame and
-64 routes/31 additional brokers/64 authorities remain accepted; no wire, rights
-or authentication rule changes.
+64 routes/31 additional brokers/64 authorities remain accepted.
 
 ### Current profile wire contract
 
-The only accepted profile is `CHKAFP7\0`, version 7, with an exact 112-byte
+The only accepted profile is `CHKAFP8\0`, version 8, with an exact 112-byte
 header. Integers are little-endian; the total meaningful length must equal the
 input length. SHA-256 covers the entire record with bytes 16--47 zeroed during
-hashing. Reserved bytes and unknown TLS flags reject.
+hashing. Reserved bytes and unknown TLS flags reject. Version 8 assigns
+P-384 identities to both mTLS choices.
 
 | Offset | Field |
 | --- | --- |
@@ -102,7 +102,7 @@ username, password, client certificate and private key, then produce routes,
 additional brokers and authority endpoints. Empty disabled fields occupy no
 payload bytes. Existing route (8-byte header), broker (8-byte header) and
 authority (16-byte header) records retain their bounds and zero-reserved fields.
-No suffix or padding is accepted. `CHKAFP1`--`CHKAFP6` and the retired 104-byte
+No suffix or padding is accepted. `CHKAFP1`--`CHKAFP7` and the retired 104-byte
 section layout reject even with a correct integrity digest; old encrypted
 operational envelopes must be regenerated from reviewed current profiles,
 not relabelled or filled with defaults. Their outer envelope and catalog
@@ -297,7 +297,7 @@ Setting `KafkaProfile::tls` selects the shared owned TLS transport and never
 downgrades to plaintext. The client verifies the broker's certificate chain,
 DNS identity from `kfk_host`, validity interval against synchronized UTC from
 the time service, and its signature using the explicitly provisioned DER trust
-anchor. It currently uses TLS 1.3 with AES-128-GCM-SHA-256.
+anchor. It currently uses TLS 1.3 with P-384 and AES-256-GCM-SHA-384.
 
 Handshake randomness comes first from the architecture RNG syscall and then
 from the optional `rng` service backed by protected VirtIO RNG DMA. If trusted
@@ -362,10 +362,10 @@ release; the shared TLS helper creates its owner before calling the reader.
 Library record/key-schedule state and kernel socket backing remain separate
 qualification. See the [receive report](../reports/audits/2026-10-19-security-receive-owners.md).
 
-The profile supports `None`, `ScramSha256`, `MtlsP256`, or
-`ScramSha256AndMtlsP256`. The mTLS variants carry one DER-encoded X.509 client
-certificate and its DER-encoded SEC1 P-256 private key. The connector signs the
-TLS 1.3 client-authentication transcript with ECDSA P-256/SHA-256 on every
+The profile supports `None`, `ScramSha256`, `MtlsP384`, or
+`ScramSha256AndMtlsP384`. The mTLS variants carry one DER-encoded X.509 client
+certificate and its DER-encoded SEC1 P-384 private key. The connector signs the
+TLS 1.3 client-authentication transcript with ECDSA P-384/SHA-384 on every
 broker connection. Certificate and key sizes are bounded at profile decoding;
 the key is parsed before the connection is opened and retained in zeroizing
 storage. SCRAM-SHA-512, OAuth bearer tokens, Kerberos, certificate chains, and
@@ -392,15 +392,15 @@ This first profile is deliberately narrow:
   certificate chains, external hostname resolution, or TLS 1.2; and
 - records are bounded by the one-page application ABI.
 
-For a centrally managed cluster, verify that SCRAM-SHA-256 and/or P-256 mTLS is
+For a centrally managed cluster, verify that SCRAM-SHA-256 and/or P-384 mTLS is
 permitted, or add the site's required authentication mechanism; do not expose
 an unauthenticated listener merely to fit the client. Verify that the broker
-permits TLS 1.3 and a certificate signature supported by the selected embedded
-TLS feature set.
+permits P-384 ECDHE, ECDSA P-384/SHA-384 and the TLS 1.3
+`TLS_AES_256_GCM_SHA384` suite.
 
 ## Docker integration test
 
-The opt-in runner creates an ephemeral CA, server certificate, and P-256 client
+The opt-in runner creates an ephemeral CA, server certificate, and P-384 client
 identity, starts a fresh three-broker Apache Kafka KRaft fixture with verified
 external TLS, required mTLS, and SCRAM-SHA-256 client authentication
 listeners, creates three-replica `knytos-events` and `knytos-results`
@@ -488,8 +488,8 @@ The borrowed `Authentication` and `Profile` types have no aggregate Debug
 implementation. Existing borrowed Copy/Clone/equality behavior remains; profile
 Clone still allocates its metadata vectors while borrowing credential fields.
 Individual fields and encoded bytes can still be explicitly copied or formatted.
-This does not qualify every diagnostic/provisioning path. CHKAFP7 bytes, integrity
-digest, authentication choices, bounds and rejection behavior are unchanged.
+This does not qualify every diagnostic/provisioning path. CHKAFP8 retains the single-allocation
+owner and digest rules for the new P-384 profile.
 
 Ordinary Drop erases the encoded frame after launch or abandonment. Its source
 credentials, original launch memory, connector-local profile copies, third-party

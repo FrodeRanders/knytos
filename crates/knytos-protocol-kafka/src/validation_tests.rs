@@ -101,11 +101,11 @@ fn validation_and_owned_decode_share_complete_acceptance_and_zero_heap_rejection
             username: b"user",
             password: b"password",
         },
-        Authentication::MtlsP256 {
+        Authentication::MtlsP384 {
             certificate_der: b"certificate",
             private_key_der: b"private-key",
         },
-        Authentication::ScramSha256AndMtlsP256 {
+        Authentication::ScramSha256AndMtlsP384 {
             username: b"user",
             password: b"password",
             certificate_der: b"certificate",

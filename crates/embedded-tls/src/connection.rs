@@ -18,7 +18,7 @@ use embedded_io_async::{Read as AsyncRead, Write as AsyncWrite};
 use crate::application_data::ApplicationData;
 use crate::buffer::CryptoBuffer;
 #[cfg(not(feature = "x25519"))]
-use embassy_crypto::p256::SecretKey;
+use embassy_crypto::p384::SecretKey;
 #[cfg(feature = "x25519")]
 use embassy_crypto::x25519::SecretKey;
 #[cfg(feature = "mlkem")]
@@ -459,6 +459,9 @@ where
         ServerRecord::Handshake(server_handshake) => match server_handshake {
             ServerHandshake::ServerHello(server_hello) => {
                 trace!("********* ServerHello");
+                if server_hello.cipher_suite as u16 != CipherSuite::CODE_POINT {
+                    return Err(TlsError::InvalidCipherSuite);
+                }
                 let secret = handshake.secret.take().ok_or(TlsError::InvalidHandshake)?;
                 #[cfg(feature = "mlkem")]
                 let kem = handshake.kem.take().ok_or(TlsError::InvalidHandshake)?;
@@ -850,7 +853,7 @@ mod tests {
         assert_eq!(handshake.server_auth, ServerAuth::Signed);
     }
 
-    /// A `ServerHello` with a P-256 key share from a fresh key, and with a `pre_shared_key`
+    /// A `ServerHello` with a P-384 key share from a fresh key, and with a `pre_shared_key`
     /// extension that selects the identity `psk` when it is set.
     #[cfg(not(any(feature = "x25519", feature = "mlkem")))]
     fn server_hello(psk: Option<u16>) -> std::vec::Vec<u8> {
@@ -862,7 +865,7 @@ mod tests {
         let mut extensions = std::vec::Vec::new();
         extensions.extend_from_slice(&[0x00, 0x33]);
         extensions.extend_from_slice(&(4 + key.len() as u16).to_be_bytes());
-        extensions.extend_from_slice(&[0x00, 0x17]);
+        extensions.extend_from_slice(&[0x00, 0x18]);
         extensions.extend_from_slice(&(key.len() as u16).to_be_bytes());
         extensions.extend_from_slice(&key);
         if let Some(identity) = psk {

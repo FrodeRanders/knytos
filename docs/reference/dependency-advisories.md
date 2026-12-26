@@ -28,25 +28,41 @@ advisory is published. Preserve the exact lockfile hash, scanner version and
 report's database commit with an audit result. There is no stale/offline success
 mode in the production gate.
 
-## Latest recorded scan: 30 October 2026
+## Latest recorded scan, 27 December 2026
 
-The complete root graph passes the production gate with fresh database and
-registry access. Scanner, policy and lockfile are unchanged by the scheduled
-workflow addition.
+**The complete root graph passed after the P-384 change.** The
+[original review](../reports/audits/2026-12-26-security-review.md) preserves
+the rejected 209-package graph at `304569d9`. The
+[follow-up](../reports/audits/2026-12-27-security-dependencies.md) identifies
+the changed inputs, consumer checks and native runs separately.
 
 | Input or result | Recorded value |
 | --- | --- |
 | cargo-audit | `0.22.2` |
-| Cargo.lock SHA-256 | `1c320daef7b13df180c65c7c318a76746cec9f6226890c194a883e4ac4e2f1aa` |
-| Dependencies | 205 |
-| RustSec commit | `2295466c4e9df26647fd67d8fa1c705ac2fc7f81` |
-| Database update | `2026-10-30T12:12:39+01:00` |
-| Advisories | 1395 |
-| Vulnerabilities / warnings | 0 / 0 |
+| Cargo.lock SHA-256 | `a1d0c30aa6c2512c8c6c6a1413df4f902d38b474bc161d38ad4958214c502972` |
+| Dependencies | 200 |
+| RustSec commit | `bc59f0e1a3b483937cc168f612e1fee83e0216ec` |
+| Database update | `2026-12-24T13:07:25+01:00` |
+| Advisories | 1691 |
+| Advisory matches / warnings | 0 / 0 |
 | Gate exit status | 0 |
 
-This is a point-in-time result, not a future scan result or a constant-time
-code-generation guarantee. The [original gate](../reports/audits/2026-10-26-security-dependency-gate.md)
+### Locked consumers
+
+The direct launch requirement and X25519 dependency resolve to one
+`curve25519-dalek` 5.1.0. The connector and management providers use
+P-384 ECDSA/ECDH with `ecdsa` 0.17.1. The connector no longer offers
+Ed25519 or P-256, so the pinned Embassy backend no longer pulls
+`ed25519-dalek` 2.2.0 or `curve25519-dalek` 4.1.3. Launch signing still
+uses `ed25519-compact`. Keep the full graph in scope whenever changing
+provider features, including dev dependencies. The scanner policy is unchanged.
+
+[RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html)
+specifies the upstream backend scope and patched versions. A lockfile
+match establishes a policy failure. It does not show that a guest selected
+the affected backend. Filtering by host or target would weaken this gate.
+
+The [original gate](../reports/audits/2026-10-26-security-dependency-gate.md)
 and [native TLS migration](../reports/audits/2026-10-27-security-management-tls-native.md)
 retain earlier findings, corrections and database identities. The
 [TLS reference](tls-client.md) records current source pins and ownership rules.

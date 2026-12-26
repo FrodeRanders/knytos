@@ -16,6 +16,13 @@ review. [Q1](../reports/audits/2026-11-04-syscall-snapshot-admission.md),
 [Q3](../reports/audits/2026-11-05-q3-producer-review.md) are accepted; five
 packages remain. This is a package count, not a weighted effort estimate.
 
+Use the [26 December inventory](../reports/audits/2026-12-26-security-review.md#resource-and-cleanup-coverage)
+for the next review. It covers 628 kernel Rust files and both minimal ACPI
+profiles. Reconcile the 748 non-drop records with Q3's owner assignments and
+the 2,038 drop records with the Q5 caller review. Preserve Q1–Q3 acceptance
+at their recorded revisions. Source coordinates and record IDs can change
+across compiler, module and package changes.
+
 ## Existing coverage to preserve
 
 The 24-pool [metadata inventory](metadata-admission.md), signed-principal

@@ -16,14 +16,15 @@ This is separate from TLS/input/output deadlines and from flood fairness. See
 
 Rustls `0.23.46` implements the handshake, transcript, record sequence, peer
 possession proof and TLS state machine. Its explicit custom provider uses
-Knytos' erasing SHA-256 and incremental HMAC-SHA-256 owners, pinned Embassy
-P-256 operations and the erasing RustCrypto AES-128-GCM family. The supported suite is
-TLS_AES_128_GCM_SHA256 with P-256 ECDH and ECDSA/SHA-256 certificates and
+erasing SHA-384 and incremental HMAC-SHA-384 owners, pinned Embassy P-384
+operations and RustCrypto AES-256-GCM. Both the native server and the
+`cluster-sign` client require `TLS_AES_256_GCM_SHA384`, P-384 ECDHE,
+ECDSA P-384/SHA-384 certificate signatures and matching TLS 1.3
 handshake signatures. There is no RSA, alternate cipher, TLS 1.2, insecure
 verification fallback, early data or session resumption. This provider adapter
 does not introduce a new handshake or cryptographic primitive.
 
-The native provider requires the embedding domain's Embassy P-256 and
+The native provider requires the embedding domain's Embassy P-384 and
 domain-owned entropy drivers. An infallible crypto RNG callback
 must abort on entropy failure; it cannot fabricate bytes or replay an accepted
 request. Host fixtures register host entropy only in their test binary. Ring is
@@ -36,8 +37,16 @@ roots and an explicit enrollment list. Each enrollment binds the SHA-256 of an
 exact DER leaf certificate to `Reader` or `Administrator`. Duplicate entries,
 including conflicting roles, reject. A CA-issued but unenrolled leaf rejects.
 The additional pin does not bypass WebPKI's chain, validity, EKU or constraint
-checks, or Rustls's proof of private-key possession. Typed P-256 key parsing
+checks, or Rustls's proof of private-key possession. Typed P-384 key parsing
 preserves curve/OID checks and the server certificate/key must match.
+
+Regenerate the CA, server and operator identities together. For OpenSSL use
+`secp384r1` for keys and `-sha384` when issuing certificates. Replace the
+enrolled leaf fingerprints, reseal the management resource and rebuild the
+image and client sidecar together. Fresh runner fixtures do this automatically.
+An existing supplied resource is never silently replaced. The enrollment
+identifier remains SHA-256 over the exact leaf DER. The HPKE envelope,
+deployment signatures and entropy service have separate contracts.
 
 An authenticated `Identity` has private fields and is issued only after the
 handshake completes. Its certificate digest supplies an audit identifier.
@@ -118,7 +127,7 @@ Host commands use files, never inline secret key arguments:
 
 ```sh
 cluster-sign management-limits-default limits.txt
-# Review every limit; DER inputs must be P-256 ECDSA identities.
+# Review every limit; DER inputs must be P-384 ECDSA identities.
 cluster-sign management-profile-create private-profile.bin limits.txt server-key.der \
   chain=server.der root=client-ca.der reader=reader.der administrator=operator.der
 cluster-sign management-resource-seal management.bin policy.bin operations-key-file private-profile.bin
@@ -151,7 +160,7 @@ deadline covers connect, handshake and every socket I/O, including internal
 Rustls reads/writes.
 
 For browser access, distribute the server CA through the organization's trusted
-channel and issue a P-256 client certificate with `clientAuth` EKU. Enroll that
+channel and issue a P-384 client certificate with `clientAuth` EKU. Enroll that
 exact DER leaf in the selected role. A browser can import a password-protected
 PKCS#12 containing its client identity; for example,
 `openssl pkcs12 -export -inkey operator.key -in operator.pem -certfile client-ca.pem -out operator.p12`
@@ -220,25 +229,20 @@ Deployment shutdown continues accepted controller/output work while incomplete
 inputs transfer into logical close. All five owning phase counts must reach zero
 before the service acknowledges drain; see [deployment ingress](deployment-ingress.md).
 
-Provider hash contexts, their transcript forks and keyed HMAC contexts now use
-`knytos_launch::sha256::{Sha256, HmacSha256}`. Both HMAC hash states erase on
-ordinary Drop, including unfinished operations and clones. Normalization, pads,
-inner digests and provider-local hash/tag outputs retain zeroizing owners. The
-one-shot signing/SCRAM helper delegates to the same incremental HMAC algorithm;
-TLS concatenation does not allocate a message copy. Compile-time
-`ZeroizeOnDrop` bounds reject provider types that lose this contract.
+Management and [connector TLS](tls-client.md#authentication-and-erasure)
+share one Embassy registration for SHA-384 and HMAC-SHA-384. RustCrypto
+`sha2` with `zeroize` owns the chaining state and partial block. The provider
+keeps both keyed hash states in each HMAC context, including unfinished
+clones. Key normalization, pads, inner digests and provider-local outputs
+use zeroizing buffers. TLS concatenation does not allocate a message copy.
+Compile-time `ZeroizeOnDrop` bounds guard these types and duplicate driver
+registrations fail at link time.
 
-The [provider-state checks](../reports/audits/evidence/2026-10-30-management-hash-state.json)
-cover retained initialized SHA/HMAC fields, independent vectors and native TLS
-interoperability. Erasure of these fields, local buffers, IV/nonce and selected
-cipher owners does not qualify Rustls's returned hash/tag, HKDF, traffic-key or
-parser copies, the connector TLS client's remaining key-schedule/other hash state, compiler spills,
-allocator history, forced termination or physical memory. SEC-15 remains partial.
-
-This crate also registers the shared erasing SHA-256/HMAC-SHA-256 Embassy
-drivers used by the [connector client](tls-client.md#authentication-and-erasure).
-Normal and test dependency graphs omit stock registrations; linking a duplicate
-backend rejects. The broader library-output and lifetime limits above remain.
+The [October provider checks](../reports/audits/evidence/2026-10-30-management-hash-state.json)
+measured SHA-256 owners. The [P-384 qualification](../reports/audits/2026-12-27-security-dependencies.md)
+covers the selected suite and its interoperability. Rustls outputs, HKDF,
+traffic keys, parser copies, compiler spills, allocator history, forced
+termination and physical memory remain separate SEC-15 work.
 
 ## Configuration and related dimensions
 
@@ -281,7 +285,7 @@ build-time knobs in `knytos-launch::management`. Both management services use
 that same stack setting, including startup without a credential profile. The
 entry frame exists before credential checks; selecting the general four-page
 stack on the missing-profile branch faulted before deployment could enter its
-disabled state. Native P-256 verification also exceeded that general stack.
+disabled state. The former P-256 provider also exceeded that general stack.
 Requalify both architectures when changing the provider or stack.
 The host PEM reader bound is twice the profile ceiling; its certificate/count
 limits currently use compiled `Limits::DEFAULT`, so scale those with a larger
@@ -300,7 +304,8 @@ The [rotation follow-up](../reports/audits/2026-10-27-security-management-rotati
 qualifies x86 rebuild/restart from compiled installed revision 7 to 8. It retains
 both client CA roots while replacing exact leaf enrollments, and records the
 remaining ability to replay an older still-authorized kernel separately.
-Historical reports retain their own unqualified scopes and failed runs.
+Those reports used the earlier TLS provider. Repeat installed-state rotation
+with P-384 on both architectures before extending that assurance.
 
 Run the native startup campaign with:
 
@@ -308,8 +313,10 @@ Run the native startup campaign with:
 python3 scripts/run-management-startup-tests.py --architectures x86_64 aarch64
 ```
 
-It builds each signed service bundle once and rebuilds each case's exact kernel
-input before booting fresh, isolated storage. `--cases`, `--status-port`,
+The campaign builds each signed test bundle once. On AArch64 it also runs
+`scripts/build-knytos-user.sh --embed` to stage the signed `sitas-user.elf`
+required by test boots. It rebuilds each case's exact kernel input before
+booting fresh, isolated storage. `--cases`, `--status-port`,
 `--deployment-port`, `--timeout` and `--build-timeout` select the test scope and
 observation budgets. `--reuse-bundle` requires an already built and signed
 current-source bundle; the report identifies the exact artifacts actually used.
@@ -346,7 +353,9 @@ explicitly enrolled reader/administrator leaves on both interfaces. OpenSSL
 checks client purpose without time, then requires the date error at depth 1.
 It also performs a successful signed policy mutation through an enrolled leaf
 and holds a second signed upload short of its final byte across intermediate
-expiry. A same-service healthy reader supplies checked native UTC past the
+expiry. Each probe owns fresh signing output paths even when both architectures
+share the same enrolled fixture. The signer requires exclusive file creation.
+A same-service healthy reader supplies checked native UTC past the
 presented issuer's recorded `notAfter` before the last byte is attempted. The
 test requires the exact admitted connection's expiry event, zero application
 bytes and unchanged policy readback. Host wall time, transport silence or a

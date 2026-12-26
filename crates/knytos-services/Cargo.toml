@@ -143,12 +143,12 @@ knytos-s3 = { path = "../knytos-s3" }
 knytos-kafka = { path = "../knytos-kafka" }
 knytos-kafka-step = { path = "../knytos-kafka-step" }
 embedded-io = { version = "0.7", default-features = false }
-# Reviewed upstream source plus the local signature-offer parser fix.
-embedded-tls = { path = "../embedded-tls", default-features = false, features = ["rustpki", "p256", "p384", "ed25519"] }
+# Reviewed upstream source plus local signature-offer and P-384 changes.
+embedded-tls = { path = "../embedded-tls", default-features = false, features = ["rustpki", "p384"] }
 embassy-crypto = { git = "https://github.com/embassy-rs/embassy", rev = "822a76ea91f2c0885c6eb0c65fe91181e31133e1" }
 # Register only required operations. Knytos supplies RNG, erasing GCM and
-# shared SHA-256/HMAC drivers; stock registrations would duplicate their symbols.
-embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy", rev = "822a76ea91f2c0885c6eb0c65fe91181e31133e1", default-features = false, features = ["embassy-crypto-sha384", "embassy-crypto-sha512", "embassy-crypto-hmac-sha384", "embassy-crypto-p256-ecdh", "embassy-crypto-p256-ecdsa", "embassy-crypto-p384-ecdsa", "embassy-crypto-ed25519"] }
+# shared SHA-384/HMAC drivers; stock registrations would duplicate their symbols.
+embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy", rev = "822a76ea91f2c0885c6eb0c65fe91181e31133e1", default-features = false, features = ["embassy-crypto-p384-ecdh", "embassy-crypto-p384-ecdsa"] }
 # Retain the qualified record-cipher owners behind the Embassy driver API.
 aes = { version = "0.8.4", default-features = false, features = ["zeroize"] }
 # Authentication-key scratch erasure is separately gated in each dependency.
@@ -157,7 +157,7 @@ aes-gcm = { version = "0.10.3", default-features = false, features = ["aes", "ze
 ghash = { version = "0.5.1", default-features = false, features = ["zeroize"] }
 polyval = { version = "0.6.2", default-features = false, features = ["zeroize"] }
 zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
-p256 = { version = "0.14", default-features = false, features = ["pkcs8"] }
+p384 = { version = "0.14", default-features = false, features = ["pkcs8"] }
 
 [target.'cfg(not(target_os = "none"))'.dev-dependencies]
 ed25519-compact = "2.3.1"

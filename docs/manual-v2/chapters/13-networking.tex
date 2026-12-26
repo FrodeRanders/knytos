@@ -796,8 +796,8 @@ consumes explicit cancellation after helper guards leave. Cleanup stops on its
 first failure, retaining remaining roots, profile, and authority, but abandonment
 retains the complete transaction without a second destructor cleanup pass.
 
-The fixed 112-byte \texttt{CHKAFP7} header declares one authentication choice:
-none, SCRAM-SHA-256, P-256 mTLS, or both. Four explicit
+The fixed 112-byte \texttt{CHKAFP8} header declares one authentication choice:
+none, SCRAM-SHA-256, P-384 mTLS, or both. Four explicit
 lengths delimit the username, password, client certificate, and private key, and
 fields for disabled mechanisms must be empty. Unknown choices, missing required
 material, retired profiles, and trailing data reject before broker connection.
@@ -890,7 +890,7 @@ and transactions are bounded.
 TLS uses the same explicit trust-anchor, synchronised-time, and entropy path as
 S3. Optional SCRAM-SHA-256 authenticates \texttt{kafka} to every selected broker
 after TLS establishment. Optional mTLS uses one DER X.509 client certificate
-and an ECDSA P-256 private key, and both mechanisms may be required together. The
+and an ECDSA P-384 private key, and both mechanisms may be required together. The
 bounded SCRAM exchange validates broker challenges, minimum and maximum
 iteration counts, and the server signature. Passwords, client private keys,
 and derived keys use zeroing owners and remain outside the application ABI.
@@ -943,22 +943,24 @@ qualification. See \repofiletext|docs/reference/entropy.md|{the descriptor contr
 
 One nonblocking handshake admission owns the static verification clock through
 completion. Overlap rejects before changing the clock, and completion clears
-it. mTLS retains typed P-256 SEC1 validation and constructs its Embassy signing
+it. mTLS retains typed P-384 SEC1 validation and constructs its Embassy signing
 key from a zeroing scalar temporary. A missing source rejects before the
 handshake, but failure inside the infallible RNG callback stops the domain rather
 than inventing bytes or replaying an accepted entropy request. Host randomness
 exists only in the unit-test source. Exact revisions and contracts are in
 \repofile|docs/reference/tls-client.md|.
 
-The sole registered Embassy AES-GCM driver retains the previously qualified
-erasing cipher context, while the pinned stock driver would retain a plain key array.
-The SHA-256/HMAC-SHA-256 drivers likewise use the shared erasing hash owners
+Management and connector TLS use P-384 for ephemeral key exchange and
+ECDSA with SHA-384 for authentication. Peers must support TLS 1.3 with
+AES-256-GCM and SHA-384. The connector offers no alternate suite or group.
+The sole registered Embassy AES-GCM driver owns the erasing cipher context.
+The SHA-384/HMAC-SHA-384 drivers use shared erasing hash owners
 through opaque Drop/Clone forwarding, including unfinished contexts. Normal and
 test dependency graphs exclude duplicate stock registrations, and link-time symbol
 collisions reject their reintroduction. Returned digest/tag arrays, other hash
 families and enclosing key-schedule fields retain separate lifetimes.
 The shared TLS dependency enables erasure of AES expanded round keys on
-ordinary cipher Drop, with build-time checks for its AES-128 owner types.
+ordinary cipher Drop, with build-time checks for its AES-256 owner types.
 GCM authentication-key scratch also erases after construction. The current
 AArch64 software POLYVAL backend clears its state on ordinary Drop, and its build
 guard rejects a backend without a destructor, including optional PMULL. The
