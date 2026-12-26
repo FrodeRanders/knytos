@@ -33,6 +33,20 @@ BOOT_TOOLS = [
     ("lib/sasl/src/systools.hrl", "3b920edbe35e1293747f6bd14287d31ff1beaf14"),
 ]
 
+# Inputs read by OTP's unicode_util generator, verified before execution.
+UNICODE_INPUTS = [
+    ("gen_unicode_mod.escript", "278c63e4109058df001bcc540b629123f4ced75f"),
+    ("UnicodeData.txt", "fca68e3e154e62e49727ecf69f1df442582bfa96"),
+    ("SpecialCasing.txt", "1013344a6f203ff4dc05e9769ff8e9545f8435a8"),
+    ("CaseFolding.txt", "a0b0f07fd64598e698fc7da3e55ca72077dd6071"),
+    ("CompositionExclusions.txt", "e2403892a92f1ec091dcab69d9f6fbc95af92043"),
+    ("emoji-data.txt", "450252c4df3fc9477f6df6635f7b4aaf61db5a0f"),
+    ("GraphemeBreakProperty.txt", "19b13571f347af21a499eeb5ac0f27fc4602dacd"),
+    ("PropList.txt", "e64b4224d7271c8463b4c5f80fd6e9dbb5865fbb"),
+    ("IndicSyllabicCategory.txt", "43287cca65e978e4ca04a49faa7032dde3ddf250"),
+    ("EastAsianWidth.txt", "3e46eb65df2e27fc48a516a5f62bafba9c8533f1"),
+]
+
 
 def load_segments(path):
     """Identity of every loaded byte, address, extent and permission."""
@@ -50,6 +64,14 @@ def load_segments(path):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_boot_input(tree, name, expected):
+    payload = (tree / name).read_bytes()
+    actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
+    if actual != expected:
+        raise ValueError("boot input differs from pinned OTP Git blob: " + name)
+    return dict(git_blob=actual, sha256=hashlib.sha256(payload).hexdigest())
 
 
 def main():
@@ -181,12 +203,8 @@ def main():
             for name,data in files.items():
                 (snapshot / app / name).write_bytes(data)
         helper = ROOT / "ports/erts/knytos_package.erl"
-        for name,expected in BOOT_TOOLS:
-            payload = (base / "otp" / name).read_bytes()
-            actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
-            if actual != expected:
-                raise ValueError("boot tool differs from pinned OTP Git blob: " + name)
-            boot_tools[name] = dict(git_blob=actual,sha256=hashlib.sha256(payload).hexdigest())
+        for name, expected in BOOT_TOOLS:
+            boot_tools[name] = check_boot_input(base / "otp", name, expected)
         run("application-validator-build", [args.erlc,"+deterministic","-I",base / "otp/lib/sasl/src",
             "-o",out,helper,*[base / "otp" / name for name,_ in BOOT_TOOLS if name.endswith(".erl")]])
         erl = Path(shutil.which("erl")).resolve()
@@ -522,6 +540,34 @@ def main():
             ("bootstrap/lib/stdlib/ebin/erl_scan.beam", "fd370d146db4ffe98fafce5bbb669ca9eb726c0a"),
             ("bootstrap/lib/stdlib/ebin/erl_parse.beam", "2ad9eb497a4c5a4364137fe5cff4a7c8ac73c913"),
         ]
+    if args.workload == "service":
+        # proc_lib crash reports use erl_error to render exceptions and
+        # io_lib_pretty to render terms, including before application readiness.
+        selected_preloads += [
+            ("bootstrap/lib/stdlib/ebin/erl_error.beam", "5082e749f22db960034751d80db0bcab27c5cb74"),
+            ("bootstrap/lib/stdlib/ebin/erl_internal.beam", "907ba23b6b7291578444d40b3ff32a49b7d1bed9"),
+            ("bootstrap/lib/stdlib/ebin/io_lib_pretty.beam", "fc7f79ec9b43907a513c6fdb5a342ec55a7fb50d"),
+            ("bootstrap/lib/stdlib/ebin/string.beam", "9e454f44c9e8d60fd4c8fde1a38eeb7ee77ffb11"),
+        ]
+        # proc_lib measures Unicode graphemes even with unlimited chars_limit.
+        # Generate the real OTP tables, then restrict exports so erlc can
+        # discard unused data. The complete module exceeds the image budget.
+        unicode_patch = ROOT / "ports/erts/otp-29.1.2-unicode-format.patch"
+        stdlib = tree / "lib/stdlib"
+        for filename, expected in UNICODE_INPUTS:
+            name = "lib/stdlib/uc_spec/" + filename
+            boot_tools[name] = check_boot_input(tree, name, expected)
+        escript = Path(shutil.which("escript")).resolve()
+        run("unicode-generate", [escript, stdlib / "uc_spec/gen_unicode_mod.escript"],
+            cwd=stdlib / "src", timeout=60)
+        run("unicode-patch", ["patch", "--batch", "--fuzz=0", "-p1", "-i", unicode_patch], cwd=tree)
+        unicode_src = stdlib / "src/unicode_util.erl"
+        run("unicode-compile", [erlc, "+deterministic", "+no_debug_info", "+no_line_info",
+                                "-o", out, unicode_src])
+        unicode_beam = out / "unicode_util.beam"
+        preloads.append(dict(module="unicode_util", path=str(unicode_beam),
+                             source=str(unicode_src.relative_to(tree)),
+                             source_sha256=digest(unicode_src), sha256=digest(unicode_beam)))
     for path, expected in selected_preloads:
         payload = (tree / path).read_bytes()
         actual = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
@@ -757,7 +803,7 @@ def main():
     if args.workload == "release":
         inputs.append(ROOT / "ports/erts/tests/knytos_application_demo.app")
     if args.workload == "service":
-        inputs += [ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl",
+        inputs += [unicode_patch, ROOT / "ports/erts/package_ebin.py", ROOT / "ports/erts/knytos_package.erl",
                    ROOT / "ports/erts/otp-29.1.2-image-boot.patch",
                    ROOT / "ports/erts/otp-29.1.2-release-startup.patch",
                    ROOT / "ports/erts/otp-29.1.2-erl-init.patch",
@@ -783,6 +829,8 @@ def main():
     tools = {"clang": Path(shutil.which("clang")).resolve(),
              "llvm-ar": (sdk / "llvm-ar").resolve(), "linker": (sdk / "ld.lld").resolve(),
              "host-ycf": tree / "erts/lib_src/yielding_c_fun/bin/yielding_c_fun.bin"}
+    if args.workload == "service":
+        tools["escript"] = escript
     result = dict(schema="knytos.erts-boot-probe.v1", experimental=True,
                   workload=args.workload, stop_probe=args.stop_probe, join_probe=args.join_probe,
                   busy_join_probe=args.busy_join_probe, partial_boot_probe=args.partial_boot_probe,
