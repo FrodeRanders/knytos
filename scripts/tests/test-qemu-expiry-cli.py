@@ -35,6 +35,8 @@ def main():
             '--erts-wait-trace', '--erts-qemu-expiry-trace',
             '--qemu-binary', str(binary), '--qemu-build-record', str(manifest),
             '--qemu-event-catalog', str(catalog)]
+        untraced = ('--erts-wait-trace', '--erts-qemu-expiry-trace')
+        no_trace_inputs = (*untraced, '--qemu-event-catalog')
         for name, changes, remove, extra, expected in (
             ('binary-mismatch', {'qemu_sha256': '0'*64}, (), (), 'does not match'),
             ('wrong-schema', {'schema': 'unknown'}, (), (), 'does not match'),
@@ -44,12 +46,20 @@ def main():
             ('catalog-mismatch', {'event_catalog_sha256': '0'*64}, (), (), 'catalog does not match'),
             ('missing-catalog', {}, ('--qemu-event-catalog',), (), 'requires --qemu-event-catalog'),
             ('missing-wait-trace', {}, ('--erts-wait-trace',), (), 'requires --erts-wait-trace'),
+            ('untraced-diagnostic', {}, no_trace_inputs, (), 'non-diagnostic timer build'),
+            ('untraced-unknown-policy', {'diagnostic': False, 'poll_backend': 'unknown'},
+             no_trace_inputs, (), 'non-diagnostic timer build'),
+            ('untraced-catalog', {'diagnostic': False}, untraced, (), 'without an event catalog'),
+            ('untraced-missing-identity', {'diagnostic': False},
+             (*no_trace_inputs, '--qemu-build-record'), (), 'requires a packaged service and --qemu-build-record'),
+            ('mach-expiry-probe', {'diagnostic': False, 'poll_backend': 'darwin-mach-oneshot'},
+             (), (), 'diagnostic emulator variant'),
             ('conflicting-profiles', {}, (), ('--erts-qemu-timer-trace',), 'select one host trace profile')):
             manifest.write_text(json.dumps(dict(identity, **changes)))
             command = base.copy()
             for flag in remove:
                 index = command.index(flag)
-                del command[index:index + (2 if flag == '--qemu-event-catalog' else 1)]
+                del command[index:index + (2 if flag in ('--qemu-event-catalog', '--qemu-build-record') else 1)]
             result = subprocess.run(command + list(extra), cwd=work, capture_output=True,
                                     text=True, timeout=15)
             assert result.returncode == 2 and expected in result.stderr, (name, result.stderr)

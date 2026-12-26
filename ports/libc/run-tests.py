@@ -587,7 +587,7 @@ def main():
     parser.add_argument("--erts-qemu-expiry-trace", action="store_true",
                         help="capture explicit poll/expiry epochs from an identified diagnostic QEMU build")
     parser.add_argument("--qemu-binary", type=Path,
-                        help="focused service diagnostic only: explicitly identified alternative emulator")
+                        help="identified alternative emulator for service timer qualification")
     parser.add_argument("--qemu-build-record", type=Path,
                         help="required build identity record for --qemu-binary")
     parser.add_argument("--qemu-event-catalog", type=Path,
@@ -745,13 +745,18 @@ def main():
         parser.error("select one host trace profile")
     qemu_build = None
     if args.qemu_binary:
-        if not args.erts_wait_trace or not args.qemu_build_record:
-            parser.error("--qemu-binary requires a focused service trace and --qemu-build-record")
+        if not args.qemu_build_record or boot_workload != "service":
+            parser.error("--qemu-binary requires a packaged service and --qemu-build-record")
         qemu_build = json.loads(args.qemu_build_record.read_text())
         if (qemu_build.get('schema') != 'knytos.qemu-timer-build.v1' or
                 qemu_build.get('experimental') is not True or
                 qemu_build.get('qemu_sha256') != digest(args.qemu_binary)):
             parser.error("alternative emulator does not match its experimental build record")
+        if not args.erts_wait_trace:
+            if (qemu_build.get('diagnostic') is not False or
+                    qemu_build.get('poll_backend') not in ('g_poll-ms', 'darwin-mach-oneshot') or
+                    args.qemu_event_catalog):
+                parser.error("untraced service requires a non-diagnostic timer build without an event catalog")
         if args.erts_qemu_expiry_trace and qemu_build.get('diagnostic') is not True:
             parser.error("expiry tracing requires the diagnostic emulator variant")
         if args.erts_qemu_expiry_trace and (
@@ -2661,6 +2666,7 @@ def main():
             tls_spec.loader.exec_module(tls)
             reader = tls.context("reader", environment)
         record.update(kernel_sha256=digest(output / "kernel.elf"), firmware_sha256=digest(firmware),
+                      qemu_sha256=digest(qemu),
                       qemu_version=subprocess.check_output([qemu, "--version"], text=True).strip(),
                       initial_disk_sha256=digest(output / "disk.img"), boot_image_sha256=digest(output / "boot.img"),
                       images_sha256={p.name: digest(p) for p in sorted(images.glob("*.elf"))})

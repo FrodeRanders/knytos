@@ -20,9 +20,12 @@ poll/callback epochs. Its [qualification](../../docs/reports/investigations/2026
 places most observed callback delay at the poll boundary while preserving the
 original deadline failures.
 
-Further host/emulator timer optimization is [deferred](../../docs/plans/erlang-m5-deferred-timer-latency.md)
-while functional M5 work continues. The original failures and latency gate stay
-open; the resumption record preserves exact inputs, evidence and acceptance.
+The [optional Darwin main-loop build](qemu-probe/README.md#darwin-main-loop-wait)
+uses a single Mach one-shot for short QEMU waits alongside the original GLib
+descriptors. The [native comparison](../../docs/reports/investigations/2026-12-26-erts-darwin-poll.md)
+retains the original 20-second timer-per-read budget. Use
+`check-clock-refresh-service.py --timer-per-read` for the archived fixture
+and the default checker for the current batched workload.
 
 ## OTP application stop probe
 

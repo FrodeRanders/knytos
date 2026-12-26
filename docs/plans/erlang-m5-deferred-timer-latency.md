@@ -1,12 +1,13 @@
-# Deferred M5 host/emulator timer latency
+# M5 host/emulator timer latency
 
 ## Decision and scope
 
-On 2026-12-21, defer further host/emulator timer optimization and continue
-functional M5 work. This is an accepted development limitation, **not a closed
-finding or passing latency gate**. The preserved original-deadline failures
-remain failures. The decision does not defer a reproducible correctness,
-resource-ownership or cleanup failure encountered during functional work.
+The 2026-12-21 deferral ended with the 2026-12-26
+[Darwin main-loop comparison](erlang-m5-darwin-poll.md). The optional QEMU
+11.1.3 build addresses the observed host wait overhead in a bounded profile.
+The [native results](../reports/investigations/2026-12-26-erts-darwin-poll.md)
+retain the original budget and the earlier failures. General latency and
+fairness remain open.
 
 The timer-per-read fixture requests 2-ms waits in four workers, each performing
 3,000 UTC reads, with periodic GC after a 6,500-ms idle phase. Measured receive
@@ -16,10 +17,11 @@ passes with eleven publications over approximately thirteen seconds and exact
 managed/native worker completion correlation. These workloads have different
 contracts; passing the batched workload does not qualify timer-per-read latency.
 
-Current evidence identifies substantial host wait/timer-policy contributions,
-but no integrated fix has been qualified. There is no basis to promise bounded
-latency, pressure fairness or real-time behavior. Functional development can
-continue without those guarantees.
+The integrated diagnostic completed in 17,200 ms with the Mach wait and
+19,784 ms with the matching upstream wait. The combined change removes a
+second whole-millisecond rounding step at QEMU's main loop and requests
+minimal host coalescing for short waits. The guest still has millisecond
+timer and wait boundaries. The installed emulator retains its own behavior.
 
 ## Findings to retain
 
@@ -29,10 +31,11 @@ continue without those guarantees.
 | ERTS waits | Bounded argument/duration samples separate requested rounding from additional elapsed time. Worker measurements do not identify every backend episode. |
 | Guest IRQ/idle | Qualified idle intervals place most sampled excess before the acknowledged timer branch. They do not prove physical sleep entry or vector-entry timing. |
 | Installed QEMU host/GIC | Conditional cross-clock brackets place most matched excess before GIC raise tracing. UTC prefix quantum and alignment assumptions limit that model. |
-| Source QEMU poll/expiry | Exact CPU/comparator epochs directly separate rounding, poll-span overrun and small post-poll dispatch. The unmodified source baseline and diagnostic both still fail at 20,003 ms. |
+| Source QEMU poll/expiry | Exact CPU/comparator epochs separate rounding, poll-span overrun and small post-poll dispatch. The December 20 unmodified source baseline and trace build both failed at 20,003 ms. |
 | Linked GLib | The identified `g_poll` implementation calls Darwin select; “poll span” is not proof of the native poll syscall. |
 | Standalone host waits | Substantial excess recurs outside QEMU with little thread CPU time. Kernel waiting and wake-to-run scheduling remain combined. |
-| Host timer policy | Absolute Mach one-shot timers requesting `NOTE_CRITICAL` average 42–59 µs late versus 286–887 µs for default timers in that declared profile. Millisecond tails and negative paired differences remain. No QEMU backend or native deadline acceptance follows. |
+| Standalone host timer policy | Absolute Mach one-shot timers requesting `NOTE_CRITICAL` averaged 42–59 µs late versus 286–887 µs for default timers in that profile. Millisecond tails and negative paired differences remain. |
+| QEMU integration | Requesting the absolute one-shot alongside GLib interests reduced mean observed receive time from 4.323 to 3.483 ms in the two-scheduler diagnostic pair. Nine of 12,000 modified waits took at least 8 ms. |
 
 The original timer failures, intermittent failure-report logger removal and
 the separate startup-rollback signal-queue fault remain distinct. Do not assign
@@ -53,6 +56,7 @@ repeats and give exact input identities, commands and measurement limitations:
 6. [Source QEMU poll/expiry](../reports/investigations/2026-12-20-erts-qemu-expiry.md).
 7. [Standalone host waits](../reports/investigations/2026-12-20-erts-host-poll.md).
 8. [Darwin timer-policy comparison](../reports/investigations/2026-12-20-erts-host-timer-policy.md).
+9. [Darwin QEMU integration and native matrix](../reports/investigations/2026-12-26-erts-darwin-poll.md).
 
 Each report links version-controlled raw captures, manifests, sources, controls
 and checksum ledgers. The three latest archives have standalone `replay.py`
@@ -60,7 +64,8 @@ entry points; use `python3 -B` so replay does not add cache files to an archive.
 Raw replay does not substitute for the original executable/idle-loop-byte
 qualification where the archived reader explicitly depends on a captured PC.
 
-Key immutable identities are:
+The December 19–20 campaigns used these inputs. The integration report
+records the rebuilt pair and changed installed QEMU and GLib separately.
 
 | Input | Identity |
 | --- | --- |
@@ -82,12 +87,11 @@ Full executables/source trees and development credentials are not archived:
 rebuild missing binaries from the recorded inputs and verify their identities
 or declare a new execution profile. Do not silently substitute later tools.
 
-## Resumption and acceptance
+## Acceptance for further changes
 
-Resume when a functional workload is blocked by these waits, when preparing
-latency/fairness guarantees, or before claiming the timer-per-read acceptance
-gate. Recurring unexplained correctness, deadline-extension, ownership or
-cleanup failures require immediate investigation under their own contracts.
+Apply these criteria to each new host or emulator profile. Recurring
+correctness, deadline-extension, ownership or cleanup failures require
+investigation under their own contracts.
 
 1. Reproduce the original workload/budgets with identified uninstrumented
    inputs. Keep each failed or intermittent run separately.
@@ -106,7 +110,5 @@ cleanup failures require immediate investigation under their own contracts.
    Do not relax application budgets or claim hardware portability, UTC
    correction accuracy, fairness or cooperative shutdown from host timing wins.
 
-Functional priority now moves to lifecycle integration: first expose the
-authenticated shutdown reason and original deadline to C, then separately
-qualify scheduler-safe OTP stop, operation drain, exact native joins and final
-acknowledgement ordering under the [lifecycle contract](../reference/erts-lifecycle.md).
+The [lifecycle contract](../reference/erts-lifecycle.md) tracks cooperative
+shutdown independently. The timer matrix exercises forced replacement.

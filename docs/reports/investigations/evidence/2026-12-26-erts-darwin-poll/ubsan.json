@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/usr/bin/clang",
+    "-isysroot",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk",
+    "-mmacosx-version-min=26.0",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O1",
+    "-fsanitize=undefined",
+    "-fno-sanitize-recover=all",
+    "-I/opt/homebrew/Cellar/glib/2.90.3/include/glib-2.0",
+    "-I/opt/homebrew/Cellar/glib/2.90.3/lib/glib-2.0/include",
+    "-I/opt/homebrew/opt/gettext/include",
+    "-I/opt/homebrew/Cellar/pcre2/10.50/include",
+    "-L/opt/homebrew/Cellar/glib/2.90.3/lib",
+    "-L/opt/homebrew/opt/gettext/lib",
+    "-lglib-2.0",
+    "-lintl",
+    "ports/erts/tests/darwin-poll.c",
+    "-o",
+    "target/erts-timing/ubsan"
+  ],
+  "binary_sha256": "54aa432308ee65964e6de39aa6cee7fedc0c35ce8b99227ac0973ce275b70175",
+  "output": "unchanged infinite, zero, long and maximum arguments\nno early expiry, cleared revents, timer-only wait and queue release\nconcurrent read/write, early disposal and descriptor reuse\nsimultaneous timer and input retain the original count\nEINTR propagated, timer cancelled, clean subsequent expiry\nregistration error, uncertain submission and wrong timer rejected\ninvalid descriptor stays invalid, pipe EOF remains readable\n"
+}

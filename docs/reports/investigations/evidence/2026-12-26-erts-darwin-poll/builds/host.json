@@ -1,0 +1,29 @@
+{
+  "host": "Darwin 27.3.0 Darwin Kernel Version 27.3.0: Sat Nov 14 16:59:08 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T8112 arm64 arm",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "base_commit": "2b90c5baca8e7c288d6377bd40fe0c56a149c8d9",
+  "qemu_url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+  "excluded_absolute_link": "qemu-11.1.3/roms/edk2/EmulatorPkg/Unix/Host/X11IncludeHack",
+  "inputs": {
+    "qemu-11.1.3.tar.xz": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "wheel-0.45.1-py3-none-any.whl": "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248",
+    "qemu-system-aarch64": "d4879d32c434568a096720be2120ac221df818e6e714eeae7fe816f1a3aabe6d",
+    "libglib-2.0.0.dylib": "5576724707c58571ea10450d9719310df09a7d6ad229fbda775b77bfc11d636d",
+    "edk2-aarch64-code.fd": "67b319d14dc0d20333950b22df5732c8f1a5d39de22208783341be2f9052d3c0"
+  },
+  "pkg_config_libdir": "/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig",
+  "configure": "exec '/Users/froran/Projects/private/knytos/target/erts-timing/qemu-11.1.3/configure' '--target-list=aarch64-softmmu' '--enable-slirp' '--enable-fdt=system' '--enable-trace-backends=log' '--extra-cflags=-I/opt/homebrew/include -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -mmacosx-version-min=26.0' '--extra-cxxflags=-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -mmacosx-version-min=26.0' '--extra-objcflags=-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -mmacosx-version-min=26.0' '--extra-ldflags=-L/opt/homebrew/lib -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -mmacosx-version-min=26.0' '--disable-download' '--disable-rust' '--disable-docs' '--disable-werror' '--disable-tools' '--disable-guest-agent' '--disable-sdl' '--disable-gtk' '--disable-cocoa' '--disable-vnc' '--disable-opengl' '--disable-virglrenderer' '--disable-spice' '--disable-install-blobs' \"$@\"",
+  "build_warnings": [
+    "[1/7] Generating qemu-version.h with a custom command (wrapped by meson to capture output)",
+    "[2/5] Compiling C object libqemuutil.a.p/util_main-loop.c.o",
+    "[3/5] Linking static target libqemuutil.a",
+    "[4/5] Linking target qemu-system-aarch64-unsigned",
+    "ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/libslirp/lib/libslirp.0.dylib' which was built for newer version 27.0",
+    "ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/glib/lib/libglib-2.0.0.dylib' which was built for newer version 27.0",
+    "ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/libgcrypt/lib/libgcrypt.20.dylib' which was built for newer version 27.0",
+    "ld: warning: building for macOS-26.0, but linking with dylib '/opt/homebrew/opt/glib/lib/libgmodule-2.0.0.dylib' which was built for newer version 27.0",
+    "[5/5] Generating qemu-system-aarch64 with a custom command",
+    "qemu-system-aarch64.tmp: replacing existing signature"
+  ],
+  "controls_setup_failure": "Initial optimized host control link omitted GLib linker flags (undefined g_free, g_log, g_malloc_n, g_poll). Restored full pkg-config flags. No executable ran in that attempt."
+}

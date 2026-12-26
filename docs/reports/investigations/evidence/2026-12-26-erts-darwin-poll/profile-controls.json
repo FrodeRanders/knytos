@@ -1,0 +1,22 @@
+[
+  [
+    "batched-as-original",
+    "assert application['files']['clock_refresh_service.beam']['sha256']==ORIGINAL_BEAM"
+  ],
+  [
+    "original-as-batched",
+    "assert len(dictionary)==1 and dictionary[0]<idle[0][1],dictionary"
+  ],
+  [
+    "longer-boot",
+    "assert package['boot_timeout_ms']==30000 and package['application']=='clock_refresh_service'"
+  ],
+  [
+    "changed-module",
+    "assert application['files']['clock_refresh_service.beam']['sha256']==ORIGINAL_BEAM"
+  ],
+  [
+    "extra-diagnostics",
+    "assert build['clock_diagnostics'] is False and not build.get('wait_diagnostics')"
+  ]
+]

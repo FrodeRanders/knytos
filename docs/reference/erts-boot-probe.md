@@ -1263,14 +1263,48 @@ The earlier timer failure, default logger-handler removal and startup-rollback
 incident remain open; diagnostic capture validation supplies no service-readiness
 or orderly-shutdown qualification.
 
+### Darwin main-loop wait
+
+The [optional Darwin build](../../ports/erts/qemu-probe/README.md#darwin-main-loop-wait)
+changes one call in QEMU 11.1.3's POSIX main loop. Its input is the minimum
+timeout selected by QEMU and GLib. The upstream Darwin path rounds this value
+up to milliseconds. The alternative uses a single absolute Mach deadline
+for positive intervals through 10 ms with fewer than `FD_SETSIZE` interests.
+Zero, infinite, longer and oversized-set calls use upstream `qemu_poll_ns`.
+Other QEMU loops, Knytos counter deadlines, ERTS time units, sample refresh
+and Erlang receive semantics keep their existing implementations.
+
+The host captures Mach time before preparing the wait. It rounds the positive
+interval upward to ticks once and arms an absolute `NOTE_CRITICAL` one-shot in
+a private kqueue. It checks the registration receipt and adds the queue as
+one readable descriptor to a copy of the complete GLib interest set. A single
+blocking `g_poll` observes both sources. A queue wake requires one immediate
+event consume, matching identity and deadline, one expiration and a clock at
+or beyond the target. Concurrent readiness remains visible in the original
+slots and return count. QEMU still decides which guest timers are due.
+
+The call owns the queue and copy until it closes the sole queue descriptor,
+including on early I/O, EINTR, registration errors and uncertain submission.
+EINTR goes back to QEMU's ordinary dispatch path. The adapter never restarts
+the timeout. An uncertain close stops the host process. This costs a transient
+descriptor and a small allocation per eligible wait. The experiment requires
+descriptor headroom within Darwin's select limit. Resource exhaustion and
+power cost remain unqualified. The host request for minimal coalescing
+provides no upper bound on delivery time.
+
+For service runs without `--erts-wait-trace`, the alternative emulator options
+require an identified non-diagnostic `g_poll-ms` or `darwin-mach-oneshot` build
+and no event catalog. The runner records the actual executable hash even for
+the installed emulator. The source expiry analyzer assumes millisecond rounding
+and remains restricted to its original instrumented backend.
+The [comparison plan](../plans/erlang-m5-darwin-poll.md) separates the archived
+per-read service, histogram probe and current batched workload.
+
 ## Remaining work
 
-Host/emulator timer optimization is **deferred by the 2026-12-21 development
-decision**. The [resumption record](../plans/erlang-m5-deferred-timer-latency.md)
-retains failures, evidence, identities, triggers and acceptance criteria.
-Original budgets and the open latency gate remain; correctness/cleanup findings
-and coordinated shutdown keep their separate obligations. Functional work now
-continues at the lifecycle boundary.
+The [timer record](../plans/erlang-m5-deferred-timer-latency.md) retains the
+original failures and current profile limits. General latency and fairness,
+failure reporting and coordinated shutdown retain separate acceptance gates.
 
 This profile demonstrates authenticated arithmetic, process messaging, bounded
 receive/timer execution, supervised OTP restart and bounded process-local

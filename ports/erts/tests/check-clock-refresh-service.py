@@ -8,8 +8,10 @@ from pathlib import Path
 import re
 LOG=re.compile(r'\[\+\s+([0-9.]+)\] \[EL0 LOG\] lp=(\d+) asid=(\d+) (.*)')
 PID=r'(<\d+\.\d+\.\d+>)'
+# Deterministic native module from docs/plans/evidence/erts-clock-refresh/sources.
+ORIGINAL_BEAM = '53effc8cbd94b0f46f3115bc07b078c6254e30da7cec2e9c39876651f382351d'
 
-def verify(text,asid,schedulers):
+def verify(text,asid,schedulers,timer_per_read=False):
     publications,workers,native,markers=[],{},{},Counter();idle=[];ready=[];completed=[];dictionary=[]
     expected=('[log level=INFO id=erts.stdout] clock_refresh_service ready '
               f'workers=4 reads=12000 idle_ms=6500 schedulers={schedulers}')
@@ -37,7 +39,10 @@ def verify(text,asid,schedulers):
         if body=='{clock_refresh_phase,idle_complete}':idle.append((timestamp,index))
         if body==expected:ready.append((timestamp,index))
     assert len(idle)==len(ready)==1,(idle,ready)
-    assert len(dictionary)==1 and dictionary[0]<idle[0][1],dictionary
+    if timer_per_read:
+        assert not dictionary, dictionary
+    else:
+        assert len(dictionary)==1 and dictionary[0]<idle[0][1],dictionary
     assert len(completed)==1,completed
     assert len(native.get(completed[0][1],[]))==1,completed
     assert ready[0][1]<native[completed[0][1]][0]<completed[0][2],completed
@@ -62,18 +67,27 @@ def verify(text,asid,schedulers):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('run',type=Path)
     parser.add_argument('--build-manifest',type=Path,required=True);parser.add_argument('--output',type=Path)
+    parser.add_argument('--timer-per-read',action='store_true',
+                        help='require the original two-millisecond timer fixture and boot budget')
     args=parser.parse_args();record=json.loads(args.run.read_text());build=json.loads(args.build_manifest.read_text())
+    if record['outcome']!='passed':
+        parser.error('clock qualification requires a passing campaign')
     execution=record['erts_boot_probe'];service=execution['service']
-    assert record['outcome']=='passed'
     assert hashlib.sha256(args.build_manifest.read_bytes()).hexdigest()==execution['build_manifest_sha256']
     assert build['unsigned_elf_sha256']==execution['unsigned_elf_sha256']
     assert build['init_completion_notification'] is True
     assert build['clock_reactor']==dict(max_age_ms=5000,interval_ms=1250,publication_attempts=4)
+    if args.timer_per_read:
+        package=build['packaged_application']
+        assert package['boot_timeout_ms']==30000 and package['application']=='clock_refresh_service'
+        application,=package['applications']
+        assert application['files']['clock_refresh_service.beam']['sha256']==ORIGINAL_BEAM
+        assert build['clock_diagnostics'] is False and not build.get('wait_diagnostics')
     assert service['application']=='clock_refresh_service' and service['init']['is_first_process']
     assert service['retirement']['forced'] and not service['retirement']['acknowledged']
     text=(args.run.parent/'serial.txt').read_text();asid=service['asid'];schedulers=build['normal_schedulers']
     assert schedulers in (1,2)
-    result=verify(text,asid,schedulers);pid=result['process_local_cleanup']['1']
+    result=verify(text,asid,schedulers,args.timer_per_read);pid=result['process_local_cleanup']['1']
     assert result['init_pid']==service['init']['pid'] and result['init_boot_worker']==service['init_boot_worker']
     lines=text.splitlines(keepends=True)
     controls={
@@ -82,7 +96,6 @@ def main():
                                        '{knytos_beam_init_complete,'+result['init_pid']+',<0.999.0>}',1),
         'missing-boot-worker-cleanup':''.join(l for l in lines if f'asid={asid} ' not in l or
             'BEAM process resources released pid='+result['init_boot_worker'] not in l),
-        'missing-dictionary':text.replace('{clock_refresh_phase,dictionary_checked,300}','missing_dictionary',1),
         'missing-refresh':text.replace('BEAM clock refresh sequence=2 ','missing_refresh sequence=2 ',1),
         'duplicate-refresh':text.replace('BEAM clock refresh sequence=2 ','BEAM clock refresh sequence=1 ',1),
         'changed-age-policy':text.replace('age_limit_ms=5000','age_limit_ms=50000',1),
@@ -93,12 +106,18 @@ def main():
         'missing-idle-phase':text.replace('{clock_refresh_phase,idle_complete}','missing_idle',1),
         'missing-readiness':text.replace('clock_refresh_service ready workers=4','missing_ready workers=4',1),
     }
+    if args.timer_per_read:
+        result['timer_per_read_ms']=2
+        idle_line=next(line for line in lines if f'asid={asid} ' in line and '{clock_refresh_phase,idle_complete}' in line)
+        controls['unexpected-dictionary']=text.replace(idle_line,idle_line.replace('idle_complete','dictionary_checked,300')+idle_line,1)
+    else:
+        controls['missing-dictionary']=text.replace('{clock_refresh_phase,dictionary_checked,300}','missing_dictionary',1)
     if schedulers==2:
         controls['both-normal-markers-on-lp1']=re.sub(
             r'lp=0 asid='+str(asid)+r' (\[log level=INFO id=erts.smp\] normal_scheduler=2)',
             'lp=1 asid='+str(asid)+r' \1',text,count=1)
     for name,corrupted in controls.items():
-        try:verify(corrupted,asid,schedulers)
+        try:verify(corrupted,asid,schedulers,args.timer_per_read)
         except AssertionError:continue
         raise AssertionError('unsafe checker control accepted: '+name)
     result['unsafe_checker_controls_rejected']=list(controls)
