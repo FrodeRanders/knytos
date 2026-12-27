@@ -5,6 +5,7 @@
 //! by the decision it authorizes even when a development installation uses
 //! the same Ed25519 key for more than one role.
 
+pub mod installation;
 mod production;
 pub mod signed_policy;
 pub use production::{

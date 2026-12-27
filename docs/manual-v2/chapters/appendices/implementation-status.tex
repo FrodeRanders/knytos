@@ -244,7 +244,13 @@ storage readiness and does not synthesise a self-test verdict. See
     \item \textbf{Production trust and peer security:} production images remain
         disabled. Signed boot-policy verification and a kernel handoff exist,
         but platform authentication, rollback-resistant installation and private
-        key custody are unfinished. Development boot uses public fixture trust.
+        key custody are unfinished. A shared installation transaction core
+        binds the signed policy and exact loader, configuration, kernel and
+        management resource in a 512-byte \texttt{CBINST01} record.
+        It checks the predecessor and blocks boot selection after an uncertain
+        commit. Its protected-store adapter and native boot integration remain
+        unimplemented. See \repofile|docs/reference/boot-installation.md|.
+        Development boot uses public fixture trust.
         Discovery, reliable messages, direct Raft traffic and one-hop
         forwarding rely on an isolated network. Membership and session
         correlation alone cannot authenticate a peer.

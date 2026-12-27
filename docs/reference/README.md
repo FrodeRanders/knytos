@@ -6,6 +6,9 @@ should be updated with the implementation when those contracts change.
 - [Experimental official BEAM execution](erts-boot-probe.md) — authenticated
   native interpreter boot, retained VM lifetime and remaining M5 gates.
 
+- [Complete boot installation](boot-installation.md) — complete artifact selection,
+  transaction ordering and the required protected storage adapter.
+
 - [Subsystem contributor contracts](contributor-contracts.md) — detailed rules
   selected by the repository's contributor reading map.
 - [Security engineering lessons](../guides/security-engineering.md) — recurring

@@ -193,6 +193,15 @@ Rebuild kernel images and Secure Boot fixture bundles after regeneration.
 This command updates only public test records; it does not rotate signing keys
 or migrate installed cluster state.
 
+## Complete selection transaction
+
+The [installation core](boot-installation.md) binds the exact boot artifacts
+and management resource alongside this signed policy. It implements
+preparation, exact-state compare/exchange and blocked selection after an
+uncertain commit. Its storage and executable authentication contracts require
+a platform adapter. The current kernel fixture still uses compiled public
+state and does not consume that new transaction.
+
 ## Protected integration still required
 
 SEC-04 remains partial until an adapter provides all of these boundaries:

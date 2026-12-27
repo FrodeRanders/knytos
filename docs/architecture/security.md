@@ -95,7 +95,10 @@ recipient identity in one protected installation decision. Serialize updates,
 recover interrupted commits and refuse unknown state. A rollback of a whole
 previously valid set must be rejected even when each signature verifies.
 Specify a separately authorized recovery path before enabling production.
-See [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
+The [installation transaction core](../reference/boot-installation.md) implements
+complete selection and commit ordering against a required protected-store
+interface. The platform backend and boot integration remain open. See
+[management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 
 ## Local authority and revocation
 
