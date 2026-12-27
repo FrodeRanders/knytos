@@ -222,6 +222,12 @@ membership establishes no parent/child order. The sentinel rejects that entry's
 non-snapshot origin, while production still requires authenticated chain-bound
 recipient release and protected variable updates.
 
+The host recipient fixture seals a fresh key under PCR, complete installation
+and Unseal-only policy. Startup-scoped NV write locks fence the counter and both
+slots through release; the released key opens the installed encrypted management
+resource. Host-injected PCR values qualify enforcement, not native entry origin.
+Native release, hierarchy exclusion and protected restart/recovery remain open.
+
 The native captured-state qualification covers x86 with public fixture keys and
 recipient material. Production builds remain disabled. Authenticated platform
 and TPM identity, independent-writer exclusion, verifier rollback protection,

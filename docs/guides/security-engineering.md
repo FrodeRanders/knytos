@@ -414,6 +414,13 @@ Authenticode identity is distinct from a whole-file digest. Also test direct
 entry into every admitted child: a firmware allowlist enforces membership,
 not parent/child order, installation atomicity or recipient custody.
 
+A TPM policy assertion and a writer fence have different lifetimes. `PolicyNV`
+checks its operand when evaluated; hold verified exclusion through key release.
+Compare the complete installed identity using bounded operands, and require
+policy-only object attributes so empty-password authorization cannot substitute
+for the intended policy. Qualify changes after policy evaluation as well as
+before it. Host-injected PCR values demonstrate enforcement, not firmware origin.
+
 Use the lifecycle for the actual firmware image class. Application exit unloads
 an image; resident driver return has different obligations. Observe the owned
 image after rejected startup before attempting unload. A failed unload cannot

@@ -30,6 +30,9 @@ use knytos_launch::{
         },
     },
 };
+use zeroize::Zeroizing;
+#[path = "support/recipient.rs"]
+mod recipient;
 fn pair(seed: u8) -> KeyPair {
     KeyPair::from_seed(Seed::new([seed; 32]))
 }
@@ -53,11 +56,18 @@ impl ProtectedStore for Capture {
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().collect();
-    if args.len() != 6 {
-        return Err(
-            "expected output-directory loader configuration kernel management-or-dash".into()
-        );
+    if args.len() != 6 && args.len() != 7 {
+        return Err("expected output-directory loader configuration kernel management-or-dash \
+                    [recipient-key-file]"
+            .into());
     }
+    // Explicit custody qualification may supply fresh private material. The
+    // separate native public-key fixture continues to use its known test key.
+    let recipient = if args.len() == 7 {
+        recipient::read(Path::new(&args[6]))?
+    } else {
+        Zeroizing::new([77; 32])
+    };
     let directory = Path::new(&args[1]);
     fs::create_dir(directory)?;
     let loader = fs::read(&args[2])?;
@@ -75,7 +85,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         artifact_key: *pair(20).pk,
         deployment_key: *pair(21).pk,
         operations_key: *pair(22).pk,
-        recipient_key: operations::recipient_public_key(&[77; 32]).unwrap(),
+        recipient_key: operations::recipient_public_key(&recipient).unwrap(),
     };
     let candidate = ProductionTrustCandidate::validate(public, &cluster, 1).unwrap();
     let bootstrap = BootstrapKey::new(*pair(31).pk).unwrap();

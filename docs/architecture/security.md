@@ -113,6 +113,12 @@ rollback protection, enrollment, TPM identity/writer exclusion and
 recipient custody remain open. See
 [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 
+A host software-TPM fixture now seals a fresh recipient under PCR, complete
+installation-state and Unseal-only policy, with verified boot-time NV write locks.
+The released key opens the installed management resource. Synthetic measurements
+and startup-scoped locks do not authenticate native entry or establish protected
+cross-reboot custody. Native release and hierarchy/recovery integration remain open.
+
 ## Local authority and revocation
 
 The [loader](../../crates/catten/src/service/loader.rs) derives a stable

@@ -1,0 +1,360 @@
+$ tpm2_changeauth -c owner file:/tmp/recipient-private/owner.auth
+$ tpm2_nvdefine -C o -P file:/tmp/recipient-private/owner.auth -p file:/tmp/recipient-private/nv.auth -s 8 -a authread|authwrite|nt=counter|no_da|write_stclear 0x1500040
+nv-index: 0x1500040
+$ tpm2_nvdefine -C o -P file:/tmp/recipient-private/owner.auth -p file:/tmp/recipient-private/nv.auth -s 552 -a authread|authwrite|writeall|no_da|write_stclear 0x1500041
+nv-index: 0x1500041
+$ tpm2_nvwrite -P file:/tmp/recipient-private/nv.auth -i /fixture/selection/slot0.bin 0x1500041
+$ tpm2_nvdefine -C o -P file:/tmp/recipient-private/owner.auth -p file:/tmp/recipient-private/nv.auth -s 552 -a authread|authwrite|writeall|no_da|write_stclear 0x1500042
+nv-index: 0x1500042
+$ tpm2_nvwrite -P file:/tmp/recipient-private/nv.auth -i /fixture/selection/slot1.bin 0x1500042
+$ tpm2_nvincrement -P file:/tmp/recipient-private/nv.auth 0x1500040
+$ tpm2_nvincrement -P file:/tmp/recipient-private/nv.auth 0x1500040
+$ tpm2_nvread -P file:/tmp/recipient-private/nv.auth -s 8 -o /tmp/recipient-private/counter.actual 0x1500040
+$ tpm2_nvwritelock -P file:/tmp/recipient-private/nv.auth 0x1500040
+$ tpm2_nvwritelock -P file:/tmp/recipient-private/nv.auth 0x1500041
+$ tpm2_nvwritelock -P file:/tmp/recipient-private/nv.auth 0x1500042
+$ tpm2_nvread -P file:/tmp/recipient-private/nv.auth -s 8 -o /tmp/recipient-private/counter.actual 0x1500040
+$ tpm2_nvread -P file:/tmp/recipient-private/nv.auth -s 552 -o /tmp/recipient-private/slot.actual 0x1500041
+$ tpm2_nvreadpublic
+0x1500040:
+  name: 000ba1a36a2d13d5561bfa1d2fbd2a493f67f2a2575a40f815ce31420a52cb55d4c0
+  hash algorithm:
+    friendly: sha256
+    value: 0xB
+  attributes:
+    friendly: authwrite|nt=0x1|writelocked|write_stclear|authread|no_da|written
+    value: 0x22044814
+  size: 8
+
+0x1500041:
+  name: 000b1b3da1b85c052717368871420ded6d6a65bc8fa4534b68f246cb949658d5deae
+  hash algorithm:
+    friendly: sha256
+    value: 0xB
+  attributes:
+    friendly: authwrite|writelocked|writeall|write_stclear|authread|no_da|written
+    value: 0x22045804
+  size: 552
+
+0x1500042:
+  name: 000b63d50ae7ab80b1dadadd31e2e99d08807610eee504e7bee08c995c3fa2faaa4e
+  hash algorithm:
+    friendly: sha256
+    value: 0xB
+  attributes:
+    friendly: authwrite|writelocked|writeall|write_stclear|authread|no_da|written
+    value: 0x22045804
+  size: 552
+
+$ tpm2_pcrextend 4:sha256=17dad2e0d599a0890eb62890e6a6def894d8105257be2a81d55ce16167f8442b
+$ tpm2_pcrextend 7:sha256=ca2b4e6ba4e6627996133c3f91152306132d5608ed27bb374b1118ef2a62a9bc
+$ tpm2_pcrread -o /tmp/recipient-private/pcr.expected sha256:4,7
+  sha256:
+    4 : 0x569A6E288E7B8D0D4F870246B240882407EC75BB0C0731D94E4D9824F63BD123
+    7 : 0xFACFB43EB034FB3C73F19684F8D06F29056C580726777EAE83BC6792CD71505D
+$ tpm2_startauthsession -S /tmp/recipient-private/trial.session
+$ tpm2_policypcr -S /tmp/recipient-private/trial.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/counter.expected --offset 0 0x1500040 eq
+7f005cf1aa12e72f5e45a61aa569bb922ce9645a1e7a5f635c8ad2c1b0d91fdd
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-8 --offset 8 0x1500041 eq
+677799652ffcf6473301f026685bbe10e749ff846cb04f86f7e6df3027f71685
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-40 --offset 40 0x1500041 eq
+ae91a77418e000e7a8303c530e6480fe5ee4a06f64d15ffae3638bf7ffa0256f
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-72 --offset 72 0x1500041 eq
+76d9ffbfb31ec5d9ce15477e1219929bbcd120300884b977d517967ca40f81c4
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-104 --offset 104 0x1500041 eq
+808e21d650e7544d96e3d104d5b0cc0fa512193b57c48cb9934a934609ecc4be
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-136 --offset 136 0x1500041 eq
+ebe94027d711ed10c30aade7d645a1ef6bd715c0b13a8a8c6e6b01963a1c6dac
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-168 --offset 168 0x1500041 eq
+3a8ed90f17609981a4ad6eae3e0d1bdba8df15ddf19d21f10a9bcd9cf04c75b3
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-200 --offset 200 0x1500041 eq
+2ea1e4cd70bc457f079152e1c8bdf2faea804b63291fc4420e976a500f498e68
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-232 --offset 232 0x1500041 eq
+f569cd3347c20934d0c77268cbc6de9b73b67d971a7d8de9f6732bfea619c5f9
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-264 --offset 264 0x1500041 eq
+94534e8c0a2a13ce6a9b92e27ad3623d8f0065062d6705c8c1415a23a7ba2b65
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-296 --offset 296 0x1500041 eq
+e473b0048e78fbcd873c62b3c007657c17c1bba13f2ea89ade2c1c2ec1e13662
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-328 --offset 328 0x1500041 eq
+d952aa6b4522848a5971e80a79ed3b76cbcbe98cc3120cf9ad09e2110a52cfe0
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-360 --offset 360 0x1500041 eq
+f2eca18f04c8353fb49d0ac7c4e59f9f4308894dae37cfbe2ebe9bb0422076aa
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-392 --offset 392 0x1500041 eq
+2e1936fe05a061146885b61492cbeb115c4d60552d0db7528ad8b9f06e1afc9b
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-424 --offset 424 0x1500041 eq
+5ecdf9b0e83c77b206f6b2231bec08f2539a7e5aeedbd5f4b0562ed50b63faf6
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-456 --offset 456 0x1500041 eq
+53632648eabd1975efbb2c962eaff75ad463127616829ec5966a00eb603bb5bf
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-488 --offset 488 0x1500041 eq
+2f2c3cb1913180ca6b9191484f94ffa4a085cf622aecdac05008d8243f79671e
+$ tpm2_policycommandcode -S /tmp/recipient-private/trial.session -L /tmp/recipient-private/release.policy TPM2_CC_Unseal
+9577e257d95a300a0c41238fa982c5b63d99f77315f687ebaf62bfed1f6645e0
+$ tpm2_flushcontext /tmp/recipient-private/trial.session
+$ tpm2_createprimary -C o -P file:/tmp/recipient-private/owner.auth -c /tmp/recipient-private/primary.ctx
+name-alg:
+  value: sha256
+  raw: 0xb
+attributes:
+  value: fixedtpm|fixedparent|sensitivedataorigin|userwithauth|restricted|decrypt
+  raw: 0x30072
+type:
+  value: rsa
+  raw: 0x1
+exponent: 65537
+bits: 2048
+scheme:
+  value: null
+  raw: 0x10
+scheme-halg:
+  value: (null)
+  raw: 0x0
+sym-alg:
+  value: aes
+  raw: 0x6
+sym-mode:
+  value: cfb
+  raw: 0x43
+sym-keybits: 128
+rsa: a71f6901935db5fcd0092b03bce9bed058cf0ccf9ff740155f07c9cc15704da2d44b83ffbf03f563c5780b01b5da7aede300c436308955eb39c9c9e41993074587758a13459a1ee6a96168fbe1c93f4bf29754327a7ee88e68086a36031756b9e43ca9d836116c89865d12b979871fb7b79499232b1a34dbee8964b9653edd9d03a03fb03f1287b6a47159f348d7d926c2b7b4db42dce084c3cfbfe866498ddfacca11b90ee33d3ce21e36690ddcf1b9161aab32ed631d3eed0f6bb43e80f2f6c6acc6dad611e2aa17e699aad43f1380a3b8ee5147bfd13390976260e88768917abca25fa9a706f3bf50c6dac9c8e4af38b35204859e3359e3a9b0beecb098e5
+$ tpm2_flushcontext -t
+$ tpm2_create -C /tmp/recipient-private/primary.ctx -i /fixture/recipient.key -L /tmp/recipient-private/release.policy -a fixedtpm|fixedparent -u /tmp/recipient-private/recipient.pub -r /tmp/recipient-private/recipient.priv
+name-alg:
+  value: sha256
+  raw: 0xb
+attributes:
+  value: fixedtpm|fixedparent
+  raw: 0x12
+type:
+  value: keyedhash
+  raw: 0x8
+algorithm: 
+  value: null
+  raw: 0x10
+keyedhash: cf82198412039ecbe297069bab58337f39eed4cb122fc45d766fd7e2e96b4af7
+authorization policy: 9577e257d95a300a0c41238fa982c5b63d99f77315f687ebaf62bfed1f6645e0
+$ tpm2_flushcontext -t
+$ tpm2_load -C /tmp/recipient-private/primary.ctx -u /tmp/recipient-private/recipient.pub -r /tmp/recipient-private/recipient.priv -c /tmp/recipient-private/recipient.ctx
+name: 000b7bdfce54736aabfabf3996f5287be88c51d815bfaa28067346051e2dca54c035
+$ tpm2_readpublic -c /tmp/recipient-private/recipient.ctx -o /tmp/evidence/recipient.pub
+name: 000b7bdfce54736aabfabf3996f5287be88c51d815bfaa28067346051e2dca54c035
+qualified name: 000b08c7bf6061fb2825277969a1e5f1a9f7b85a44c98f5d1f9ab9756845f33f2b77
+name-alg:
+  value: sha256
+  raw: 0xb
+attributes:
+  value: fixedtpm|fixedparent
+  raw: 0x12
+type:
+  value: keyedhash
+  raw: 0x8
+algorithm: 
+  value: null
+  raw: 0x10
+keyedhash: cf82198412039ecbe297069bab58337f39eed4cb122fc45d766fd7e2e96b4af7
+authorization policy: 9577e257d95a300a0c41238fa982c5b63d99f77315f687ebaf62bfed1f6645e0
+$ tpm2_flushcontext -t
+$ tpm2_startauthsession -S /tmp/recipient-private/valid.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/valid.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/counter.expected --offset 0 0x1500040 eq
+7f005cf1aa12e72f5e45a61aa569bb922ce9645a1e7a5f635c8ad2c1b0d91fdd
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-8 --offset 8 0x1500041 eq
+677799652ffcf6473301f026685bbe10e749ff846cb04f86f7e6df3027f71685
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-40 --offset 40 0x1500041 eq
+ae91a77418e000e7a8303c530e6480fe5ee4a06f64d15ffae3638bf7ffa0256f
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-72 --offset 72 0x1500041 eq
+76d9ffbfb31ec5d9ce15477e1219929bbcd120300884b977d517967ca40f81c4
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-104 --offset 104 0x1500041 eq
+808e21d650e7544d96e3d104d5b0cc0fa512193b57c48cb9934a934609ecc4be
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-136 --offset 136 0x1500041 eq
+ebe94027d711ed10c30aade7d645a1ef6bd715c0b13a8a8c6e6b01963a1c6dac
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-168 --offset 168 0x1500041 eq
+3a8ed90f17609981a4ad6eae3e0d1bdba8df15ddf19d21f10a9bcd9cf04c75b3
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-200 --offset 200 0x1500041 eq
+2ea1e4cd70bc457f079152e1c8bdf2faea804b63291fc4420e976a500f498e68
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-232 --offset 232 0x1500041 eq
+f569cd3347c20934d0c77268cbc6de9b73b67d971a7d8de9f6732bfea619c5f9
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-264 --offset 264 0x1500041 eq
+94534e8c0a2a13ce6a9b92e27ad3623d8f0065062d6705c8c1415a23a7ba2b65
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-296 --offset 296 0x1500041 eq
+e473b0048e78fbcd873c62b3c007657c17c1bba13f2ea89ade2c1c2ec1e13662
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-328 --offset 328 0x1500041 eq
+d952aa6b4522848a5971e80a79ed3b76cbcbe98cc3120cf9ad09e2110a52cfe0
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-360 --offset 360 0x1500041 eq
+f2eca18f04c8353fb49d0ac7c4e59f9f4308894dae37cfbe2ebe9bb0422076aa
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-392 --offset 392 0x1500041 eq
+2e1936fe05a061146885b61492cbeb115c4d60552d0db7528ad8b9f06e1afc9b
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-424 --offset 424 0x1500041 eq
+5ecdf9b0e83c77b206f6b2231bec08f2539a7e5aeedbd5f4b0562ed50b63faf6
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-456 --offset 456 0x1500041 eq
+53632648eabd1975efbb2c962eaff75ad463127616829ec5966a00eb603bb5bf
+$ tpm2_policynv -S /tmp/recipient-private/valid.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-488 --offset 488 0x1500041 eq
+2f2c3cb1913180ca6b9191484f94ffa4a085cf622aecdac05008d8243f79671e
+$ tpm2_policycommandcode -S /tmp/recipient-private/valid.session TPM2_CC_Unseal
+9577e257d95a300a0c41238fa982c5b63d99f77315f687ebaf62bfed1f6645e0
+$ tpm2_unseal -c /tmp/recipient-private/recipient.ctx -o /tmp/recipient-private/valid.released -p session:/tmp/recipient-private/valid.session
+$ tpm2_flushcontext -t
+$ tpm2_flushcontext /tmp/recipient-private/valid.session
+$ tpm2_unseal -c /tmp/recipient-private/recipient.ctx -o /tmp/recipient-private/password.released
+WARNING:esys:src/tss2-esys/api/Esys_Unseal.c:295:Esys_Unseal_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_Unseal.c:98:Esys_Unseal() Esys Finish ErrorCode (0x0000012f) 
+ERROR: Esys_Unseal(0x12F) - tpm:error(2.0): authValue or authPolicy is not available for selected entity
+ERROR: Unable to run tpm2_unseal
+$ tpm2_flushcontext -t
+$ tpm2_startauthsession -S /tmp/recipient-private/incomplete.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/incomplete.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_unseal -c /tmp/recipient-private/recipient.ctx -o /tmp/recipient-private/incomplete.released -p session:/tmp/recipient-private/incomplete.session
+WARNING:esys:src/tss2-esys/api/Esys_Unseal.c:295:Esys_Unseal_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_Unseal.c:98:Esys_Unseal() Esys Finish ErrorCode (0x0000099d) 
+ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
+ERROR: Unable to run tpm2_unseal
+$ tpm2_flushcontext -t
+$ tpm2_flushcontext /tmp/recipient-private/incomplete.session
+$ tpm2_startauthsession -S /tmp/recipient-private/wrong-counter.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/wrong-counter.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/wrong-counter.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/counter.wrong --offset 0 0x1500040 eq
+WARNING:esys:src/tss2-esys/api/Esys_PolicyNV.c:318:Esys_PolicyNV_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_PolicyNV.c:107:Esys_PolicyNV() Esys Finish ErrorCode (0x00000126) 
+ERROR: Esys_PolicyNV(0x126) - tpm:error(2.0): policy failure in math operation or an invalid authPolicy value
+ERROR: Unable to run tpm2_policynv
+$ tpm2_flushcontext /tmp/recipient-private/wrong-counter.session
+$ tpm2_startauthsession -S /tmp/recipient-private/same-policy-different-management.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/same-policy-different-management.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/same-policy-different-management.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record.wrong --offset 488 0x1500041 eq
+WARNING:esys:src/tss2-esys/api/Esys_PolicyNV.c:318:Esys_PolicyNV_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_PolicyNV.c:107:Esys_PolicyNV() Esys Finish ErrorCode (0x00000126) 
+ERROR: Esys_PolicyNV(0x126) - tpm:error(2.0): policy failure in math operation or an invalid authPolicy value
+ERROR: Unable to run tpm2_policynv
+$ tpm2_flushcontext /tmp/recipient-private/same-policy-different-management.session
+$ tpm2_startauthsession -S /tmp/recipient-private/wrong-nv-authorization.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/wrong-nv-authorization.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/wrong-nv-authorization.session -P file:/tmp/recipient-private/wrong.auth -i /tmp/recipient-private/counter.expected --offset 0 0x1500040 eq
+WARNING:esys:src/tss2-esys/api/Esys_PolicyNV.c:318:Esys_PolicyNV_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_PolicyNV.c:107:Esys_PolicyNV() Esys Finish ErrorCode (0x000009a2) 
+ERROR: Esys_PolicyNV(0x9A2) - tpm:session(1):authorization failure without DA implications
+ERROR: Unable to run tpm2_policynv
+$ tpm2_flushcontext /tmp/recipient-private/wrong-nv-authorization.session
+$ tpm2_startauthsession -S /tmp/recipient-private/late-write.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/late-write.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/counter.expected --offset 0 0x1500040 eq
+7f005cf1aa12e72f5e45a61aa569bb922ce9645a1e7a5f635c8ad2c1b0d91fdd
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-8 --offset 8 0x1500041 eq
+677799652ffcf6473301f026685bbe10e749ff846cb04f86f7e6df3027f71685
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-40 --offset 40 0x1500041 eq
+ae91a77418e000e7a8303c530e6480fe5ee4a06f64d15ffae3638bf7ffa0256f
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-72 --offset 72 0x1500041 eq
+76d9ffbfb31ec5d9ce15477e1219929bbcd120300884b977d517967ca40f81c4
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-104 --offset 104 0x1500041 eq
+808e21d650e7544d96e3d104d5b0cc0fa512193b57c48cb9934a934609ecc4be
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-136 --offset 136 0x1500041 eq
+ebe94027d711ed10c30aade7d645a1ef6bd715c0b13a8a8c6e6b01963a1c6dac
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-168 --offset 168 0x1500041 eq
+3a8ed90f17609981a4ad6eae3e0d1bdba8df15ddf19d21f10a9bcd9cf04c75b3
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-200 --offset 200 0x1500041 eq
+2ea1e4cd70bc457f079152e1c8bdf2faea804b63291fc4420e976a500f498e68
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-232 --offset 232 0x1500041 eq
+f569cd3347c20934d0c77268cbc6de9b73b67d971a7d8de9f6732bfea619c5f9
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-264 --offset 264 0x1500041 eq
+94534e8c0a2a13ce6a9b92e27ad3623d8f0065062d6705c8c1415a23a7ba2b65
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-296 --offset 296 0x1500041 eq
+e473b0048e78fbcd873c62b3c007657c17c1bba13f2ea89ade2c1c2ec1e13662
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-328 --offset 328 0x1500041 eq
+d952aa6b4522848a5971e80a79ed3b76cbcbe98cc3120cf9ad09e2110a52cfe0
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-360 --offset 360 0x1500041 eq
+f2eca18f04c8353fb49d0ac7c4e59f9f4308894dae37cfbe2ebe9bb0422076aa
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-392 --offset 392 0x1500041 eq
+2e1936fe05a061146885b61492cbeb115c4d60552d0db7528ad8b9f06e1afc9b
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-424 --offset 424 0x1500041 eq
+5ecdf9b0e83c77b206f6b2231bec08f2539a7e5aeedbd5f4b0562ed50b63faf6
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-456 --offset 456 0x1500041 eq
+53632648eabd1975efbb2c962eaff75ad463127616829ec5966a00eb603bb5bf
+$ tpm2_policynv -S /tmp/recipient-private/late-write.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-488 --offset 488 0x1500041 eq
+2f2c3cb1913180ca6b9191484f94ffa4a085cf622aecdac05008d8243f79671e
+$ tpm2_policycommandcode -S /tmp/recipient-private/late-write.session TPM2_CC_Unseal
+9577e257d95a300a0c41238fa982c5b63d99f77315f687ebaf62bfed1f6645e0
+$ tpm2_nvincrement -P file:/tmp/recipient-private/nv.auth 0x1500040
+WARNING:esys:src/tss2-esys/api/Esys_NV_Increment.c:307:Esys_NV_Increment_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_NV_Increment.c:109:Esys_NV_Increment() Esys Finish ErrorCode (0x00000148) 
+ERROR: Failed to increment NV counter at index 0x1500040
+ERROR: Unable to run tpm2_nvincrement
+$ tpm2_nvwrite -P file:/tmp/recipient-private/nv.auth -i /fixture/selection/slot1.bin 0x1500041
+WARNING:esys:src/tss2-esys/api/Esys_NV_Write.c:310:Esys_NV_Write_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_NV_Write.c:110:Esys_NV_Write() Esys Finish ErrorCode (0x00000148) 
+ERROR: Failed to write NV area at index 0x1500041
+ERROR: Tss2_Sys_NV_Write(0x148) - tpm:error(2.0): NV access locked
+ERROR: Unable to run tpm2_nvwrite
+$ tpm2_nvwrite -P file:/tmp/recipient-private/nv.auth -i /fixture/selection/slot1.bin 0x1500042
+WARNING:esys:src/tss2-esys/api/Esys_NV_Write.c:310:Esys_NV_Write_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_NV_Write.c:110:Esys_NV_Write() Esys Finish ErrorCode (0x00000148) 
+ERROR: Failed to write NV area at index 0x1500042
+ERROR: Tss2_Sys_NV_Write(0x148) - tpm:error(2.0): NV access locked
+ERROR: Unable to run tpm2_nvwrite
+$ tpm2_unseal -c /tmp/recipient-private/recipient.ctx -o /tmp/recipient-private/after-rejected-writes.released -p session:/tmp/recipient-private/late-write.session
+$ tpm2_flushcontext -t
+$ tpm2_flushcontext /tmp/recipient-private/late-write.session
+$ tpm2_startauthsession -S /tmp/recipient-private/late-pcr.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/late-pcr.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/counter.expected --offset 0 0x1500040 eq
+7f005cf1aa12e72f5e45a61aa569bb922ce9645a1e7a5f635c8ad2c1b0d91fdd
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-8 --offset 8 0x1500041 eq
+677799652ffcf6473301f026685bbe10e749ff846cb04f86f7e6df3027f71685
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-40 --offset 40 0x1500041 eq
+ae91a77418e000e7a8303c530e6480fe5ee4a06f64d15ffae3638bf7ffa0256f
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-72 --offset 72 0x1500041 eq
+76d9ffbfb31ec5d9ce15477e1219929bbcd120300884b977d517967ca40f81c4
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-104 --offset 104 0x1500041 eq
+808e21d650e7544d96e3d104d5b0cc0fa512193b57c48cb9934a934609ecc4be
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-136 --offset 136 0x1500041 eq
+ebe94027d711ed10c30aade7d645a1ef6bd715c0b13a8a8c6e6b01963a1c6dac
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-168 --offset 168 0x1500041 eq
+3a8ed90f17609981a4ad6eae3e0d1bdba8df15ddf19d21f10a9bcd9cf04c75b3
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-200 --offset 200 0x1500041 eq
+2ea1e4cd70bc457f079152e1c8bdf2faea804b63291fc4420e976a500f498e68
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-232 --offset 232 0x1500041 eq
+f569cd3347c20934d0c77268cbc6de9b73b67d971a7d8de9f6732bfea619c5f9
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-264 --offset 264 0x1500041 eq
+94534e8c0a2a13ce6a9b92e27ad3623d8f0065062d6705c8c1415a23a7ba2b65
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-296 --offset 296 0x1500041 eq
+e473b0048e78fbcd873c62b3c007657c17c1bba13f2ea89ade2c1c2ec1e13662
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-328 --offset 328 0x1500041 eq
+d952aa6b4522848a5971e80a79ed3b76cbcbe98cc3120cf9ad09e2110a52cfe0
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-360 --offset 360 0x1500041 eq
+f2eca18f04c8353fb49d0ac7c4e59f9f4308894dae37cfbe2ebe9bb0422076aa
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-392 --offset 392 0x1500041 eq
+2e1936fe05a061146885b61492cbeb115c4d60552d0db7528ad8b9f06e1afc9b
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-424 --offset 424 0x1500041 eq
+5ecdf9b0e83c77b206f6b2231bec08f2539a7e5aeedbd5f4b0562ed50b63faf6
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-456 --offset 456 0x1500041 eq
+53632648eabd1975efbb2c962eaff75ad463127616829ec5966a00eb603bb5bf
+$ tpm2_policynv -S /tmp/recipient-private/late-pcr.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record-488 --offset 488 0x1500041 eq
+2f2c3cb1913180ca6b9191484f94ffa4a085cf622aecdac05008d8243f79671e
+$ tpm2_policycommandcode -S /tmp/recipient-private/late-pcr.session TPM2_CC_Unseal
+9577e257d95a300a0c41238fa982c5b63d99f77315f687ebaf62bfed1f6645e0
+$ tpm2_pcrextend 4:sha256=3d5bc0e1da2e95e4a5c0aeb45b96ac8b688e11f5644f873113bf94757b4da0a6
+$ tpm2_unseal -c /tmp/recipient-private/recipient.ctx -o /tmp/recipient-private/late-pcr.released -p session:/tmp/recipient-private/late-pcr.session
+WARNING:esys:src/tss2-esys/api/Esys_Unseal.c:295:Esys_Unseal_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_Unseal.c:98:Esys_Unseal() Esys Finish ErrorCode (0x00000128) 
+ERROR: Esys_Unseal(0x128) - tpm:error(2.0): PCR have changed since checked
+ERROR: Unable to run tpm2_unseal
+$ tpm2_flushcontext -t
+$ tpm2_flushcontext /tmp/recipient-private/late-pcr.session
+$ tpm2_startauthsession -S /tmp/recipient-private/stale-pcr.session --policy-session
+$ tpm2_policypcr -S /tmp/recipient-private/stale-pcr.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+WARNING:esys:src/tss2-esys/api/Esys_PolicyPCR.c:288:Esys_PolicyPCR_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_PolicyPCR.c:100:Esys_PolicyPCR() Esys Finish ErrorCode (0x000001c4) 
+ERROR: Esys_PolicyPCR(0x1C4) - tpm:parameter(1):value is out of range or is not correct for the context
+ERROR: Could not build pcr policy
+ERROR: Unable to run tpm2_policypcr
+$ tpm2_flushcontext /tmp/recipient-private/stale-pcr.session
+$ dpkg-query -W swtpm libtpms0 tpm2-tools
+libtpms0:arm64	0.9.2-3.2
+swtpm	0.7.1-1.5
+tpm2-tools	5.7-1+b1

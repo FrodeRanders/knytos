@@ -212,6 +212,13 @@ can still execute directly; authorization supplies no authenticated invocation
 order. These fixtures supply no production firmware-variable rollback protection,
 enrollment, independent-writer exclusion or custody.
 
+The [host recipient fixture](boot-installation.md#host-recipient-release-and-boot-time-write-fence)
+seals a fresh recipient to synthetic PCR values and complete locked installed
+state, then opens the installed management resource with the released key.
+Its startup-scoped NV locks and policy-only object are qualified in software;
+native measurement origin, authenticated transport, hierarchy exclusion and
+cross-reboot protected installation remain separate requirements.
+
 ## Protected integration still required
 
 SEC-04 remains partial until an adapter provides all of these boundaries:

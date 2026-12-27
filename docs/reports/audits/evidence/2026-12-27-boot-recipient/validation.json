@@ -1,0 +1,58 @@
+{
+  "baseline": "da26af14",
+  "recipient_controls": 15,
+  "native_regression_controls": 3,
+  "host_checks": 108,
+  "ordinary_host_real_nv_test_ignored": 1,
+  "strict_examples_clippy": {
+    "command": "cargo +nightly-2026-11-14 clippy --locked --offline --manifest-path crates/knytos-launch/Cargo.toml --examples -- -D warnings",
+    "passed": true
+  },
+  "format": {
+    "command": "CARGO_NET_OFFLINE=true cargo fmt --all -- --check",
+    "passed": true
+  },
+  "python_syntax_files": 5,
+  "python_checks": [
+    {
+      "file": "test-boot-recipient-policy.py",
+      "passed": true,
+      "tests": 2
+    },
+    {
+      "file": "test-boot-guard-results.py",
+      "passed": true,
+      "tests": 8
+    },
+    {
+      "file": "test-boot-handoff-results.py",
+      "passed": true,
+      "tests": 3
+    },
+    {
+      "file": "test-boot-image-policy.py",
+      "passed": true,
+      "tests": 4
+    }
+  ],
+  "manual": {
+    "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+    "passes": 2,
+    "passed": true,
+    "pages": 286,
+    "sha256": "f6f14684a45fbcd3124999ebec6431384cd4605f1aac86028151fc4c153c176b"
+  },
+  "limits": [
+    "Synthetic host PCRs; no native recipient release",
+    "Startup-scoped NV lock profile; hierarchy deletion/reset/recovery unqualified",
+    "No physical TPM identity, transport authentication or parameter encryption qualification",
+    "No private material archived; disposal is not heap/media erasure",
+    "No new advisory scan or AArch64 execution"
+  ],
+  "captures": {
+    "oversized-operand": "failed before recipient sealing/release; PolicyNV process signal 11 with 512-byte operand; cause unqualified",
+    "bounded-preliminary": "12 passing controls before final key-input checks and source changes",
+    "qualified": "15 passing controls; final source identities verified",
+    "native-regression": "three passing public-fixture controls; no new recipient release"
+  }
+}

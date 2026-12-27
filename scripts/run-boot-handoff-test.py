@@ -52,6 +52,7 @@ def main():
     result = {"passed": False, "scope": "public enrolled x86 guard/TPM/captured volume to kernel authority and management preparation; no production enrollment, custody, verifier rollback or network TLS qualification"}
     sources = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "dependencies.lock", "crates/catten/Cargo.toml", "crates/catten/build.rs", "scripts/run-boot-handoff-test.py", "scripts/prepare-management-tls-fixture.py", "scripts/build-knytos-services-x86_64.sh", "scripts/sign-service-elfs.sh", "crates/knytos-launch/src/trust/installation/handoff.rs", "crates/knytos-launch/examples/generate_boot_handoff_management.rs"]
     sources += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "crates/catten/src").rglob("*.rs"))]
+    sources += ["crates/knytos-launch/examples/support/recipient.rs"]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sources}
     log = output / "preparation.log"
     environment = dict(os.environ, KNYTOS_TRUST_MODE="development", CARGO_NET_OFFLINE="true")

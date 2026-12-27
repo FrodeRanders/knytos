@@ -1,0 +1,89 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 417B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update && apt-get install -y --no-install-recommends swtpm tpm2-tools python3 ca-certificates qemu-system-x86 ovmf mtools dosfstools && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 writing image sha256:5a9a55726538fbf8a0944475c1f05308a6b3c9c3c704ea1f2939b0872494af91 done
+#6 naming to docker.io/library/knytos-boot-guard-test:local done
+#6 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/pkl9whkhjjfz9hbvjz3rhcydk
+[
+    {
+        "Id": "sha256:5a9a55726538fbf8a0944475c1f05308a6b3c9c3c704ea1f2939b0872494af91",
+        "RepoTags": [
+            "knytos-boot-guard-test:local"
+        ],
+        "RepoDigests": [],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-27T13:24:08.855672418Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "sleep",
+                "infinity"
+            ],
+            "ArgsEscaped": true
+        },
+        "Architecture": "arm64",
+        "Os": "linux",
+        "Size": 321259796,
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/8843901d5a2960b301ec3a3d68e4ab0f98e13e2d0c4091c3b86b68713b21d9ff/diff",
+                "MergedDir": "/var/lib/docker/overlay2/5046tssfhh7xzlynooo63oktm/merged",
+                "UpperDir": "/var/lib/docker/overlay2/5046tssfhh7xzlynooo63oktm/diff",
+                "WorkDir": "/var/lib/docker/overlay2/5046tssfhh7xzlynooo63oktm/work"
+            },
+            "Name": "overlay2"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:5de7abcf0b931c66a9dd4d75fc69ae8b34866bcb2adf1e550e9a12a3bd156879",
+                "sha256:6d4a4995f8ddb7a9b815090cf2ae1e05266ec90548bb2ace1650cc17e23a9d0d"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-27T18:18:34.52853005Z"
+        }
+    }
+]
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.07s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_handoff_management /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/credentials /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/resources /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/recipient.key`
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.07s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_guard_fixture /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/selection /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/loader /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/configuration /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/kernel /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/resources/good.bin /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/recipient.key`
+9f70f319f9c0a27468a852c587de7e7521f11059baebbb63521e130122e0e8f6
+PASS complete-policy-release
+PASS empty-password-rejected
+PASS incomplete-policy-rejected
+PASS wrong-counter
+PASS same-policy-different-management
+PASS wrong-nv-authorization
+PASS fenced-counter-increment-rejected
+PASS fenced-both-slot-writes-rejected
+PASS release-after-rejected-writes
+PASS pcr-change-after-policy-rejected-at-use
+PASS changed-entry-measurement-rejected
+TPM recipient authenticated installed management resource
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 8.63s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/check_boot_recipient /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d /Users/froran/Projects/private/knytos/target/boot-recipient-ytwurj8d/released.key`

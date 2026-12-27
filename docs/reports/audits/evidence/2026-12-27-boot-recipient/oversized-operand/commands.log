@@ -1,0 +1,59 @@
+$ tpm2_changeauth -c owner file:/tmp/recipient-private/owner.auth
+$ tpm2_nvdefine -C o -P file:/tmp/recipient-private/owner.auth -p file:/tmp/recipient-private/nv.auth -s 8 -a authread|authwrite|nt=counter|no_da|write_stclear 0x1500040
+nv-index: 0x1500040
+$ tpm2_nvdefine -C o -P file:/tmp/recipient-private/owner.auth -p file:/tmp/recipient-private/nv.auth -s 552 -a authread|authwrite|writeall|no_da|write_stclear 0x1500041
+nv-index: 0x1500041
+$ tpm2_nvwrite -P file:/tmp/recipient-private/nv.auth -i /fixture/selection/slot0.bin 0x1500041
+$ tpm2_nvdefine -C o -P file:/tmp/recipient-private/owner.auth -p file:/tmp/recipient-private/nv.auth -s 552 -a authread|authwrite|writeall|no_da|write_stclear 0x1500042
+nv-index: 0x1500042
+$ tpm2_nvwrite -P file:/tmp/recipient-private/nv.auth -i /fixture/selection/slot1.bin 0x1500042
+$ tpm2_nvincrement -P file:/tmp/recipient-private/nv.auth 0x1500040
+$ tpm2_nvincrement -P file:/tmp/recipient-private/nv.auth 0x1500040
+$ tpm2_nvread -P file:/tmp/recipient-private/nv.auth -s 8 -o /tmp/recipient-private/counter.actual 0x1500040
+$ tpm2_nvwritelock -P file:/tmp/recipient-private/nv.auth 0x1500040
+$ tpm2_nvwritelock -P file:/tmp/recipient-private/nv.auth 0x1500041
+$ tpm2_nvwritelock -P file:/tmp/recipient-private/nv.auth 0x1500042
+$ tpm2_nvread -P file:/tmp/recipient-private/nv.auth -s 552 -o /tmp/recipient-private/slot.actual 0x1500041
+$ tpm2_nvreadpublic
+0x1500040:
+  name: 000ba1a36a2d13d5561bfa1d2fbd2a493f67f2a2575a40f815ce31420a52cb55d4c0
+  hash algorithm:
+    friendly: sha256
+    value: 0xB
+  attributes:
+    friendly: authwrite|nt=0x1|writelocked|write_stclear|authread|no_da|written
+    value: 0x22044814
+  size: 8
+
+0x1500041:
+  name: 000b1b3da1b85c052717368871420ded6d6a65bc8fa4534b68f246cb949658d5deae
+  hash algorithm:
+    friendly: sha256
+    value: 0xB
+  attributes:
+    friendly: authwrite|writelocked|writeall|write_stclear|authread|no_da|written
+    value: 0x22045804
+  size: 552
+
+0x1500042:
+  name: 000b63d50ae7ab80b1dadadd31e2e99d08807610eee504e7bee08c995c3fa2faaa4e
+  hash algorithm:
+    friendly: sha256
+    value: 0xB
+  attributes:
+    friendly: authwrite|writelocked|writeall|write_stclear|authread|no_da|written
+    value: 0x22045804
+  size: 552
+
+$ tpm2_pcrextend 4:sha256=17dad2e0d599a0890eb62890e6a6def894d8105257be2a81d55ce16167f8442b
+$ tpm2_pcrextend 7:sha256=ca2b4e6ba4e6627996133c3f91152306132d5608ed27bb374b1118ef2a62a9bc
+$ tpm2_pcrread -o /tmp/recipient-private/pcr.expected sha256:4,7
+  sha256:
+    4 : 0x569A6E288E7B8D0D4F870246B240882407EC75BB0C0731D94E4D9824F63BD123
+    7 : 0xFACFB43EB034FB3C73F19684F8D06F29056C580726777EAE83BC6792CD71505D
+$ tpm2_startauthsession -S /tmp/recipient-private/trial.session
+$ tpm2_policypcr -S /tmp/recipient-private/trial.session -l sha256:4,7 -f /tmp/recipient-private/pcr.expected
+e1349085e16ace748ab8d73c976295ddc66db6eb4e869428ebdad22cef7b9022
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/counter.expected --offset 0 0x1500040 eq
+7f005cf1aa12e72f5e45a61aa569bb922ce9645a1e7a5f635c8ad2c1b0d91fdd
+$ tpm2_policynv -S /tmp/recipient-private/trial.session -P file:/tmp/recipient-private/nv.auth -i /tmp/recipient-private/record.expected --offset 8 0x1500041 eq

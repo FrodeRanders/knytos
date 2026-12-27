@@ -408,6 +408,63 @@ interrupted native installation and custody remain unqualified. The pinned
 x86 UEFI build also emits dependency future-compatibility diagnostics about SSE
 target features. Its successful current-toolchain run does not resolve them.
 
+## Host recipient release and boot-time write fence
+
+`scripts/run-boot-recipient-tpm-test.py` qualifies one host software-TPM release
+policy with a fresh random recipient. It seals that key into a policy-only
+`fixedtpm|fixedparent` object. Password authorization is excluded explicitly and
+tested. The signed fixture policy binds the recipient's public key; the released
+key must authenticate the exact installed encrypted P-384 management resource.
+Fixture roots remain public. No production mode is enabled.
+
+The ordered policy requires SHA-256 PCRs 4 and 7, counter value 2, the entire
+512-byte installation record at the selected slot's offset 8, and command code
+`TPM2_CC_Unseal`. Sixteen ordered 32-byte `PolicyNV` operands cover the complete
+record without gaps or truncation. Expected bytes come from the captured
+enrollment, rather than a later caller-selected state. The PCR values are
+**injected host fixtures**, not measured native firmware execution or a qualified
+event-log reconstruction. They demonstrate TPM enforcement, not entry provenance.
+
+`PolicyNV` evaluates its predicate when that policy command runs; it is not a
+continuous writer fence. This fixture defines every participating index with
+`write_stclear`, locks the counter and both slots once, then confirms locked
+metadata and rereads the captured counter/selected slot before creating or
+satisfying release policy. Counter increments and both slot writes must reject
+with `TPM_RC_NV_LOCKED`, including after the full policy has been evaluated.
+The rejected writes leave a valid release possible. In contrast, a PCR change
+after `PolicyPCR` must make the subsequent `Unseal` reject `TPM_RC_PCR_CHANGED`.
+The separate controls distinguish these two boundaries.
+
+Written, locked attributes are exactly `0x22044814` for the counter and
+`0x22045804` for either slot. These are a separate host qualification profile;
+the existing native read-only public fixture does not accept or acquire this
+fence. There is no profile fallback. A production adapter must capture protected
+enrollment, settle competing writers, acquire and verify the whole fence, and
+bind the locked public names/state through release. Any uncertain acquisition
+must terminate with the complete owner retained. A failed command does not
+authorize another mutation attempt.
+
+The lock is scoped to the TPM startup lifecycle; it is not permanent
+installation or rollback protection across reboot. It does not prevent an
+authorized hierarchy operation from deleting an index. Host/operator hierarchy
+control, TPM replacement, reset/restart and recovery remain unqualified. Policy
+sessions here use the software TPM transport without a qualified authenticated
+or parameter-encrypted physical channel. The fixture's trusted provisioning
+process initially holds plaintext key files; temporary disposal is not a claim
+of physical-media or Python heap erasure. Secret inputs, released keys, private
+TPM blobs and emulator state are excluded from evidence.
+
+```sh
+python3 -B scripts/run-boot-recipient-tpm-test.py --output target/boot-recipient-run
+```
+
+The [recipient qualification record](../reports/audits/2026-12-27-boot-recipient.md)
+retains the passing controls separately from a preliminary `tpm2_policynv`
+process crash with an oversized 512-byte operand. Bounded operands avoid that
+input; neither the crash's cause nor general tool robustness is qualified.
+Native chain-bound release, UEFI/kernel consumption, protected installation,
+platform/TPM authentication and AArch64/physical qualification remain open.
+
 ## Qualification and native integration
 
 Host tests cover exact selection, resource replacement and removal, policy

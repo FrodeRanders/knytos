@@ -26,14 +26,21 @@ use knytos_launch::{
 };
 use rand_core::UnwrapErr;
 use zeroize::Zeroizing;
+#[path = "support/recipient.rs"]
+mod recipient;
 fn pair(seed: u8) -> KeyPair {
     KeyPair::from_seed(Seed::new([seed; 32]))
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().collect();
-    if args.len() != 3 {
-        return Err("expected credentials-directory output-directory".into());
+    if args.len() != 3 && args.len() != 4 {
+        return Err("expected credentials-directory output-directory [recipient-key-file]".into());
     }
+    let recipient = if args.len() == 4 {
+        recipient::read(Path::new(&args[3]))?
+    } else {
+        Zeroizing::new([77; 32])
+    };
     let input = Path::new(&args[1]);
     let output = Path::new(&args[2]);
     fs::create_dir(output)?;
@@ -66,7 +73,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         artifact_key: *pair(20).pk,
         deployment_key: *pair(21).pk,
         operations_key: *pair(22).pk,
-        recipient_key: operations::recipient_public_key(&[77; 32]).unwrap(),
+        recipient_key: operations::recipient_public_key(&recipient).unwrap(),
     };
     for (name, sequence) in [("good.bin", 7), ("wrong-policy.bin", 8)] {
         public.sequence = sequence;

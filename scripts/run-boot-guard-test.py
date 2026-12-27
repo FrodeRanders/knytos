@@ -222,6 +222,7 @@ def main():
         result["scope"] = "disposable x86 firmware authorization of selected Authenticode image identities; certificate controls; no production variable rollback protection or recipient custody"
     source_paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
     source_paths += ["scripts/boot-image-policy.py", "scripts/build-retired-boot-guard.py", "scripts/tests/test-boot-image-policy.py"]
+    source_paths += ["crates/knytos-launch/examples/support/recipient.rs"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
     result["guest_timeout_seconds"] = args.timeout

@@ -244,6 +244,11 @@ the corrected RPC polling paths, and the remaining notification gaps.
   allowlist does not establish invocation order: qualify direct child entry and
   bind production recipient release/authority to the authenticated complete chain.
   Firmware-variable rollback and cross-store installation remain separate gates.
+  TPM NV policy predicates are evaluated at command time, not continuously.
+  Release needs the complete verified writer fence through use; a PCR check
+  supplies no NV exclusion. Keep policy-only object attributes explicit and
+  test password rejection, complete installed-state binding, post-assertion
+  writes and PCR changes. Synthetic PCR values do not qualify native origin.
 - Boot hardware composition prepares all storage/entropy/network driver grants
   before starting any sibling driver thread. Keep every boot hardware-driver
   image in the signed bootstrap set; preparation cannot wait on the object

@@ -17,6 +17,10 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [27 December host TPM recipient release](2026-12-27-boot-recipient.md) records
+  complete-state policy, startup-scoped NV write fences, management consumption
+  and a separately preserved tooling crash. Native custody remains open.
+
 - [27 December firmware image authorization](2026-12-27-boot-image-policy.md)
   records hash-only image admission, retired signed verifier rejection and the
   direct-child entry limitation, with chain-bound custody and rollback gates open.

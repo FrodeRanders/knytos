@@ -568,7 +568,10 @@ guard, but an admitted child can execute directly. Image membership does not
 establish the model's authenticated entry order or protected recipient release. Those checks do not qualify the model's complete production handoff, verifier
 rollback protection, custody or physical storage assumptions. Its twelve negative controls expose the weakened ordering,
 identity and handoff guards, including development-signed platform fallback
-and authority overwrite. Byte-level cryptography, actual storage atomicity,
+and authority overwrite. A host TPM recipient fixture exercises policy-only
+release with complete state comparison and startup-scoped NV write locks. Its
+synthetic PCR values and single-startup fence do not refine the model's native
+origin, hierarchy exclusion or restart assumptions. Byte-level cryptography, actual storage atomicity,
 erasure, outer contexts and physical lifetime remain outside the projection.
 
 \subsection{Local publication owns its death watch}
