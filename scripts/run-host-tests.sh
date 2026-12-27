@@ -421,6 +421,9 @@ for manifest in "${manifests[@]}"; do
 done
 
 RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" test --locked \
+    --manifest-path "$repo_root/tools/boot-guard/Cargo.toml"
+
+RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" test --locked \
     --manifest-path "$repo_root/tools/cluster-sign/Cargo.toml"
 
 RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" run --locked --quiet \

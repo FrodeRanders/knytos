@@ -1,0 +1,24 @@
+    Blocking waiting for file lock on build directory
+    Checking knytos-boot-guard v0.1.0 (/Users/froran/Projects/private/knytos/tools/boot-guard)
+error: this `if` statement can be collapsed
+   --> tools/boot-guard/src/ramdisk.rs:102:9
+    |
+102 | /         if let Err(error) = &connected {
+103 | |             if error.status() != Status::NOT_FOUND {
+104 | |                 return Err(error.status());
+105 | |             }
+106 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+102 ~         if let Err(error) = &connected
+103 ~             && error.status() != Status::NOT_FOUND {
+104 |                 return Err(error.status());
+105 ~             }
+    |
+
+error: could not compile `knytos-boot-guard` (bin "knytos-boot-guard") due to 1 previous error

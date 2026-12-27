@@ -1,0 +1,26 @@
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling knytos-boot-guard v0.1.0 (/Users/froran/Projects/private/knytos/tools/boot-guard)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.36s
+     Running unittests src/lib.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-boot-guard/61da9481dcc8c96b/out/knytos_boot_guard-61da9481dcc8c96b)
+
+running 2 tests
+test volume::tests::bounds_are_checked_before_image_allocation ... ok
+test volume::tests::configuration_long_name_has_exact_alias_and_terminator ... FAILED
+
+failures:
+
+---- volume::tests::configuration_long_name_has_exact_alias_and_terminator stdout ----
+
+thread 'volume::tests::configuration_long_name_has_exact_alias_and_terminator' (1421040) panicked at tools/boot-guard/src/volume.rs:183:9:
+assertion `left == right` failed
+  left: [15, 0, 253]
+ right: [15, 0, 165]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    volume::tests::configuration_long_name_has_exact_alias_and_terminator
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

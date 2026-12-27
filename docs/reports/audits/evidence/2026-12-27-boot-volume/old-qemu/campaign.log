@@ -1,0 +1,14 @@
+PASS returning-child
+PASS unsigned-child
+Traceback (most recent call last):
+  File "/tmp/worker.py", line 165, in <module>
+    main()
+  File "/tmp/worker.py", line 154, in main
+    summary["results"].append(case(name, int(sys.argv[2])))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/worker.py", line 136, in case
+    if serial.exists() and guard_test.observed_result(serial.read_bytes(), guard_test.CASES[name]):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/run-boot-guard-test.py", line 52, in observed_result
+    raise RuntimeError("unexpected guest panic")
+RuntimeError: unexpected guest panic

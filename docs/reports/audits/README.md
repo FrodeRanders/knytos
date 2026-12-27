@@ -17,6 +17,10 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [27 December captured boot volume](2026-12-27-boot-volume.md) records consuming
+  snapshot verification, return cleanup and Limine device compatibility, with
+  kernel authority integration still open.
+
 - [27 December native UEFI boot guard](2026-12-27-boot-guard.md) records native
   TCG2 reads, the Secure Boot sentinel campaign and remaining complete-boot and
   custody boundaries.

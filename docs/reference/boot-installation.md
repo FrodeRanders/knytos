@@ -165,23 +165,72 @@ files. Only `NOT_FOUND` permits absent optional management input.
 | `\knytos\kernel.elf` | 64 MiB |
 | `\knytos\management.bin`, optional | 128 KiB |
 
-Selection compares every captured buffer with the installed record. The guard
-calls UEFI `LoadImage` with the selected loader buffer and a full device path.
-The firmware copies those checked executable bytes and applies Secure Boot
-image verification. The path supplies device context. The guard does not reopen
-it for executable bytes. It retains the policy session, TPM owner and captured
-inputs through the child lifetime. A returning child is unloaded with one
-consuming attempt. Rejection, load/start failure and any child return terminate
-through firmware shutdown, with a terminal spin if shutdown returns.
+Selection compares every captured buffer with the installed record. A
+`BootVolume` then builds one bounded 128 MiB FAT16 volume from the selected
+buffers, borrowing the selection and its installation fence. Names, geometry
+and directory count are fixed. Length and cluster bounds are checked before
+fallible allocation. The builder does not parse a supplied filesystem.
 
-The qualified child is a tiny signed UEFI sentinel. The supplied kernel ELF,
-configuration and management bytes are hashed inputs only. They are not passed
-to the child through an immutable boot handoff, and the sentinel never enters
-Knytos or releases a recipient key. A future real loader could reopen those
-paths and observe changed bytes. The current guard therefore does not qualify
-complete executable boot enforcement. That integration must deliver the exact
-captured buffers or otherwise enforce immutable consumption of all selected
-inputs through kernel authority publication.
+| Child path | Source |
+| --- | --- |
+| `\LOADER.EFI` | Selected signed EFI application |
+| `\limine.conf` | Selected configuration, with one fixed long-name entry |
+| `\KERNEL.ELF` | Selected kernel |
+| `\INSTALL.BIN` | Exact installed 512-byte record |
+| `\POLICY.BIN` | Signed policy from that same record |
+| `\MANAGE.BIN`, when present | Selected management resource |
+
+A small local ABI wrapper registers that backing through the standard UEFI RAM
+Disk Protocol, which the pinned UEFI crate does not wrap. The guard checks actual
+filesystem presence after controller connection. Only `NOT_FOUND` from an
+already-connected controller may be superseded by observed filesystem presence.
+Other connection errors reject. The full child device path names this RAM disk.
+`LoadImage` receives the checked loader buffer and firmware applies Secure Boot.
+The guard admits EFI applications only. It retains the snapshot, session, TPM
+owner and captured inputs through child use.
+
+The snapshot isolates child reads from subsequent source-disk changes. Files
+have read-only attributes, but trusted firmware exposes writable block access.
+This supplies no hardware fence against compromised firmware or child code.
+The 128 MiB snapshot and captured inputs are bounded UEFI allocations outside
+kernel principal admission. Limine must finish reading before kernel transfer.
+The kernel does not adopt this backing as a runtime capability or receive a
+physical-release receipt.
+
+The consuming sentinel requires its own device path to contain a RAM-disk node.
+It reads every file from that device, validates record and signed policy against
+the independent fixture anchor/cluster, and compares all artifact hashes again.
+Present and absent management resources are covered. This qualifies captured
+byte delivery through the firmware filesystem. It does not release a recipient
+key or publish protected kernel authority.
+
+The separate `limine-device` control loads pinned signed Limine from this device
+and observes Knytos entry using a configuration bound to the selected kernel
+hash. The physical source volume has no root `KERNEL.ELF`; the captured volume
+supplies that path. This is loader compatibility with a supplied development
+kernel. Knytos still selects its compiled development policy in that control.
+Kernel authority must consume the handed-off installed record, policy and
+management resource before SEC-04 can advance.
+
+### Return and teardown
+
+Firmware automatically unloads a returning EFI application. The guard observes
+its exact loaded-image handle after `StartImage`. If rejected startup left an
+image present, it makes one explicit unload attempt. Unexpected observation or
+unload error terminates in that frame with the full graph and boot fence live.
+
+Snapshot teardown disconnects filesystem drivers and unregisters the exact RAM
+disk once. It copies the complete path before firmware invalidates its original.
+Postcondition lookups must report `NOT_FOUND` for both block I/O and filesystem
+before backing is freed. Other errors and remaining handles retain the complete
+owner and terminate. The returned error owner is fenced against replay.
+Abandonment retains backing and protocol ownership without entering firmware.
+This pre-boot context has no enclosing kernel lock or IRQ mask. Firmware
+callbacks, forced interruption and physical behavior remain unqualified.
+
+Rejection and any child return terminate through firmware shutdown, with a
+terminal spin if shutdown returns. Returning-sentinel and unsigned-child controls
+require confirmed snapshot retirement before the terminal marker.
 
 The disposable Secure Boot database authorizes the test signing certificate.
 It does not pin one guard revision or prevent an older signed verifier from
@@ -194,8 +243,9 @@ software-TPM state supply none of that custody.
 Prepare repository-local signing tools with
 `scripts/prepare-secure-boot-tools.sh` and install the pinned toolchain's
 `x86_64-unknown-uefi` target. Docker supplies Linux QEMU, OVMF, swtpm and TPM tools.
-The kernel argument is a nonempty ELF of at most 64 MiB used only as a hashed
-input. The current release kernel fits. The debug kernel may exceed that bound.
+The kernel argument is a nonempty development ELF of at most 64 MiB. Sentinel
+cases verify its bytes; `limine-device` executes it only as a compatibility
+control. The current release kernel fits. The debug kernel may exceed that bound.
 The output directory must be new.
 
 ```sh
@@ -215,8 +265,10 @@ unique network-isolated container through confirmed removal, including creation
 or execution failure. The worker reaps its own QEMU and TPM processes. Private
 keys, authorization files and emulator state are removed with their owners.
 
-The [native qualification](../reports/audits/2026-12-27-boot-guard.md) records
-artifact identities, guest captures and separate preliminary failures. Both UEFI
+The [snapshot qualification](../reports/audits/2026-12-27-boot-volume.md) records
+artifact identities, guest captures and separate preliminary failures. The
+[initial reader qualification](../reports/audits/2026-12-27-boot-guard.md) retains
+its earlier sentinel-only scope. Both UEFI
 targets compile and pass strict Clippy. Execution coverage is x86 only.
 AArch64 firmware execution, physical-platform identity, writer exclusion,
 interrupted native installation and custody remain unqualified. The pinned
@@ -260,8 +312,9 @@ removal even if creation did not return successfully. Unconfirmed disposal
 fails the campaign. Private inputs belong to its temporary-directory owner. The fixture cannot protect against a host
 operator restoring the emulator's entire private state.
 
-The next implementation must connect the native guard to an immutable complete
-Knytos boot handoff and recipient custody, then execute it on AArch64. It must
+The next implementation must make the kernel consume captured installed state
+and management input in its one-shot trust preparation, add recipient custody,
+then execute the complete path on AArch64. It must
 protect both installed state and the decision about which executable verifier
 may run.
 An older signed verifier must not bypass the installed-state check or acquire

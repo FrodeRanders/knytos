@@ -62,7 +62,7 @@ def case(name, timeout):
             owner = "file:/fixture/owner.auth"
             authorization = "file:" + str(auth)
             run("tpm2_changeauth", "-c", "owner", owner)
-            selection = FIXTURE / ("unsigned-selection" if name == "unsigned-child" else "selection")
+            selection = FIXTURE / {"unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection")
             slot = bytearray((selection / "slot0.bin").read_bytes())
             if name in ("corrupt-record", "policy-signature"):
                 slot[8 if name == "corrupt-record" else 8 + 375] ^= 1
@@ -101,8 +101,13 @@ def case(name, timeout):
     guard = {"unsigned-guard": "unsigned-guard.efi", "foreign-guard": "foreign.efi"}.get(name, "guard.efi")
     run("mcopy", "-i", media, FIXTURE / guard, "::/EFI/BOOT/BOOTX64.EFI")
     files = {"loader": ("unsigned-child.efi" if name == "unsigned-child" else "loader.efi", "LOADER.EFI"), "config": ("config", "limine.conf"), "kernel": ("kernel", "kernel.elf"), "management": ("management", "management.bin")}
+    if name == "returning-child":
+        files["config"] = ("return-config", "limine.conf")
+    if name == "limine-device":
+        files["config"] = ("limine-config", "limine.conf")
+        files["loader"] = ("limine.efi", "LOADER.EFI")
     for key, (source, destination) in files.items():
-        if name == "management-missing" and key == "management":
+        if name in ("management-missing", "valid-no-management") and key == "management":
             continue
         data = (FIXTURE / source).read_bytes()
         if name == key + "-tamper":
@@ -113,7 +118,12 @@ def case(name, timeout):
     variables = work / "vars.fd"
     shutil.copyfile(FIXTURE / "vars.fd", variables)
     serial = OUTPUT / (name + ".serial.log")
-    command = ["qemu-system-x86_64", "-machine", "q35,smm=on", "-cpu", "max", "-m", "256M", "-global", "driver=cfi.pflash01,property=secure,value=on", "-drive", "if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd,readonly=on", "-drive", f"if=pflash,format=raw,unit=1,file={variables}", "-drive", f"if=none,file={media},format=raw,id=esp,readonly=on", "-device", "qemu-xhci,id=xhci", "-device", "usb-storage,bus=xhci.0,drive=esp,bootindex=1", "-display", "none", "-serial", f"file:{serial}", "-monitor", "none", "-nic", "none", "-no-reboot"]
+    command = ["qemu-system-x86_64", "-machine", "q35,smm=on", "-cpu", "max", "-m", "512M", "-global", "driver=cfi.pflash01,property=secure,value=on", "-drive", "if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd,readonly=on", "-drive", f"if=pflash,format=raw,unit=1,file={variables}", "-drive", f"if=none,file={media},format=raw,id=esp,readonly=on", "-device", "qemu-xhci,id=xhci", "-device", "usb-storage,bus=xhci.0,drive=esp,bootindex=1", "-display", "none", "-serial", f"file:{serial}", "-monitor", "none", "-nic", "none", "-no-reboot"]
+    if name == "limine-device":
+        data = work / "data.img"
+        with data.open("wb") as stream:
+            stream.truncate(512 * 1024 * 1024)
+        command += ["-drive", f"if=none,file={data},format=raw,id=data0", "-device", "nvme,drive=data0,serial=guard0", "-device", "intel-iommu"]
     with (OUTPUT / (name + ".tpm.log")).open("ab") as tpm_errors, (OUTPUT / (name + ".qemu.log")).open("wb") as errors:
         tpm = subprocess.Popen(tpm_command, stdout=tpm_errors, stderr=tpm_errors)
         try:

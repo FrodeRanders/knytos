@@ -99,10 +99,12 @@ The [installation transaction core](../reference/boot-installation.md) implement
 complete selection and commit ordering against a required protected-store
 interface. The slot/counter backend runs against a software TPM in host
 qualification. A public UEFI guard also reads native TCG2 state, checks the
-captured selection and loads its exact EFI buffer under Secure Boot. Its child
-is a sentinel. Immutable consumption of configuration, kernel and management
-inputs, independent verifier rollback protection, production enrollment and
-recipient custody remain open. See
+captured selection and loads its exact EFI buffer under Secure Boot.
+A consuming sentinel verifies every input delivered through a captured
+memory-backed volume. A separate Limine control reaches a development kernel
+through that volume. Kernel authority consumption of captured installed state
+and management input, independent verifier rollback protection, production
+enrollment and recipient custody remain open. See
 [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 
 ## Local authority and revocation

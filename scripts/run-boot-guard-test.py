@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "knytos-boot-guard-test:local"
 CASES = {
     "valid": "success",
+    "valid-no-management": "success",
+    "returning-child": "Returned",
+    "limine-device": "kernel-entry",
     "missing-tpm": "TpmUnavailable",
     "missing-index": "State(TpmResponse(395))",
     "wrong-attributes": "State(InvalidNvIndex)",
@@ -39,15 +42,25 @@ def observed_result(raw, expected):
     def marker(message):
         return re.search(r"^" + re.escape(message) + r"\r?\n", text, re.MULTILINE)
     entered = marker("KNYTOS_BOOT_SENTINEL entered")
+    verified = marker("KNYTOS_BOOT_SENTINEL snapshot verified")
     selected = marker("KNYTOS_BOOT_GUARD selected policy=7")
     banner = marker("KNYTOS_BOOT_GUARD public-fixture")
     rejected = "KNYTOS_BOOT_GUARD rejected " in text
-    if "panicked" in text or "PANIC" in text:
+    if "KNYTOS_BOOT_SENTINEL rejected " in text:
+        raise RuntimeError("snapshot consumer rejected")
+    if "panicked" in text or "PANIC" in text or "Kernel panic:" in text:
         raise RuntimeError("unexpected guest panic")
+    if expected == "kernel-entry":
+        entry = re.search(r"^(?:\[\+\s+[0-9]+\.[0-9]+\] )?KNYTOS_BOOT_MODE=(minimal|test)\r?\n", text, re.MULTILINE)
+        if rejected:
+            raise RuntimeError("Limine compatibility guard rejected")
+        if entry and (not banner or not selected or not banner.start() < selected.start() < entry.start()):
+            raise RuntimeError("kernel entry lacks guard selection")
+        return bool(entry)
     if expected == "success":
         if rejected:
             raise RuntimeError("positive guard rejected")
-        if entered and (not banner or not selected or not banner.start() < selected.start() < entered.start()):
+        if entered and (not banner or not selected or not verified or not banner.start() < selected.start() < verified.start() < entered.start()):
             raise RuntimeError("child entered without prior guard selection")
         return bool(entered and selected)
     if entered:
@@ -56,7 +69,7 @@ def observed_result(raw, expected):
         if "KNYTOS_BOOT_GUARD public-fixture" in text:
             raise RuntimeError("untrusted guard executed")
         return bool(re.search(r"BdsDxe: failed to load Boot[0-9A-Fa-f]+ .*USB.*: (Security Violation|Access Denied)\r?\n", text))
-    if selected and not expected.startswith("Load("):
+    if selected and not (expected.startswith("Load(") or expected == "Returned"):
         raise RuntimeError("rejected input reached boot selection")
     if rejected:
         reason = re.escape(expected)
@@ -69,6 +82,14 @@ def observed_result(raw, expected):
         stopped = re.search(r"^KNYTOS_BOOT_GUARD stopped " + reason + r"\r?\n", text, re.MULTILINE)
         if not banner or banner.start() >= rejected_line.start():
             raise RuntimeError("rejection lacks guard entry")
+        if expected.startswith("Load(") or expected == "Returned":
+            retired = marker("KNYTOS_BOOT_GUARD snapshot retired")
+            if not selected or not retired or retired.start() >= rejected_line.start():
+                return False
+            if expected == "Returned":
+                returned = marker("KNYTOS_BOOT_SENTINEL returned")
+                if not verified or not returned or not selected.start() < verified.start() < returned.start() < retired.start():
+                    return False
         return bool(stopped and stopped.start() > rejected_line.start())
     return False
 
@@ -98,7 +119,7 @@ def main():
         parser.error("timeout must be between 1 and 300 seconds")
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output.resolve()
-    result = {"passed": False, "scope": "native x86 UEFI TCG2 and Secure Boot sentinel, public fixtures, no Knytos kernel entry or custody", "cases": cases}
+    result = {"passed": False, "scope": "native x86 UEFI TCG2 with captured FAT16 boot volume and consuming child; optional Limine kernel entry compatibility only; public fixtures, no production authority or custody", "cases": cases}
     source_paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
@@ -134,8 +155,16 @@ def main():
                 (fixture / "config").write_bytes(b"public fixture configuration\n")
                 (fixture / "management").write_bytes(b"public fixture management resource\n")
                 (fixture / "kernel").write_bytes(args.kernel.read_bytes())
-                for name, loader in [("selection", "loader.efi"), ("unsigned-selection", "unsigned-child.efi")]:
-                    run(["cargo", "+nightly-2026-11-14", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_guard_fixture", "--", fixture / name, fixture / loader, fixture / "config", fixture / "kernel", fixture / "management"], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
+                (fixture / "return-config").write_bytes(b"return-to-guard\n")
+                selections = [("selection", "loader.efi", "config", "management"), ("unsigned-selection", "unsigned-child.efi", "config", "management"), ("return-selection", "loader.efi", "return-config", "management"), ("absent-selection", "loader.efi", "config", "-")]
+                if "limine-device" in cases:
+                    run([ROOT / "scripts/verify-limine.sh"], log=preparation)
+                    sign(ROOT / "limine-binary/BOOTX64.EFI", fixture / "limine.efi")
+                    kernel_hash = hashlib.blake2b((fixture / "kernel").read_bytes()).hexdigest()
+                    (fixture / "limine-config").write_text("TIMEOUT: 0\nSERIAL: yes\nHASH_MISMATCH_PANIC: yes\nEDITOR_ENABLED: no\n/Knytos captured volume compatibility\n PROTOCOL: limine\n KERNEL_PATH: boot():/KERNEL.ELF#" + kernel_hash + "\n KASLR: no\n")
+                    selections.append(("limine-selection", "limine.efi", "limine-config", "management"))
+                for name, loader, config, management in selections:
+                    run(["cargo", "+nightly-2026-11-14", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_guard_fixture", "--", fixture / name, fixture / loader, fixture / config, fixture / "kernel", "-" if management == "-" else fixture / management], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
                 (fixture / "nv.auth").write_bytes(bytes([55]) * 32)
                 (fixture / "owner.auth").write_bytes(os.urandom(32))
                 for path in fixture.rglob("*"):

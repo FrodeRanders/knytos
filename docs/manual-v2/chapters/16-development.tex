@@ -208,12 +208,15 @@ requires protected installation and key custody.
 
 A separate public UEFI guard reads the installed slot/counter state through
 TCG2, checks bounded captured boot inputs and loads the checked EFI buffer under
-Secure Boot. Its qualified child is a signed sentinel. The supplied kernel,
-configuration and management resource are hashed inputs only, and the sentinel
-does not enter Knytos. Both UEFI targets compile, with execution qualification
-on x86. Immutable complete boot handoff, independently enforced verifier
-rollback protection, AArch64 firmware execution and recipient custody remain
-open. See epofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
+Secure Boot. A bounded captured FAT16 volume becomes the child's boot device.
+A consuming sentinel verifies every delivered file, including optional management
+input, policy and installed record. A separate Limine compatibility control
+reaches a development Knytos kernel through that volume. Kernel authority still
+uses compiled development policy in that control. Both UEFI targets compile,
+with execution qualification on x86. Kernel consumption of the handed-off
+installed state and management resource, independently enforced verifier rollback
+protection, AArch64 firmware execution and recipient custody remain open. See
+\repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]
 limine: Loading executable `boot():/knytos`...Device" from PciRoot(0x0)/Pci(0x3,0x0)

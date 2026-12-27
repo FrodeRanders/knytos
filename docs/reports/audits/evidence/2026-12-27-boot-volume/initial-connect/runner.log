@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 174, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 150, in main
+    run(["docker", "exec", container, "python3", "/tmp/worker.py", ",".join(cases), str(args.timeout)], timeout=len(cases) * (args.timeout + 35) + 60, log=output / "campaign.log")
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 81, in run
+    result.check_returncode()
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['docker', 'exec', 'knytos-boot-guard-b71b044266194f0b855f62193a86d614', 'python3', '/tmp/worker.py', 'valid,unsigned-child', '60']' returned non-zero exit status 1.

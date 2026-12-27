@@ -559,8 +559,9 @@ while discarding volatile verification and publication state.
 These assumptions describe work still needed for production. The model adds
 no implementation or qualification of its assumed boundaries. The shared
 transaction core and host slot/counter adapter have executable tests, and a
-public native UEFI fixture reads the state before entering a signed sentinel.
-Those checks do not qualify the model's complete production handoff, verifier
+public native UEFI fixture delivers a captured boot volume to a consuming
+sentinel. Limine entry into a development kernel has a separate compatibility
+control. Those checks do not qualify the model's complete production handoff, verifier
 rollback protection, custody or physical storage assumptions. Its twelve negative controls expose the weakened ordering,
 identity and handoff guards, including development-signed platform fallback
 and authority overwrite. Byte-level cryptography, actual storage atomicity,

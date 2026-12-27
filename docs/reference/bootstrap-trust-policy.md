@@ -201,8 +201,10 @@ preparation, exact-state compare/exchange and blocked selection after an
 uncertain commit. The NV adapter stages two slots and commits through a
 monotonic counter, with host software-TPM qualification. A public UEFI guard
 reads native TCG2 state and executes a checked EFI buffer under Secure Boot.
-Its child is a sentinel, and its other inputs are measured only. Complete Knytos
-boot enforcement, verifier rollback protection and custody remain required.
+A consuming sentinel verifies all inputs delivered through a captured boot
+volume. A separate Limine control reaches a development kernel. Kernel authority
+still needs to consume the handed-off installed state and management resource.
+Verifier rollback protection and custody remain required.
 The kernel fixture still uses compiled public state and does not consume the
 new transaction.
 

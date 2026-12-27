@@ -1,0 +1,222 @@
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `test` profile [optimized + debuginfo] target(s) in 34.25s
+     Running unittests src/lib.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/e8043c6e3de47dfc/out/knytos_launch-e8043c6e3de47dfc)
+
+running 15 tests
+test execution_target::tests::current_nodes_reject_retired_runtime_abis ... ok
+test execution_target::tests::target_codec_rejects_unknown_architecture_features_and_noncanonical_fields ... ok
+test execution_target::tests::target_compatibility_requires_architecture_abi_and_all_features ... ok
+test objstore_status::tests::only_published_serving_state_is_ready ... ok
+test heap_layout_tests::heap_windows_are_contiguous_bounded_and_disjoint_from_stacks ... ok
+test otlp::tests::explicit_endpoint_and_complete_policy_roundtrip ... ok
+test objstore_status::tests::status_fields_do_not_overlap ... ok
+test otlp::tests::invalid_destination_or_budget_never_falls_back ... ok
+test release_admission::tests::exact_header_bounds_reserved_and_generation_fields ... ok
+test release_admission::tests::scalar_success_and_extended_errors_reject ... ok
+test sha256::erasure_tests::unfinished_drop_erases_named_fields_in_retained_storage ... ok
+test telemetry::tests::archive_policy_is_explicit_and_bounded ... ok
+test sha256::erasure_tests::unfinished_hmac_and_its_clone_erase_both_keyed_states_in_retained_storage ... ok
+test user_address::tests::applications_cannot_map_stacks_or_bridge_their_guards ... ok
+test user_address::tests::mapping_ranges_reject_aliases_kernel_null_and_overflow ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deployment.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/0dd46543de644781/out/deployment-0dd46543de644781)
+
+running 9 tests
+test encoder_rejects_invalid_execution_resources ... ok
+test image_gate_rechecks_machine_abi_requirements_and_exact_digest ... ok
+test decoder_rejects_invalid_execution_resources ... ok
+test current_header_requires_exact_magic_version_length_and_complete_fields ... ok
+test v6_round_trip_carries_replica_policy ... ok
+test environment_is_bounded_decoded_and_covered_by_the_descriptor_signature ... ok
+test v6_round_trip_binds_execution_shutdown_and_placement_resources ... ok
+test variants_bind_targets_keys_digests_and_choose_deterministically ... ok
+test retired_formats_reject_even_with_valid_descriptor_and_release_signatures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/environment.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/b7858c8d4f3754f3/out/environment-b7858c8d4f3754f3)
+
+running 3 tests
+test complete_byte_environment_round_trip_and_no_partial_encode ... ok
+test duplicate_and_invalid_records_reject_on_decode_too ... ok
+test invalid_names_duplicates_versions_and_bounds_reject ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hpke_erasure.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/cecf2e24b2d72d6f/out/hpke_erasure-cecf2e24b2d72d6f)
+
+running 2 tests
+test x25519_private_owner_erases_on_drop ... ok
+test x25519_shared_owner_erases_on_drop ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ingress.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/f9b30fe63868db88/out/ingress-f9b30fe63868db88)
+
+running 4 tests
+test compact_service_identity_round_trips_without_table_position ... ok
+test rejects_duplicate_service_identity ... ok
+test rejects_malformed_and_non_tcp_records ... ok
+test round_trip_multiple_service_assignments ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ingress_policy.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/c6e6c3dcc5ef4fea/out/ingress_policy-c6e6c3dcc5ef4fea)
+
+running 3 tests
+test empty_policy_is_an_authenticated_withdrawal ... ok
+test mutation_invalidates_signature ... ok
+test signed_policy_round_trips_and_binds_cluster ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/installation.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/d757c2126bdda02f/out/installation-d757c2126bdda02f)
+
+running 10 tests
+test enrollment_preparation_cannot_select_or_write_and_drop_is_inert ... ok
+test exact_selection_binds_every_artifact_and_management_presence ... ok
+test corrupt_missing_foreign_or_unreadable_state_never_enrolls_implicitly ... ok
+test definite_rejection_preserves_the_installed_boot ... ok
+test management_replacement_under_same_policy_needs_an_installation_commit ... ok
+test preparation_cannot_cross_enrollment_anchors_clusters_or_floors ... ok
+test stale_preparation_rejects_without_a_second_write ... ok
+test empty_artifacts_and_revision_wrap_reject_without_writes ... ok
+test policy_rotation_uses_lineage_and_blocks_old_authority ... ok
+test unconfirmed_commit_blocks_selection_and_replay_until_resolved_reopen ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/installation_nv.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/ab7357228fb8425d/out/installation_nv-ab7357228fb8425d)
+
+running 6 tests
+test initialization_is_explicit_and_never_uses_missing_state_as_enrollment ... ok
+test stale_expected_state_and_counter_exhaustion_submit_no_writes ... ok
+test duplicate_active_slot_and_dirty_enrollment_reject ... ok
+test counter_selects_exactly_one_complete_slot ... ok
+test torn_inactive_slot_keeps_current_but_torn_active_slot_cannot_fallback ... ok
+test every_command_interruption_preserves_old_or_new_selection_or_rejects ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/installation_tpm.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/3ed53b992d269584/out/installation_tpm-3ed53b992d269584)
+
+running 1 test
+test real_nv_installation_recovery_rotation_and_replay_rejection ... ignored, requires the isolated software TPM runner
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/installation_tpm2.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/3f24c97a870d0a49/out/installation_tpm2-3f24c97a870d0a49)
+
+running 5 tests
+test invalid_indices_reject_before_transport ... ok
+test exact_public_definitions_and_password_read_match_standard_frames ... ok
+test metadata_size_type_identity_and_name_are_required ... ok
+test malformed_read_responses_never_return_partial_data ... ok
+test tpm_errors_are_preserved_and_reads_are_never_replayed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/management.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/ae4d139b3ff636ee/out/management-ae4d139b3ff636ee)
+
+running 8 tests
+test encoder_rejection_writes_nothing_and_capacity_is_shared ... ok
+test every_truncation_extension_retired_tag_and_reserved_field_rejects ... ok
+test complete_profile_round_trip_preserves_all_limits_roles_and_bytes ... ok
+test unknown_zero_duplicate_and_conflicting_enrollments_reject ... ok
+test missing_overflowing_counts_lengths_and_limits_never_decode_a_prefix ... ok
+test signed_hpke_resource_authenticates_exact_policy_and_retains_erasing_profile ... ok
+test unsigned_wrong_signature_truncation_extension_and_changed_payload_reject ... ok
+test correctly_resigned_ciphertext_cannot_bypass_hpke_authentication ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/operations.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/e0004da0abc477e5/out/operations-e0004da0abc477e5)
+
+running 5 tests
+test profile_bounds_are_independent_of_ciphertext_fields ... ok
+test generated_private_key_transfers_an_erasing_owner ... ok
+test envelope_rejects_wrong_recipient_context_and_expiry ... ok
+test encrypted_profile_round_trip_binds_context_and_hides_plaintext ... ok
+test envelope_rejects_tampering_even_when_resigned_without_hpke_key ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/operations_bundle.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/f449ad089a1181da/out/operations_bundle-f449ad089a1181da)
+
+running 4 tests
+test mappings_are_unique_and_target_a_release_component ... ok
+test outer_signature_protects_the_connector_mapping ... ok
+test verification_rejects_wrong_authorities_context_and_expiry ... ok
+test bundle_joins_exact_release_mapping_and_encrypted_profile ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/operations_pickup.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/5ea2385b9d1413a2/out/operations_pickup-5ea2385b9d1413a2)
+
+running 3 tests
+test catalog_list_rejects_truncation_and_trailing_data ... ok
+test compact_catalog_list_round_trips_without_secret_material ... ok
+test pickup_round_trips_exact_fetched_inputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sha256.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/7dc31fcfcf6cc2d2/out/sha256-7dc31fcfcf6cc2d2)
+
+running 3 tests
+test sha256_forks_leave_the_original_transcript_unchanged ... ok
+test hmac_matches_reference_with_short_and_hashed_keys ... ok
+test sha256_matches_reference_across_block_and_padding_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/shutdown.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/def0180acc2db00d/out/shutdown-def0180acc2db00d)
+
+running 3 tests
+test policy_bounds_are_enforced ... ok
+test signed_shutdown_intent_round_trips ... ok
+test mutations_and_wrong_keys_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signed_policy.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/2d6c45690a8ee2b6/out/signed_policy-2d6c45690a8ee2b6)
+
+running 12 tests
+test changed_signature_does_not_change_the_accepted_policy_digest ... ok
+test exact_public_policy_is_signed_with_a_separate_bootstrap_key ... ok
+test boot_can_select_the_final_revision_without_wrapping ... ok
+test a_record_cannot_select_its_own_anchor_or_cluster ... ok
+test boot_rejects_enrollment_and_preserves_authentication_checks ... ok
+test expectation_requires_explicit_valid_state_and_never_wraps_revisions ... ok
+test bootstrap_key_rejects_fixture_aliases_weak_points_and_operational_role_reuse ... ok
+test unsigned_wrong_signer_and_unscoped_signatures_reject ... ok
+test boot_requires_the_exact_installed_record_even_when_successors_verify ... ok
+test kernel_boot_handoff_fixture_is_reproducible_public_test_material ... ok
+test signed_revision_lineage_rejects_rollback_conflicts_gaps_and_forks ... ok
+test every_record_byte_is_either_structurally_checked_or_authenticated ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/trust.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/023e6c3e53c6f17d/out/trust-023e6c3e53c6f17d)
+
+running 8 tests
+test trust_rejects_zero_and_cross_domain_key_reuse ... ok
+test role_aware_trust_round_trips ... ok
+test production_candidate_requires_cluster_context_and_a_nonzero_revision_floor ... ok
+test production_candidate_round_trips_the_existing_public_wire_format ... ok
+test production_candidate_rejects_shared_signing_roles_and_converted_recipient_material ... ok
+test production_candidate_rejects_invalid_and_non_prime_order_signing_points ... ok
+test production_candidate_rejects_non_contributory_and_aliased_recipients ... ok
+test production_candidate_rejects_every_development_fixture_in_every_role ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests knytos_launch
+
+running 2 tests
+test crates/knytos-launch/src/trust/installation.rs - trust::installation::SelectedBoot (line 211) - compile fail ... ok
+test crates/knytos-launch/src/operations.rs - operations::generate_recipient_keypair (line 199) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

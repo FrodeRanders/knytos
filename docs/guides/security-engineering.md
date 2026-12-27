@@ -397,3 +397,22 @@ Read [production milestones](../reference/security-remediation.md#production-sec
 [secret-state limits](../reference/secret-state-lifetimes.md),
 [resource qualification](../reference/security-remediation.md#sec-07-bounded-resource-admission)
 and [testing](testing.md).
+
+## Firmware handoff and cleanup
+
+Capture boot inputs once and give a child a device backed by those exact bytes.
+Hashing disk files before handing the child mutable paths leaves a gap. A
+snapshot preserves input identity but cannot authenticate the verifier revision,
+fence privileged TPM writers or release a recipient key. Keep those gates
+separate from loader compatibility and kernel entry.
+
+Use the lifecycle for the actual firmware image class. Application exit unloads
+an image; resident driver return has different obligations. Observe the owned
+image after rejected startup before attempting unload. A failed unload cannot
+authorize release of its boot device.
+
+A producer's successful teardown status may omit a dependent operation's
+failure. Disconnect filesystem drivers before RAM-disk unregister and check
+actual device absence before freeing backing. Preserve the path before firmware
+destroys its original. Keep uncertain complete owners terminal and non-replayable.
+See [the boot contract](../reference/boot-installation.md#return-and-teardown).

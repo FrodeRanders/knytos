@@ -222,12 +222,19 @@ pub struct PreparedInstallation {
 /// ```
 #[must_use]
 pub struct SelectedBoot<'a> {
+    record: &'a Record,
     policy: VerifiedBootPolicy,
     digest: [u8; 32],
     artifacts: &'a BootArtifacts<'a>,
     _fence: PhantomData<&'a mut ()>,
 }
 impl SelectedBoot<'_> {
+    /// Exact public installed record, borrowed behind the same boot fence.
+    /// Copying these bytes does not authenticate another boot or provide custody.
+    pub fn installation_record(&self) -> &Record {
+        self.record
+    }
+
     pub fn policy(&self) -> &VerifiedBootPolicy {
         &self.policy
     }
@@ -365,6 +372,7 @@ impl<'a, B: ProtectedStore> Session<'a, B> {
             return Err(Error::ArtifactMismatch);
         }
         Ok(SelectedBoot {
+            record: &current.record,
             policy: current.policy,
             digest: record_digest(&current.record),
             artifacts,

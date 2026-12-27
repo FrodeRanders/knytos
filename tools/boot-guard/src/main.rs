@@ -3,7 +3,11 @@
 #[cfg(target_os = "uefi")]
 extern crate alloc;
 #[cfg(target_os = "uefi")]
+mod files;
+#[cfg(target_os = "uefi")]
 mod firmware;
+#[cfg(target_os = "uefi")]
+mod ramdisk;
 #[cfg(not(target_os = "uefi"))]
 fn main() {
     panic!("boot guard requires a UEFI target");

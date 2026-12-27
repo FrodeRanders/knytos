@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/worker.py", line 160, in <module>
+    main()
+  File "/tmp/worker.py", line 149, in main
+    summary["results"].append(case(name, int(sys.argv[2])))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/worker.py", line 131, in case
+    if serial.exists() and guard_test.observed_result(serial.read_bytes(), guard_test.CASES[name]):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/run-boot-guard-test.py", line 49, in observed_result
+    raise RuntimeError("positive guard rejected")
+RuntimeError: positive guard rejected
