@@ -141,6 +141,24 @@ pub(crate) fn run() {
         development_slot.lock().installed.as_ref().unwrap().view.public,
         *development.public()
     );
+    let installation_slot = Mutex::new(BootState::empty());
+    let mut installed = prepared();
+    installed.installation_digest = Some([41; 32]);
+    select_into(&installation_slot, CLUSTER, installed)
+        .unwrap_or_else(|_| panic!("installation selection rejected"));
+    let (_, installed) = take_from(&installation_slot).unwrap();
+    // Same policy/recipient is insufficient for a different complete selection.
+    for digest in [None, Some([42; 32])] {
+        let mut replacement = prepared();
+        replacement.installation_digest = digest;
+        assert!(publish_into(&installation_slot, replacement, ns).is_err());
+        assert!(installation_slot.lock().installed.is_none());
+    }
+    let published = publish_into(&installation_slot, installed, ns)
+        .unwrap_or_else(|_| panic!("exact installation publication rejected"));
+    assert_eq!(published.installation_digest, Some([41; 32]));
+    #[cfg(feature = "boot_handoff_test")]
+    crate::logln!("[boot handoff fixture] installation identity controls passed");
     assert_eq!(platform_artifact_key(), live.map(|policy| policy.artifact_key));
     #[cfg(feature = "boot_trust_test")]
     {

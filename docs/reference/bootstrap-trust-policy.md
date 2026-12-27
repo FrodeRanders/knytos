@@ -201,12 +201,13 @@ preparation, exact-state compare/exchange and blocked selection after an
 uncertain commit. The NV adapter stages two slots and commits through a
 monotonic counter, with host software-TPM qualification. A public UEFI guard
 reads native TCG2 state and executes a checked EFI buffer under Secure Boot.
-A consuming sentinel verifies all inputs delivered through a captured boot
-volume. A separate Limine control reaches a development kernel. Kernel authority
-still needs to consume the handed-off installed state and management resource.
-Verifier rollback protection and custody remain required.
-The kernel fixture still uses compiled public state and does not consume the
-new transaction.
+The captured-state `boot_handoff_test` kernel consumes the complete delivered
+record, loader, configuration, executable and management inputs before selecting
+artifact authority. It retains the complete installation digest through one-shot
+publication and moves the already-open management owner into composition.
+The independent `boot_trust_test` still qualifies its compiled-state policy path.
+Neither fixture supplies production enrollment, verifier rollback protection,
+independent-writer exclusion or custody.
 
 ## Protected integration still required
 

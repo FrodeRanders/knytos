@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-handoff-test.py", line 106, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-handoff-test.py", line 90, in main
+    guard.main()
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 263, in main
+    run(["docker", "exec", container, "python3", "/tmp/worker.py", ",".join(cases), str(args.timeout)], timeout=len(cases) * (args.timeout + 35) + 60, log=output / "campaign.log")
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 161, in run
+    result.check_returncode()
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['docker', 'exec', 'knytos-boot-guard-3c5d6169aeab404aa12d0d3302d55c46', 'python3', '/tmp/worker.py', 'handoff-present,handoff-absent,handoff-missing-record,handoff-duplicate-config,handoff-unknown,handoff-record-size,handoff-management-missing,handoff-management-signature,handoff-management-policy', '180']' returned non-zero exit status 1.

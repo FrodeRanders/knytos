@@ -189,6 +189,17 @@ client settings. Reusing a built kernel requires its exact resource and clients.
 Regenerate/rebuild before these development certificates expire; they are not
 production enrollment or published audit evidence.
 
+The public `boot_handoff_test` kernel consumes the captured encrypted resource
+from the guard's boot volume instead of embedding it. It compares all delivered
+artifacts with the installed record, then authenticates and opens management
+before selecting the artifact key. The same erasing preparation moves into
+composition. A held profile rejects before policy locking; rejected publication
+returns its complete owner. This fixture rejects mixed embedded/handoff sources
+and accepts absence only when installed state also records absence. See
+[the adapter contract](boot-installation.md#kernel-captured-state-adapter).
+Its P-384 credential preparation does not qualify network TLS or production
+credential custody. Those retain their existing acceptance gates.
+
 ## Ownership and reactor contract
 
 `Session` owns erasing input/output buffers and returns application bytes in an

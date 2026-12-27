@@ -91,6 +91,9 @@ security_test = ["virtio_net_test"]
 # Disposable x86 QEMU Secure Boot fixture: require an authenticated test-policy
 # module and select its public, known test recipient. Never production custody.
 boot_trust_test = ["kernel_tests"]
+# Captured-volume handoff with public fixture identities and recipient.
+# Mutually exclusive with the independent compiled-state boot_trust_test.
+boot_handoff_test = ["kernel_tests"]
 # Run the x86_64 EL0 smoke test: loads a real Rust ELF (the `smoke` service)
 # into ring 3. Requires KNYTOS_X86_64_SMOKE_ELF to point at the signed ELF.
 x86_el0_smoke = ["kernel_tests"]

@@ -5,6 +5,7 @@
 //! adapter implements slot/counter ordering. Native TPM transport, authenticated
 //! boot integration and the production boot selector remain separate work.
 
+pub mod handoff;
 pub mod nv;
 pub mod tpm2;
 

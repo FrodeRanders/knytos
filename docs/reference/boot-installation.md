@@ -204,13 +204,87 @@ Present and absent management resources are covered. This qualifies captured
 byte delivery through the firmware filesystem. It does not release a recipient
 key or publish protected kernel authority.
 
-The separate `limine-device` control loads pinned signed Limine from this device
-and observes Knytos entry using a configuration bound to the selected kernel
-hash. The physical source volume has no root `KERNEL.ELF`; the captured volume
-supplies that path. This is loader compatibility with a supplied development
-kernel. Knytos still selects its compiled development policy in that control.
-Kernel authority must consume the handed-off installed record, policy and
-management resource before SEC-04 can advance.
+The separate `limine-device` control remains a loader compatibility check
+using a supplied development kernel. The captured-state kernel fixture below
+qualifies authority preparation and publication instead.
+
+## Kernel captured-state adapter
+
+`boot_handoff_test` is an x86 kernel test feature. It includes `kernel_tests`,
+is exclusive with `boot_trust_test`, and rejects an embedded
+`KNYTOS_MANAGEMENT_TLS_RESOURCE`. The latter remains the independent build-input
+path for ordinary development images. There is no fallback between sources.
+Production builds remain disabled.
+
+The adapter receives three required Limine modules and one optional module.
+The labels form one bounded grammar in `installation::handoff`. Unknown,
+duplicate, missing, empty, oversized and incorrectly sized record inputs reject.
+There are at most four modules. Loader, configuration and management limits
+match the guard's file bounds. The kernel also requests its executable file
+through Limine, checks its 64 MiB bound and uses those bytes for selection.
+
+| Label | Captured file |
+| --- | --- |
+| `knytos.installation` | `INSTALL.BIN`, exactly 512 bytes |
+| `knytos.loader` | `LOADER.EFI` |
+| `knytos.configuration` | `limine.conf` |
+| `knytos.management`, optional | `MANAGE.BIN` |
+
+The authenticated guard/loader supplies this snapshot as a trusted ABI input.
+The kernel's private `CapturedRecord` adapter permits only installed-state reads;
+write/commit rejects. An ordinary file or arbitrary Limine module cannot create
+protected installation authority. This fixture still assumes the guard's origin
+and installation fence, and uses an independently compiled public anchor,
+cluster and recipient. It does not authenticate a TPM again in the kernel,
+prevent an older signed verifier from running, settle independent writers or
+provide production custody.
+
+Before AP startup or platform artifact selection, the BSP opens that record
+through the shared installed-state verifier and compares the entire selection
+against loader, configuration, executable and optional management bytes.
+When management is present, it verifies the signature/context and decrypts once
+against this same policy and recipient. Rejection precedes artifact authority
+selection. Absence is accepted only when the installed record also says absent.
+
+The resulting `PreparedBootTrust` owns the recipient and prepared erasing
+management profile. It also retains the complete installation digest. The boot
+slot captures that digest alongside the policy and its signed digest. Taking
+the preparation leaves all selected identities intact. Publication must match
+all of them: another installation under the same signed policy is insufficient.
+The published `BootTrust` snapshot keeps the installation identity.
+
+Scheduler-owned composition moves the profile out of that same preparation,
+without decrypting or selecting another source. Publication rejects a still-held
+profile before taking the policy lock, preventing secret field disposal there.
+A publication rejection restores the profile to the returned preparation without
+allocation. Successful publication transfers the profile to the existing
+management launch path. Module backing stays inherited and outside
+`MEMMAP_USABLE`; none is adopted as a runtime capability or freed by this adapter.
+
+Native controls reject missing/changed installation identity under the same
+policy and confirm that exact identity publishes. A present-profile control
+submits an unstarted publication rejection and checks the same profile pointer,
+length and installation identity survive before the legitimate transfer. These
+qualify this boot path only. Forced termination, wider caller/IRQ/destructor
+contexts and physical erasure remain open.
+
+Run the complete kernel handoff campaign with a new output directory.
+
+```sh
+python3 -B scripts/run-boot-handoff-test.py --output target/boot-handoff
+```
+
+The runner builds test-mode x86 services, signs a private copy under the public
+fixture artifact root, builds the `acpi,boot_handoff_test` release kernel, checks
+native assembly permissions and creates disposable P-384 management credentials.
+It invokes the guard campaign in the same process, retaining temporary inputs
+through confirmed guest/container disposal. Each of the nine cases has a fixed
+180-second deadline. Positive results require full selection, artifact authority, profile-owner
+rejection when present, resource consumption and policy publication in order,
+followed by the deferred scoped installation-identity controls. Negative results require an exact kernel diagnostic before any artifact
+selection or policy publication. The [qualification](../reports/audits/2026-12-27-boot-handoff.md)
+retains inputs, case captures and the separate preliminary scopes. Network TLS,
+security time, rotation, custody and physical-platform gates are unchanged.
 
 ### Return and teardown
 
@@ -246,7 +320,10 @@ Prepare repository-local signing tools with
 The kernel argument is a nonempty development ELF of at most 64 MiB. Sentinel
 cases verify its bytes; `limine-device` executes it only as a compatibility
 control. The current release kernel fits. The debug kernel may exceed that bound.
-The output directory must be new.
+The output directory must be new. Its `limine-device` compatibility case needs
+an ordinary development kernel built without either signed-policy test feature.
+A cached `release/knytos` can instead be a test image; do not infer mode from
+its filename. The dedicated kernel-handoff runner builds its required mode.
 
 ```sh
 python3 -B scripts/run-boot-guard-test.py \
@@ -312,9 +389,9 @@ removal even if creation did not return successfully. Unconfirmed disposal
 fails the campaign. Private inputs belong to its temporary-directory owner. The fixture cannot protect against a host
 operator restoring the emulator's entire private state.
 
-The next implementation must make the kernel consume captured installed state
-and management input in its one-shot trust preparation, add recipient custody,
-then execute the complete path on AArch64. It must
+The next implementation must independently enforce the selected verifier and
+recipient custody, qualify writer exclusion/recovery, and execute the complete
+path on AArch64. Kernel consumption is implemented only in the public fixture. It must
 protect both installed state and the decision about which executable verifier
 may run.
 An older signed verifier must not bypass the installed-state check or acquire

@@ -27,14 +27,14 @@ class Results(unittest.TestCase):
                 guard.observed_result(invalid, "success")
 
     def test_no_result_from_silence_or_unrelated_failure(self):
-        for expected in guard.CASES.values():
+        for expected in guard.GUARD_CASES.values():
             self.assertFalse(guard.observed_result(b"", expected))
             self.assertFalse(guard.observed_result(b"QEMU failed\n", expected))
             with self.assertRaises(RuntimeError):
                 guard.observed_result(b"PANIC unrelated error\n", expected)
 
     def test_rejection_requires_entry_exact_reason_and_terminal_marker(self):
-        for expected in set(guard.CASES.values()) - {"success", "firmware", "kernel-entry"}:
+        for expected in set(guard.GUARD_CASES.values()) - {"success", "firmware", "kernel-entry"}:
             reason = expected
             rejected = b"KNYTOS_BOOT_GUARD rejected " + reason.encode() + b"\n"
             stopped = b"KNYTOS_BOOT_GUARD stopped " + reason.encode() + b"\n"

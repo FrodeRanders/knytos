@@ -100,11 +100,13 @@ complete selection and commit ordering against a required protected-store
 interface. The slot/counter backend runs against a software TPM in host
 qualification. A public UEFI guard also reads native TCG2 state, checks the
 captured selection and loads its exact EFI buffer under Secure Boot.
-A consuming sentinel verifies every input delivered through a captured
-memory-backed volume. A separate Limine control reaches a development kernel
-through that volume. Kernel authority consumption of captured installed state
-and management input, independent verifier rollback protection, production
-enrollment and recipient custody remain open. See
+The public captured-state kernel fixture verifies every delivered input,
+authenticates/decrypts management before artifact authority selection, and retains
+the complete installation digest through policy publication. Its prepared secret
+owner moves into composition without another source lookup. The trusted module
+adapter still assumes the authenticated parent/fence. Independent verifier
+rollback protection, production enrollment, TPM identity/writer exclusion and
+recipient custody remain open. See
 [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 
 ## Local authority and revocation

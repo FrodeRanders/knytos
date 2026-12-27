@@ -13,7 +13,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "knytos-boot-guard-test:local"
-CASES = {
+GUARD_CASES = {
     "valid": "success",
     "valid-no-management": "success",
     "returning-child": "Returned",
@@ -34,6 +34,18 @@ CASES = {
     "foreign-guard": "firmware",
     "unsigned-child": "Load(ACCESS_DENIED)",
 }
+HANDOFF_CASES = {
+    "handoff-present": "handoff-success-true",
+    "handoff-absent": "handoff-success-false",
+    "handoff-missing-record": "handoff-reject-modules rejected: MissingModule",
+    "handoff-duplicate-config": "handoff-reject-modules rejected: DuplicateModule",
+    "handoff-unknown": "handoff-reject-modules rejected: UnknownModule",
+    "handoff-record-size": "handoff-reject-modules rejected: Size",
+    "handoff-management-missing": "handoff-reject-selection rejected: ArtifactMismatch",
+    "handoff-management-signature": "handoff-reject-management rejected: Signature",
+    "handoff-management-policy": "handoff-reject-management rejected: WrongPolicy",
+}
+CASES = {**GUARD_CASES, **HANDOFF_CASES}
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
@@ -41,6 +53,8 @@ def observed_result(raw, expected):
     text = ANSI.sub("", raw.decode("utf-8", errors="replace"))
     def marker(message):
         return re.search(r"^" + re.escape(message) + r"\r?\n", text, re.MULTILINE)
+    if expected.startswith("handoff-"):
+        return observed_handoff_result(text, expected)
     entered = marker("KNYTOS_BOOT_SENTINEL entered")
     verified = marker("KNYTOS_BOOT_SENTINEL snapshot verified")
     selected = marker("KNYTOS_BOOT_GUARD selected policy=7")
@@ -94,6 +108,51 @@ def observed_result(raw, expected):
     return False
 
 
+def observed_handoff_result(text, expected):
+    def line(message):
+        return re.search(r"^(?:\[\+\s+[0-9]+\.[0-9]+\] )?" + re.escape(message) + r"\r?\n", text, re.MULTILINE)
+    selected_guard = line("KNYTOS_BOOT_GUARD selected policy=7")
+    if "KNYTOS_BOOT_GUARD rejected " in text or "KNYTOS_BOOT_SENTINEL entered" in text:
+        raise RuntimeError("handoff never reached the kernel verifier")
+    authority = "[boot trust] artifact authority selected before platform services"
+    published = "[boot trust] admission policy published: revision=7"
+    if expected.startswith("handoff-reject-"):
+        if authority in text or "[boot trust] admission policy published:" in text or "[node] name service started" in text:
+            raise RuntimeError("rejected handoff selected or published authority")
+        if "Kernel panic:" not in text:
+            return False
+        reason = expected.removeprefix("handoff-reject-")
+        rejection = line("[boot handoff fixture] " + reason)
+        if not selected_guard:
+            raise RuntimeError("handoff panic lacks guard selection")
+        if not rejection:
+            # Do not classify a partial panic line, and reject complete panics
+            # whose diagnostic belongs to a different operation.
+            if re.search(r"^\[boot handoff fixture\].*\n", text, re.MULTILINE) or "[boot handoff fixture]" not in text:
+                raise RuntimeError("handoff panic has an unrelated cause")
+            return False
+        if selected_guard.start() >= rejection.start():
+            raise RuntimeError("handoff rejection preceded parent selection")
+        return True
+    if "Kernel panic:" in text or "PANIC" in text or "panicked" in text:
+        raise RuntimeError("positive handoff panicked")
+    present = expected.removeprefix("handoff-success-")
+    markers = ["[boot handoff fixture] selected installed revision=1 policy=7 management=" + present,
+               authority, "[boot handoff fixture] management resource consumed: present=" + present, published,
+               "[boot handoff fixture] installation identity controls passed"]
+    if present == "true":
+        markers.insert(2, "[boot handoff fixture] profile publication rejection retained owner")
+    matches = [line(marker) for marker in markers]
+    if not all(matches):
+        if matches[-1]:
+            raise RuntimeError("handoff publication lacks complete prerequisites")
+        return False
+    positions = [match.start() for match in matches]
+    if not selected_guard or positions != sorted(positions) or selected_guard.start() >= positions[0]:
+        raise RuntimeError("handoff authority ordering is invalid")
+    return True
+
+
 def run(command, *, timeout=120, cwd=ROOT, log=None):
     result = subprocess.run([str(x) for x in command], cwd=cwd, capture_output=True, timeout=timeout)
     if log is not None:
@@ -106,20 +165,25 @@ def run(command, *, timeout=120, cwd=ROOT, log=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--kernel", type=Path, required=True, help="hashed input only, child is a UEFI sentinel")
+    parser.add_argument("--kernel", type=Path, required=True, help="kernel input; handoff cases require the boot_handoff_test fixture")
+    parser.add_argument("--management-resources", type=Path, help="private generated handoff resource directory")
     parser.add_argument("--tools-dir", type=Path, default=ROOT / "target/secure-boot-tools")
     parser.add_argument("--openssl", default="openssl")
     parser.add_argument("--timeout", type=int, default=60)
-    parser.add_argument("--cases", default=",".join(CASES))
+    parser.add_argument("--cases", default=",".join(GUARD_CASES))
     args = parser.parse_args()
     cases = args.cases.split(",")
     if not cases or len(set(cases)) != len(cases) or set(cases) - CASES.keys():
         parser.error("cases must be unique known names")
+    if any(name in HANDOFF_CASES for name in cases) and args.management_resources is None:
+        parser.error("handoff cases require --management-resources")
     if not 1 <= args.timeout <= 300:
         parser.error("timeout must be between 1 and 300 seconds")
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output.resolve()
     result = {"passed": False, "scope": "native x86 UEFI TCG2 with captured FAT16 boot volume and consuming child; optional Limine kernel entry compatibility only; public fixtures, no production authority or custody", "cases": cases}
+    if any(name in HANDOFF_CASES for name in cases):
+        result["scope"] = "public x86 guard/TPM/captured volume to one-shot kernel authority and management preparation; no production enrollment, custody, verifier rollback or network TLS qualification"
     source_paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
@@ -157,12 +221,32 @@ def main():
                 (fixture / "kernel").write_bytes(args.kernel.read_bytes())
                 (fixture / "return-config").write_bytes(b"return-to-guard\n")
                 selections = [("selection", "loader.efi", "config", "management"), ("unsigned-selection", "unsigned-child.efi", "config", "management"), ("return-selection", "loader.efi", "return-config", "management"), ("absent-selection", "loader.efi", "config", "-")]
-                if "limine-device" in cases:
+                if "limine-device" in cases or any(name in HANDOFF_CASES for name in cases):
                     run([ROOT / "scripts/verify-limine.sh"], log=preparation)
                     sign(ROOT / "limine-binary/BOOTX64.EFI", fixture / "limine.efi")
                     kernel_hash = hashlib.blake2b((fixture / "kernel").read_bytes()).hexdigest()
                     (fixture / "limine-config").write_text("TIMEOUT: 0\nSERIAL: yes\nHASH_MISMATCH_PANIC: yes\nEDITOR_ENABLED: no\n/Knytos captured volume compatibility\n PROTOCOL: limine\n KERNEL_PATH: boot():/KERNEL.ELF#" + kernel_hash + "\n KASLR: no\n")
                     selections.append(("limine-selection", "limine.efi", "limine-config", "management"))
+                for name in cases:
+                    if name not in HANDOFF_CASES:
+                        continue
+                    config = "TIMEOUT: 0\nSERIAL: yes\nHASH_MISMATCH_PANIC: yes\nEDITOR_ENABLED: no\n/Knytos captured installation handoff\n PROTOCOL: limine\n KERNEL_PATH: boot():/KERNEL.ELF#" + kernel_hash + "\n KASLR: no\n"
+                    modules = [("INSTALL.BIN", "knytos.installation"), ("LOADER.EFI", "knytos.loader"), ("limine.conf", "knytos.configuration")]
+                    if name == "handoff-missing-record": modules = modules[1:]
+                    if name == "handoff-duplicate-config": modules.append(modules[-1])
+                    if name == "handoff-unknown": modules[1] = ("LOADER.EFI", "knytos.unknown")
+                    if name == "handoff-record-size": modules[0] = ("POLICY.BIN", "knytos.installation")
+                    management = "-"
+                    if name not in ("handoff-absent", "handoff-duplicate-config"):
+                        resource = {"handoff-management-signature": "signature.bin", "handoff-management-policy": "wrong-policy.bin"}.get(name, "good.bin")
+                        management = name + ".management"
+                        (fixture / management).write_bytes((args.management_resources / resource).read_bytes())
+                        if name != "handoff-management-missing": modules.append(("MANAGE.BIN", "knytos.management"))
+                    for path, tag in modules:
+                        config += " MODULE_PATH: boot():/" + path + "\n MODULE_STRING: " + tag + "\n"
+                    config_name = name + ".conf"
+                    (fixture / config_name).write_text(config)
+                    selections.append((name, "limine.efi", config_name, management))
                 for name, loader, config, management in selections:
                     run(["cargo", "+nightly-2026-11-14", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_guard_fixture", "--", fixture / name, fixture / loader, fixture / config, fixture / "kernel", "-" if management == "-" else fixture / management], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
                 (fixture / "nv.auth").write_bytes(bytes([55]) * 32)

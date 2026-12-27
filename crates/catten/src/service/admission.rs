@@ -18,7 +18,10 @@ use crate::cpu::multiprocessor::spin::mutex::Mutex;
 pub(crate) struct PreparedBootTrust {
     public: AdmissionTrust,
     verified_digest: Option<[u8; 32]>,
+    installation_digest: Option<[u8; 32]>,
     recipient: Zeroizing<[u8; 32]>,
+    #[cfg(feature = "boot_handoff_test")]
+    pub(super) handoff_management: Option<knytos_launch::management::sealed::PreparedProfile>,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -55,7 +58,10 @@ impl PreparedBootTrust {
         Ok(Self {
             public,
             verified_digest: Some(policy.digest()),
+            installation_digest: None,
             recipient,
+            #[cfg(feature = "boot_handoff_test")]
+            handoff_management: None,
         })
     }
 
@@ -71,13 +77,16 @@ impl PreparedBootTrust {
             public: knytos_launch::development_admission_trust(cluster)
                 .expect("valid development admission trust"),
             verified_digest: None,
+            installation_digest: None,
             recipient: Zeroizing::new(DEVELOPMENT_RECIPIENT_PRIVATE_KEY),
+            #[cfg(feature = "boot_handoff_test")]
+            handoff_management: None,
         }
     }
 
     /// Borrow this same selected policy/key owner before any final trust or
     /// service publication. The management resource cannot install its own root.
-    #[cfg(catten_management_resource)]
+    #[cfg(any(catten_management_resource, feature = "boot_handoff_test"))]
     pub(super) fn management_profile(
         &self,
         resource: &[u8],
@@ -102,6 +111,7 @@ impl PreparedBootTrust {
 pub(crate) struct BootTrust {
     public: AdmissionTrust,
     verified_digest: Option<[u8; 32]>,
+    installation_digest: Option<[u8; 32]>,
     name_service: NameServiceHandle,
 }
 
@@ -118,6 +128,7 @@ impl BootTrust {
         Self {
             public: self.public,
             verified_digest: self.verified_digest,
+            installation_digest: self.installation_digest,
             name_service: self.name_service,
         }
     }
@@ -132,6 +143,7 @@ struct SelectedPolicy {
     cluster: &'static [u8],
     public: AdmissionTrust,
     verified_digest: Option<[u8; 32]>,
+    installation_digest: Option<[u8; 32]>,
 }
 
 /// One boot slot carries the preparation through early platform loading and
@@ -158,10 +170,12 @@ static BOOT_TRUST: Mutex<BootState> = Mutex::new(BootState::empty());
 /// BSP-only selection, after memory initialization and before APs or platform
 /// services start. Verification/key preparation runs outside the slot guard.
 pub(crate) fn initialize_boot_policy() {
-    #[cfg(not(feature = "boot_trust_test"))]
+    #[cfg(not(any(feature = "boot_trust_test", feature = "boot_handoff_test")))]
     let (cluster, prepared) = (b"knytos".as_slice(), PreparedBootTrust::development(b"knytos"));
     #[cfg(feature = "boot_trust_test")]
     let (cluster, prepared) = (boot_fixture::CLUSTER, boot_fixture::prepare());
+    #[cfg(feature = "boot_handoff_test")]
+    let (cluster, prepared) = (boot_handoff::CLUSTER, boot_handoff::prepare());
     select_into(&BOOT_TRUST, cluster, prepared)
         .unwrap_or_else(|_| panic!("boot policy already selected or cluster mismatch"));
     crate::logln!("[boot trust] artifact authority selected before platform services");
@@ -184,6 +198,7 @@ fn select_into(
         cluster,
         public: prepared.public,
         verified_digest: prepared.verified_digest,
+        installation_digest: prepared.installation_digest,
     });
     state.prepared = Some(prepared);
     Ok(())
@@ -215,12 +230,19 @@ fn publish_into(
     prepared: PreparedBootTrust,
     name_service: NameServiceHandle,
 ) -> Result<BootTrust, PreparedBootTrust> {
+    // A plaintext profile must be carried by the containing launch owner,
+    // never implicitly destroyed while this policy guard is held.
+    #[cfg(feature = "boot_handoff_test")]
+    if prepared.handoff_management.is_some() {
+        return Err(prepared);
+    }
     let mut state = slot.lock();
     if state.prepared.is_some()
         || state.installed.is_some()
         || !state.selected.as_ref().is_some_and(|selected| {
             selected.public == prepared.public
                 && selected.verified_digest == prepared.verified_digest
+                && selected.installation_digest == prepared.installation_digest
         })
     {
         return Err(prepared);
@@ -228,6 +250,7 @@ fn publish_into(
     let view = BootTrust {
         public: prepared.public,
         verified_digest: prepared.verified_digest,
+        installation_digest: prepared.installation_digest,
         name_service,
     };
     let result = view.snapshot();
@@ -267,3 +290,6 @@ pub(crate) mod tests;
 
 #[cfg(feature = "boot_trust_test")]
 pub(super) mod boot_fixture;
+
+#[cfg(feature = "boot_handoff_test")]
+pub(super) mod boot_handoff;

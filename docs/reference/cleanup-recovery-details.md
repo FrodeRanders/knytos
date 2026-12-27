@@ -124,6 +124,19 @@ Current contracts: [capability admission](capability-admission.md),
 [entropy](entropy.md), [TLS](management-tls.md) and
 [status observation](status-observation.md).
 
+### Captured boot preparation
+
+`PreparedBootTrust` retains the captured installation digest, recipient and
+prepared erasing management resource through early selection. Composition moves
+the profile outside the policy lock; a still-held profile rejects before lock
+entry. Publication compares complete installation identity as well as policy
+identity, and rejection restores the same management owner to its preparation.
+The [native handoff controls](../reports/audits/2026-12-27-boot-handoff.md)
+exercise held-profile rejection before legitimate publication and exact/missing/
+changed installation identity in deferred scoped slots after live publication. Inherited Limine data remains boot-owned. This
+adds no runtime backing adoption, physical release/refund, forced-abort erasure
+or global C18 caller-context acceptance.
+
 ### Review and acceptance
 
 - Follow the complete parent operation across preparation, commit, result

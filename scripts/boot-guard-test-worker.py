@@ -62,7 +62,7 @@ def case(name, timeout):
             owner = "file:/fixture/owner.auth"
             authorization = "file:" + str(auth)
             run("tpm2_changeauth", "-c", "owner", owner)
-            selection = FIXTURE / {"unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection")
+            selection = FIXTURE / (name if name in guard_test.HANDOFF_CASES else {"unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection"))
             slot = bytearray((selection / "slot0.bin").read_bytes())
             if name in ("corrupt-record", "policy-signature"):
                 slot[8 if name == "corrupt-record" else 8 + 375] ^= 1
@@ -106,8 +106,12 @@ def case(name, timeout):
     if name == "limine-device":
         files["config"] = ("limine-config", "limine.conf")
         files["loader"] = ("limine.efi", "LOADER.EFI")
+    if name in guard_test.HANDOFF_CASES:
+        files["config"] = (name + ".conf", "limine.conf")
+        files["loader"] = ("limine.efi", "LOADER.EFI")
+        files["management"] = (name + ".management", "management.bin")
     for key, (source, destination) in files.items():
-        if name in ("management-missing", "valid-no-management") and key == "management":
+        if name in ("management-missing", "valid-no-management", "handoff-absent", "handoff-duplicate-config") and key == "management":
             continue
         data = (FIXTURE / source).read_bytes()
         if name == key + "-tamper":
@@ -119,7 +123,8 @@ def case(name, timeout):
     shutil.copyfile(FIXTURE / "vars.fd", variables)
     serial = OUTPUT / (name + ".serial.log")
     command = ["qemu-system-x86_64", "-machine", "q35,smm=on", "-cpu", "max", "-m", "512M", "-global", "driver=cfi.pflash01,property=secure,value=on", "-drive", "if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd,readonly=on", "-drive", f"if=pflash,format=raw,unit=1,file={variables}", "-drive", f"if=none,file={media},format=raw,id=esp,readonly=on", "-device", "qemu-xhci,id=xhci", "-device", "usb-storage,bus=xhci.0,drive=esp,bootindex=1", "-display", "none", "-serial", f"file:{serial}", "-monitor", "none", "-nic", "none", "-no-reboot"]
-    if name == "limine-device":
+    if name == "limine-device" or name in guard_test.HANDOFF_CASES:
+        command += ["-smp", "4"]
         data = work / "data.img"
         with data.open("wb") as stream:
             stream.truncate(512 * 1024 * 1024)

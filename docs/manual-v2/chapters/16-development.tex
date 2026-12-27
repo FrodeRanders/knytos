@@ -206,17 +206,20 @@ The development image reports public fixture trust. Policy publication
 confirms the kernel's selection for this boot. Production enrolment
 requires protected installation and key custody.
 
-A separate public UEFI guard reads the installed slot/counter state through
-TCG2, checks bounded captured boot inputs and loads the checked EFI buffer under
-Secure Boot. A bounded captured FAT16 volume becomes the child's boot device.
-A consuming sentinel verifies every delivered file, including optional management
-input, policy and installed record. A separate Limine compatibility control
-reaches a development Knytos kernel through that volume. Kernel authority still
-uses compiled development policy in that control. Both UEFI targets compile,
-with execution qualification on x86. Kernel consumption of the handed-off
-installed state and management resource, independently enforced verifier rollback
-protection, AArch64 firmware execution and recipient custody remain open. See
-\repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
+The public UEFI guard reads the installed slot/counter state through TCG2 and
+gives its child a captured FAT16 boot volume. The \texttt{boot\_handoff\_test}
+kernel verifies the delivered record, loader, configuration, executable and
+optional management input. Management authentication/decryption precedes early
+artifact authority selection. The prepared secret owner moves into composition,
+and complete installation identity remains bound through policy publication.
+Mixed embedded and handed-off management sources reject. The independent
+compiled-state fixture remains separately selectable, with no error fallback.
+
+The native captured-state qualification covers x86 with public fixture keys and
+recipient material. Production builds remain disabled. Authenticated platform
+and TPM identity, independent-writer exclusion, verifier rollback protection,
+recipient custody, AArch64 execution and physical qualification remain open.
+See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]
 limine: Loading executable `boot():/knytos`...Device" from PciRoot(0x0)/Pci(0x3,0x0)

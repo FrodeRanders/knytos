@@ -416,3 +416,11 @@ failure. Disconnect filesystem drivers before RAM-disk unregister and check
 actual device absence before freeing backing. Preserve the path before firmware
 destroys its original. Keep uncertain complete owners terminal and non-replayable.
 See [the boot contract](../reference/boot-installation.md#return-and-teardown).
+
+A complete installation can change its executable or management resource while
+retaining the same signed policy. Carry its complete digest through early
+selection and final publication. Comparing only policy identity loses that
+binding. Authenticate management before selecting the artifact key, retain the
+already-open owner, and transfer it outside policy guards. Rejection must return
+the complete owner; implicit secret field destruction under a policy lock is
+not a rollback path.

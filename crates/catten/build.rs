@@ -1,6 +1,15 @@
 use std::env;
 
 fn main() {
+    let handoff = env::var_os("CARGO_FEATURE_BOOT_HANDOFF_TEST").is_some();
+    assert!(
+        !handoff || env::var_os("CARGO_FEATURE_BOOT_TRUST_TEST").is_none(),
+        "boot_handoff_test and boot_trust_test are exclusive"
+    );
+    assert!(
+        !handoff || env::var_os("KNYTOS_MANAGEMENT_TLS_RESOURCE").is_none(),
+        "boot_handoff_test consumes only handed-off management input"
+    );
     management_resource();
     telemetry_archive();
     otlp_export();
@@ -48,6 +57,12 @@ fn main() {
         assert_eq!(arch, "x86_64", "boot_trust_test supports only the x86 QEMU fixture");
         println!(
             "cargo:warning=boot_trust_test uses public test enrollment/state/recipient fixtures"
+        );
+    }
+    if handoff {
+        assert_eq!(arch, "x86_64", "boot_handoff_test supports only the x86 QEMU fixture");
+        println!(
+            "cargo:warning=boot_handoff_test uses public guard enrollment and recipient fixtures"
         );
     }
     boot_test_installed_policy();

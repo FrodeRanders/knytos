@@ -1033,22 +1033,40 @@ pub extern "C" fn launch_steady_state() {
 #[allow(clippy::result_large_err)] // Inline private owner; admission failure must not allocate.
 pub(crate) fn launch_steady_state_with_trust(
     cluster_mnemonic: &[u8],
-    prepared: super::admission::PreparedBootTrust,
+    mut prepared: super::admission::PreparedBootTrust,
 ) -> Result<(), super::admission::PreparedBootTrust> {
     if !prepared.matches_cluster(cluster_mnemonic) {
         return Err(prepared);
     }
-    let management = match super::management::prepare(&prepared) {
+    let ns = crate::service::supervisor::node_name_service();
+    #[cfg(feature = "boot_handoff_test")]
+    {
+        prepared = super::admission::boot_handoff::check_retained_profile(prepared, ns);
+    }
+    let management = match super::management::prepare(&mut prepared) {
         Ok(profile) => profile,
         Err(error) => {
             logln!("[launch] management TLS resource rejected before trust publication: {error:?}");
             return Err(prepared);
         }
     };
-    let ns = crate::service::supervisor::node_name_service();
     // Publish once, before any cluster/deployment consumer receives its
     // manifest. Production has no boot adapter yet and remains disabled.
-    let boot_trust = prepared.publish(ns)?;
+    let boot_trust = match prepared.publish(ns) {
+        Ok(trust) => trust,
+        Err(returned) => {
+            #[cfg(feature = "boot_handoff_test")]
+            {
+                // Publication rejected before ownership transfer. Return the
+                // same complete preparation, including its already-open profile.
+                let mut returned = returned;
+                returned.handoff_management = management;
+                return Err(returned);
+            }
+            #[cfg(not(feature = "boot_handoff_test"))]
+            return Err(returned);
+        }
+    };
     logln!("[boot trust] admission policy published: revision={}", boot_trust.public().sequence);
     // Complete every hardware grant before any sibling driver can submit
     // DMA and temporarily own the shared unit/engine. No replay or polling is

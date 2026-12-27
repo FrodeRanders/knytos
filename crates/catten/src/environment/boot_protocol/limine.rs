@@ -46,11 +46,17 @@ pub static MEMORY_MAP_REQUEST: MemmapRequest = MemmapRequest::new();
 #[unsafe(link_section = ".limine_requests")]
 pub static HHDM_REQUEST: HhdmRequest = HhdmRequest::new();
 
-#[cfg(feature = "boot_trust_test")]
+#[cfg(any(feature = "boot_trust_test", feature = "boot_handoff_test"))]
 #[used]
 #[unsafe(link_section = ".limine_requests")]
 pub static BOOT_POLICY_MODULES_REQUEST: limine::request::ModulesRequest =
     limine::request::ModulesRequest::new();
+
+#[cfg(feature = "boot_handoff_test")]
+#[used]
+#[unsafe(link_section = ".limine_requests")]
+pub static BOOT_EXECUTABLE_REQUEST: limine::request::ExecutableFileRequest =
+    limine::request::ExecutableFileRequest::new();
 
 #[used]
 #[unsafe(link_section = ".limine_requests")]

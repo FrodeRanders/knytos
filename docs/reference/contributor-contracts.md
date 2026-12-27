@@ -232,6 +232,13 @@ the corrected RPC polling paths, and the remaining notification gaps.
   verifier's direct-successor acceptance is for installation and must not permit
   publication before state commit. Keep substituted boot inputs rejected before
   kernel entry or trust publication, with explicit execution evidence.
+  The public `boot_handoff_test` adapter consumes captured complete installed
+  state; it is exclusive with the independent compiled-state fixture and embedded
+  management input. Authenticate/decrypt management before early artifact-key
+  selection. Retain the complete installation digest through publication, not
+  only the signed policy digest. Move prepared secret owners outside policy
+  guards and return them intact on rejected publication. Ordinary module bytes
+  supply no authenticated parent, writer fence or production custody.
 - Boot hardware composition prepares all storage/entropy/network driver grants
   before starting any sibling driver thread. Keep every boot hardware-driver
   image in the signed bootstrap set; preparation cannot wait on the object
