@@ -1,0 +1,101 @@
+{
+  "checks": [
+    {
+      "command": "cargo +nightly-2026-11-14 test --manifest-path <repo>/crates/knytos-launch/Cargo.toml --locked --offline",
+      "cwd": "outside checkout",
+      "exit_status": 0,
+      "passed": 105,
+      "ignored": 1,
+      "capture": "launch-tests.log"
+    },
+    {
+      "command": "cargo +nightly-2026-11-14 clippy --manifest-path <repo>/crates/knytos-launch/Cargo.toml --locked --offline --all-targets -- -D warnings",
+      "cwd": "outside checkout",
+      "exit_status": 0,
+      "capture": "launch-clippy.log"
+    },
+    {
+      "command": "cargo +nightly-2026-11-14 clippy --manifest-path <repo>/tools/boot-guard/Cargo.toml --locked --offline --target <arch>-unknown-uefi --features public-fixture -- -D warnings",
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "cwd": "outside checkout",
+      "exit_status": 0,
+      "captures": [
+        "arm-uefi-clippy.log",
+        "x86-uefi-clippy.log"
+      ]
+    },
+    {
+      "command": "cargo +nightly-2026-11-14 build --manifest-path <repo>/tools/boot-guard/Cargo.toml --locked --offline --target aarch64-unknown-uefi --features public-fixture",
+      "cwd": "outside checkout",
+      "exit_status": 0,
+      "capture": "arm-uefi-build.log"
+    },
+    {
+      "command": "python3 -B scripts/run-boot-guard-test.py --output target/boot-guard-native-qualified --kernel target/x86_64-unknown-none-knytos/release/knytos --openssl /opt/homebrew/opt/openssl@4/bin/openssl",
+      "exit_status": 0,
+      "passed": 16,
+      "x86_build_capture": "qualified/preparation.log",
+      "result": "qualified/results.json"
+    },
+    {
+      "command": "CARGO_NET_OFFLINE=true cargo fmt --all -- --check",
+      "exit_status": 0,
+      "capture": "formatting.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-boot-guard-results.py",
+      "exit_status": 0,
+      "passed": 5,
+      "capture": "result-controls.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-secure-boot-results.py",
+      "exit_status": 0,
+      "passed": 6,
+      "capture": "existing-result-controls.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-ci-runtime-inputs.py",
+      "exit_status": 0,
+      "passed": 6,
+      "capture": "workflow-input-controls.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-dependency-advisories.py",
+      "exit_status": 0,
+      "passed": 8,
+      "skipped": 4,
+      "capture": "advisory-controls.log"
+    },
+    {
+      "command": "PATH=<repo>/target/audit-20261226/scanner/bin:$PATH python3 scripts/check-dependency-advisories.py",
+      "exit_status": 0,
+      "packages": 210,
+      "cargo_audit": "0.22.2",
+      "lockfile_sha256": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+      "capture": "dependency-advisories.json"
+    }
+  ],
+  "manual": {
+    "pass_1": {
+      "exit_status": 0,
+      "result": "Output written on knytos.pdf (286 pages, 1315827 bytes)."
+    },
+    "pass_2": {
+      "exit_status": 0,
+      "result": "Output written on knytos.pdf (286 pages, 1315827 bytes)."
+    },
+    "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+    "cwd": "docs/manual-v2",
+    "pdf_sha256": "0c71e64db94541332cc4a2aa88b37b6fc82e89de6b2d0050c0f3812bbfbd3888"
+  },
+  "uefi_artifacts_sha256": {
+    "target/aarch64-unknown-uefi/debug/knytos-boot-guard.efi": "4ea71a89fa7f924725d7e7c8e3daf411d71575ae133e7717b5e46789c5d27593",
+    "target/aarch64-unknown-uefi/debug/knytos-boot-sentinel.efi": "ce46d32d470396be31391cfba2c08a102874286538c3b95b17fe4e82a459ed4f",
+    "target/x86_64-unknown-uefi/debug/knytos-boot-guard.efi": "4ada27dbbc093758db503c15db09908a392418f73a814bc2921060978a53d865",
+    "target/x86_64-unknown-uefi/debug/knytos-boot-sentinel.efi": "50cf0005a5536492ee8aeffd8880017b212d3f45c78834f46bc2d22acfc44362"
+  }
+}

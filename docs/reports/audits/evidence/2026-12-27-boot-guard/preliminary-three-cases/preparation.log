@@ -1,0 +1,74 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 419B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update && apt-get install -y --no-install-recommends swtpm tpm2-tools python3 ca-certificates qemu-system-x86 ovmf mtools dosfstools && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 writing image sha256:6014ad6e1593060942c6463659ed304a00cef735af6daca478cc054a10a45779 done
+#6 naming to docker.io/library/knytos-boot-guard-test:local done
+#6 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/gumcyhl6v15zt1wcuankq8mz3
+........+...+..+.......+..+......+....+...+...+...+..+.......+..+.........+.+.....+......+...+.+.....+...+.......+...+..+.+...+.........+..+...+++++++++++++++++++++++++++++++++++++++*.+.......+..+.+........+..........+..+++++++++++++++++++++++++++++++++++++++*................+....+...........+....+...+........+...++++++
+.+.........+..+................+...+.....+.+........+......+..........+..+++++++++++++++++++++++++++++++++++++++*.+...+......+..................+...+.....+....+++++++++++++++++++++++++++++++++++++++*.......++++++
+-----
+.....+....+...+...............+...+..+.......+.........+.....+.+...........+++++++++++++++++++++++++++++++++++++++*..+.........+.+............+..+.........+....+.....+.+.....+.+......+........+++++++++++++++++++++++++++++++++++++++*.....+...+...........+....+..+.+..+.......+...+......+..+...+..........+..+...+......+....+............+...+..+...................+...+..+.+........+.......+...+...........+...+...+...+.+..................+..+...+...............+...+.......+...+..+.......+.....+......+...+....+..+....+.........+......+..+..........+...+...............+............+.....+.......+.....+......+..........+..+.......+.....+.+..+....+...+.....+.............+..+..........+..+...+.+...............+............+.....++++++
+................+......+...+.+...+++++++++++++++++++++++++++++++++++++++*...........+++++++++++++++++++++++++++++++++++++++*........+..+......+.........+....+...........+...+............++++++
+-----
+.+.+............+........+.......+...+...+............+...+......+........+++++++++++++++++++++++++++++++++++++++*..+.+++++++++++++++++++++++++++++++++++++++*.+................+..............+..........+......+........+.......+...+...+............+.....+.+..+.......+......+..+..........+.....+...+.+...+..............................+..+.++++++
+...+++++++++++++++++++++++++++++++++++++++*..+...+.....+......+....+.....+.......+....................+.......+..+...+.......+...+............+...+.....+......+.+.....+.+........+.........+.+.....+.......+..+......+......+.+........+.......+............+..+...+.......+++++++++++++++++++++++++++++++++++++++*...+.+.................+.+..+...+............+....+......+........+....+..+.+.....+....+........+......+.......+..+.......+.....+.+...+......+........+......+.........+..........+...+..............+...+.......+...+..+...+.....................+.+...+...+..+.+......+.............................+.......+.....+.........+.+...+.........+.....+.+...............+...............+......+.....+....+..++++++
+-----
+...+++++++++++++++++++++++++++++++++++++++*...+.....+.+...+..............+.......+.....+...............+++++++++++++++++++++++++++++++++++++++*......+.....++++++
+.+.+++++++++++++++++++++++++++++++++++++++*...+.....+...+.......+..+..........+...+...+..+......+....+..+...+......+.+.........+..+.........+.+..+.......+...+++++++++++++++++++++++++++++++++++++++*.....+.......+.....+............+......+.+........+...+.......+.....+......+......................+........+..........+.....+.......+..+.+..+....+...........+..................+.+.....+.....................+...+.+......+..+...+...+.+...+........+...+.......+...+...............+..+............+......+......+...+......+.......+........+......+...+...+.......+.................+.............+.....+.+............+..+......+....+...........+.......+..+.+..+...+.+...+...+........+.+.....+....+..+.......+..+.+...+......+...+.....+.+..+....+......+..+.+..+....+......+...+......+...............+...+.....+...+....+.....+......+...+.......+..+..........+..+.....................+...+....+..+....+..............+.+............+..+............+.+............+......+....................+..........+......+.....+.........+.+......+........+.+...+..+.........+....+..+.+...++++++
+-----
+INFO: reading raw edk2 varstore from /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/template.fd
+INFO: var store range: 0x64 -> 0x40000
+INFO: create variable KEK
+INFO: add KEK cert file /Users/froran/Projects/private/knytos/target/boot-guard-native-preliminary2/foreign.crt
+INFO: create variable db
+INFO: add db cert file /Users/froran/Projects/private/knytos/target/boot-guard-native-preliminary2/foreign.crt
+INFO: writing raw edk2 varstore to /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/inherited-vars.fd
+INFO: reading raw edk2 varstore from /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/inherited-vars.fd
+INFO: var store range: 0x64 -> 0x40000
+WARNING: variable PK not found
+INFO: delete variable: KEK
+INFO: delete variable: db
+INFO: create variable PK
+INFO: clear PK sigdb
+INFO: add PK cert file /Users/froran/Projects/private/knytos/target/boot-guard-native-preliminary2/pk.crt
+INFO: create variable KEK
+INFO: add KEK cert file /Users/froran/Projects/private/knytos/target/boot-guard-native-preliminary2/kek.crt
+INFO: create variable db
+INFO: add db cert file /Users/froran/Projects/private/knytos/target/boot-guard-native-preliminary2/db.crt
+INFO: add dummy dbx entry
+INFO: create variable dbx
+INFO: create variable SecureBootEnable
+INFO: set variable SecureBootEnable: True
+INFO: create variable CustomMode
+INFO: set variable CustomMode: False
+INFO: writing raw edk2 varstore to /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/enrolled-vars.fd
+INFO: reading raw edk2 varstore from /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/enrolled-vars.fd
+INFO: var store range: 0x64 -> 0x40000
+INFO: writing json varstore to /Users/froran/Projects/private/knytos/target/boot-guard-native-preliminary2/enrollment.json
+Succeeded
+Succeeded
+Succeeded
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.07s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_guard_fixture /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/selection /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/loader.efi /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/config /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/kernel /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/management`
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.06s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_guard_fixture /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/unsigned-selection /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/unsigned-child.efi /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/config /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/kernel /Users/froran/Projects/private/knytos/target/boot-guard-s2dz274s/fixture/management`

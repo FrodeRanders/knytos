@@ -30,19 +30,21 @@ mode in the production gate.
 
 ## Latest recorded scan, 27 December 2026
 
-**The complete root graph passed after the P-384 change.** The
+**The complete root graph passed with the native UEFI dependencies.** The
 [original review](../reports/audits/2026-12-26-security-review.md) preserves
 the rejected 209-package graph at `304569d9`. The
 [follow-up](../reports/audits/2026-12-27-security-dependencies.md) identifies
-the changed inputs, consumer checks and native runs separately.
+the P-384 inputs, consumer checks and native runs separately. The
+[native guard qualification](../reports/audits/2026-12-27-boot-guard.md) records
+the current lockfile and unfiltered advisory output.
 
 | Input or result | Recorded value |
 | --- | --- |
 | cargo-audit | `0.22.2` |
-| Cargo.lock SHA-256 | `a1d0c30aa6c2512c8c6c6a1413df4f902d38b474bc161d38ad4958214c502972` |
-| Dependencies | 200 |
-| RustSec commit | `bc59f0e1a3b483937cc168f612e1fee83e0216ec` |
-| Database update | `2026-12-24T13:07:25+01:00` |
+| Cargo.lock SHA-256 | `8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5` |
+| Dependencies | 210 |
+| RustSec commit | `3efcfee55d810116c8a14adfd04077b56cf006b0` |
+| Database update | `2026-12-27T01:01:15+01:00` |
 | Advisories | 1691 |
 | Advisory matches / warnings | 0 / 0 |
 | Gate exit status | 0 |

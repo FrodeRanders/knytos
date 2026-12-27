@@ -81,7 +81,7 @@ evidence of protected installation.
 
 | Authority | Decision | Scope |
 | --- | --- | --- |
-| Bootstrap signer and protected platform state | Which cluster, policy revision, digest and role keys may boot | [Exact boot verification](../reference/bootstrap-trust-policy.md#exact-boot-selection) exists. Protected enrollment, state commit and key release remain unimplemented. |
+| Bootstrap signer and protected platform state | Which cluster, policy revision, digest and role keys may boot | [Exact boot verification](../reference/bootstrap-trust-policy.md#exact-boot-selection) exists. The transaction core and host NV commits exist. A public native UEFI guard checks installed state. Production enrollment, complete boot enforcement and key release remain open. |
 | Artifact signer | Which ELF, logical name and class the loader accepts | The class influences administrative roles. The name determines the stable principal across upgrades. |
 | Deployment signer | Which executable variants, placement, limits, environment and grants are allowed | Development uses the same signing key as artifact approval. The production design needs independent authorities. |
 | Operations signer | Which connector bindings, ingress assignments and sealed management profiles are approved | These duties share one role key. An enrolled TLS administrator needs a separately signed body to submit a change. |
@@ -98,7 +98,11 @@ Specify a separately authorized recovery path before enabling production.
 The [installation transaction core](../reference/boot-installation.md) implements
 complete selection and commit ordering against a required protected-store
 interface. The slot/counter backend runs against a software TPM in host
-qualification. Native transport, boot integration and custody remain open. See
+qualification. A public UEFI guard also reads native TCG2 state, checks the
+captured selection and loads its exact EFI buffer under Secure Boot. Its child
+is a sentinel. Immutable consumption of configuration, kernel and management
+inputs, independent verifier rollback protection, production enrollment and
+recipient custody remain open. See
 [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 
 ## Local authority and revocation

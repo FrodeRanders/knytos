@@ -1,0 +1,50 @@
+{
+  "passed": false,
+  "scope": "native x86 UEFI TCG2 and Secure Boot sentinel, public fixtures, no Knytos kernel entry or custody",
+  "cases": [
+    "valid",
+    "missing-tpm",
+    "missing-index",
+    "wrong-attributes",
+    "wrong-authorization",
+    "counter-ahead",
+    "corrupt-record",
+    "policy-signature",
+    "loader-tamper",
+    "config-tamper",
+    "kernel-tamper",
+    "management-tamper",
+    "management-missing",
+    "unsigned-guard",
+    "foreign-guard",
+    "unsigned-child"
+  ],
+  "sources_sha256": {
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+    "docker/boot-guard-test/Dockerfile": "9f1a764e56750b84b804e43dadd55c8f88a8bead2b8133a954e63ef137347bed",
+    "scripts/run-boot-guard-test.py": "d1191425fa9921e9c8870494d107eca748659278c4e0606422317fc11508763c",
+    "scripts/boot-guard-test-worker.py": "cecc366b7e05d77cf5e4a7372af7bf753c4a2f74d8b43913f71d2eccdf5260a5",
+    "scripts/run-secure-boot-test.py": "ed95a518ed61470133863a9d12e38063f3c7c031e6548a3b3bb2754f4239de73",
+    "crates/knytos-launch/src/trust/installation.rs": "861dc7a4a2795bf175cf57acfa3088e3eadd87194d73dbab772b2a4409592787",
+    "crates/knytos-launch/src/trust/installation/nv.rs": "9bbb5b2f852aaa29bb9f220d050287a4583648ba21a15b9d866ade25037ffd0a",
+    "crates/knytos-launch/src/trust/installation/tpm2.rs": "af89d8032e037069257d50a12cc11f631706c83d03ba1683a2fd17697fe32c80",
+    "crates/knytos-launch/examples/generate_boot_guard_fixture.rs": "095f960debf267d0ca523f0b5636da44756a44c3a370f3801e5b599e54c67056",
+    "tools/boot-guard/src/firmware.rs": "d6ca001cc84881d93c7476333fd28772abb7e6ca8f152b31b311565c51220c9a",
+    "tools/boot-guard/src/main.rs": "62f4cbfbfb7c1a85ba825be93cb5209a5de43a4d772813b3633d2f390cdcca3a",
+    "tools/boot-guard/src/sentinel.rs": "8b93e4910b2276492c542f1602aceb783e9de3dbc446b5861e2ac5fd65924b0c"
+  },
+  "image_id": "sha256:6014ad6e1593060942c6463659ed304a00cef735af6daca478cc054a10a45779",
+  "artifacts_sha256": {
+    "config": "806e873550dfa57c4eb92750c024ece83e2f52ed08221d0ae5915143e0b44914",
+    "foreign.efi": "3c96801613b73d5f96e14cfe4ca82fbb6ca8837eeb31f8be5817262c228f56bf",
+    "unsigned-child.efi": "50cf0005a5536492ee8aeffd8880017b212d3f45c78834f46bc2d22acfc44362",
+    "vars.fd": "5023250a1abdec94a73f1ae1e6208e9dde65eaf690f34c7b3486e19d8bbc5d24",
+    "management": "bb32054467ae7f28b3358c7e1e2bff91e140f4a07cb4a9a2eea68cf7bafdd0d6",
+    "loader.efi": "3edd7512d4f5984eccf2ea0017407d682044b9ee821494dc9ea6c8068dca1252",
+    "unsigned-guard.efi": "4ada27dbbc093758db503c15db09908a392418f73a814bc2921060978a53d865",
+    "guard.efi": "42ba0953efd89bb968455fdbeb76072f86acba7ed7b621281379d15e91d9de92",
+    "kernel": "6139b7cb71553f69e769cbef4c1e320a362587089a8ed894e0ad354415569338"
+  },
+  "firmware_sha256": "d50189a486d22af418198226a3a5bcb6ddac775590f6a808bd629474ee034d62",
+  "error": "CalledProcessError: Command '['docker', 'exec', 'knytos-boot-guard-c86a2a07a3cb4cb584794b6158c04eab', 'python3', '/tmp/worker.py', 'valid,missing-tpm,missing-index,wrong-attributes,wrong-authorization,counter-ahead,corrupt-record,policy-signature,loader-tamper,config-tamper,kernel-tamper,management-tamper,management-missing,unsigned-guard,foreign-guard,unsigned-child', '60']' returned non-zero exit status 1."
+}

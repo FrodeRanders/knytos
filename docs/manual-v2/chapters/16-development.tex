@@ -206,6 +206,15 @@ The development image reports public fixture trust. Policy publication
 confirms the kernel's selection for this boot. Production enrolment
 requires protected installation and key custody.
 
+A separate public UEFI guard reads the installed slot/counter state through
+TCG2, checks bounded captured boot inputs and loads the checked EFI buffer under
+Secure Boot. Its qualified child is a signed sentinel. The supplied kernel,
+configuration and management resource are hashed inputs only, and the sentinel
+does not enter Knytos. Both UEFI targets compile, with execution qualification
+on x86. Immutable complete boot handoff, independently enforced verifier
+rollback protection, AArch64 firmware execution and recipient custody remain
+open. See epofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
+
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]
 limine: Loading executable `boot():/knytos`...Device" from PciRoot(0x0)/Pci(0x3,0x0)
 BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)

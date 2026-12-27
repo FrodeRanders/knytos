@@ -557,8 +557,11 @@ original writer, because reading old bytes alone proves no completion. Reboot pr
 while discarding volatile verification and publication state.
 
 These assumptions describe work still needed for production. The model adds
-no installer, firmware authentication, persistent-state adapter, key custody or
-production selector. Its twelve negative controls expose the weakened ordering,
+no implementation or qualification of its assumed boundaries. The shared
+transaction core and host slot/counter adapter have executable tests, and a
+public native UEFI fixture reads the state before entering a signed sentinel.
+Those checks do not qualify the model's complete production handoff, verifier
+rollback protection, custody or physical storage assumptions. Its twelve negative controls expose the weakened ordering,
 identity and handoff guards, including development-signed platform fallback
 and authority overwrite. Byte-level cryptography, actual storage atomicity,
 erasure, outer contexts and physical lifetime remain outside the projection.

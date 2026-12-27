@@ -199,9 +199,12 @@ The [installation core](boot-installation.md) binds the exact boot artifacts
 and management resource alongside this signed policy. It implements
 preparation, exact-state compare/exchange and blocked selection after an
 uncertain commit. The NV adapter stages two slots and commits through a
-monotonic counter, with host software-TPM qualification. Native transport,
-boot-chain enforcement and key custody remain required. The current kernel fixture still uses compiled public
-state and does not consume that new transaction.
+monotonic counter, with host software-TPM qualification. A public UEFI guard
+reads native TCG2 state and executes a checked EFI buffer under Secure Boot.
+Its child is a sentinel, and its other inputs are measured only. Complete Knytos
+boot enforcement, verifier rollback protection and custody remain required.
+The kernel fixture still uses compiled public state and does not consume the
+new transaction.
 
 ## Protected integration still required
 

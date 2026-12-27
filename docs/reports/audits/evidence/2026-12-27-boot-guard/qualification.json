@@ -1,0 +1,22 @@
+{
+  "source_base": "a0cab79f",
+  "scope": "native x86 UEFI TCG2 and Secure Boot sentinel, public fixtures, no Knytos kernel entry or custody",
+  "qualified": "qualified/results.json",
+  "preliminaries": {
+    "preliminary-socket": "QEMU CMD_SET_DATAFD launch failure; original TPM stderr unavailable.",
+    "preliminary-three-cases": "Three cases passed before final exact-status classifier.",
+    "preliminary-status": "First 15 cases passed; unsigned-child returned ACCESS_DENIED instead of expected SECURITY_VIOLATION, campaign failed."
+  },
+  "intermediate_source_limit": "Original manifests preserve their recorded hashes. Complete snapshots of intermediate uncommitted sources are unavailable. Final source hashes were verified against the working tree.",
+  "excluded": "Private keys, authorization files, private software-TPM state and mutable VM filesystems.",
+  "open": [
+    "Immutable complete Knytos boot handoff",
+    "Verifier rollback protection",
+    "TPM identity and independent-writer exclusion",
+    "Recipient custody and protected enrollment",
+    "Native interruption/concurrent installation",
+    "AArch64 firmware execution",
+    "Physical qualification",
+    "x86 UEFI dependency SSE future-compatibility diagnostics"
+  ]
+}

@@ -6,6 +6,7 @@
 //! boot integration and the production boot selector remain separate work.
 
 pub mod nv;
+pub mod tpm2;
 
 use core::marker::PhantomData;
 
@@ -32,6 +33,9 @@ pub type Record = [u8; ENCODED_LEN];
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
     Storage,
+    InvalidNvIndex,
+    TpmMalformedResponse,
+    TpmResponse(u32),
     MissingInstallation,
     AlreadyEnrolled,
     MalformedRecord,

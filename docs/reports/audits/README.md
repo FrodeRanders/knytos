@@ -17,6 +17,10 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [27 December native UEFI boot guard](2026-12-27-boot-guard.md) records native
+  TCG2 reads, the Secure Boot sentinel campaign and remaining complete-boot and
+  custody boundaries.
+
 - [27 December dependency and P-384 qualification](2026-12-27-security-dependencies.md)
   covers the clean lockfile scan, TLS profiles, host checks and guest campaigns.
 

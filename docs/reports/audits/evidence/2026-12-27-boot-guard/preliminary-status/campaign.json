@@ -1,0 +1,81 @@
+{
+  "passed": false,
+  "results": [
+    {
+      "case": "valid",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "missing-tpm",
+      "evidence": "TpmUnavailable",
+      "passed": true
+    },
+    {
+      "case": "missing-index",
+      "evidence": "State(TpmResponse(",
+      "passed": true
+    },
+    {
+      "case": "wrong-attributes",
+      "evidence": "State(InvalidNvIndex)",
+      "passed": true
+    },
+    {
+      "case": "wrong-authorization",
+      "evidence": "State(TpmResponse(",
+      "passed": true
+    },
+    {
+      "case": "counter-ahead",
+      "evidence": "State(Storage)",
+      "passed": true
+    },
+    {
+      "case": "corrupt-record",
+      "evidence": "State(MalformedRecord)",
+      "passed": true
+    },
+    {
+      "case": "policy-signature",
+      "evidence": "State(Policy(InvalidSignature))",
+      "passed": true
+    },
+    {
+      "case": "loader-tamper",
+      "evidence": "State(ArtifactMismatch)",
+      "passed": true
+    },
+    {
+      "case": "config-tamper",
+      "evidence": "State(ArtifactMismatch)",
+      "passed": true
+    },
+    {
+      "case": "kernel-tamper",
+      "evidence": "State(ArtifactMismatch)",
+      "passed": true
+    },
+    {
+      "case": "management-tamper",
+      "evidence": "State(ArtifactMismatch)",
+      "passed": true
+    },
+    {
+      "case": "management-missing",
+      "evidence": "State(ArtifactMismatch)",
+      "passed": true
+    },
+    {
+      "case": "unsigned-guard",
+      "evidence": "firmware",
+      "passed": true
+    },
+    {
+      "case": "foreign-guard",
+      "evidence": "firmware",
+      "passed": true
+    }
+  ],
+  "error": "RuntimeError: guard rejected for an unexpected reason"
+}

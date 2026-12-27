@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 175, in <module>
+    if __name__ == "__main__":
+        ^^^^^^
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 151, in main
+    try:
+        ^
+  File "/Users/froran/Projects/private/knytos/scripts/run-boot-guard-test.py", line 83, in run
+    result.check_returncode()
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['docker', 'exec', 'knytos-boot-guard-c86a2a07a3cb4cb584794b6158c04eab', 'python3', '/tmp/worker.py', 'valid,missing-tpm,missing-index,wrong-attributes,wrong-authorization,counter-ahead,corrupt-record,policy-signature,loader-tamper,config-tamper,kernel-tamper,management-tamper,management-missing,unsigned-guard,foreign-guard,unsigned-child', '60']' returned non-zero exit status 1.

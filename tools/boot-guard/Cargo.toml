@@ -1,0 +1,28 @@
+[package]
+name = "knytos-boot-guard"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+public-fixture = []
+
+[[bin]]
+name = "knytos-boot-guard"
+path = "src/main.rs"
+test = false
+bench = false
+required-features = ["public-fixture"]
+
+[[bin]]
+name = "knytos-boot-sentinel"
+path = "src/sentinel.rs"
+test = false
+bench = false
+required-features = ["public-fixture"]
+
+[dependencies]
+knytos-launch = { path = "../../crates/knytos-launch" }
+zeroize = { version = "1.9", default-features = false }
+
+[target.'cfg(target_os = "uefi")'.dependencies]
+uefi = { version = "=0.42.0", features = ["alloc", "global_allocator", "panic_handler"] }

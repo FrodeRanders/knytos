@@ -5,8 +5,10 @@ for one complete boot selection. It binds the signed policy and exact loader,
 configuration, kernel and optional management resource. The `nv::NvStore`
 adapter implements `ProtectedStore` using two protected
 NV slots and a separate monotonic counter. A disposable host transport runs
-against a software TPM through `tpm2-tools`. Native TPM access, boot-chain
-enforcement and recipient custody remain open. Production remains disabled.
+against a software TPM through `tpm2-tools`. A separate public UEFI fixture
+reads those indices through native TCG2 and loads its checked EFI buffer under
+Secure Boot. Complete Knytos boot integration, verifier rollback protection and
+recipient custody remain open. Production remains disabled.
 
 ## Authority and storage
 
@@ -134,6 +136,93 @@ privileged firmware or kernel writer. The native adapter must also bind
 the transport to the enrolled TPM through its authenticated platform context.
 Matching index metadata at an arbitrary endpoint cannot establish that identity.
 
+## Native read-only UEFI guard
+
+`installation::tpm2::ReadOnlyNv` implements bounded `NV_ReadPublic` and
+password-authorized `NV_Read` over an owned `SubmitCommand` transport. It checks
+exact response tags, lengths, parameter and authorization areas, index identities,
+SHA-256 Names and public definitions. No output is exposed before complete
+validation. Command and response arenas erase on exit. Each command is submitted
+once. Write and increment methods reject without transport access. This reader
+cannot perform enrollment, installation or recovery.
+
+`tools/boot-guard` requires the explicit `public-fixture` feature. Its UEFI
+transport owns an exclusively opened TCG2 protocol from the pinned `uefi` crate.
+It checks protocol presence and command/response capacities, opens installed
+state and validates the signed policy against its compiled public bootstrap
+and cluster fixture identities. Index authorization is also a public fixture.
+The protocol handle remains exclusively opened through selection. This cannot
+fence independently privileged TPM writers or authenticate a physical TPM.
+
+The guard reads these files from its own image's filesystem into separately
+owned bounded buffers. It rejects empty, short, growing, oversized or nonregular
+files. Only `NOT_FOUND` permits absent optional management input.
+
+| File | Maximum bytes |
+| --- | --- |
+| `\knytos\LOADER.EFI` | 8 MiB |
+| `\knytos\limine.conf` | 64 KiB |
+| `\knytos\kernel.elf` | 64 MiB |
+| `\knytos\management.bin`, optional | 128 KiB |
+
+Selection compares every captured buffer with the installed record. The guard
+calls UEFI `LoadImage` with the selected loader buffer and a full device path.
+The firmware copies those checked executable bytes and applies Secure Boot
+image verification. The path supplies device context. The guard does not reopen
+it for executable bytes. It retains the policy session, TPM owner and captured
+inputs through the child lifetime. A returning child is unloaded with one
+consuming attempt. Rejection, load/start failure and any child return terminate
+through firmware shutdown, with a terminal spin if shutdown returns.
+
+The qualified child is a tiny signed UEFI sentinel. The supplied kernel ELF,
+configuration and management bytes are hashed inputs only. They are not passed
+to the child through an immutable boot handoff, and the sentinel never enters
+Knytos or releases a recipient key. A future real loader could reopen those
+paths and observe changed bytes. The current guard therefore does not qualify
+complete executable boot enforcement. That integration must deliver the exact
+captured buffers or otherwise enforce immutable consumption of all selected
+inputs through kernel authority publication.
+
+The disposable Secure Boot database authorizes the test signing certificate.
+It does not pin one guard revision or prevent an older signed verifier from
+running. Production needs an independently enforced verifier selection and
+recipient-release policy. Public fixture keys, read/write authorization and
+software-TPM state supply none of that custody.
+
+### Running native qualification
+
+Prepare repository-local signing tools with
+`scripts/prepare-secure-boot-tools.sh` and install the pinned toolchain's
+`x86_64-unknown-uefi` target. Docker supplies Linux QEMU, OVMF, swtpm and TPM tools.
+The kernel argument is a nonempty ELF of at most 64 MiB used only as a hashed
+input. The current release kernel fits. The debug kernel may exceed that bound.
+The output directory must be new.
+
+```sh
+python3 -B scripts/run-boot-guard-test.py \
+  --kernel target/x86_64-unknown-none-knytos/release/knytos \
+  --output target/boot-guard-native
+```
+
+The runner builds the guard with the pinned toolchain and locked offline graph,
+creates disposable firmware authorities, signs the final guard and sentinel,
+and generates the record from those final files. Each case has a fresh software
+TPM and firmware-variable copy. Provisioning checks the initial counter before
+committing the fixture selection. Runtime guest commands are read-only.
+The fixed case deadline is 60 seconds. Silence, unrelated panic, wrong rejection
+reason and child execution in a rejected case fail the result. The host owns the
+unique network-isolated container through confirmed removal, including creation
+or execution failure. The worker reaps its own QEMU and TPM processes. Private
+keys, authorization files and emulator state are removed with their owners.
+
+The [native qualification](../reports/audits/2026-12-27-boot-guard.md) records
+artifact identities, guest captures and separate preliminary failures. Both UEFI
+targets compile and pass strict Clippy. Execution coverage is x86 only.
+AArch64 firmware execution, physical-platform identity, writer exclusion,
+interrupted native installation and custody remain unqualified. The pinned
+x86 UEFI build also emits dependency future-compatibility diagnostics about SSE
+target features. Its successful current-toolchain run does not resolve them.
+
 ## Qualification and native integration
 
 Host tests cover exact selection, resource replacement and removal, policy
@@ -171,10 +260,10 @@ removal even if creation did not return successfully. Unconfirmed disposal
 fails the campaign. Private inputs belong to its temporary-directory owner. The fixture cannot protect against a host
 operator restoring the emulator's entire private state.
 
-The next implementation is native TPM transport and boot-chain enforcement
-using this adapter before kernel authority selection. The x86 QEMU Secure Boot
-fixture is the first integration target, followed by AArch64. It must protect both the complete
-installed state and the decision about which executable verifier may run.
+The next implementation must connect the native guard to an immutable complete
+Knytos boot handoff and recipient custody, then execute it on AArch64. It must
+protect both installed state and the decision about which executable verifier
+may run.
 An older signed verifier must not bypass the installed-state check or acquire
 the recipient key. Recipient release must bind to the installed selection.
 Physical-platform qualification is separate.

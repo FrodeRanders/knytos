@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Container-side owner of disposable swtpm and UEFI QEMU processes."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+spec = importlib.util.spec_from_file_location("guard_test", Path(__file__).with_name("run-boot-guard-test.py"))
+guard_test = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(guard_test)
+FIXTURE = Path("/fixture")
+OUTPUT = Path("/tmp/evidence")
+OUTPUT.mkdir()
+
+
+def stop(child):
+    if child.poll() is None:
+        child.terminate()
+    try:
+        child.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+
+
+def case(name, timeout):
+    work = Path("/tmp") / ("case-" + name)
+    work.mkdir(mode=0o700)
+    log = OUTPUT / (name + ".preparation.log")
+    def run(*command, data=None):
+        result = subprocess.run([str(x) for x in command], input=data, capture_output=True, check=False, timeout=30, cwd=work)
+        with log.open("ab") as stream:
+            stream.write(result.stdout + result.stderr)
+        result.check_returncode()
+        return result.stdout
+    state = work / "state"
+    state.mkdir()
+    socket = str(work / "tpm.sock")
+    tpm_command = ["swtpm", "socket", "--tpm2", "--tpmstate", f"dir={state}", "--ctrl", f"type=unixio,path={socket}.ctrl", "--flags", "not-need-init"]
+    os.environ["TPM2TOOLS_TCTI"] = "swtpm:path=" + socket
+    with (OUTPUT / (name + ".tpm.log")).open("wb") as errors:
+        tpm = subprocess.Popen(tpm_command + ["--server", f"type=unixio,path={socket}", "--flags", "not-need-init,startup-clear"], stdout=errors, stderr=errors)
+        try:
+            # This bounded probe waits for process/socket startup only. No TPM
+            # mutation is replayed after acceptance or uncertain completion.
+            deadline = time.monotonic() + 10
+            while True:
+                ready = subprocess.run(["tpm2_getcap", "properties-fixed"], capture_output=True, timeout=2)
+                if ready.returncode == 0:
+                    break
+                if tpm.poll() is not None or time.monotonic() >= deadline:
+                    raise RuntimeError("software TPM startup deadline")
+                time.sleep(0.1)
+            auth = work / "auth"
+            auth.write_bytes(bytes([56 if name == "wrong-authorization" else 55]) * 32)
+            auth.chmod(0o600)
+            owner = "file:/fixture/owner.auth"
+            authorization = "file:" + str(auth)
+            run("tpm2_changeauth", "-c", "owner", owner)
+            selection = FIXTURE / ("unsigned-selection" if name == "unsigned-child" else "selection")
+            slot = bytearray((selection / "slot0.bin").read_bytes())
+            if name in ("corrupt-record", "policy-signature"):
+                slot[8 if name == "corrupt-record" else 8 + 375] ^= 1
+                slot[520:] = hashlib.sha256(slot[:520]).digest()
+            (work / "slot").write_bytes(slot)
+            for index, size, attributes, contents in [
+                ("0x1500040", 8, "authread|authwrite|nt=counter|no_da", None),
+                ("0x1500041", 552, "authread|authwrite|writeall|no_da", work / "slot"),
+                ("0x1500042", 552, "authread|authwrite|writeall|no_da", selection / "slot1.bin"),
+            ]:
+                if name == "missing-index" and index == "0x1500042":
+                    continue
+                if name == "wrong-attributes" and index == "0x1500041":
+                    attributes = "authread|authwrite|no_da"
+                run("tpm2_nvdefine", "-C", "o", "-P", owner, "-p", authorization, "-s", size, "-a", attributes, index)
+                if contents:
+                    run("tpm2_nvwrite", "-P", authorization, "-i", contents, index)
+            run("tpm2_nvincrement", "-P", authorization, "0x1500040")
+            initial = run("tpm2_nvread", "-P", authorization, "-s", 8, "0x1500040")
+            if int.from_bytes(initial, "big") != 1:
+                raise RuntimeError("unexpected fresh counter")
+            run("tpm2_nvincrement", "-P", authorization, "0x1500040")
+            if name == "counter-ahead":
+                run("tpm2_nvincrement", "-P", authorization, "0x1500040")
+            (OUTPUT / (name + ".nv-public.txt")).write_bytes(run("tpm2_nvreadpublic"))
+            run("tpm2_shutdown", "-c")
+        finally:
+            stop(tpm)
+    for path in (Path(socket), Path(socket + ".ctrl")):
+        path.unlink(missing_ok=True)
+    media = work / "media.img"
+    with media.open("wb") as stream:
+        stream.truncate(128 * 1024 * 1024)
+    run("mkfs.vfat", media)
+    run("mmd", "-i", media, "::/EFI", "::/EFI/BOOT", "::/knytos")
+    guard = {"unsigned-guard": "unsigned-guard.efi", "foreign-guard": "foreign.efi"}.get(name, "guard.efi")
+    run("mcopy", "-i", media, FIXTURE / guard, "::/EFI/BOOT/BOOTX64.EFI")
+    files = {"loader": ("unsigned-child.efi" if name == "unsigned-child" else "loader.efi", "LOADER.EFI"), "config": ("config", "limine.conf"), "kernel": ("kernel", "kernel.elf"), "management": ("management", "management.bin")}
+    for key, (source, destination) in files.items():
+        if name == "management-missing" and key == "management":
+            continue
+        data = (FIXTURE / source).read_bytes()
+        if name == key + "-tamper":
+            data = data[:-1] + bytes([data[-1] ^ 1])
+        path = work / destination
+        path.write_bytes(data)
+        run("mcopy", "-i", media, path, "::/knytos/" + destination)
+    variables = work / "vars.fd"
+    shutil.copyfile(FIXTURE / "vars.fd", variables)
+    serial = OUTPUT / (name + ".serial.log")
+    command = ["qemu-system-x86_64", "-machine", "q35,smm=on", "-cpu", "max", "-m", "256M", "-global", "driver=cfi.pflash01,property=secure,value=on", "-drive", "if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd,readonly=on", "-drive", f"if=pflash,format=raw,unit=1,file={variables}", "-drive", f"if=none,file={media},format=raw,id=esp,readonly=on", "-device", "qemu-xhci,id=xhci", "-device", "usb-storage,bus=xhci.0,drive=esp,bootindex=1", "-display", "none", "-serial", f"file:{serial}", "-monitor", "none", "-nic", "none", "-no-reboot"]
+    with (OUTPUT / (name + ".tpm.log")).open("ab") as tpm_errors, (OUTPUT / (name + ".qemu.log")).open("wb") as errors:
+        tpm = subprocess.Popen(tpm_command, stdout=tpm_errors, stderr=tpm_errors)
+        try:
+            if name != "missing-tpm":
+                command += ["-chardev", f"socket,id=chrtpm,path={socket}.ctrl", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm", "-device", "tpm-tis,tpmdev=tpm0"]
+                deadline = time.monotonic() + 10
+                while not Path(socket + ".ctrl").exists():
+                    if tpm.poll() is not None or time.monotonic() >= deadline:
+                        raise RuntimeError("TPM socket startup deadline")
+                    time.sleep(0.1)
+            child = subprocess.Popen(command, stdout=errors, stderr=errors)
+            try:
+                deadline = time.monotonic() + timeout
+                while True:
+                    if serial.exists() and guard_test.observed_result(serial.read_bytes(), guard_test.CASES[name]):
+                        break
+                    if child.poll() is not None:
+                        raise RuntimeError("QEMU exited without expected evidence")
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("guest evidence deadline")
+                    time.sleep(0.1)
+            finally:
+                stop(child)
+        finally:
+            stop(tpm)
+    return {"case": name, "evidence": guard_test.CASES[name], "passed": True}
+
+
+def main():
+    summary = {"passed": False, "results": []}
+    try:
+        for name in sys.argv[1].split(","):
+            summary["results"].append(case(name, int(sys.argv[2])))
+            print("PASS", name, flush=True)
+        summary["passed"] = True
+    except BaseException as error:
+        summary["error"] = type(error).__name__ + ": " + str(error)
+        raise
+    finally:
+        (OUTPUT / "campaign.json").write_text(json.dumps(summary, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
