@@ -2,9 +2,11 @@
 
 `knytos_launch::trust::installation` implements the shared transaction core
 for one complete boot selection. It binds the signed policy and exact loader,
-configuration, kernel and optional management resource. The core requires a
-trusted `ProtectedStore` implementation. No platform backend or production
-boot selector currently implements that interface. Production remains disabled.
+configuration, kernel and optional management resource. The `nv::NvStore`
+adapter implements `ProtectedStore` using two protected
+NV slots and a separate monotonic counter. A disposable host transport runs
+against a software TPM through `tpm2-tools`. Native TPM access, boot-chain
+enforcement and recipient custody remain open. Production remains disabled.
 
 ## Authority and storage
 
@@ -84,18 +86,94 @@ uncertain durable work. The core stores public fixed-size data and allocates
 no storage. Its borrowed inputs must remain the same bytes actually used by
 the boot chain and launch process.
 
-## Qualification and next adapter
+## NV slot and counter adapter
+
+The [TPM architecture specification](https://trustedcomputinggroup.org/wp-content/uploads/TPM-2.0-1.83-Part-1-Architecture.pdf#page=273)
+permits loss of an NV index's integrity if power fails during its write.
+`WRITEALL` constrains the command length. It cannot supply an atomic
+installation record across power loss.
+
+`nv::NvStore` uses two 552-byte ordinary NV indices and an independently
+protected monotonic counter. Each slot contains an eight-byte big-endian
+counter value, the 512-byte installation record and SHA-256 over those
+first 520 bytes. The checksum detects damaged slot contents. NV authorization
+and platform policy protect the state against unauthorized modification.
+The TPM counter is separate from the record's installation revision.
+
+The adapter reads the counter, both slots and the counter again. Exactly
+one complete slot must match the stable counter. It rejects duplicate active
+slots and never substitutes an older slot for an invalid current one.
+Only explicit enrollment can return absent state, and only when both slots
+are blank and the counter equals the value captured during provisioning.
+Missing indices and dirty initial state reject.
+
+A commit follows this order.
+
+1. Recheck the exact old record and counter.
+2. Write the inactive slot tagged with the next counter.
+3. Read back the complete slot and confirm that the counter is unchanged.
+4. Submit one counter increment.
+5. Recheck the counter and selected record before returning `Confirmed`.
+
+The active slot is never overwritten during staging. Every command error
+blocks this adapter instance. Reopening requires a new transport owner
+that settles or fences previous commands. A completed slot write without
+a counter increment leaves old authority selected. A completed increment
+selects the new slot. Damaged counter or selected-slot state causes refusal
+to read. No failed read authorizes resetting the indices or enrollment.
+Interrupted first enrollment can leave dirty staging without a committed
+record. That state requires authorized recovery.
+
+`NvAccess::qualify` must verify the exact index types, sizes, persistence
+and access/deletion policy. The concrete host fixture checks SHA-256 as the NV name algorithm, exact
+attribute masks and sizes, including `WRITEALL` on slot indices
+and the counter type. It rejects weaker or missing definitions. Production
+needs protected authorization and a writer fence across every installation
+and boot consumer. A process-local lock alone cannot fence an independently
+privileged firmware or kernel writer. The native adapter must also bind
+the transport to the enrolled TPM through its authenticated platform context.
+Matching index metadata at an arbitrary endpoint cannot establish that identity.
+
+## Qualification and native integration
 
 Host tests cover exact selection, resource replacement and removal, policy
 rotation, stale preparations, definite rejection, both possible complete states
 after uncertain commit, blocked replay, corrupt/missing state, foreign roots
-and clusters, empty inputs and revision exhaustion. The in-memory backend is
-a test fixture. It supplies no evidence of protected storage or power-loss
-atomicity.
+and clusters, empty inputs and revision exhaustion. The in-memory controls
+inject failures before and after each NV command,
+corrupt selected and inactive slots, replay old slot contents against a
+newer counter, and check blocked replay and counter exhaustion.
 
-The next implementation is a platform adapter enforcing these contracts before
-kernel authority selection. The x86 QEMU Secure Boot fixture is the first
-integration target, followed by AArch64. It must protect both the complete
+The software-TPM campaign exercises real NV writes, readback, counter
+increments, authorization rejection and emulator restart. Two controls inject
+an error after a completed slot write or increment. They demonstrate recovery
+from uncertain observation. They do not simulate arbitrary physical power loss.
+Executable inputs in this host campaign are byte-string fixtures. It does
+not execute an authenticated boot chain.
+
+The [qualification record](../reports/audits/evidence/2026-12-27-boot-installation-nv/qualification.json)
+retains the qualified capture and separate preliminaries. A preliminary direct
+public-metadata lookup on a missing index returned abnormal status 139 alongside
+a TPM handle error. Its cause remains unqualified. The host transport now
+checks handle inventory before that lookup. Every command error still rejects.
+
+Run the campaign with Docker available. Its output directory must be new.
+
+```sh
+python3 -B scripts/run-boot-installation-tpm-test.py --output target/boot-installation-tpm-run
+```
+
+The runner creates a network-isolated container, disposable index and owner
+authorization files, and one exclusive host lock. It records source hashes,
+image identity, TPM public metadata, package versions and the test result.
+It terminates its test process group on timeout and attempts container
+removal even if creation did not return successfully. Unconfirmed disposal
+fails the campaign. Private inputs belong to its temporary-directory owner. The fixture cannot protect against a host
+operator restoring the emulator's entire private state.
+
+The next implementation is native TPM transport and boot-chain enforcement
+using this adapter before kernel authority selection. The x86 QEMU Secure Boot
+fixture is the first integration target, followed by AArch64. It must protect both the complete
 installed state and the decision about which executable verifier may run.
 An older signed verifier must not bypass the installed-state check or acquire
 the recipient key. Recipient release must bind to the installed selection.

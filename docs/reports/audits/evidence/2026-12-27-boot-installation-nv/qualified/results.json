@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "scope": "host software TPM, no kernel boot, no physical power-loss or recipient custody",
+  "inputs_sha256": {
+    "Cargo.lock": "a1d0c30aa6c2512c8c6c6a1413df4f902d38b474bc161d38ad4958214c502972",
+    "docker/boot-trust-test/Dockerfile": "9f615e5b82b4eb3c4867f0f1fac4d420f6ca60089ee7a076038d2a5af89f7794",
+    "scripts/run-boot-installation-tpm-test.py": "261b1df07c15f0d49b4a8d1b9b4b34eb2c7026216f298ce84319f90024f88729",
+    "crates/knytos-launch/src/trust/installation.rs": "978535c1309e308db97c8b3fabe818a94a6ebb5da5d28a9de8f970c08808c472",
+    "crates/knytos-launch/src/trust/installation/nv.rs": "9bbb5b2f852aaa29bb9f220d050287a4583648ba21a15b9d866ade25037ffd0a",
+    "crates/knytos-launch/tests/installation_tpm.rs": "33b02c910e0be9ff2e52cba0a48ec3f4a60192e352f1960d61f506b82d582cd8",
+    "crates/knytos-launch/tests/installation_nv.rs": "09f6b292c0fab41989bb54f74ff6af1941ec9f34bdd6d6d66441739c49c76944",
+    "crates/knytos-launch/tests/support/installation.rs": "501eb7298a0ec6cfe4799f8643d99c1ae8b497653ea6a0c151b8aa6590a07b0c"
+  },
+  "image_id": "sha256:3a9b276deb4f9cbd1f5169ca913334bf3fc4fbd8243ca2df958d35ac0a76b1a4",
+  "command": [
+    "cargo",
+    "+nightly-2026-11-14",
+    "test",
+    "--locked",
+    "--offline",
+    "--manifest-path",
+    "/Users/froran/Projects/private/knytos/crates/knytos-launch/Cargo.toml",
+    "--test",
+    "installation_tpm",
+    "--",
+    "--ignored",
+    "--test-threads=1",
+    "--nocapture"
+  ]
+}

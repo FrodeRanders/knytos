@@ -1,8 +1,11 @@
 //! Complete boot selection and serialized installation ordering.
 //!
 //! The trusted platform adapter must authenticate staging/administration and
-//! provide protected storage with the semantics of `ProtectedStore`. No platform
-//! backend or production boot selector is provided by this module.
+//! provide protected storage with the semantics of `ProtectedStore`. The `nv`
+//! adapter implements slot/counter ordering. Native TPM transport, authenticated
+//! boot integration and the production boot selector remain separate work.
+
+pub mod nv;
 
 use core::marker::PhantomData;
 

@@ -1,0 +1,33 @@
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `test` profile [optimized + debuginfo] target(s) in 10.79s
+     Running tests/installation_tpm.rs (/Users/froran/Projects/private/knytos/target/debug/build/knytos-launch/3ed53b992d269584/out/installation_tpm-3ed53b992d269584)
+
+running 1 test
+test real_nv_installation_recovery_rotation_and_replay_rejection ... TPM fixture command tpm2_nvwrite failed, exit Some(1): WARNING:esys:src/tss2-esys/api/Esys_NV_Write.c:310:Esys_NV_Write_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_NV_Write.c:110:Esys_NV_Write() Esys Finish ErrorCode (0x000009a2) 
+ERROR: Failed to write NV area at index 0x1500041
+ERROR: Tss2_Sys_NV_Write(0x9A2) - tpm:session(1):authorization failure without DA implications
+ERROR: Unable to run tpm2_nvwrite
+
+TPM fixture command tpm2_nvincrement failed, exit Some(1): WARNING:esys:src/tss2-esys/api/Esys_NV_Increment.c:307:Esys_NV_Increment_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_NV_Increment.c:109:Esys_NV_Increment() Esys Finish ErrorCode (0x000009a2) 
+ERROR: Failed to increment NV counter at index 0x1500040
+ERROR: Unable to run tpm2_nvincrement
+
+TPM fixture command tpm2_nvundefine failed, exit Some(1): WARNING:esys:src/tss2-esys/api/Esys_NV_UndefineSpace.c:305:Esys_NV_UndefineSpace_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/api/Esys_NV_UndefineSpace.c:108:Esys_NV_UndefineSpace() Esys Finish ErrorCode (0x000009a2) 
+ERROR: Failed to release NV area at index 0x1500042
+ERROR: Esys_NV_UndefineSpace(0x9A2) - tpm:session(1):authorization failure without DA implications
+ERROR: Unable to run tpm2_nvundefine
+
+TPM fixture command tpm2_nvreadpublic failed, exit Some(139): WARNING:esys:src/tss2-esys/api/Esys_NV_ReadPublic.c:309:Esys_NV_ReadPublic_Finish() Received TPM Error 
+ERROR:esys:src/tss2-esys/esys_tr.c:243:Esys_TR_FromTPMPublic_Finish() Error NV_ReadPublic ErrorCode (0x0000018b) 
+ERROR:esys:src/tss2-esys/esys_tr.c:398:Esys_TR_FromTPMPublic() Error TR FromTPMPublic ErrorCode (0x0000018b) 
+ERROR: Esys_TR_FromTPMPublic(0x18B) - tpm:handle(1):the handle is not correct for the use
+ERROR: Failed to read the public part of NV index 0x1500042
+
+TPM installation passed: staged-write recovery, committed-write recovery, rotation, restart, record replay, active corruption, weaker metadata, missing index and unauthorized mutation/deletion rejection
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.25s
+

@@ -1,0 +1,31 @@
+{
+  "passed": false,
+  "scope": "host software TPM, no kernel boot, no physical power-loss or recipient custody",
+  "inputs_sha256": {
+    "Cargo.lock": "a1d0c30aa6c2512c8c6c6a1413df4f902d38b474bc161d38ad4958214c502972",
+    "docker/boot-trust-test/Dockerfile": "9f615e5b82b4eb3c4867f0f1fac4d420f6ca60089ee7a076038d2a5af89f7794",
+    "scripts/run-boot-installation-tpm-test.py": "261b1df07c15f0d49b4a8d1b9b4b34eb2c7026216f298ce84319f90024f88729",
+    "crates/knytos-launch/src/trust/installation.rs": "7c8511712c2566fcc9d3dc1a279452bbe59c93ffb8c0dee2e200df61390a60f1",
+    "crates/knytos-launch/src/trust/installation/nv.rs": "cffbc5572013e2ed68b323aa237b8cf3ede2664122fb9ce8927fef49585d94dd",
+    "crates/knytos-launch/tests/installation_tpm.rs": "c086bedb880a8fc5e6897597a8e0f2fab1df4b23be871d41731e71dffaf268c3",
+    "crates/knytos-launch/tests/installation_nv.rs": "09f6b292c0fab41989bb54f74ff6af1941ec9f34bdd6d6d66441739c49c76944",
+    "crates/knytos-launch/tests/support/installation.rs": "501eb7298a0ec6cfe4799f8643d99c1ae8b497653ea6a0c151b8aa6590a07b0c"
+  },
+  "image_id": "sha256:3a9b276deb4f9cbd1f5169ca913334bf3fc4fbd8243ca2df958d35ac0a76b1a4",
+  "command": [
+    "cargo",
+    "+nightly-2026-11-14",
+    "test",
+    "--locked",
+    "--offline",
+    "--manifest-path",
+    "/Users/froran/Projects/private/knytos/crates/knytos-launch/Cargo.toml",
+    "--test",
+    "installation_tpm",
+    "--",
+    "--ignored",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "error": "RuntimeError: TPM integration test exited 101"
+}

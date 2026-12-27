@@ -1,0 +1,11 @@
+{
+  "source_base": "c90221da1cf83dd69a07200ef76b971e1169b652",
+  "qualification_scope": "Host NV adapter with disposable software TPM and established tpm2-tools. Executable inputs are byte-string fixtures. No kernel boot, recipient custody or physical power-loss qualification.",
+  "qualified": "qualified-disposal/results.json",
+  "preliminaries": {
+    "first": "Counter read returned no stdout because tpm2_nvread -o - writes a file named -. Failed before enrollment. Binary reads now use default stdout.",
+    "abnormal-missing-index": "Original runner marked the compound test passed after accepting an error for absent NV metadata. The direct tpm2_nvreadpublic call returned status 139 with TPM_RC_HANDLE text. The cause of the abnormal exit remains unqualified. This capture does not qualify clean missing-index handling. The final transport establishes handle presence with tpm2_getcap before public lookup."
+  },
+  "historical_source_limit": "Preliminary manifests retain their original source hashes. Complete snapshots of those uncommitted intermediate sources are unavailable. The qualified hashes identify the final source inputs.",
+  "excluded": "Private authorization files, private software-TPM state and mutable container filesystems are omitted."
+}

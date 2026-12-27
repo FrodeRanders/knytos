@@ -97,7 +97,8 @@ previously valid set must be rejected even when each signature verifies.
 Specify a separately authorized recovery path before enabling production.
 The [installation transaction core](../reference/boot-installation.md) implements
 complete selection and commit ordering against a required protected-store
-interface. The platform backend and boot integration remain open. See
+interface. The slot/counter backend runs against a software TPM in host
+qualification. Native transport, boot integration and custody remain open. See
 [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 
 ## Local authority and revocation

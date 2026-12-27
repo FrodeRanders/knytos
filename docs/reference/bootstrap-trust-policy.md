@@ -198,8 +198,9 @@ or migrate installed cluster state.
 The [installation core](boot-installation.md) binds the exact boot artifacts
 and management resource alongside this signed policy. It implements
 preparation, exact-state compare/exchange and blocked selection after an
-uncertain commit. Its storage and executable authentication contracts require
-a platform adapter. The current kernel fixture still uses compiled public
+uncertain commit. The NV adapter stages two slots and commits through a
+monotonic counter, with host software-TPM qualification. Native transport,
+boot-chain enforcement and key custody remain required. The current kernel fixture still uses compiled public
 state and does not consume that new transaction.
 
 ## Protected integration still required
