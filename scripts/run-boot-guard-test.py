@@ -45,7 +45,21 @@ HANDOFF_CASES = {
     "handoff-management-signature": "handoff-reject-management rejected: Signature",
     "handoff-management-policy": "handoff-reject-management rejected: WrongPolicy",
 }
-CASES = {**GUARD_CASES, **HANDOFF_CASES}
+IMAGE_CASES = {
+    "image-current": "success",
+    "image-unsigned-current": "success",
+    "image-foreign-current": "success",
+    "image-other-guard": "firmware",
+    "certificate-other-guard": "success",
+    "image-retired-guard": "firmware",
+    "certificate-retired-guard": "TpmUnavailable",
+    "image-other-child": "Load(ACCESS_DENIED)",
+    "certificate-other-child": "success",
+    "image-unsigned-child": "success",
+    "image-foreign-child": "success",
+    "image-direct-child": "direct-child-rejected",
+}
+CASES = {**GUARD_CASES, **HANDOFF_CASES, **IMAGE_CASES}
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
@@ -55,6 +69,12 @@ def observed_result(raw, expected):
         return re.search(r"^" + re.escape(message) + r"\r?\n", text, re.MULTILINE)
     if expected.startswith("handoff-"):
         return observed_handoff_result(text, expected)
+    if expected == "direct-child-rejected":
+        # A deliberately admitted child can execute without its guard. Its own
+        # snapshot-origin check rejects; db membership supplies no call order.
+        if "KNYTOS_BOOT_GUARD" in text or "KNYTOS_BOOT_SENTINEL entered" in text or "snapshot verified" in text or "panicked" in text or "PANIC" in text or "Kernel panic:" in text:
+            raise RuntimeError("direct-child control has unexpected authority or execution")
+        return bool(marker("KNYTOS_BOOT_SENTINEL rejected SECURITY_VIOLATION"))
     entered = marker("KNYTOS_BOOT_SENTINEL entered")
     verified = marker("KNYTOS_BOOT_SENTINEL snapshot verified")
     selected = marker("KNYTOS_BOOT_GUARD selected policy=7")
@@ -162,6 +182,17 @@ def run(command, *, timeout=120, cwd=ROOT, log=None):
     return result.stdout
 
 
+def distinct_pe(source, destination):
+    # Change a covered COFF header field, without changing application behavior.
+    # Signing below recomputes the checksum and creates a valid signature.
+    data = bytearray(source.read_bytes())
+    offset = int.from_bytes(data[60:64], "little")
+    if data[:2] != b"MZ" or data[offset:offset + 4] != b"PE\0\0" or offset + 12 > len(data):
+        raise ValueError("unexpected fixture PE header")
+    data[offset + 8] ^= 1
+    destination.write_bytes(data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -171,12 +202,15 @@ def main():
     parser.add_argument("--openssl", default="openssl")
     parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--cases", default=",".join(GUARD_CASES))
+    parser.add_argument("--retired-guard", type=Path, help="unsigned historical guard for explicit image/certificate retirement controls")
     args = parser.parse_args()
     cases = args.cases.split(",")
     if not cases or len(set(cases)) != len(cases) or set(cases) - CASES.keys():
         parser.error("cases must be unique known names")
     if any(name in HANDOFF_CASES for name in cases) and args.management_resources is None:
         parser.error("handoff cases require --management-resources")
+    if any(name.endswith("retired-guard") for name in cases) and args.retired_guard is None:
+        parser.error("retirement controls require --retired-guard")
     if not 1 <= args.timeout <= 300:
         parser.error("timeout must be between 1 and 300 seconds")
     args.output.mkdir(parents=True, exist_ok=False)
@@ -184,9 +218,13 @@ def main():
     result = {"passed": False, "scope": "native x86 UEFI TCG2 with captured FAT16 boot volume and consuming child; optional Limine kernel entry compatibility only; public fixtures, no production authority or custody", "cases": cases}
     if any(name in HANDOFF_CASES for name in cases):
         result["scope"] = "public x86 guard/TPM/captured volume to one-shot kernel authority and management preparation; no production enrollment, custody, verifier rollback or network TLS qualification"
+    if any(name in IMAGE_CASES for name in cases):
+        result["scope"] = "disposable x86 firmware authorization of selected Authenticode image identities; certificate controls; no production variable rollback protection or recipient custody"
     source_paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
+    source_paths += ["scripts/boot-image-policy.py", "scripts/build-retired-boot-guard.py", "scripts/tests/test-boot-image-policy.py"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
+    result["guest_timeout_seconds"] = args.timeout
     preparation = output / "preparation.log"
     container = "knytos-boot-guard-" + uuid.uuid4().hex
     try:
@@ -216,11 +254,41 @@ def main():
                 sign(binaries / "knytos-boot-sentinel.efi", fixture / "loader.efi")
                 (fixture / "unsigned-guard.efi").write_bytes((binaries / "knytos-boot-guard.efi").read_bytes())
                 (fixture / "unsigned-child.efi").write_bytes((binaries / "knytos-boot-sentinel.efi").read_bytes())
+                if any(name in IMAGE_CASES for name in cases):
+                    spec = importlib.util.spec_from_file_location("image_policy", ROOT / "scripts/boot-image-policy.py")
+                    image_policy = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(image_policy)
+                    identities = {}
+                    for name in ("guard", "loader"):
+                        report = run([signer, "verify", "-CAfile", certificates["db"][1], "-in", fixture / (name + ".efi")], log=preparation)
+                        identities[name] = image_policy.verified_image_digest(report)
+                    image_policy.enroll(run, args.tools_dir / "venv/bin/virt-fw-vars", variables, fixture / "image-vars.fd", output, list(identities.values()), preparation)
+                    result["image_policy"] = {"authenticode_sha256": identities, "certificate_authority_in_db": False}
+                    for name, binary in (("guard", "knytos-boot-guard"), ("child", "knytos-boot-sentinel")):
+                        changed = private / ("other-" + name + ".efi")
+                        distinct_pe(binaries / (binary + ".efi"), changed)
+                        sign(changed, fixture / ("other-" + name + ".efi"))
+                        report = run([signer, "verify", "-CAfile", certificates["db"][1], "-in", fixture / ("other-" + name + ".efi")], log=preparation)
+                        identity = image_policy.verified_image_digest(report)
+                        if identity in identities.values():
+                            raise ValueError("alternate fixture must have a distinct image identity")
+                        result["image_policy"]["other_" + name] = identity
+                    sign(binaries / "knytos-boot-sentinel.efi", fixture / "foreign-child.efi", "foreign")
+                    if args.retired_guard is not None:
+                        result["retired_guard_sha256"] = hashlib.sha256(args.retired_guard.read_bytes()).hexdigest()
+                        sign(args.retired_guard, fixture / "retired-guard.efi")
+                        report = run([signer, "verify", "-CAfile", certificates["db"][1], "-in", fixture / "retired-guard.efi"], log=preparation)
+                        identity = image_policy.verified_image_digest(report)
+                        if identity in identities.values():
+                            raise ValueError("retired guard is still authorized by image policy")
+                        result["image_policy"]["retired_guard"] = identity
                 (fixture / "config").write_bytes(b"public fixture configuration\n")
                 (fixture / "management").write_bytes(b"public fixture management resource\n")
                 (fixture / "kernel").write_bytes(args.kernel.read_bytes())
                 (fixture / "return-config").write_bytes(b"return-to-guard\n")
                 selections = [("selection", "loader.efi", "config", "management"), ("unsigned-selection", "unsigned-child.efi", "config", "management"), ("return-selection", "loader.efi", "return-config", "management"), ("absent-selection", "loader.efi", "config", "-")]
+                if any(name in IMAGE_CASES for name in cases):
+                    selections += [("other-child-selection", "other-child.efi", "config", "management"), ("foreign-child-selection", "foreign-child.efi", "config", "management")]
                 if "limine-device" in cases or any(name in HANDOFF_CASES for name in cases):
                     run([ROOT / "scripts/verify-limine.sh"], log=preparation)
                     sign(ROOT / "limine-binary/BOOTX64.EFI", fixture / "limine.efi")

@@ -104,8 +104,12 @@ The public captured-state kernel fixture verifies every delivered input,
 authenticates/decrypts management before artifact authority selection, and retains
 the complete installation digest through policy publication. Its prepared secret
 owner moves into composition without another source lookup. The trusted module
-adapter still assumes the authenticated parent/fence. Independent verifier
-rollback protection, production enrollment, TPM identity/writer exclusion and
+adapter still assumes the authenticated parent/fence. A separate disposable
+firmware policy authorizes only selected guard/child Authenticode identities
+and rejects a retired guard despite its trusted-certificate signature.
+An enrolled child can still execute directly: image membership does not establish
+parent/child order or protected recipient release. Production firmware-variable
+rollback protection, enrollment, TPM identity/writer exclusion and
 recipient custody remain open. See
 [management enrollment](../reference/management-tls.md#complete-boot-resource-and-enrollment).
 

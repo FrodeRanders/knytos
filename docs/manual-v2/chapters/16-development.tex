@@ -215,6 +215,13 @@ and complete installation identity remains bound through policy publication.
 Mixed embedded and handed-off management sources reject. The independent
 compiled-state fixture remains separately selectable, with no error fallback.
 
+A separate disposable firmware image policy replaces certificate authority in
+\texttt{db} with current guard and child Authenticode hashes. It rejects retired
+and distinct signed images. Direct child entry still executes: firmware database
+membership establishes no parent/child order. The sentinel rejects that entry's
+non-snapshot origin, while production still requires authenticated chain-bound
+recipient release and protected variable updates.
+
 The native captured-state qualification covers x86 with public fixture keys and
 recipient material. Production builds remain disabled. Authenticated platform
 and TPM identity, independent-writer exclusion, verifier rollback protection,

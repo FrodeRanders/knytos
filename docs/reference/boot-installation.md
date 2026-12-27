@@ -306,11 +306,67 @@ Rejection and any child return terminate through firmware shutdown, with a
 terminal spin if shutdown returns. Returning-sentinel and unsigned-child controls
 require confirmed snapshot retirement before the terminal marker.
 
-The disposable Secure Boot database authorizes the test signing certificate.
-It does not pin one guard revision or prevent an older signed verifier from
-running. Production needs an independently enforced verifier selection and
-recipient-release policy. Public fixture keys, read/write authorization and
-software-TPM state supply none of that custody.
+The default disposable Secure Boot database authorizes the test signing
+certificate. The explicit image-policy controls below replace that authority
+with selected executable identities. Production still needs an independently
+enforced verifier selection, entry ordering and recipient-release policy.
+Public fixture keys, read/write authorization and software-TPM state supply
+none of that custody.
+
+### Firmware image authorization
+
+`scripts/boot-image-policy.py` constructs a disposable OVMF variable image whose
+`db` contains only the current guard and child loader's SHA-256 Authenticode
+identities. It removes the inherited certificate database, retains independent
+PK/KEK administration, checks the complete resulting signature-list grammar and
+exact identity set, and publishes the candidate only after readback validation.
+The pinned `osslsigncode` computes and verifies each image digest; the runner
+does not implement PE hashing. Existing certificate-mode cases remain explicit
+controls, never an error fallback for image-policy enrollment.
+
+UEFI authorizes an image through either an enrolled image hash or a certificate.
+Its PE/COFF digest excludes the checksum, certificate-table directory and
+certificate table. Thus the same executable identity can be authorized when
+unsigned or signed by another certificate. This is intentional and qualified
+for both guard and child. The installation record independently binds the
+child's entire file bytes. See the
+[UEFI image-validation rules](https://uefi.org/specs/UEFI/2.10_A/32_Secure_Boot_and_Driver_Signing.html).
+
+The native controls reject a historical guard and distinct, correctly signed
+guard/child identities under image policy. Certificate-policy controls execute
+the same images. Alternate images change a covered COFF timestamp before signing;
+they do not simulate a different security implementation. The historical guard
+uses the source and dependencies from `ff661e92`, built by the isolated
+`scripts/build-retired-boot-guard.py`. Its certificate control omits the TPM and
+requires that guard's own `TpmUnavailable` rejection, proving entry without
+depending on its earlier child-loading behavior.
+
+**Image authorization does not enforce invocation order.** A child enrolled in
+`db` can be started directly by firmware. The direct-child control demonstrates
+that entry without the guard; the sentinel then rejects its non-RAM-disk origin.
+That origin discriminator alone does not authenticate a parent or settle a
+malicious privileged loader. Production must bind recipient release and kernel
+authority to an authenticated complete chain/selection. It must also protect
+firmware-variable updates and rollback, independently of TPM NV counters.
+Updating these two stores is not an implemented atomic installation transaction.
+Restoring host-owned OVMF variables or software-TPM state remains outside this
+fixture's protection. SEC-04 stays partial.
+
+Build the historical control into a new output directory, then run all twelve
+image/certificate controls with Docker available:
+
+```sh
+python3 -B scripts/build-retired-boot-guard.py --output target/retired-guard
+python3 -B scripts/run-boot-guard-test.py --output target/boot-image-run \
+  --kernel target/x86_64-unknown-none-knytos/release/knytos \
+  --retired-guard target/retired-guard/target/x86_64-unknown-uefi/debug/knytos-boot-guard.efi \
+  --cases image-current,image-other-guard,certificate-other-guard,image-retired-guard,certificate-retired-guard,image-other-child,certificate-other-child,image-unsigned-current,image-foreign-current,image-unsigned-child,image-foreign-child,image-direct-child
+```
+
+The kernel input is retained and hash-checked by the sentinel; these cases do
+not execute it. Use the separate captured-state campaign for kernel authority
+publication. The [image-policy qualification](../reports/audits/2026-12-27-boot-image-policy.md)
+records artifacts, firmware, diagnostic ordering and remaining limits.
 
 ### Running native qualification
 

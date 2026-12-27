@@ -239,6 +239,11 @@ the corrected RPC polling paths, and the remaining notification gaps.
   only the signed policy digest. Move prepared secret owners outside policy
   guards and return them intact on rejected publication. Ordinary module bytes
   supply no authenticated parent, writer fence or production custody.
+  Firmware image authorization must validate the complete replacement database
+  before publication and retain independent platform administration. A hash-only
+  allowlist does not establish invocation order: qualify direct child entry and
+  bind production recipient release/authority to the authenticated complete chain.
+  Firmware-variable rollback and cross-store installation remain separate gates.
 - Boot hardware composition prepares all storage/entropy/network driver grants
   before starting any sibling driver thread. Keep every boot hardware-driver
   image in the signed bootstrap set; preparation cannot wait on the object

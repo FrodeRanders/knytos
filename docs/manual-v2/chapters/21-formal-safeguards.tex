@@ -563,7 +563,9 @@ public native UEFI fixture delivers a captured boot volume to a kernel adapter.
 That adapter verifies complete input identity and management before early
 selection, retaining installation identity through publication. Its native
 controls do not establish a refinement proof of the model's platform/storage
-assumptions. Those checks do not qualify the model's complete production handoff, verifier
+assumptions. Separate hash-only firmware authorization rejects a retired signed
+guard, but an admitted child can execute directly. Image membership does not
+establish the model's authenticated entry order or protected recipient release. Those checks do not qualify the model's complete production handoff, verifier
 rollback protection, custody or physical storage assumptions. Its twelve negative controls expose the weakened ordering,
 identity and handoff guards, including development-signed platform fallback
 and authority overwrite. Byte-level cryptography, actual storage atomicity,

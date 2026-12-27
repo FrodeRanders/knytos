@@ -62,7 +62,7 @@ def case(name, timeout):
             owner = "file:/fixture/owner.auth"
             authorization = "file:" + str(auth)
             run("tpm2_changeauth", "-c", "owner", owner)
-            selection = FIXTURE / (name if name in guard_test.HANDOFF_CASES else {"unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection"))
+            selection = FIXTURE / (name if name in guard_test.HANDOFF_CASES else {"image-unsigned-child": "unsigned-selection", "image-other-child": "other-child-selection", "certificate-other-child": "other-child-selection", "image-foreign-child": "foreign-child-selection", "unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection"))
             slot = bytearray((selection / "slot0.bin").read_bytes())
             if name in ("corrupt-record", "policy-signature"):
                 slot[8 if name == "corrupt-record" else 8 + 375] ^= 1
@@ -98,9 +98,11 @@ def case(name, timeout):
         stream.truncate(128 * 1024 * 1024)
     run("mkfs.vfat", media)
     run("mmd", "-i", media, "::/EFI", "::/EFI/BOOT", "::/knytos")
-    guard = {"unsigned-guard": "unsigned-guard.efi", "foreign-guard": "foreign.efi"}.get(name, "guard.efi")
+    guard = {"image-direct-child": "loader.efi", "image-unsigned-current": "unsigned-guard.efi", "image-foreign-current": "foreign.efi", "image-other-guard": "other-guard.efi", "certificate-other-guard": "other-guard.efi", "image-retired-guard": "retired-guard.efi", "certificate-retired-guard": "retired-guard.efi", "unsigned-guard": "unsigned-guard.efi", "foreign-guard": "foreign.efi"}.get(name, "guard.efi")
     run("mcopy", "-i", media, FIXTURE / guard, "::/EFI/BOOT/BOOTX64.EFI")
     files = {"loader": ("unsigned-child.efi" if name == "unsigned-child" else "loader.efi", "LOADER.EFI"), "config": ("config", "limine.conf"), "kernel": ("kernel", "kernel.elf"), "management": ("management", "management.bin")}
+    if name in ("image-other-child", "certificate-other-child", "image-unsigned-child", "image-foreign-child"):
+        files["loader"] = ({"image-unsigned-child": "unsigned-child.efi", "image-foreign-child": "foreign-child.efi"}.get(name, "other-child.efi"), "LOADER.EFI")
     if name == "returning-child":
         files["config"] = ("return-config", "limine.conf")
     if name == "limine-device":
@@ -120,7 +122,7 @@ def case(name, timeout):
         path.write_bytes(data)
         run("mcopy", "-i", media, path, "::/knytos/" + destination)
     variables = work / "vars.fd"
-    shutil.copyfile(FIXTURE / "vars.fd", variables)
+    shutil.copyfile(FIXTURE / ("image-vars.fd" if name.startswith("image-") else "vars.fd"), variables)
     serial = OUTPUT / (name + ".serial.log")
     command = ["qemu-system-x86_64", "-machine", "q35,smm=on", "-cpu", "max", "-m", "512M", "-global", "driver=cfi.pflash01,property=secure,value=on", "-drive", "if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd,readonly=on", "-drive", f"if=pflash,format=raw,unit=1,file={variables}", "-drive", f"if=none,file={media},format=raw,id=esp,readonly=on", "-device", "qemu-xhci,id=xhci", "-device", "usb-storage,bus=xhci.0,drive=esp,bootindex=1", "-display", "none", "-serial", f"file:{serial}", "-monitor", "none", "-nic", "none", "-no-reboot"]
     if name == "limine-device" or name in guard_test.HANDOFF_CASES:
@@ -132,7 +134,7 @@ def case(name, timeout):
     with (OUTPUT / (name + ".tpm.log")).open("ab") as tpm_errors, (OUTPUT / (name + ".qemu.log")).open("wb") as errors:
         tpm = subprocess.Popen(tpm_command, stdout=tpm_errors, stderr=tpm_errors)
         try:
-            if name != "missing-tpm":
+            if name not in ("missing-tpm", "certificate-retired-guard"):
                 command += ["-chardev", f"socket,id=chrtpm,path={socket}.ctrl", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm", "-device", "tpm-tis,tpmdev=tpm0"]
                 deadline = time.monotonic() + 10
                 while not Path(socket + ".ctrl").exists():

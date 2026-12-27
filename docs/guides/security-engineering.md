@@ -406,6 +406,14 @@ snapshot preserves input identity but cannot authenticate the verifier revision,
 fence privileged TPM writers or release a recipient key. Keep those gates
 separate from loader compatibility and kernel entry.
 
+Authorize executable identity independently of its signing certificate when
+older images signed by the same key must be excluded. Validate the complete
+replacement firmware database before publishing it, including absence of broad
+certificate authority. Use the established PE/COFF digest implementation;
+Authenticode identity is distinct from a whole-file digest. Also test direct
+entry into every admitted child: a firmware allowlist enforces membership,
+not parent/child order, installation atomicity or recipient custody.
+
 Use the lifecycle for the actual firmware image class. Application exit unloads
 an image; resident driver return has different obligations. Observe the owned
 image after rejected startup before attempting unload. A failed unload cannot

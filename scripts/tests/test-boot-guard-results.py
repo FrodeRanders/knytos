@@ -83,6 +83,16 @@ class Results(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             guard.observed_result(evidence + BANNER, "firmware")
 
+    def test_direct_child_requires_its_own_exact_origin_rejection(self):
+        evidence = b"KNYTOS_BOOT_SENTINEL rejected SECURITY_VIOLATION\n"
+        for length in range(len(evidence)):
+            self.assertFalse(guard.observed_result(evidence[:length], "direct-child-rejected"))
+        self.assertTrue(guard.observed_result(evidence, "direct-child-rejected"))
+        self.assertFalse(guard.observed_result(b"BdsDxe: Security Violation\n", "direct-child-rejected"))
+        for extra in (BANNER, SELECTED, ENTERED, VERIFIED, b"Kernel panic:"):
+            with self.assertRaises(RuntimeError):
+                guard.observed_result(extra + evidence, "direct-child-rejected")
+
 
 if __name__ == "__main__":
     unittest.main()

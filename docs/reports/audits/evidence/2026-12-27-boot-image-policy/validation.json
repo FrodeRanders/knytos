@@ -1,0 +1,53 @@
+{
+  "baseline": "4d69dd94",
+  "native_cases": 17,
+  "native_result": "qualified/results.json",
+  "checks": [
+    {
+      "command": "python3 -B scripts/tests/test-boot-image-policy.py",
+      "passed": true,
+      "tests": 4
+    },
+    {
+      "command": "python3 -B scripts/tests/test-boot-guard-results.py",
+      "passed": true,
+      "tests": 8
+    },
+    {
+      "command": "python3 -B scripts/tests/test-boot-handoff-results.py",
+      "passed": true,
+      "tests": 3
+    },
+    {
+      "command": "python3 -B scripts/tests/test-secure-boot-results.py",
+      "passed": true,
+      "tests": 6
+    },
+    {
+      "command": "python3 -B scripts/tests/test-ci-runtime-inputs.py",
+      "passed": true,
+      "tests": 6
+    }
+  ],
+  "python_syntax_files": 6,
+  "format": {
+    "command": "CARGO_NET_OFFLINE=true cargo fmt --all -- --check",
+    "passed": true
+  },
+  "manual": {
+    "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+    "passes": 2,
+    "passed": true,
+    "sha256": "560922f2697d505dfae85a17e58386c7225dc884511d5f13f58e9887aeaf16c8"
+  },
+  "limits": [
+    "No Rust runtime source changes",
+    "No new advisory scan",
+    "No kernel execution in this campaign",
+    "No production custody, authenticated entry ordering or firmware-variable rollback qualification",
+    "No AArch64 or physical-platform execution"
+  ],
+  "setup_notes": [
+    "A manual historical --locked build rejected lockfile pruning before the retained builder was introduced; the builder permits offline pruning and checks every package identity against the historical seed. No native campaign failed."
+  ]
+}

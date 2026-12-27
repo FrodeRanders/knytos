@@ -1,0 +1,167 @@
+{
+  "passed": true,
+  "scope": "disposable x86 firmware authorization of selected Authenticode image identities; certificate controls; no production variable rollback protection or recipient custody",
+  "cases": [
+    "image-current",
+    "image-other-guard",
+    "certificate-other-guard",
+    "image-retired-guard",
+    "certificate-retired-guard",
+    "image-other-child",
+    "certificate-other-child",
+    "image-unsigned-current",
+    "image-foreign-current",
+    "image-unsigned-child",
+    "image-foreign-child",
+    "image-direct-child",
+    "valid",
+    "returning-child",
+    "unsigned-guard",
+    "foreign-guard",
+    "unsigned-child"
+  ],
+  "sources_sha256": {
+    "Cargo.toml": "58105ce73ad0db30a170864b2f2c1106bff29a86759004449729480b6e40ba61",
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+    "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+    "tools/boot-guard/Cargo.toml": "22074fb2eeae49da3943697ebaa90b4a44c83c6518ec962bf5db58df930163f3",
+    "scripts/secure-boot-test-requirements.txt": "828aec4173f75fe5da553ce758c65d665876eea01aad7c5833a85898c572a1e7",
+    "scripts/tests/test-boot-guard-results.py": "dbd06492346358491a022ab16f1026c9abae3650987ef316b91aa89e81a4f6e3",
+    "docker/boot-guard-test/Dockerfile": "7acf1ea34043b208e3aab8eff0c46916b4fc42387f7184e68e60d0b86614d1a9",
+    "scripts/run-boot-guard-test.py": "227f8a1f2ee5708f474310944b6d4fd83469adf93dd81ea9a8783b1ff213cdb1",
+    "scripts/boot-guard-test-worker.py": "8590f491fbcc0f828ea7e0aa918f05c26b4baf2dd84ed79907fd186ceab468f4",
+    "scripts/run-secure-boot-test.py": "ed95a518ed61470133863a9d12e38063f3c7c031e6548a3b3bb2754f4239de73",
+    "crates/knytos-launch/src/trust/installation.rs": "30c00b6e46831d94b4d11aa3b6ad7bd445d992ee61211776b5ac84e2b96c64a4",
+    "crates/knytos-launch/src/trust/installation/nv.rs": "9bbb5b2f852aaa29bb9f220d050287a4583648ba21a15b9d866ade25037ffd0a",
+    "crates/knytos-launch/src/trust/installation/tpm2.rs": "af89d8032e037069257d50a12cc11f631706c83d03ba1683a2fd17697fe32c80",
+    "crates/knytos-launch/examples/generate_boot_guard_fixture.rs": "095f960debf267d0ca523f0b5636da44756a44c3a370f3801e5b599e54c67056",
+    "scripts/boot-image-policy.py": "c161c1726f4faec51eb99557ad164322c6927e08ce96577610270ec9a69bfdb1",
+    "scripts/build-retired-boot-guard.py": "73e558e580cf98bb2d4a62f13fa885c2fccd0c084895915ee6da62c1a8f324e8",
+    "scripts/tests/test-boot-image-policy.py": "b48050d93bf334e4be34385a51ab29c60323aff2c5937bca9fa1b4bb526070c9",
+    "tools/boot-guard/src/files.rs": "779d9efedd6e0ab18f16e43892abffbecca0b97eff3e5f1e52d5977edb9e397b",
+    "tools/boot-guard/src/firmware.rs": "de33e9b289fa0ade662f4493c3bf98cfa39892cc39f37ea6f359c13e41c0e465",
+    "tools/boot-guard/src/lib.rs": "9951ca66058fff1e716554fc69a9d08330cb0d2a1ff5866c9fc0fbe266c601e3",
+    "tools/boot-guard/src/main.rs": "0a07225bafef371a1e300dfa1a4d7348da72b0a7360ec5cf6efa80840a10c602",
+    "tools/boot-guard/src/ramdisk.rs": "9424f3e0071581a949473a0fa65206cb15b52cd8c985b1600d4d6512ca020642",
+    "tools/boot-guard/src/sentinel.rs": "25b2ad3bdfd84e55e70f2afd270244231cb9db0932675af7ea2e3db63db46da6",
+    "tools/boot-guard/src/volume.rs": "bdb1e942ff00dfe1203ee61dd3cc78e7790d0221e5a87464fca585bda7b9e9ba"
+  },
+  "guest_timeout_seconds": 60,
+  "image_id": "sha256:5a9a55726538fbf8a0944475c1f05308a6b3c9c3c704ea1f2939b0872494af91",
+  "image_policy": {
+    "authenticode_sha256": {
+      "guard": "136bb29b51f25c4dd5a843275ed9bda702bce130f84854a294439f20bffe54c1",
+      "loader": "3d32d4061ba143d9d96d09828455392ad07e6f83003e49ba51fa0cea5f5c23d0"
+    },
+    "certificate_authority_in_db": false,
+    "other_guard": "2a06b25329c4c65dc0c99a5a8e7e62ca86b3146071a18665f258943d79f4bc09",
+    "other_child": "fa69f503a273f9d1f010e90f1ffd1a613e61d8bcd4b40bf43ad3bdfc6cb677e7",
+    "retired_guard": "c286896cbc1e02217b3cdd42e6b8c4a3cd518de89079fc16c7f5eb8ac74ce370"
+  },
+  "retired_guard_sha256": "0d38fabbd4bb395dbb8d1a6701aab63e921bbf0551f0f3a44aebedc7b2cbc33d",
+  "artifacts_sha256": {
+    "config": "806e873550dfa57c4eb92750c024ece83e2f52ed08221d0ae5915143e0b44914",
+    "foreign.efi": "536403dc981245242fb01efc26e8cc20bf1273e95b417cf856a9dd2d061b3fac",
+    "other-child.efi": "984664c74aa5071879981514f0328ce628d3df317db82cb3bd1bcd65e9f3bbd5",
+    "unsigned-child.efi": "aa4c193ac7b169d1b6a057e41fe77e6cb686fd9431eea82015c1884604a564ec",
+    "vars.fd": "2833541f1d49da2adec101dd7d081324c13e2facc50e10a991bba0faf73f805e",
+    "management": "bb32054467ae7f28b3358c7e1e2bff91e140f4a07cb4a9a2eea68cf7bafdd0d6",
+    "foreign-child.efi": "433c579b46cefc7878312f4223e0af7e605bfa27e5016052a5de0a65c18dc96d",
+    "loader.efi": "48e6a0b64efcc712fccdf729a82245f0cddd94c2507093fc710447da47cef604",
+    "return-config": "1e881707995edf086aead6823754e2571a36b0d58488725cfe2b15ddb6e37645",
+    "retired-guard.efi": "8a4f0c1fc692a554eae0ba517417b409781bcb6b15891e6bf230cbf85e5dabfc",
+    "other-guard.efi": "c02a53045ffc086d0edb6907b8d0db775bb5287e6f6b1b0ffe665cbf198af227",
+    "image-vars.fd": "b64ec5d99edb29cf97696b482788d6b96c4761fa4e663644e2d239ecf808b845",
+    "unsigned-guard.efi": "407dfc7c7ccf3b5995b9eac99c064c4731d3b47f756e9e8aa1216335841ab663",
+    "guard.efi": "62ebcf62730ecb059530d9b492cf1897a0da6c0b13baad9bc62de8817742a4b9",
+    "kernel": "6b32c9a3eca814ca16e1645288950bdfe600fd35ac5f346111fb6efad0af9076"
+  },
+  "firmware_sha256": "1a46295574430cfb7f825ee3e4dc64b052acbef08e310377ed7c64cb757a9dc1",
+  "results": [
+    {
+      "case": "image-current",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-other-guard",
+      "evidence": "firmware",
+      "passed": true
+    },
+    {
+      "case": "certificate-other-guard",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-retired-guard",
+      "evidence": "firmware",
+      "passed": true
+    },
+    {
+      "case": "certificate-retired-guard",
+      "evidence": "TpmUnavailable",
+      "passed": true
+    },
+    {
+      "case": "image-other-child",
+      "evidence": "Load(ACCESS_DENIED)",
+      "passed": true
+    },
+    {
+      "case": "certificate-other-child",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-unsigned-current",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-foreign-current",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-unsigned-child",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-foreign-child",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "image-direct-child",
+      "evidence": "direct-child-rejected",
+      "passed": true
+    },
+    {
+      "case": "valid",
+      "evidence": "success",
+      "passed": true
+    },
+    {
+      "case": "returning-child",
+      "evidence": "Returned",
+      "passed": true
+    },
+    {
+      "case": "unsigned-guard",
+      "evidence": "firmware",
+      "passed": true
+    },
+    {
+      "case": "foreign-guard",
+      "evidence": "firmware",
+      "passed": true
+    },
+    {
+      "case": "unsigned-child",
+      "evidence": "Load(ACCESS_DENIED)",
+      "passed": true
+    }
+  ]
+}

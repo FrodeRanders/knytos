@@ -17,6 +17,10 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [27 December firmware image authorization](2026-12-27-boot-image-policy.md)
+  records hash-only image admission, retired signed verifier rejection and the
+  direct-child entry limitation, with chain-bound custody and rollback gates open.
+
 - [27 December captured-state kernel handoff](2026-12-27-boot-handoff.md) records
   complete selection, management preparation, installation identity publication
   and native rejection controls, with production custody and verifier gates open.

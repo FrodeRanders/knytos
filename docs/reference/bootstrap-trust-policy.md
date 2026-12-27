@@ -206,15 +206,20 @@ record, loader, configuration, executable and management inputs before selecting
 artifact authority. It retains the complete installation digest through one-shot
 publication and moves the already-open management owner into composition.
 The independent `boot_trust_test` still qualifies its compiled-state policy path.
-Neither fixture supplies production enrollment, verifier rollback protection,
-independent-writer exclusion or custody.
+The separate [firmware image-policy controls](boot-installation.md#firmware-image-authorization)
+reject a historical signed verifier through a hash-only `db`. An admitted child
+can still execute directly; authorization supplies no authenticated invocation
+order. These fixtures supply no production firmware-variable rollback protection,
+enrollment, independent-writer exclusion or custody.
 
 ## Protected integration still required
 
 SEC-04 remains partial until an adapter provides all of these boundaries:
 
 1. Authenticate the executable boot chain/verifier and pin its bootstrap key
-   and cluster through protected platform enrollment.
+   and cluster through protected platform enrollment. Enforce chain/entry order
+   independently of a firmware image allowlist; protect variable updates and
+   rollback as well as installed TPM state.
 2. Read rollback-resistant acceptance state, verify this record, and commit its
    exact revision/digest atomically before publishing its role authority. Recover
    power loss without accepting either an older state or a half-installed policy.
