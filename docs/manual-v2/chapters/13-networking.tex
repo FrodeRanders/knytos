@@ -629,9 +629,10 @@ The bootstrap table ceases to be authoritative after the first committed
 ingress policy. The variable-length \texttt{CINGPOL1} envelope binds a complete
 replacement table, monotonic sequence, cluster identity, and UTC validity
 interval under the independent operations signing key. It may enter through any
-member, and the leader re-verifies the signature and trusted UTC before proposing
-it to Raft. Exact retries are idempotent, stale or conflicting sequences fail,
-and an empty signed table withdraws all VIPs. Catalog-v17 snapshots retain the
+member. The leader checks the signature and validity interval before proposing
+it to Raft. The time service supplies unauthenticated UTC. Exact retries are
+idempotent, stale or conflicting sequences fail,
+and an empty signed table withdraws all VIPs. Catalog snapshots retain the
 envelope and replay fence. DNS serves the applied table, frame routers
 reconcile service state by stable packed identity, and TCP/IP reconciles its
 \texttt{/32} addresses without restarting nodes. Applications using

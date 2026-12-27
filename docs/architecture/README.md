@@ -45,6 +45,8 @@ logic, and external managed infrastructure at explicit boundaries.
 
 ## Security and cluster direction
 
+- [Security architecture](security.md) — trusted components, authority
+  boundaries, revocation, recovery and priorities for production readiness.
 - [Authorization policy](authorisation-policy.md) — controlled capability
   issuance and the policy/name-service boundary.
 - [Cluster artifacts and placement](cluster-artifacts-and-placement.md) —

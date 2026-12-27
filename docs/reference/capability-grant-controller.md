@@ -38,10 +38,22 @@ The controller fails closed unless all of these hold:
 5. The service is currently registered and its publication ceiling contains
    those rights.
 
-The name service returns `MINT_CONNECTION` only to the authenticated
-policy-administrator controller. `ReplyToken::reply_connection_ref` then mints
-an attenuated application connection. The temporary controller connection is
-closed by `Drop` after the reply.
+The [kernel](../../crates/catten/src/syscall/mod.rs) restricts
+`LaunchDescriptorMatches` to the supervisor-designated controller.
+The [name service](../../crates/knytos-services/src/bin/ns.rs) checks
+`POLICY_ADMIN` on the requesting actor for `OP_TRY_LOOKUP_FOR_GRANT`.
+These checks answer different questions. On this path
+[`authorize_for_admin`](../../crates/knytos-authorization/src/lib.rs)
+trusts the controller to supply the authenticated target identity and check
+the signed grant. It checks the service ceiling and records policy version
+zero. A mutable subject rule participates only in direct authorized lookup.
+
+The controller receives a temporary connection with `MINT_CONNECTION`.
+[`PendingGrant::poll`](../../crates/knytos-services/src/bin/grantctl.rs)
+uses `ReplyToken::reply_connection_ref` to return only the approved client
+rights to the application. The temporary connection closes on drop. A name
+service audit entry for the first delegation cannot establish delivery of
+that second reply. See [issuance and revocation](../architecture/authorisation-policy.md).
 
 `grant_client::publish` is the complementary service-side operation. It moves
 no endpoint owner: the controller receives a bounded mintable connection,
@@ -65,25 +77,25 @@ for the failed signed fixtures, query controls and remaining lifetime limits.
 ## Bounded asynchronous admission
 
 The controller keeps each incoming message and name-service `PendingCall` in
-one owning operation. It polls outstanding work rather than synchronously
-waiting for a missing service. At most 32 operations are outstanding, with at
-most four per authenticated sender/generation and 16 new requests admitted per
-reactor cycle. A five-second monotonic deadline returns `ERR_UNAVAILABLE` and
+one owning operation. The endpoint and accepted calls share the default
+completion queue. Each wake causes a recheck of the owned results and
+lifecycle state under the original deadlines. A rejected waiter registration
+retains those owners and deadlines during a 10 ms backoff. At most 32
+operations are outstanding, with at most four per authenticated sender and
+generation. Each reactor cycle admits up to 16 new requests. A five-second monotonic deadline returns `ERR_UNAVAILABLE` and
 drops the operation, cancelling its pending IPC call. The controller uses
 `ns::OP_TRY_LOOKUP_FOR_GRANT`, which applies the same authorization as the
 deferred operation but never retains a waitlist entry for an absent name.
 Cancellation therefore cannot strand grant requests in that shared waitlist.
 
-`grant_client::acquire` retries temporary unavailability at 100 ms intervals
-within one five-second total monotonic budget, polling each owned call so
-expiry cancels it. Authorization and malformed-request errors are not retried.
-Applications may choose a later retry policy after the helper returns.
-`grant_client::publish` also polls within a five-second total budget and
-cancels its owned call on expiry. It does not automatically retry: a timeout
-does not establish whether the remote registration already happened. Reconcile
-the publication state before deciding whether to repeat that operation.
-Shutdown drops every pending controller operation before
-acknowledging completion.
+The [client](../../crates/knytos-app/src/grant_client.rs) observes each
+accepted call under the original deadline. `acquire` retries a confirmed
+`ERR_UNAVAILABLE` reply without a connection, with at most 100 ms of
+backoff because publication readiness has no subscription. The default total
+budget is five seconds. `publish` submits once. Neither operation retries
+an accepted-call timeout or rejected wait. Reconcile an uncertain publication
+before deciding whether to repeat it. Shutdown drops pending controller
+operations before acknowledging completion.
 
 `LaunchDescriptorMatches` (syscall 83) returns an attestation only to the exact
 kernel-designated grant-controller domain. The controller does not obtain

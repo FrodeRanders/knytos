@@ -842,25 +842,21 @@ machine exported as a native Knytos IPC endpoint.
 > completion events, and verifier/test domains terminate rather than polling
 > forever; the settled system reaches the idle/WFI path. A separate
 > single-voter test requires the NVMe-backed object store, restarts the Raft
-> process, and verifies that its recovered term advances. Cross-machine
-> operation is implemented: the reliable-message service exchanges frames
-> through `net0` via the frame demultiplexer, the distributed name service
-> (`dns`) routes Raft peer RPCs over that transport, and two guests on a
-> stream Ethernet segment replicate a `name -> {node, generation}` catalog and serve remote
-> invocation (`--relmsg-test`/`--disco-test`/`--dns-test`).
-> Commit `2679085` established local two-node IPC election; later scheduler,
-> timer, lifecycle, and stream-networking fixes preserve that result.
+> process, and verifies that its recovered term advances. In the networked service set, the frame router
+> demultiplexes direct Raft RPCs to `dns`. Join and catalog traffic use
+> `relmsg`. Both paths rely on the same isolated network. See
+> [cluster trust](security.md#cluster-traffic).
 
 | Capability | Status |
 |---|---|
 | Raft core (leader election, log replication, commit/apply) | DNS-owned two-node cluster boot-validated; shared Graft quorum, learner, joint-consensus, read-barrier, and snapshot semantics implemented; broader fault injection remains incomplete |
-| Operational transport | DNS carries Raft and admission frames over relmsg using discovery-provided MAC routes |
+| Operational transport | DNS uses direct Ethernet for Raft RPCs and relmsg for join and catalog relays. Discovery supplies MAC routes. |
 | Election/heartbeat clock | Detached timer completion plus an independent bounded completion-queue wait watchdog; no spin-polling loop |
 | Protobuf RPCs over endpoint IPC | Shared `raft.proto` VoteRequest/AppendEntries/InstallSnapshot payloads move in memory capabilities; exact lengths use the scalar argument |
-| RPC batching | relmsg v3 fragments messages up to its 1 MiB policy ceiling (using 32-bit wire lengths), so a single Raft RPC can carry well beyond one frame; the dns still chunks snapshots at 1200 bytes |
+| RPC batching | [`MAX_RPC_PAYLOAD`](../../crates/knytos-services/src/relmsg_transport.rs) bounds the body by the smaller of the two transports, including direct frame overhead within a 4 KiB memory object. |
 | Durable state/log (survives process restart) | NVMe object-store backend implemented; term recovery boot-validated for one restarted voter; persistent objects are not limited to 4 KiB |
-| Cross-machine Raft (NIC driver + reliable message layer) | Implemented: two guests exchange relmsg frames over the frouter and replicate the dns catalog (`--dns-test`) |
-| Distributed name service and membership | Implemented as one owner: `dns` runs the Graft node and `CatalogMachine` over relmsg; membership, registrations, deployments, keys, and cluster events share its durable log |
+| Cross-machine Raft | The frame router delivers direct RPCs to the DNS-owned Raft node. |
+| Distributed name service and membership | `dns` runs the Graft node and `CatalogMachine`. Membership, registrations, deployments, keys and cluster events share its durable log |
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -871,7 +867,7 @@ machine exported as a native Knytos IPC endpoint.
 └──────────────────┬───────────────────────────┘
                    │ tagged Raft/DNS messages
 ┌──────────────────▼───────────────────────────┐
-│     Reliable Message Layer / NIC driver      │
+│      Direct Raft / relmsg via NIC driver      │
 └──────────────────────────────────────────────┘
 ```
 
@@ -880,7 +876,7 @@ machine exported as a native Knytos IPC endpoint.
 | Raft concern | Knytos primitive | Status |
 |---|---|---|
 | Peer discovery and admission | Ethernet discovery service + replicated join | Implemented: discovery supplies identity/MAC routes; only `JOIN`/joint/finalize commands grant voter authority |
-| Inter-node RPC | Endpoint IPC + memory objects (`Move`) | Works: shared protobuf VoteRequest, AppendEntries, and InstallSnapshot payloads |
+| Inter-node RPC | Direct Ethernet via node-local NIC IPC | Shared protobuf vote, append and snapshot RPCs |
 | Election/heartbeat clock | Detached timer + bounded `CQ_WAIT_CHECKED` timeout | Implemented as two wake paths: the CQ timeout remains an independent watchdog if the detached completion is delayed or lost |
 | Durable state/log | Object store over block protocol | Required/optional disk policies implemented; single-voter term recovery survives process restart |
 | Client command submission | Capability-based endpoint call | DNS submits catalog, deployment, key, event, and membership commands through its own Raft node; lookup and call-routing queries are forwarded to the leader |
@@ -893,45 +889,30 @@ intentional platform substitutions are recorded in
 
 ## 18.2 Why we use this interface for Raft
 
-**Peer connections after bootstrap.** Once the cluster is
-running, peers are identified by name service entries rather than IP:port.
-A node that has joined the cluster receives connection caps for its
-peers through the name service. No IP configuration and no DNS are
-needed for ongoing operation.
+**Communication authority.** Local clients require an endpoint capability.
+[`dns`](../../crates/knytos-services/src/bin/dns.rs) uses a local NIC
+connection for direct Raft frames and a connection to `relmsg` for join
+and catalog messages. Kernel capabilities stay local. An enrolled node
+identity and an authenticated channel are separate requirements for a
+production peer.
 
-Bootstrap, however, remains a seed problem: a new node must contact
-at least one cluster member to discover the rest. The seed is a
-service name (e.g. `raft-cluster.node-1`) rather than an IP address,
-but it still must be supplied — through the launch manifest, a
-configuration page, or a hardware-level discovery protocol.
-Section 18.4 discusses this in detail.
-
-**Transport transparency.** The transport layer is an implementation
-detail behind the `RaftTransport` trait. A connection capability routes
-through local IPC, Ethernet frames, or a future RDMA transport — the
-consensus core never changes.
-
-**Zero-copy replication (planned).** Log payloads can transfer via `Move`
-memory objects: the kernel flips page-table ownership instead of
-copying bytes. The wire format supports this; the current transport
-uses scalar IPC with inline payloads. Moving to memory-object RPCs
-is a transport-layer change that does not affect the consensus core.
-
-**Capability-based security.** A client invokes DNS or its per-node Raft
-administration face only if it possesses a connection cap. No ambient
-authority or IP-based ACL grants membership administration.
+**Transport abstraction.** The `RaftTransport` trait supports the local
+IPC fixture and the networked DNS service. The network adapter encodes
+the peer RPC in a buffer and moves that buffer through local IPC to the
+transmitting service. The remote node has its own memory and authority.
 
 **Failure isolation (partly implemented).** Each local DNS/Raft owner runs in
 its own protection domain, and generic service/UART lifecycle tests validate
 generation changes and stale-connection failure. A separate, network-disabled
 Raft storage fixture validates term recovery across explicit process teardown and restart.
-Automatic supervisor restart, durable recovery inside a live quorum, and
-continued operation after a remote-node crash have not yet been validated.
+Automatic supervisor restart and durable recovery inside a live quorum
+remain separate qualification work. The three-node ingress fixture checks
+continued service after loss of a leader and ingress owner.
 
-## 18.3 Distributed name service (design)
+## 18.3 Distributed name service
 
 > **Status: implemented.** The `dns` service owns the Graft node and runs the
-> `CatalogMachine` on it over the relmsg transport. Two guests on a stream
+> `CatalogMachine` with the hybrid peer transport. Two guests on a stream
 > Ethernet segment elect a leader, replicate leader-committed
 > `name -> {node, generation}`
 > registrations, and serve remote invocation (`dns::OP_CALL`) through the
@@ -947,22 +928,18 @@ execution may have begun). Duplicate remote calls are suppressed while the
 local operation is pending and retained in the acknowledged-result window
 after it completes.
 
-Each existing node-local name service becomes a replica of one logical
-cluster service by running the registry as a `StateMachine` on top of Raft:
+The node-local `ns` owns connections, policy and the local publication
+registry. The distributed `dns` catalog replicates service locations and
+generations. A catalog lookup alone cannot authorize administration or
+retirement.
 
-- `OP_REGISTER` / `OP_LOOKUP` — submitted as commands through the Raft
-  leader, replicated to the log, applied at each node's state machine
-- Service generations — replicated consistently; a restart on node 3
-  cannot create a split-brain where node 1 sees generation 5 and node 2
-  sees generation 3
-- Authorization remains a separate principal/rights policy boundary. The
-  retired NS bearer-key operations 5/6 reject; catalog replication does not
-  create principal policy or grant namespace administration rights.
+Authorization uses the local principal and rights checks. Catalog replication
+grants no namespace administration authority.
 
 Each owning DNS process retains a kernel completion watch on the local service
 connection. Endpoint closure signals that completion; the raw watch/CQ
 qualification remains separate. The owner then proposes an
-owner-and-generation-fenced tombstone locally when it is leader, or sends an
+owner-and-generation-fenced tombstone locally when it is leader, or sends a
 correlated retraction to the known leader. The current peer/MAC and session
 checks do not cryptographically authenticate that peer. Retraction is idempotent and
 retried at low frequency across leadership changes; it cannot remove a
@@ -980,15 +957,11 @@ publication. Follower relays use the [current correlated
 contract](../reference/dns-registration-relay.md), retaining exact source, session,
 request and generation fences.
 
-Raft and DNS control messages share relmsg's per-peer serialized transport.
-Only one send may be in flight per peer. Consecutive queued AppendEntries
-requests and their serially ordered responses are coalesced, while non-Raft
-control traffic keeps its relative FIFO order and is placed ahead of queued,
-supersedable append traffic. Heartbeats are emitted only on a bounded fraction
-of the Raft election timeout. The underlying stop-and-wait retry lease is two
-seconds, below the DNS remote-call deadline, so a lost heartbeat cannot hold
-the only per-peer slot for tens of seconds and starve retraction, placement, or
-invocation messages.
+[`RelmsgRaftTransport::drain_outbound`](../../crates/knytos-services/src/relmsg_transport.rs)
+serializes queued sends per peer before selecting the transport. It sends
+votes, append requests, snapshot transfers and their replies through the
+configured direct NIC path. Join and application messages travel through
+`relmsg`. A send completion is distinct from the peer's Raft response.
 
 Kernel capability identifiers and endpoint objects are local to one machine
 and must not be placed in the Raft log. Replicated registrations instead
@@ -1012,11 +985,8 @@ Knytos membership log.
 
 ## 18.4 Cluster bootstrap and seed discovery
 
-Like every consensus system, Knytos Raft faces a bootstrap
-problem: a node starting with an empty peer list must contact at least
-one existing cluster member. The difference is that the seed is
-expressed in terms the OS already understands — service names and
-transport-layer identifiers — rather than IP addresses.
+A fresh DNS node discovers candidate peers on its Ethernet segment.
+The route and joining decisions below assume an isolated development network.
 
 ### Ethernet discovery and deterministic admission (current)
 
@@ -1033,74 +1003,13 @@ applies to the smaller identity. The joiner persists its selected anchor before
 it stops campaigning; the anchor admits it through replicated `JOIN`, joint
 consensus, and finalize commands in the DNS-owned log.
 
-### Static seeds (generic fixture / future provisioning)
+### Production enrollment
 
-The generic Raft binary can still accept named launch-manifest peers, but this
-is not the operational Knytos cluster bootstrap path.
-
-```
-node-id = "r4"
-peer-id = "r1"  // repeated keys form the seed list
-peer-id = "r2"
-peer-id = "r3"
-```
-
-The node calls `OP_LOOKUP("raft-r1")` on its local name service to
-obtain a connection cap. If the seed node resides on the same machine,
-the name service returns the cap directly. If the seed is remote, the
-local name service forwards the request through the distributed name
-service (once available), which resolves it to a remote connection
-routed through the reliable message layer and NIC driver.
-
-This is functionally equivalent to `--peers=10.0.0.1:7000` in a
-traditional Raft cluster. The difference is that the seed identifier
-is a service name rather than a transport address, so the transport layer can
-change (Ethernet → RDMA → shared memory) without invalidating the seed
-configuration.
-
-### Pre-shared cluster capability
-
-A cluster administrator or provisioning system creates a "cluster
-capability" — an endpoint connection cap to a known cluster member —
-and delivers it to new nodes as a bootstrap argument. This eliminates
-even the service-name lookup step: the node already possesses a
-first-class connection to a peer. The supervisor writes this cap into
-the node's config page at launch, alongside the name service
-connection.
-
-### Hardware-level discovery
-
-On a single Ethernet segment, nodes can discover each other without
-any seed configuration. A joining node broadcasts an Ethernet frame
-with a well-known EtherType (the `knytos-protocol-msg` layer
-already reserves `0x88B5`), carrying a "Raft peer discovery" payload.
-Existing cluster members respond with their service names and a
-connection offer. The joining node then performs a standard name
-service lookup to obtain attested connection caps.
-
-This is analogous to ARP or IPv6 Neighbor Discovery, but at the
-cluster-membership level rather than the address-resolution level.
-It works without any seed configuration when all nodes share a
-broadcast domain, and it degrades gracefully to static seeds when
-they do not (routed networks, overlays).
-
-### Gradual deployment path
-
-These mechanisms are ordered by implementation complexity:
-
-1. **Static seeds in launch args** — works today, requires manual
-   configuration per node. The Raft binary already accepts peer names
-   as argument words.
-2. **Pre-shared cluster capability** — requires the service manager
-   or provisioning system to mint and deliver a capability. Small
-   kernel change, large operational improvement.
-3. **Ethernet broadcast discovery** — requires the reliable message
-   layer to handle broadcast frames and a discovery protocol handler
-   in the Raft binary. Zero-configuration on a single segment.
-4. **Distributed name service** — once the cluster is running and
-   the name service is replicated through Raft, new nodes need only
-   a single seed to discover all peers through the consistent name
-   registry. This is the end state.
+Discovery supplies reachability. Production requires protected enrollment
+and authenticated node sessions before joining or exchanging consensus
+traffic. The [security architecture](security.md#cluster-traffic) defines
+the affected paths and acceptance requirements. The generic local Raft
+fixture's named peers provide no remote identity guarantee.
 
 ---
 

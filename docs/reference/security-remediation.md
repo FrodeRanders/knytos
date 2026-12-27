@@ -1,22 +1,25 @@
 # Security remediation status and completion criteria
 
-Current status updated 2026-12-26. This page records implemented scope,
+This page records implemented scope,
 remaining acceptance gates and unresolved incidents. Finding dispositions are
 unchanged by documentation consolidation. Source and executable tests define
 current behavior; qualification records cover only their executed scope.
 
+The [security architecture](../architecture/security.md) maps current
+trust boundaries, revocation and dependencies between production gates.
 Start with [security engineering lessons](../guides/security-engineering.md) for
 the reusable reasoning and [subsystem contributor contracts](contributor-contracts.md)
 for implementation requirements. [Historical audits](../reports/README.md#audits)
 retain their original findings and execution records. Their old remaining-work
 paragraphs are not the current backlog.
 
-The [December security review](../reports/audits/2026-12-26-security-review.md)
-records the original dependency rejection, a fresh resource inventory and
-digest-based recovery of historical evidence after the rename. The
-[P-384 qualification](../reports/audits/2026-12-27-security-dependencies.md)
-clears the dependency scan on the changed graph. Production trust remains
-disabled and all aggregate resource gates remain open.
+Management and connector TLS use the P-384 profile. The dependency gate
+passes for the selected Rust graph. Production trust remains disabled and
+all aggregate resource gates remain open. The
+[qualification record](../reports/audits/2026-12-27-security-dependencies.md)
+defines the executed scope. The
+[resource inventory](../reports/audits/2026-12-26-security-review.md#resource-and-cleanup-coverage)
+supplies the inputs for the remaining caller and allocation review.
 
 The [SEC-07/18 closure plan](security-closure-plan.md) defines eight work packages:
 Q1's snapshot/scratch batch, Q2's launch/handoff/cache batch and

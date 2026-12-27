@@ -55,10 +55,10 @@ response fencing. See
 - The general runtimes frame protobuf envelopes over TCP. Knytos passes
   the protobuf payload in a moved memory capability and carries its exact byte
   length in the scalar IPC argument/result.
-- A peer address is encoded as `knytos:<service-name>` in `PeerSpec.host`.
-  The local transport obtains the corresponding connection capability through
-  a waitable name-service lookup. Discovery follows committed membership, not
-  only the boot manifest.
+- In the local IPC fixture, `PeerSpec.host` contains `knytos:<service-name>`.
+  That adapter resolves a local connection through the name service.
+  The operational DNS transport instead uses discovered MAC routes and
+  committed membership. Discovery alone cannot authenticate a node.
 - Knytos stores term/vote/log/snapshot records in object-store namespaces.
   Snapshot replacement and retained-suffix persistence use one atomic disk
   record update; this is deliberately stronger than a two-write
@@ -70,9 +70,12 @@ response fencing. See
 - The current memory-capability transport limits one RPC attachment to 4 KiB.
   This is a transport batching limit, not a Raft log or persistent-object size
   limit.
-- Cross-machine Raft RPCs (the distributed name service) travel over relmsg v3,
-  whose 32-bit lengths support an initial 1 MiB message policy ceiling; the
-  local direct capability IPC attachment remains one page.
+- The operational [DNS service](../../crates/knytos-services/src/bin/dns.rs)
+  configures the [transport](../../crates/knytos-services/src/relmsg_transport.rs)
+  to send vote, append and snapshot RPCs directly over Ethernet. The 4 KiB
+  direct frame buffer includes headers. Join and catalog relays use relmsg
+  v3. Its 1 MiB message ceiling does not apply to direct Raft frames.
+  [Peer authentication](../architecture/security.md#cluster-traffic) remains open.
 
 ## Validation and drift control
 
@@ -112,7 +115,7 @@ extracts and file hashes, so the comparison does not depend on that local checko
 | Automatic finalization | Java/Rust require the committed JOINT fence and proposed-member catch-up. | Restored after a Knytos-specific early-finalization change introduced in `4d2856df`. Explicit/manual FINALIZE remains separate. A lagging proposed learner can intentionally delay automatic completion. |
 | Retained learner leadership | Java has a periodic non-voter role check. The Rust core has one too, with different runtime scheduling. | Knytos' former timeout check merely returned false; finalization now relinquishes authority immediately without erasing the term's vote. |
 | Hostile membership scenarios | The Jepsen harness covers non-leader demotion and separate leader removal, along with partition, pause/restart and mixed-implementation scenarios. | The new retained-leader-as-learner regression complements those definitions. Jepsen was not rerun here. |
-| Mixed clusters | Graft's suites include Java/C++, Java/Rust and three-language cases. | Shared protobuf message shapes do not establish native interoperation. Knytos uses capability IPC/relmsg and a different application/environment; no Graft TCP gateway or cross-runtime cluster is qualified by these ARM checks. |
+| Mixed clusters | Graft's suites include Java/C++, Java/Rust and three-language cases. | Shared protobuf message shapes do not establish native interoperation. Knytos uses local capability IPC, direct Ethernet and relmsg and a different application/environment; no Graft TCP gateway or cross-runtime cluster is qualified by these ARM checks. |
 
 Consensus reviews must compare core **and runtime** behavior across the reference
 implementations. Capture each deliberate difference and its regression before

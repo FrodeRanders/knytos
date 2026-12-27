@@ -132,10 +132,13 @@ the phase grace cannot exceed the node grace. There is no broadcast target, so
 a controller can preserve quorum while sequencing a cluster rollout.
 
 `cluster-sign shutdown-sign` creates the envelope off-cluster and
-`shutdown-notify` posts it to `POST /v1/shutdowns`. Any member may accept the
-bounded request. A follower relays the complete signed proof over relmsg, and the
-leader re-verifies it against the committed cluster key and trusted UTC before
-proposing it. The catalog state machine verifies the signature again, fences
+`shutdown-notify` submits it to `POST /v1/shutdowns` over
+[management TLS](../reference/management-tls.md) as an enrolled administrator.
+A follower relays the complete signed proof over relmsg. Before proposing
+it, the leader checks the signature under the catalog cluster key or, if
+absent, the boot policy's deployment key. It checks the admission window
+against [operational UTC](../reference/time-service.md), which has no
+authenticated provenance. The catalog state machine verifies the signature again, fences
 stale or conflicting per-node sequences, stores the exact envelope in its
 snapshot, and exposes only locally applied state to node agents.
 

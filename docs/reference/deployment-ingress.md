@@ -1,9 +1,15 @@
 # Signed deployment notification
 
 Knytos has a bounded off-cluster notification path for software already
-placed in a centrally managed S3-compatible object store. The management
-request carries a signed deployment descriptor, not the ELF and not object
-store credentials.
+placed in a centrally managed S3-compatible object store. The request
+carries a signed deployment descriptor. The assigned node retrieves the ELF
+through its own S3 connector.
+
+Configure the [management TLS client](management-tls.md#complete-boot-resource-and-enrollment)
+before running network commands. Supply the CA, client certificate and key
+through `KNYTOS_MANAGEMENT_CA_FILE`, `KNYTOS_MANAGEMENT_CERT_FILE` and
+`KNYTOS_MANAGEMENT_KEY_FILE`. Mutations require an enrolled administrator.
+An enrolled reader can query status.
 
 ## Operational flow
 
@@ -45,7 +51,9 @@ are accepted; duplicate, unknown, missing or extended fields reject. See the
 [client-generation audit](../reports/audits/2026-10-21-security-deployment-generation.md).
 
 The normal network-and-storage service set starts `clusterctl`, `agent`, and
-`deployd`. `deployd` listens on guest TCP port 7444. The QEMU runners forward
+`deployd`. With a valid management profile, `deployd` serves HTTPS on guest
+TCP port 7444. Without credentials, network admission stays disabled.
+The QEMU runners forward
 `${KNYTOS_DEPLOY_HOST_PORT:-8081}` to that port under the default user network,
 so the host tool defaults to `127.0.0.1:8081`.
 
@@ -416,7 +424,8 @@ cluster-sign ingress-policy-status 127.0.0.1:8081
 
 `deployd` accepts the envelope at `POST /v1/ingress-policy`. A follower
 source-validates and correlates the request while the leader verifies the
-operations key, cluster ID, and validity interval against trusted UTC. The
+operations signature, cluster ID and validity interval using the
+[time service](time-service.md). Its UTC has no authenticated provenance. The
 complete replacement then enters Raft. Exact retries are idempotent; lower
 sequences and conflicting reuse of a sequence fail. Use `--clear` in place of
 the assignment list to sign an explicit empty-table withdrawal. The UTC range
@@ -426,9 +435,9 @@ state until a newer record replaces it.
 The applied policy supersedes the runner's launch-time bootstrap table. DNS
 materializes placement/readiness independently for every named service, the
 frame router reconciles its leased epochs and flow tables by stable service
-identity, and TCP/IP reconciles the node's `/32` VIP addresses. Catalog-v14
-snapshots retain the envelope and replay generation. Applications do not
-receive the operations key or production configuration; an application with
+identity, and TCP/IP reconciles the node's `/32` VIP addresses.
+[Catalog snapshots](catalog-snapshots.md) retain the envelope and replay
+generation. The operations key stays outside the application. An application with
 an attenuated DNS grant can poll `dns::ingress_assignments` and rebind an
 exact-address listener after a change.
 
@@ -438,17 +447,16 @@ interval without exposing signing material.
 
 ## Trust and secret boundary
 
-The HTTP listener is plaintext by design: the Ed25519-signed descriptor is the
-authorization and integrity envelope and contains no secret. `clusterctl`
-forwards only a structurally valid envelope; the DNS leader verifies its
-signature and admission context before proposing state to Raft. Plaintext still
-reveals deployment metadata and does not prevent connection-level denial of
-service, so production networks should restrict the listener or place it behind
-an authenticated TLS gateway when those properties matter.
+The [management TLS](management-tls.md) session authenticates the operator
+to `deployd`. It ends there. A mutation also needs the appropriate signed
+body. For a deployment, `clusterctl` verifies the descriptor and checks the
+current revision. The DNS leader controls admission to Raft. Internal
+relays have a separate [peer trust boundary](../architecture/security.md#cluster-traffic).
 
-The descriptor contains only an opaque object key. Endpoint addresses, bucket,
-prefix, access credentials, Dell EMC ECS namespace, CA certificate, and TLS
-client identity remain in the node's separately provisioned S3 profile. The
+Treat all descriptor fields, including [environment values](application-environment.md),
+as visible to the cluster. Each variant names an opaque object key.
+Endpoint addresses, bucket, prefix, access credentials, Dell EMC ECS
+namespace, CA certificate and TLS client identity remain in the node's separately provisioned S3 profile. The
 application receives neither that profile nor ambient name-service authority.
 
 The encrypted operational-binding foundation now comprises `COPSENC1`, the
@@ -457,9 +465,11 @@ trust, host tooling, leader verification, follower relay and compact
 replay-fenced catalog state. It binds an encrypted S3 or Kafka profile to a
 cluster, exact release, target connector and central-object-store key. Submit a
 bundle with `operations-bundle-notify` to `POST /v1/operations`. Admission fails
-closed without trusted UTC and places neither ciphertext nor plaintext in
-Raft. The assigned node agent now fetches the digest-pinned envelope through
-its separately provisioned bootstrap S3 capability and moves a bounded pickup
+closed when the time query fails. The kernel checks expiry against the
+agent-supplied UTC value. Neither check establishes authenticated time.
+Raft holds compact binding metadata and digests. The assigned node agent
+fetches the digest-pinned envelope through its separately provisioned
+bootstrap S3 capability and moves a bounded pickup
 package to a deployment-agent-only kernel gate. The kernel re-verifies the
 signed release and exact descriptor membership, artifact identity, envelope
 context and expiry, opens HPKE into zeroizing memory, validates the selected

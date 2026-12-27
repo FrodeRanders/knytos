@@ -434,13 +434,14 @@ this chapter.
         one-to-eight bindings before reading the referenced release (at most
         3,584 bytes) or envelopes. These Unix file opens also reject symlinks
         and non-regular sources before output or ingress connection.
-        The leader verifies both authorities and trusted UTC,
-        then places only compact references and replay fences in Raft. On the
+        The leader verifies both authorities, checks expiry using unauthenticated
+        UTC and places only compact references and replay fences in Raft. On the
         assigned node, the authorised agent retrieves the digest-pinned
         ciphertext through a bootstrap S3 capability and moves a bounded pickup
         object to the kernel. The kernel repeats release, descriptor, artefact,
-        envelope, and expiry verification, decrypts into temporary zeroing
-        memory, validates the connector-specific profile, and transfers it as a
+        and envelope checks. It evaluates expiry using the agent's UTC sample,
+        decrypts into temporary zeroing memory, validates the connector-specific
+        profile, and transfers it as a
         read-only launch capability. Application IPC receives only
         connector endpoints with restricted rights, never infrastructure credentials. Production key
         custody, rotation, audit, and readiness-driven generation cutover remain
@@ -938,16 +939,18 @@ notifications are idempotent. QEMU's user network forwards host port 8081 by
 default, and \texttt{cluster-sign deployment-notify} is the corresponding host
 client.
 
-The client may contact any member. A follower relays the bounded submission to
-the current Raft leader over a source-validated peer route and correlates the
-committed result back to the ingress request. The management client therefore
-does not need a separate leader-discovery protocol.
+The client may contact any member. The authenticated operator session
+ends at deployment ingress. A follower relays the signed submission to
+the Raft leader and correlates the result with the request. Cluster peers
+require a separate trust boundary. Join and application messages use the
+reliable-message service, consensus RPCs use direct Ethernet, and the frame
+router has its own forwarding path. All three assume an isolated network.
 
 An interactive kernel serial console in the \texttt{--deploy-test} flow issues
-these commands against the live cluster for validation. Production operations
-use the userspace notification endpoint, whose remaining hardening includes
-network-level denial-of-service controls, an online audit identity distinct
-from the signing key, and production transport policy. The raw mutation path
+these commands against the live cluster for validation. The userspace notification
+endpoint records the enrolled certificate digest and permission decision.
+Production work includes sustained availability under load and durable
+attribution from that decision through commit and launch. The raw mutation path
 and serial shim remain test-only privileged interfaces.
 
 \subsection{Serve deployment requests without replay}
@@ -1227,8 +1230,9 @@ application quorum. The operator creates the record with
 \texttt{POST /v1/shutdowns}, and no private key enters Knytos.
 
 Any member may receive the bounded envelope. A follower relays it over the
-reliable-message channel, while the leader verifies the committed cluster key
-and trusted UTC before proposing it. The catalog state machine verifies the
+reliable-message channel. Before proposing the intent, the leader checks
+the signature with the cluster key and the validity interval using
+unauthenticated UTC from the time service. The catalog state machine verifies the
 signature again, fences stale and conflicting per-node sequences, and stores
 the exact envelope in snapshots. The target agent consumes only locally
 applied state, re-verifies the envelope, and moves its memory capability into

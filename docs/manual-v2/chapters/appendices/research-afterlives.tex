@@ -290,8 +290,8 @@ ideas into a runtime-authority path:
     \item development signs executable behaviour and release descriptors;
     \item operations independently signs an HPKE-encrypted Kafka or S3 profile
         bound to one cluster, release, connector, sequence, and expiry;
-    \item the leader verifies both authorities against trusted UTC and commits
-        only compact references and replay fences; and
+    \item the leader verifies both authorities, checks expiry against
+        unauthenticated UTC and commits only compact references and replay fences, and
     \item the selected node retrieves the ciphertext, after which the kernel
         re-verifies it, decrypts into temporary zeroing memory, and moves a
         read-only profile capability into the connector.

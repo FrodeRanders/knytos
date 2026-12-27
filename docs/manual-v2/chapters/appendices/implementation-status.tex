@@ -178,8 +178,8 @@ storage readiness and does not synthesise a self-test verdict. See
         The UART path additionally validates crash-test restart with device
         reset and operation reconciliation.
 
-    \item \textbf{Syscall dispatch:} AArch64 SVC and x86-64 SYSCALL entry use
-        the shared typed \texttt{SyscallNumber} enum. Caller identity comes
+    \item \textbf{Syscall dispatch:} AArch64 SVC and x86-64 SYSCALL use
+        the same \texttt{SyscallNumber} enum. Caller identity comes
         from trusted thread and trap context, never a userspace parameter.
         Runtime ABI 4 uses the twelve-register IPC receive envelope:
         scalar, blocking and vector receives return the captured sender generation,
@@ -187,12 +187,14 @@ storage readiness and does not synthesise a self-test verdict. See
         retired, and checked CQ wait 88 has an explicit timed flag and retired 12/42
         adapters are removed. Signed components require exact ABI matching.
 
-    \item \textbf{Authorisation:} the local name service hosts a default-deny
-        policy engine. Separate roles protect policy changes and service
-        publication. Connection issuance is attenuated and generation-fenced, and
-        an administrator can read its bounded audit stream. Policy and audit
-        persistence, distributed replication, and hard revocation remain
-        future work.
+    \item \textbf{Authorisation:} direct authorised lookup checks a local
+        default-deny rule. For scoped applications, \texttt{grantctl} checks the
+        signed descriptor bound to the calling domain. Both paths enforce the
+        service rights ceiling. The loader assigns policy administration and
+        service management together to administration artefacts. Updating a
+        local rule leaves descriptor grants and issued connections intact.
+        Durable audit, independent role assignment and selective hard
+        revocation remain future work.
 
     \item \textbf{Scheduler:} RoundRobin, quantum timer, block/yield/wake,
         generation-qualified wakes and retirement, deferred reaper, per-LP
@@ -243,11 +245,12 @@ storage readiness and does not synthesise a self-test verdict. See
         disabled. Signed boot-policy verification and a kernel handoff exist,
         but platform authentication, rollback-resistant installation and private
         key custody are unfinished. Development boot uses public fixture trust.
-        Discovery/reliable-message peer routes lack cryptographic authentication, so
-        session correlation and committed Raft membership do not supply it.
+        Discovery, reliable messages, direct Raft traffic and one-hop
+        forwarding rely on an isolated network. Membership and session
+        correlation alone cannot authenticate a peer.
         Time synchronisation is also not an authenticated security-time source.
-        The security ledger is 29 corrected in scope, seven partial and two
-        open findings out of 38. See
+        See the trust boundaries in \repofile|docs/architecture/security.md|
+        and the acceptance criteria in
         \repofile|docs/reference/security-remediation.md|.
     \item \textbf{External data-service compatibility:} S3 is fixture-tested
         with RustFS, while Dell EMC ECS namespace support is implemented but
@@ -274,8 +277,9 @@ storage readiness and does not synthesise a self-test verdict. See
         receive a kernel-authenticated cooperative drain request and a signed,
         bounded grace period before forced retirement. An off-cluster operator
         can submit a signed, node-targeted shutdown intent to any deployment
-        ingress member. The Raft leader verifies its trusted-UTC window and
-        replay-fences it in replicated state, and the target agent then transfers
+        ingress member. The Raft leader checks the validity window against
+        unauthenticated UTC and fences replay in replicated state.
+        The target agent then transfers
         the exact envelope to an independently verifying kernel launch gate.
         The resulting node-shutdown request propagates to ordinary applications
         and then their operational connectors, with the earlier of the child

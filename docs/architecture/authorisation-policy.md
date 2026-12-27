@@ -1,18 +1,23 @@
-# Authorization policy direction
+# Authorization and capability issuance
 
-Knytos should treat authorization as **controlled capability issuance**.
-The name catalog answers where a service is and which generation is current.
-The policy engine answers whether an authenticated principal may receive a
-capability, and with which rights. The kernel then enforces the issued
-capability without consulting policy on every IPC operation.
+Knytos controls access when issuing a connection. The local name service
+(`ns`) hosts both the catalog of active services and the policy engine.
+Callers reach it through different authorities. The kernel enforces the
+resulting connection rights on use.
 
-The two roles may initially live in the same `ns` process, but their state and
-interfaces should remain distinct. This keeps a later replicated or standalone
-policy service possible without making names themselves authoritative.
+| Path | Who decides | Scope of a policy change |
+| --- | --- | --- |
+| Public bootstrap lookup | `ns` limits lookup to public registrations. | A policy-published entry is unavailable through this path, including to a deferred caller. |
+| Direct authorized lookup | `ns` checks the caller's exact principal rule, requested rights and live service ceiling. | A local rule update affects new decisions and invalidates outstanding tickets under the previous version. |
+| Scoped application acquisition | [`grantctl`](../reference/capability-grant-controller.md) checks the admitted descriptor for the caller. `ns` checks the administrator role and live service ceiling. | The descriptor is fixed for the launch. Editing a local subject rule leaves that descriptor in force. |
+
+None of these policy edits retracts a delivered connection. See
+[revocation semantics](#revocation-semantics) and the
+[system trust boundaries](security.md).
 
 ## What exists today
 
-The kernel already provides useful enforcement foundations:
+The following properties hold at the local IPC boundary.
 
 - Every IPC receive uses one authenticated twelve-register ABI, identifying
   the immediate sender with the kernel-captured exact address-space generation,
@@ -22,25 +27,22 @@ The kernel already provides useful enforcement foundations:
 - The local and distributed name catalogs retain service generations and fence
   stale lifecycle operations.
 
-The interim bearer-key name-service gate has been removed. Opcodes 5 and 6
-reject as unsupported without interpreting their payloads; the key field,
-SDK exports and permissive key-memory decoder no longer exist. Public bootstrap
-naming remains separate from application authorization and cannot resolve or
-replace a policy-published entry. See the
-[removal evidence](../reports/audits/2026-10-15-ns-bearer-removal.md).
+Public bootstrap naming cannot resolve or replace a policy-published
+entry. Unsupported bearer-key opcodes 5 and 6 reject without decoding
+request data.
 
-The raw sender ASID identifies the caller on the immediate IPC hop. Durable
-policy identity needs a different identifier: numeric address spaces may be
-recycled, and a service restart creates a new execution instance. The signed loader therefore
+The kernel can recycle an address-space ID (ASID). The loader therefore
 derives a stable `PrincipalId` from the authenticated artifact name and binds
-it to the active `(ASID, generation)` in a kernel-only authority table. Only
-artifacts classified as administration workloads receive policy-administrator
-and service-manager roles.
+it to the active `(ASID, generation)` in a kernel-only authority table. The
+[loader](../../crates/catten/src/service/loader.rs) assigns both
+`POLICY_ADMIN` and `SERVICE_MANAGER` to an administration artifact. The
+[bundle policy](../../crates/knytos-services/artifact-policy.tsv) assigns
+that class to `grantctl`, `clusterctl` and `servicemgr`. A role check and
+possession of a connection are separate requirements. Internally, `ns`
+bootstraps its own policy identity with both roles.
 
-An implementation skeleton now exists in the host-testable
-`knytos-authorization` crate. It implements the modeled policy state
-machine independently of transport: exact generation-aware domain identity,
-separate administrator and service-manager roles, default-deny exact-match
+The [policy engine](../../crates/knytos-authorization/src/lib.rs) implements
+generation-aware domain identity, separate role checks, default-deny exact-match
 rules, versioned policy replacement, service-generation fencing, rights
 attenuation, and subject-bound single-use decisions. Every collection and
 service identifier has an explicit configured bound and fails closed at
@@ -69,24 +71,23 @@ published through the authorized opcode. A service that self-registers through
 the public bootstrap path therefore cannot be hijacked by another domain, while
 authorized publications stay authoritative.
 
-Authorization decisions and delegation failures enter a bounded FIFO audit
-stream containing sequence, exact caller identity, stable principal, service,
-requested/granted rights, service generation, and policy version. Audit
-sequence exhaustion fails closed before issuance; `OP_AUTH_AUDIT` is restricted
-to policy administrators. Policy and audit state remain volatile, and the
-distributed catalog does not yet replicate policy. Public bootstrap naming is
-not a principal authorization boundary; security-sensitive clients use the
-authorized opcodes. Retired bearer-key operations have no fallback.
+The local authorization audit is a 256-entry volatile FIFO. Sequence
+exhaustion blocks audited issuance. Only policy administrators may read
+`OP_AUTH_AUDIT`. In the descriptor path `policy_version = 0` means that
+no mutable subject rule participated. An `Issued` entry here records the
+name-service delegation to the controller. Establishing application delivery
+requires a separate observation of the controller's reply. The distributed
+catalog replicates neither the local rules nor these audit records.
 
-## Proposed contract
+## Direct lookup contract
 
-The smallest useful rule is:
+The rule grants a principal selected rights on one service.
 
 ```text
 allow PrincipalId ServiceId {SEND, CALL}
 ```
 
-Its authoritative state should contain:
+The engine combines a subject rule with a service binding.
 
 ```text
 PolicyRule {
@@ -103,8 +104,8 @@ ServiceBinding {
 }
 ```
 
-A lookup requests an explicit rights set. The result is bounded by both the
-policy rule and the service binding:
+A direct lookup requests an explicit set of rights. Each of the following
+bounds applies independently.
 
 ```text
 issued_rights <= requested_rights
@@ -112,9 +113,9 @@ issued_rights <= policy.allowed_rights
 issued_rights <= binding.maximum_delegable_rights
 ```
 
-Policy mutation requires a separately delegated policy-administrator
-capability. Publication and replacement require service-manager authority.
-Ordinary discovery clients receive neither capability.
+The service checks policy administration and authorized publication against
+the respective roles on the authenticated caller. A connection to `ns` alone
+confers neither role.
 
 ### Co-located implementation
 
@@ -156,21 +157,19 @@ caller that proposed a mutation.
 
 ## Revocation semantics
 
-The first contract should promise **prospective revocation**:
+Direct lookup provides **prospective revocation** within the policy store.
+New decisions use the current rule. A rule change invalidates unredeemed
+tickets under the previous version. A ticket tied to an old publication
+cannot be redeemed against the replacement.
 
-- a changed rule prevents new decisions;
-- a changed rule invalidates old unredeemed decisions; and
-- a replaced service generation cannot be reached with a decision for the old
-  generation.
-
-It must not claim that changing a rule retracts connections already delegated.
-Those capabilities remain valid according to the endpoint's normal lifetime.
-This is inherent in the current direct capability design, which has no general
-derivation tree or policy check on use.
+Already delegated connections follow endpoint lifetime. Changing the
+descriptor requires a new signed deployment and reconciliation of running
+instances. Publishing a new service generation alone cannot certify closure
+of an old endpoint or cancellation of its accepted work.
 
 Hard revocation needs a different authority shape. Practical choices are:
 
-- close or replace the endpoint, revoking all of its connections;
+- close the old endpoint, revoking all of its connections;
 - delegate a connection to a revocable proxy/session gate rather than directly
   to the service; or
 - add a kernel-supported lease or revocation object checked on use.
@@ -203,15 +202,17 @@ counterexamples for unauthorized policy mutation, cross-principal redemption,
 stale policy redemption, stale service-generation redemption, and rights
 amplification.
 
-Cryptographic artifact verification and principal provisioning happen below
-the model boundary. Durable audit retention, policy-language parsing,
+The model covers the policy-ticket path. The two-hop descriptor check,
+temporary mint authority and final reply in `grantctl` need separate evidence.
+Artifact verification and principal provisioning happen below the model
+boundary. Durable audit retention, policy-language parsing,
 distributed policy consistency, availability, and hard revocation remain
 outside this first model and are not implicit claims.
 
 ## Remaining implementation sequence
 
-1. Keep security-sensitive clients on explicit principal rules and authorized
-   lookup; public bootstrap naming supplies no application policy authority.
+1. Specify the issuance path for each service. Keep direct principal rules
+   and descriptor-based grants distinct from public bootstrap naming.
 2. Persist or replicate policy and audit state with generation/version fencing;
    Raft agreement must not replace caller authentication.
 3. Separate administration and service-management assignments when deployment

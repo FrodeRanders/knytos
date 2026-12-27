@@ -66,7 +66,7 @@ different deployment generation, or change cluster membership.
 DNS owns the operational Raft member. Its local `OP_INGRESS_MEMBERSHIP`
 operation materializes an immutable snapshot containing stable node keys and
 the discovery-associated MAC route for every admitted voter. The snapshot
-separates that trusted/routable member set from the subset eligible for new
+separates that routable member set from the subset eligible for new
 flows. Its argument carries the stable packed service identity, so a table
 revision cannot redirect an outstanding query to another service. Every
 service has an independent eligibility epoch. When a backend name is configured, that subset contains only nodes selected
@@ -81,7 +81,7 @@ receiving new work as soon as the joint change commits.
 
 A committed, operator-signed node-shutdown intent attenuates ingress authority
 before local teardown: its target remains in the admitted member set, so
-existing bindings and authenticated one-hop delivery can continue during the
+existing bindings and route-checked one-hop delivery can continue during the
 grace interval, but is removed from the new-flow backend set. If the Raft
 leader is draining, the lowest stable eligible node key becomes the temporary
 VIP advertiser until membership or leadership catches up. No unsigned local
@@ -219,10 +219,10 @@ The launch table is a bootstrap default, so members should still receive the
 same value before the first policy commit. Runtime changes use `CINGPOL1`, a
 complete replacement signed by the independent operations authority. It binds
 a monotonic sequence, cluster ID, UTC validity interval, and canonical table.
-A request can enter through any member; the leader re-verifies signature,
-cluster and trusted UTC during the admission window, then commits the envelope
-through Raft. The committed desired policy remains active until replacement;
-expiry does not withdraw a live VIP. Lower
+A request can enter through any member. The leader checks signature and
+cluster, evaluates the admission window against [operational UTC](../reference/time-service.md)
+and proposes the envelope to Raft. UTC is unauthenticated. The committed
+policy remains active until replacement, even after the window closes. Lower
 sequences and conflicting bytes at an existing sequence are rejected; exact
 retries return the existing generation. An empty signed table explicitly
 withdraws every cluster identity.
@@ -233,7 +233,7 @@ flows only for unchanged bindings and dropping state for withdrawn or rebound
 identities. `tcpip` independently
 reconciles its `/32` addresses. Applications using exact-address listeners
 poll `dns::ingress_assignments` and rebind when their assignment changes.
-Catalog-v14 snapshots retain the signed policy and replay fence.
+[Catalog snapshots](../reference/catalog-snapshots.md) retain the signed policy and replay fence.
 
 Both bootstrap and committed formats currently hold at most 16 entries. This
 guarantees that 16 maximum-length names fit the 1 KiB table bound and is not a

@@ -131,15 +131,16 @@ CLOCK["Kernel<br/>scalar monotonic clock"]
       DISCO -->|"transmit"| NIC
       REL -->|"transmit"| NIC
 
-      DISCO -->|"peer membership"| DNS
-      REL -->|"Raft transport"| DNS
+      DISCO -->|"peer routes"| DNS
+      REL -->|"join and catalog relays"| DNS
+      FROUTER -->|"direct Raft RPCs"| DNS
       OBJ -->|"durable Raft state"| DNS
 
       TCP -->|"UDP / NTP"| TIME
       CLOCK --> TIME
       OBJ -->|"calibration holdover"| TIME
 
-      TCP -->|"TCP listener"| HTTP
+      TCP -->|"management mTLS"| HTTP
       OBS -->|"thread snapshots"| HTTP
       DNS -->|"cluster status"| HTTP
       DISCO -->|"peer status"| HTTP
@@ -283,7 +284,7 @@ flowchart LR
 
       DA <-->|"L2 discovery"| DB
       RA <-->|"reliable Ethernet messages"| RB
-      DNA <==>|"Raft RPCs through relmsg"| DNB
+      DNA <==>|"direct Ethernet Raft RPCs"| DNB
      
       NSA --> DNA
       NSB --> DNB
@@ -412,23 +413,23 @@ participant C as Isolated connector
       OPS->>OPS: HPKE-seal COPSENC1 to cluster recipient key
       OPS->>OPS: Sign mapping and COPSBND2 with operations key
       OPS->>O: Upload encrypted profile envelope
-      OPS->>D: Notify with signed COPSBND2
+      OPS->>D: Submit signed COPSBND2 over administrator mTLS
 
       D->>R: Relay bounded admission proof
-      R->>R: Verify release, operations role, recipient and trusted UTC
+      R->>R: Verify release, operations role and recipient<br/>Check expiry against operational UTC
       R->>R: Commit compact reference + detached binding signature
       Note over R: No ciphertext or plaintext enters Raft
 
       A->>R: Query assigned deployment + COPSLST1 bindings
       A->>O: Fetch digest-pinned ELF and encrypted envelope via bootstrap S3
       A->>R: Fetch exact signed release and descriptor
-      A->>A: Query trusted UTC and build COPSPK01
+      A->>A: Query operational UTC and build COPSPK01
       A->>K: Move owned pickup memory
       Note over A,K: Capability is consumed on every submitted outcome
 
       K->>K: Check authorized reuse-safe agent identity
       K->>K: Re-verify release, descriptor, ELF and artifact principal
-      K->>K: Verify detached mapping + COPSENC1 signature and expiry
+      K->>K: Verify detached mapping + COPSENC1 signature<br/>Check expiry with agent-supplied UTC
       K->>K: HPKE-open into Zeroizing memory and decode typed profile
       K->>C: Move profile read-only, then start connector
       K->>K: Zero transient plaintext after launch attempt
@@ -565,9 +566,9 @@ participant E as External services
           A->>K: poll_retire(principal)
       else Cluster-authorized node shutdown
           O->>O: Sign node-targeted CSHUTDN1<br/>sequence, UTC window, grace budgets
-          O->>I: POST /v1/shutdowns
+          O->>I: POST /v1/shutdowns over administrator mTLS
           I->>R: Relay bounded signed envelope
-          R->>R: Verify cluster key + trusted UTC<br/>commit and replay-fence intent
+          R->>R: Verify signature and window with operational UTC<br/>Commit and replay-fence intent
           R-->>A: Locally applied target intent
           A->>K: Move signed envelope capability
           K->>K: Reverify signature + target<br/>derive monotonic deadline

@@ -79,10 +79,11 @@ the platform service. This makes the intended management-plane flow:
 4. A node pulls through its preconfigured S3 capability, verifies both
    signatures and the digest, and launches the application.
 
-The normal network-enabled service set starts `clusterctl`, the node agent,
-and `deployd`. `deployd` accepts a bounded `POST /v1/deployments` on guest TCP
-port 7444. Its body is exactly one signed descriptor; no upload bytes or
-credentials traverse Raft. Under QEMU's default user network, host port
+With storage and networking, the launcher starts `clusterctl`, the node agent
+and `deployd`. With management credentials, `deployd` accepts a bounded HTTPS
+`POST /v1/deployments` on guest TCP port 7444. Its body is one signed
+descriptor. The cluster replicates the descriptor, including its non-secret
+environment. Under QEMU's default user network, host port
 `${KNYTOS_DEPLOY_HOST_PORT:-8081}` forwards to this listener. The host tool can
 submit it directly:
 
@@ -127,7 +128,7 @@ bytes. The cluster verifies the outer and nested signatures, relays a request
 received by a follower to the current leader, resolves automatic placement,
 and admits the whole set in one Raft command. Catalog preflight rejects a stale
 or conflicting release or component before changing the deployment map. The sole
-[catalog-v18 snapshot](../reference/catalog-snapshots.md) retains release records,
+[catalog snapshot](../reference/catalog-snapshots.md) retains release records,
 concrete replica sets, per-node readiness, operational authorization, shutdown
 intents, ingress policy and capacity samples. Admission is atomic, while S3 fetch,
 launch, publication, and readiness remain independently reconciled after the
@@ -138,17 +139,17 @@ supersession or malformed records without replaying the notification. Coordinate
 rollback and richer rollout policy still require a release controller. Host apply
 carries one checked deadline from preparation through admission and observation,
 using numeric ingress endpoints and remaining-budget network calls. Status polling,
-blocking host file I/O and peer authentication remain separate work.
+blocking host file I/O and cluster peer authentication remain separate work.
 
 ![Focused two-node deployment-handoff data path](../manual-v2/figures/two-node-cluster.svg)
 
-The listener is intentionally plaintext because the signed descriptor is the
-authorization and integrity envelope and contains no secret. Network policy or
-TLS termination may still be required to hide deployment metadata and prevent
-unauthenticated connection exhaustion. Old signed descriptors cannot roll a
-deployment back: `clusterctl` rejects lower sequences and rejects different
-bytes at an already committed sequence; an identical notification is
-idempotent.
+[Mutual TLS](../reference/management-tls.md) authenticates the operator and
+the server. Only enrolled administrators may submit changes. Missing
+credentials disable network admission. The signed descriptor independently
+authorizes deployment. Against the current catalog, `clusterctl` rejects
+lower sequences and different bytes at an already committed sequence.
+An identical notification is idempotent. Protecting the catalog and boot
+policy against rollback across restart requires separate controls.
 
 An operator may contact any member. A follower relays the bounded deployment
 submission over its source-validated peer route to the current Raft leader and
@@ -168,8 +169,9 @@ cluster-sign deployment-sign orders.cdep orders releases/orders-a5.elf \
   kafka/orders/input=call kafka/orders/output=client
 ```
 
-The private key stays off-cluster. Nodes and `grantctl` hold only the public
-verification key.
+The deployment signing key stays off-cluster. The kernel verifies the
+descriptor against the deployment public key. `grantctl` checks the resulting
+kernel binding on each request.
 
 ## Capability-scoped application launch
 
@@ -196,8 +198,9 @@ re-delegable connections are owned and closed by the controller.
 Trust is checked more than once because the callers protect different
 boundaries:
 
-1. `clusterctl OP_NOTIFY` verifies the descriptor signature, name, target,
-   and monotonic sequence before proposing it to Raft. The legacy
+1. `clusterctl OP_NOTIFY` verifies the descriptor signature and checks
+   the catalog revision. The DNS leader resolves placement and proposes
+   the command to Raft. The local
    `OP_UPLOAD` path separately verifies the ELF signature and requested name
    before modifying the local object store.
 2. The kernel service-store resolver verifies that the object found under a
@@ -375,8 +378,9 @@ management endpoint now reports generation-safe `committed`, `replacing`, and
 conditions, and the QEMU runner has a RustFS-backed end-to-end deployment
 fixture. Replica-set placement and the control-policy primitives are
 unit-tested and compiled into the AArch64 services, but still need a dedicated
-multi-node pressure/scale/failover QEMU fixture. Authenticated audit identities
-beyond the signing key and explicit CPU/storage enforcement remain open.
+multi-node pressure/scale/failover QEMU fixture. The ingress records the enrolled
+operator's certificate digest. Durable attribution through commit and launch,
+and explicit CPU/storage enforcement, remain open.
 
 Architecture eligibility and exact per-replica binary selection are implemented
 through signed variants and kernel-reported node profiles. See

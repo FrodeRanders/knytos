@@ -23,6 +23,26 @@ The state must be checked before using time for an accuracy-sensitive action:
   boot. Uncertainty starts with half the measured network round trip plus the
   server's root dispersion and grows with oscillator age.
 
+## Security consumers
+
+The scalar `OP_UNIX_SECONDS` reply carries no provenance, synchronization
+state or uncertainty. It can advance from holdover. A positive reply alone
+cannot establish that a certificate or signed admission window is valid.
+The snapshot provides more operational detail, but its source remains
+unauthenticated.
+
+Management obtains a positive scalar at connection setup and projects it
+through monotonic ticks. DNS evaluates admission windows against scalar
+queries. The deployment agent supplies UTC in the operational pickup
+package, and the kernel checks expiry using that value. S3 and Kafka TLS
+require a synchronized snapshot. These consumers have different evidence
+requirements today.
+
+Production needs authenticated provenance, bounded freshness and uncertainty,
+and explicit behavior across restart. The final authority must verify those
+properties. See the [security architecture](../architecture/security.md#time-storage-and-recovery)
+for the bootstrap dependency and proposed acceptance criteria.
+
 ## Default boot lifecycle
 
 Time synchronization is an ordinary OS capability. The AArch64 and x86-64 QEMU

@@ -7,8 +7,9 @@ are. Start with the LaTeX
 use the sections below for deeper design, implementation, or historical
 context.
 
-For knowledge from the security work, start with
-[security engineering lessons](guides/security-engineering.md). The
+Start with the [security architecture](architecture/security.md) for the threat
+model and trust boundaries. Use [security engineering lessons](guides/security-engineering.md)
+for implementation work. The
 [current security ledger](reference/security-remediation.md) gives unfinished
 milestones and incidents; the [audit archive](reports/audits/README.md) is for
 historical investigations.

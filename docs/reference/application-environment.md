@@ -5,7 +5,11 @@ manifest, available from `Context`. The C runtime turns that configuration into
 `envp` and installs `environ` before C constructors. ERTS imports the original
 validated configuration into its own synchronized common environment tree.
 Environment entries carry application data, never capabilities or trusted
-resource classification.
+resource classification. Treat every value as visible to anyone allowed
+to inspect the replicated deployment descriptor. Keep passwords and private
+keys in [sealed connector profiles](../architecture/deployment-secrets-and-operations.md).
+A read-only mapping protects integrity inside the application. It provides
+no confidentiality for the descriptor.
 
 ## Publication and wire contract
 

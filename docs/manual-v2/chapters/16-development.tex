@@ -202,9 +202,11 @@ unqualified. The complete setup and qualification record is in
 
 \section{Expected boot output}
 
-Expect output along the lines of:
+The development image reports public fixture trust. Policy publication
+confirms the kernel's selection for this boot. Production enrolment
+requires protected installation and key custody.
 
-\begin{verbatim}
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]
 limine: Loading executable `boot():/knytos`...Device" from PciRoot(0x0)/Pci(0x3,0x0)
 BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
 
@@ -277,7 +279,7 @@ Architecture: 0x7
 [+     6.829488] [EL0 LOG] lp=0 asid=11 [dns] RAFT STATE state=Leader term=1 leader=Some("knytos:42e21edb") millis=2838 pending=0 queued=0
 [+     8.840954] [EL0 LOG] lp=0 asid=11 [dns] seeded capacity control for node 42e21edb target=ExecutionTarget { architecture: Aarch64, runtime_abi: 4, features: 3 }
 [+     8.907028] [EL0 LOG] lp=0 asid=11 [dns] proposed filtered capacity for node 42e21edb
-\end{verbatim}
+\end{lstlisting}
 
 \section{Dependency advisories}
 

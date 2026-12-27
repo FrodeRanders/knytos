@@ -86,10 +86,11 @@ development / CI                         operations
                     role-attenuated capability
 ```
 
-Transport TLS is still required where peer authentication, traffic-analysis
-resistance or denial-of-service controls matter. Envelope encryption protects
-the profile while it crosses storage, release tooling, ingress and replicated
-state; TLS protects each live connection. They solve different problems.
+[Management TLS](../reference/management-tls.md) authenticates the
+operator at ingress. Envelope encryption keeps profile contents confidential
+through storage and retrieval. The catalog retains references and digests.
+[Cluster links](security.md#cluster-traffic) have a separate authentication
+requirement. S3 and Kafka transport protection depends on each profile.
 
 ## Implemented foundation: `COPSENC1`
 
@@ -176,16 +177,16 @@ cluster-sign operations-bundle-verify orders.copsbundle <cluster-id-hex> \
   <release-public-key-hex> ops-signing.pub cluster-recipient.pub <now-unix>
 ```
 
-The replicated catalog now has a version-eleven compact representation for a
-verified bundle. It stores the release, bundle digest and sequence, connector
+The [replicated catalog](../reference/catalog-snapshots.md) holds a compact
+representation of a verified bundle. It stores the release, bundle digest and sequence, connector
 target, profile name, object key, encrypted-envelope digest, expiry, key IDs,
 and per-profile sequence. It does not store the large admission bundle,
 ciphertext, or plaintext. Updates are atomic with the release deployment,
 reject stale/conflicting sequences, retain inactive tombstones, retire bindings
 when their release advances, and survive snapshots. Only the DNS leader
 constructs this compact command, after full bundle verification against
-role-specific launch trust and trusted UTC; ordinary clients cannot submit it
-directly.
+role-specific launch trust and an expiry check using
+[operational UTC](../reference/time-service.md).
 
 ## Implemented cluster ingress and public trust roles
 
@@ -198,14 +199,15 @@ artifact and deployment roles, but they are separate fields so a production
 launcher can provision them independently. Trust-policy rotation is identified
 by a nonzero sequence; replicated rotation policy remains future work.
 
-The same operations key now signs `CINGPOL1`, the cluster's production
+The operations key also signs `CINGPOL1`, the cluster's production
 `service=VIP:port` assignment policy. Unlike connector profiles, these values
-are not secret and the complete bounded envelope can enter Raft. It is still
-cluster-bound, validity-bounded by trusted UTC, and replay-fenced. This keeps
-network identity out of developer-owned application descriptors while allowing
-operations to replace or withdraw assignments without rebuilding nodes.
+are public and the complete bounded envelope can enter Raft. The leader
+checks the cluster and admission window against unauthenticated UTC.
+The catalog fences stale sequences. Operations can replace or withdraw
+assignments independently of the application descriptor.
 
-`deployd` accepts `COPSBND2` at `POST /v1/operations`, and the host tool exposes
+`deployd` accepts `COPSBND2` from an enrolled administrator over mutual
+TLS at `POST /v1/operations`. The host tool exposes
 `operations-bundle-notify`. A request may enter through any member. A follower
 only validates bounded framing and source-correlated transport; it sends the
 complete signed proof to the current leader using 32-bit relmsg v3 framing. The
@@ -234,8 +236,8 @@ are QEMU fixtures analogous to the existing artifact development key. They
 must never be used in a real environment. Production provisioning must replace
 the public launch trust and keep both private keys in the responsible
 organisational KMS/cluster secrets boundary.
-The existing launcher injection API does not itself provide that custody or
-authorize a production boot image.
+The [boot handoff](../reference/bootstrap-trust-policy.md) requires a separate
+protected installation and custody provider for production.
 
 ## Privileged object retrieval, decryption, and launch
 
@@ -246,8 +248,8 @@ central object key, generations, expiry, key identifiers, and authenticated
 digests. It returns neither the encrypted envelope nor plaintext. The agent
 uses its separately provisioned bootstrap S3 capability to fetch the exact
 envelope and connector ELF, checks their lengths and SHA-256 digests, obtains
-trusted UTC from the time service, and reads the signed release and descriptor
-already retained by the catalog.
+a positive UTC reading from the time service, and reads the signed release
+and descriptor retained by the catalog.
 
 Those inputs are encoded into one bounded `COPSPK01` memory object and moved to
 the `SpawnOperationalConnector` kernel gate. The capability is consumed on
@@ -266,25 +268,23 @@ kernel independently verifies:
 - expiry against UTC obtained by the authorized node agent immediately before
   invoking the kernel gate.
 
-HPKE plaintext is opened into a `Zeroizing<Vec<u8>>` held by the kernel. The
-selected Kafka or S3 bounded profile decoder must accept it before launch. The
-supervisor transaction then copies it into a kernel-owned memory object, moves
-that capability read-only into the new connector, writes typed length metadata,
-and starts the connector only after bootstrap and profile transfer succeed.
-The transient kernel buffer is zeroed immediately after the launch attempt.
-No plaintext is returned to the agent, name service, catalog, object store,
-general application IPC, logs, or status pages. Kafka already used this
-immutable profile contract; S3 now uses the bounded `CHS3PF1` wire profile as
-well, while retaining manifest decoding only for legacy static boots. Both
-connectors zeroize their retained credential/private-key copies on drop.
+The agent supplies a scalar time value. The kernel cannot establish the
+sample's provenance, freshness or uncertainty from that value.
 
-The default development image installs the version-controlled recipient-key
-fixture inside the kernel boundary. Production launchers must instead call
-`launch_deployment_plane_with_operational_key` with key material obtained from
-their sealed platform/KMS path; `launch_deployment_plane_with_trust` deliberately
-installs public verification policy without enabling decryption. The private
-key is checked against `CTRUST1`, stored in zeroizing kernel memory, and never
-placed in an EL0 manifest.
+The kernel opens HPKE into an admitted [sensitive buffer](../reference/snapshot-buffer-admission.md#primitive-syscall-inputs).
+The kernel validates one complete [Kafka](../reference/kafka-client.md)
+or [S3](../reference/s3-client.md) profile. The supervisor copies it into
+a memory object, moves that object read-only into the connector, writes
+typed length metadata and starts the connector after both transfers succeed.
+The agent receives no plaintext. Erasing transient storage leaves a readable
+profile inside the connector for its lifetime. See the
+[secret lifetime limits](../reference/secret-state-lifetimes.md).
+
+The kernel's [one boot policy](../reference/bootstrap-trust-policy.md#kernel-handoff)
+owns the recipient key. The development image uses a public fixture.
+`PreparedBootTrust::verified` checks the recipient's public binding before
+publication. The key stays in kernel custody and the installed policy supplies
+a temporary zeroizing copy to the launch gate. Production boot is disabled.
 
 ![Privileged operational-profile pickup](../manual-v2/figures/operational-profile-pickup.svg)
 
@@ -325,9 +325,9 @@ Rollback must not make an expired or lower-sequence binding admissible again.
    connector targets and central-object-store keys.
 4. **Cluster admission and replicated replay fencing — implemented
    foundation.** `/v1/operations`, follower relay, leader-side dual-authority
-   verification, trusted-UTC expiry and Catalog V11 compact fences are wired.
-   Authenticated transport, admission audit and replicated trust rotation are
-   still production-hardening work.
+   verification, expiry against operational UTC and compact replay fences
+   are wired. Peer authentication, security time, durable admission audit
+   and replicated trust rotation remain open.
 5. **Privileged retrieval, decryption and launch — implemented foundation.**
    The authorized node agent fetches digest-pinned ciphertext and release
    inputs; the kernel re-verifies both public trust roles and release
