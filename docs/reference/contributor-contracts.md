@@ -249,6 +249,14 @@ the corrected RPC polling paths, and the remaining notification gaps.
   retains mapping/locality/engine and blocks reentry, without cancellation,
   in-flight erasure, reset, unmap or replay. See the native transport profiles in
   `docs/reference/boot-installation.md`.
+  FIFO initial access additionally requires proved reset/handover quiescence;
+  status alone cannot distinguish idle from an executing command. Keep one
+  deadline/poll ceiling through all bursts, respect validity-gated status and
+  require final-byte Expect clearance before GO. Acknowledge only exact complete
+  response drain; error/Drop cannot abort, responseRetry or replay. A narrow FDT
+  parser must validate parent cells, enabled ancestors and full range translation;
+  it supplies no general kernel discovery backend. Track unfinished AML/DT and
+  implicit platform defaults in `docs/reference/platform-discovery.md`.
   Firmware image authorization must validate the complete replacement database
   before publication and retain independent platform administration. A hash-only
   allowlist does not establish invocation order: qualify direct child entry and

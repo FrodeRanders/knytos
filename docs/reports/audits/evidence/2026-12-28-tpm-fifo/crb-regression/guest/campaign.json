@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "case": "handoff-present",
+      "evidence": "handoff-success-true",
+      "passed": true
+    },
+    {
+      "case": "handoff-absent",
+      "evidence": "handoff-success-false",
+      "passed": true
+    },
+    {
+      "case": "handoff-missing-record",
+      "evidence": "handoff-reject-modules rejected: MissingModule",
+      "passed": true
+    },
+    {
+      "case": "handoff-duplicate-config",
+      "evidence": "handoff-reject-modules rejected: DuplicateModule",
+      "passed": true
+    },
+    {
+      "case": "handoff-unknown",
+      "evidence": "handoff-reject-modules rejected: UnknownModule",
+      "passed": true
+    },
+    {
+      "case": "handoff-record-size",
+      "evidence": "handoff-reject-modules rejected: Size",
+      "passed": true
+    },
+    {
+      "case": "handoff-management-missing",
+      "evidence": "handoff-reject-selection rejected: ArtifactMismatch",
+      "passed": true
+    },
+    {
+      "case": "handoff-management-signature",
+      "evidence": "handoff-reject-management rejected: Signature",
+      "passed": true
+    },
+    {
+      "case": "handoff-management-policy",
+      "evidence": "handoff-reject-management rejected: WrongPolicy",
+      "passed": true
+    },
+    {
+      "case": "handoff-tpm-unlocked",
+      "evidence": "handoff-reject-TPM locked state rejected: InvalidNvIndex",
+      "passed": true
+    },
+    {
+      "case": "handoff-tpm-interface",
+      "evidence": "handoff-reject-TPM descriptor rejected: Profile",
+      "passed": true
+    },
+    {
+      "case": "handoff-tpm-record",
+      "evidence": "handoff-reject-TPM installation mismatch",
+      "passed": true
+    }
+  ]
+}

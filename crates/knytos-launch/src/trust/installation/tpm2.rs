@@ -16,6 +16,8 @@ use crate::sha256;
 
 pub mod crb;
 pub mod fence;
+pub mod fifo;
+pub mod mmio;
 pub mod recipient;
 
 pub const RESPONSE_CAPACITY: usize = 1024;

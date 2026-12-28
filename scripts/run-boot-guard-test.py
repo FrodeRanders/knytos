@@ -264,6 +264,7 @@ def main():
     source_paths += ["crates/knytos-launch/examples/support/recipient.rs"]
     source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/fence.rs", "crates/knytos-launch/tests/installation_fence.rs"]
     source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/crb.rs", "crates/knytos-launch/tests/installation_crb.rs"]
+    source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/mmio.rs", "crates/knytos-launch/src/trust/installation/tpm2/fifo.rs", "crates/knytos-launch/src/trust/installation/tpm2/fifo/fdt.rs"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
     result["guest_timeout_seconds"] = args.timeout

@@ -8,6 +8,8 @@ should be updated with the implementation when those contracts change.
 
 - [Complete boot installation](boot-installation.md) — complete artifact selection,
   transaction ordering and the required protected storage adapter.
+- [Platform discovery boundaries](platform-discovery.md) — working ACPI readers,
+  unfinished AML/device-tree backends, fixed-profile assumptions and acceptance.
 
 - [Subsystem contributor contracts](contributor-contracts.md) — detailed rules
   selected by the repository's contributor reading map.

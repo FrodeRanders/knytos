@@ -11,7 +11,7 @@ The independent [kernel CRB fixture](boot-installation.md#native-tpm-transport-p
 now verifies locked NV state and retains its transport through trust publication.
 It still uses a compiled public recipient; it neither receives this fixture's
 released key nor performs protected kernel-side release. Limine PCR 8/9 binding
-at that release phase, FIFO support and Arm CRB/discovery qualification remain
+at that release phase, native FIFO kernel integration and Arm CRB/discovery qualification remain
 required follow-on work.
 
 ## Signed enrollment

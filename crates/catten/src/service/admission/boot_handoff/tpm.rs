@@ -9,14 +9,14 @@ use core::sync::atomic::{
 use knytos_launch::trust::installation::{
     Record,
     tpm2::{
-        crb::{
-            Crb,
-            PAGE_BYTES,
-            Registers,
-        },
+        crb::Crb,
         fence::{
             FencedNv,
             PendingFence,
+        },
+        mmio::{
+            PAGE_BYTES,
+            Registers,
         },
         recipient::InstalledSnapshot,
     },

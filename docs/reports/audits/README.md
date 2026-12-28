@@ -17,6 +17,11 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [28 December FIFO and discovery boundary](2026-12-28-tpm-fifo.md) records the
+  bounded transport, Arm simple-bus discovery, host-driven QEMU MMIO, separate
+  setup failures and the wider AML/device-tree architecture gap. Native Arm
+  kernel integration and production custody remain open.
+
 - [28 December kernel TPM state](2026-12-28-kernel-tpm.md) records independent
   locked CRB reads before authority, retained transport ownership, the initial
   ECAM collision and the cross-architecture block-placement correction. FIFO,

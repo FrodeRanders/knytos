@@ -148,6 +148,15 @@ firmware discovery/start methods, are separate platform acceptance gates. See
 
 ## Local authority and revocation
 
+Hardware discovery is part of the privileged admission boundary. Working ACPI
+table readers coexist with unfinished general AML namespace and device-tree
+backends. A narrow TPM parser supplies no general bus/interrupt/power discovery.
+Current GIC/MSI profile assumptions and missing/malformed resource distinctions
+need independent qualification before production. See
+[platform discovery boundaries](../reference/platform-discovery.md) for current
+coverage and the work order; static table support does not require implementing
+every AML method, but it does require rejecting invalid required resources.
+
 The [loader](../../crates/catten/src/service/loader.rs) derives a stable
 [principal](../../crates/knytos-launch/src/lib.rs) from the signed logical
 name. That continuity matters for [stored object ownership](../reference/object-store-format.md)

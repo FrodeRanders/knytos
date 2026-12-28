@@ -8,9 +8,12 @@ use super::{
     Error,
     RESPONSE_CAPACITY,
     SubmitCommand,
+    mmio::{
+        PAGE_BYTES,
+        Registers,
+    },
 };
 
-pub const PAGE_BYTES: usize = 4096;
 const DATA_MIN: usize = 0x80;
 const POLL_LIMIT: usize = 20_000_000;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -21,16 +24,6 @@ pub enum CrbError {
     Clock,
     Response,
     Blocked,
-}
-/// Own the mapped device page and monotonic clock source. Offsets are relative
-/// to that page; all I/O is bounded. Keep mapping/locality live on abandonment.
-pub trait Registers {
-    fn read8(&mut self, offset: usize) -> u8;
-    fn write8(&mut self, offset: usize, value: u8);
-    fn read32(&mut self, offset: usize) -> u32;
-    fn write32(&mut self, offset: usize, value: u32);
-    fn ticks(&mut self) -> u64;
-    fn barrier(&mut self);
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct Buffers {

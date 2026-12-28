@@ -29,9 +29,9 @@ mod uefi_rts;
 pub fn get_pcie_segment_groups() -> Vec<PcieSegmentGroup> {
     #[cfg(all(feature = "acpi", feature = "devicetree"))]
     compile_error!(
-        "The Catten Kernel does not support compiling in both the acpi and devicetree
-    features as standards do not allow systems to expose both at the same time. Please
-    recompile your kernel with only the one you actually intend to use."
+        "Knytos currently selects one authoritative firmware profile at compile time. The acpi \
+         and devicetree features are mutually exclusive in this implementation; the operational \
+         device-tree backend remains incomplete."
     );
 
     #[cfg(feature = "acpi")]

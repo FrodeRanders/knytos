@@ -10,9 +10,11 @@ use knytos_launch::trust::installation::{
         crb::{
             Crb,
             CrbError,
+            acpi_crb_base,
+        },
+        mmio::{
             PAGE_BYTES,
             Registers,
-            acpi_crb_base,
         },
     },
 };

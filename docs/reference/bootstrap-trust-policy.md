@@ -233,7 +233,9 @@ remain open.
 
 The [native transport contract](boot-installation.md#native-tpm-transport-profiles)
 requires FIFO for QEMU Arm `virt` and CRB support for the x86 and Arm targets that
-advertise it. Only the x86 direct-CRB fixture is currently implemented. Platform
+advertise it. Only the x86 direct-CRB kernel fixture is currently implemented;
+the shared FIFO engine and narrow Arm FDT translation have separate host-driven
+paused-QEMU MMIO qualification. Platform
 discovery and start methods must be qualified separately; no interface/address
 fallback may bypass rejected metadata. Limine PCR 8/9 measurement is distinct
 from an approved kernel-side release policy. Production keeps ciphertext on the

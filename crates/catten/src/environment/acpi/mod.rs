@@ -110,7 +110,7 @@ pub enum AcpiTableType {
            * determine if AMD SVM is supported */
     UEFI, /* UEFI ACPI table, used by UEFI drivers to avoid name collisions with ACPI tables =>
            * Unused by Catten */
-    TPM2, /* Trusted Platform Module 2.0 Table, used for TPM 2.0 support => Unused by Catten */
+    TPM2, /* TPM 2.0 descriptor; direct CRB is consumed by the explicit kernel handoff fixture. */
     MSDM, /* Microsoft Data Management Table, used for Windows Product Activation => Unused by
            * Catten */
     BOOT, /* Microsoft Boot Table, used for Windows boot configuration => Unused by Catten */
@@ -133,21 +133,14 @@ pub enum AcpiTableType {
     GTDT, /* Generic Timer Description Table, contains information about the system's generic
            * timers on ARM systems => Used by Catten to find the physical address of the
            * generic timer */
-    SPCR, /* Serial Port Console Redirection Table, used to describe a serial port that can be
-           * used for console redirection => Unused by Catten, may be used in the
-           * future for early boot logging */
+    SPCR, /* Serial Port Console Redirection Table; supplies the Arm early serial register
+           * contract. */
     IORT, /* I/O Remapping Table. Describes PCI requester-ID routing through an
            * Arm SMMU and onward to interrupt translation services. */
     DMAR, /* DMA Remapping Table. Describes the Intel VT-d remapping units and
            * the PCI devices each one covers. */
-    DSDT, /* Differentiated System Description Table, contains AML bytecode that describes the
-           * system's devices and their configuration => Used to build and
-           * use the ACPI Namespace and execute AML methods to configure devices and
-           * perform other ACPI operations */
-    SSDT, /* Secondary System Description Table, contains AML bytecode that describes
-           * additional devices and configuration that doesn't fit in the DSDT =>
-           * Used to build and use the ACPI Namespace and execute AML
-           * methods to configure devices and perform other ACPI operations */
+    DSDT, /* Main AML description. Namespace evaluation is not implemented. */
+    SSDT, /* Additional AML descriptions. Namespace evaluation is not implemented. */
 }
 
 impl TryFrom<[u8; 4]> for AcpiTableType {

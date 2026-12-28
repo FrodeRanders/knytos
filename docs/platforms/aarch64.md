@@ -242,12 +242,13 @@ default.
   cannot wait on an object store that cannot start. Use TCG for the full
   18-test storage-backed suite; `--live-upgrade-test` is rejected with `--hvf`
   because it also requires that store.
-- **Device-tree discovery.** GIC distributor/redistributor and PL011 base
-  addresses are hardcoded to the QEMU `virt` defaults. They should be read from
-  the `/intc` and `/pl011` device-tree nodes; the `devicetree` feature and
-  `flat_device_tree` dependency exist but the consumer (`get_pcie_segment_groups`
-  for DT) is still `todo!()`. ACPI parsing works on `virt` (which does expose
-  ACPI), so this is not blocking today.
+- **Device-tree and AML discovery.** Current ACPI readers supply GIC bases and
+  the SPCR serial register contract, but general AML namespace evaluation and
+  the operational device-tree backend remain unfinished. The `devicetree`
+  feature and dependency do not implement its `get_pcie_segment_groups` branch.
+  Implicit GIC defaults and fixed MSI/topology assumptions still require review.
+  The narrow TPM FDT parser and host-driven FIFO MMIO tests do not close this
+  general platform gap. See [platform discovery boundaries](../reference/platform-discovery.md).
 - **EL0 / userspace.** The EL0 drop, syscall path, isolated service domains,
   memory IPC, service restart, Raft election, and virtio-net smoke path are
   TCG-tested. The virtio-net EL0 MMIO path remains incompatible with HVF;

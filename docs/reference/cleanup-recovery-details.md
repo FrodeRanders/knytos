@@ -156,6 +156,16 @@ equal the delivered installation module before selection. No CPU data-frame
 ownership transfers at this boundary. FIFO/Arm discovery and transport remain
 separate qualification work.
 
+The shared FIFO owner retains the same MMIO mapping/device/clock graph with an
+explicit attempted command phase. Its initial unsafe boundary requires proved
+reset/handover quiescence; CommandReady cannot be used to establish it. One
+budget covers all bursts and acknowledgement. Failure/abandonment retains the
+accepted FIFO state and blocks further transport I/O, without CommandReady,
+responseRetry, cancellation, reset, locality release or physical refund.
+Local response arenas erase on rejection; exact drain and acknowledgement do
+not promise erasure inside the TPM. Host-driven paused-QEMU qualification is
+separate from native kernel caller/IRQ/mapping contexts.
+
 `PreparedBootTrust` retains that complete TPM/fence/snapshot, captured installation
 digest, recipient and prepared erasing management resource through early selection.
 Successful publication moves the TPM owner into kernel-lifetime `InstalledTrust`.

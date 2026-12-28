@@ -1,0 +1,65 @@
+{
+  "baseline": "097bbf9b",
+  "scope": "Shared FIFO engine and narrow Arm FDT translation with host-driven paused-QEMU devices; native x86 CRB regression; general platform-discovery gap documented",
+  "host": {
+    "launch_passed": 137,
+    "ignored": 2,
+    "new_fifo_model": 7,
+    "new_fdt": 4,
+    "strict_clippy": "launch tests/examples -D warnings passed",
+    "format": "cargo fmt --all -- --check passed"
+  },
+  "qemu_fifo": {
+    "cases": 3,
+    "cpus_paused": true,
+    "firmware": false,
+    "host_case_deadline_seconds": 120,
+    "command_deadline_seconds": 2,
+    "shared_observation_ceiling": 20000000,
+    "all_workers_qemu_swtpm_exit_zero": true
+  },
+  "native_crb": {
+    "cases": 12,
+    "guest_deadline_seconds": 180,
+    "asm_entries": 252,
+    "kernel_sha256": "2ecd26bedfc2cd6aead0f4889e2e4e44cd60140d4a0223c0f804b984c9d603f6"
+  },
+  "aarch64": "scripts/build-knytos-services.sh --mode test passed; no new native Arm TPM execution claimed",
+  "python": {
+    "guard_verdict": 10,
+    "handoff_verdict": 3,
+    "image_policy": 4,
+    "new_fixture_scripts_compile": 3
+  },
+  "manual": {
+    "pages": 286,
+    "passes": 2,
+    "sha256": "0dfea18578c4c524cdcb0a4c27ff902d55e69a4c9c5ad7491c7f838c76cbfd34"
+  },
+  "known_diagnostics": [
+    "Initial provisioning/QEMU data-channel conflict; original capture preserved.",
+    "Initial root-only FDT parser rejects actual translated TPM before MMIO; original capture preserved.",
+    "Initial absent-object case-sensitive/worker-exit cleanup checks masked setup failure; subsequent inventory observed no FIFO containers.",
+    "All three final QEMU logs emit g_timer_elapsed timer != NULL assertion; exact tests and zero child/worker exits pass, cause remains unqualified.",
+    "Existing x86 UEFI dependency future-incompatibility warnings and earlier TPM-tool crashes remain open."
+  ],
+  "gates_open": [
+    "native FIFO kernel discovery and Arm MMIO/barriers/clock ownership",
+    "Arm CRB and firmware start methods",
+    "general AML/DT backends and required-resource/fallback validation",
+    "kernel measured key release, authenticated TPM enrollment/channel, hierarchy/reset/recovery",
+    "production remains disabled"
+  ],
+  "dependency_versions_changed": false,
+  "new_advisory_scan": false,
+  "sources_sha256": {
+    "crates/knytos-launch/src/trust/installation/tpm2/mmio.rs": "fd6d5ee65d6b6c6d024bf7fe187d362459b3d9f73e5b454ebb1bba3876b6a236",
+    "crates/knytos-launch/src/trust/installation/tpm2/fifo.rs": "75b63709ee89fb107ee0ff07faaa7628978dbba40269396e716e7f0fa8775a6b",
+    "crates/knytos-launch/src/trust/installation/tpm2/fifo/fdt.rs": "7eb04381898eb31594d11f594ea0402cd44110d09e14e49925f5dfc6788e19c9",
+    "crates/knytos-launch/tests/installation_fifo.rs": "97bc0f26338811b3d074f9cf8dd00f26d0e7404d375d47a5412f797407ddab0c",
+    "crates/knytos-launch/tests/installation_fifo_fdt.rs": "72352c704dbb1814e1b4fbfb57b9e8cc7e6e8456c44c226d58abc06c21b389fc",
+    "crates/knytos-launch/tests/installation_fifo_qemu.rs": "6a6ea142894a2b35e63352899f083745e52d8db8bd0811d93b58db00399d0ef8",
+    "crates/catten/src/environment/mod.rs": "b0c7afe9759f2107e16f963a15e9a9640d16f464e91743fb0efec3a787959d00",
+    "crates/catten/src/environment/acpi/mod.rs": "2b19599b4175e2a3f6bbaf256c577a19531d84eadbd87f69033525ee5ea26bbb"
+  }
+}

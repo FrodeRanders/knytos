@@ -1,0 +1,29 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 383B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update && apt-get install -y --no-install-recommends swtpm tpm2-tools python3 ca-certificates qemu-system-arm qemu-system-x86 && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 writing image sha256:23da414078ffaffbb1cab86777b0133dae9c8034be067c8f0197daa6754bf8fd done
+#6 naming to docker.io/library/knytos-tpm-fifo-test:local done
+#6 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/enxh9mqsaoggsmuk4edifidl8
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 14.07s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_guard_fixture /Users/froran/Projects/private/knytos/target/fifo-jk2728v9/selection /Users/froran/Projects/private/knytos/target/fifo-jk2728v9/loader /Users/froran/Projects/private/knytos/target/fifo-jk2728v9/configuration /Users/froran/Projects/private/knytos/target/fifo-jk2728v9/kernel -`

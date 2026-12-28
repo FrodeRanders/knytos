@@ -446,6 +446,15 @@ policy and privileged-writer/reset exclusion. A sealed key released into RAM
 still requires owned lifetime and erasure; enabling measurement is not permission
 to enable the production build mode.
 
+Separate firmware coverage from a working device path. Static SDT readers do not
+implement an AML namespace, and a narrow FDT resource parser is not an operational
+device-tree backend. Track required/malformed/absent resources and implicit
+platform defaults independently; see [platform discovery](../reference/platform-discovery.md).
+FIFO's CommandReady can abort accepted work, so it cannot discover quiescence.
+Require the existing complete reset/handover owner before initial access; permit
+response acknowledgement only after exact confirmed drain. Retain the attempted
+phase on failure and never turn a short response into responseRetry/replay.
+
 Bind separately signed release enrollment to complete installed state, approved
 PCR values and the sealed object's exact public Name/policy. A valid enrollment
 signature cannot rewrite a TPM object's policy. Retain one session phase through

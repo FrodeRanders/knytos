@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "scope": "host-driven QEMU FIFO MMIO with guest CPUs paused; no native kernel/firmware, measured boot, custody or physical qualification",
+  "results": [
+    {
+      "case": "aarch64-valid",
+      "passed": true,
+      "worker_exit_code": 0
+    },
+    {
+      "case": "aarch64-wrong-auth",
+      "passed": true,
+      "worker_exit_code": 0
+    },
+    {
+      "case": "x86_64-valid",
+      "passed": true,
+      "worker_exit_code": 0
+    }
+  ],
+  "sources_sha256": {
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+    "docker/tpm-fifo-test/Dockerfile": "6cd27c80723b33af375fad2e6b12433207274c3e62afbcdf60ce14cfcade45ff",
+    "scripts/run-tpm-fifo-test.py": "3b7ab2ea3f2b9bad6e0dacc7cdea7027a0ee50c9fc626907d07bc871294c249f",
+    "scripts/tpm-fifo-worker.py": "5355637de94f7513220158dcdf5cc650ba95745587b9e43d96513988fb37b892",
+    "scripts/tpm-fifo-bridge.py": "ad6e8f02f96668f884262e909201d3f85a9ac7447bdf5f21715472900a327c4a",
+    "crates/knytos-launch/src/trust/installation/tpm2.rs": "bec0325333f24642b3068a734d92c87f348f10adb9e2de2e220f402803ea6446",
+    "crates/knytos-launch/src/trust/installation/tpm2/fifo.rs": "b08f3376512bd5ff3114201f820f81f8039f847be1d20780de9341feac1ac0b5",
+    "crates/knytos-launch/src/trust/installation/tpm2/fifo/fdt.rs": "7eb04381898eb31594d11f594ea0402cd44110d09e14e49925f5dfc6788e19c9",
+    "crates/knytos-launch/src/trust/installation/tpm2/mmio.rs": "fd6d5ee65d6b6c6d024bf7fe187d362459b3d9f73e5b454ebb1bba3876b6a236",
+    "crates/knytos-launch/src/trust/installation/tpm2/fence.rs": "6cbbdbb56d88df4b3c7dc90c338b63279e5362a467f6c6b5190752eabbcbcb5f",
+    "crates/knytos-launch/src/trust/installation/tpm2/recipient.rs": "0a157e9b8bbeaea34f6e44ee9e3f8ba26255ebebce03c9dfcd675e591eb12442",
+    "crates/knytos-launch/tests/installation_fifo.rs": "b70043cc373f90ee1a07287c47d2e1da415e60abf77693a8b85f68217cb553cb",
+    "crates/knytos-launch/tests/installation_fifo_fdt.rs": "f7409973f479fdb2073f009a715e3662af37ac783d0dba00246d48dbeff02c99",
+    "crates/knytos-launch/tests/installation_fifo_qemu.rs": "6a6ea142894a2b35e63352899f083745e52d8db8bd0811d93b58db00399d0ef8",
+    "crates/knytos-launch/examples/generate_boot_guard_fixture.rs": "0fcc9e1e511de153086318bd8832c7440d11e6fadc9c5d10a8f05cdc6a23a83d"
+  },
+  "image_id": "sha256:23da414078ffaffbb1cab86777b0133dae9c8034be067c8f0197daa6754bf8fd"
+}

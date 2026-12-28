@@ -369,8 +369,8 @@ it does not claim AArch64 or general TPM support.
 | Platform/interface | Current boundary |
 | --- | --- |
 | x86 QEMU q35, direct CRB | Kernel fixture requires exactly one checksum-valid revision-4, 76-byte client TPM2 ACPI table, start method 7 and a page-aligned control-area base. |
-| x86 TIS/FIFO | Required follow-on transport; this CRB fixture rejects it before MMIO or artifact authority. |
-| AArch64 QEMU `virt`, `tpm-tis-device` | Requires a FIFO engine and validated firmware discovery/MMIO/clock adapter. Not implemented by the x86 fixture. |
+| x86 TIS/FIFO | Shared FIFO engine qualified with host-driven QEMU MMIO. ACPI namespace/resource discovery and kernel integration remain open; the existing CRB fixture deliberately rejects TIS. |
+| AArch64 QEMU `virt`, `tpm-tis-device` | Shared FIFO engine and bounded FDT translation qualified with host-driven QEMU MMIO. Guest CPUs are paused; native kernel discovery/mapping/barriers/clock integration remains open. |
 | AArch64 SBSA, direct CRB | Required target alongside FIFO. Needs Arm mapping, barriers, clock and firmware/start-method qualification; not qualified by x86 results. Firmware-mediated CRB needs its own invocation contract. |
 
 QEMU documents the [Arm sysbus FIFO interface](https://www.qemu.org/docs/master/specs/tpm.html).
@@ -379,6 +379,71 @@ recommends FIFO for directly accessible discrete TPMs and describes the fixed
 buffer-address limitation of CRB chips. SBSA does not imply that every Arm
 platform exposes direct CRB. Reject unsupported discovery/start methods instead
 of driving another interface or reusing an address after validation fails.
+
+General discovery is a separate architecture gap: the kernel AML namespace and
+operational device-tree environment are unfinished, despite working static ACPI
+table readers. See [platform discovery boundaries](platform-discovery.md) for
+the remaining GIC/MSI assumptions, required-resource validation and work order.
+
+### FIFO command ownership and QEMU device qualification
+
+`installation::tpm2::fifo::Fifo` uses the shared `mmio::Registers` boundary.
+It requires the TPM 2 FIFO interface/version/capabilities and family, captures
+the interface/capability/vendor-device profile, and retains locality zero.
+The caller supplies one exclusively owned page, device ordering and a monotonic
+clock. FIFO exposes no START bit that distinguishes idle from execution before
+a response is ready. `claim_quiescent` is therefore an unsafe platform boundary:
+the caller must prove a completed reset or quiescent transport handover. Neither
+an address nor status observation supplies that proof. Claiming may request
+locality but never seize it, change interfaces or abort another owner's work.
+
+One command uses one absolute two-second deadline and one shared 20-million-
+observation ceiling across preparation, every transmit/receive burst and final
+acknowledgement. No TPM IRQ/readiness producer is installed by this engine;
+its platform adapter must preserve caller IRQ state and leave enclosing guards.
+Status validity gates Expect/DataAvail; CommandReady and burst count have their
+own meanings. The final command byte is sent separately and Expect must clear
+before one GO write. Responses stay in a zeroizing 1024-byte arena until exact
+tag/length, complete drain, profile/locality checks and CommandReady
+acknowledgement all succeed. Ready may legally advertise Expect before the first
+command byte. Output is unchanged on any error.
+
+The complete owner records Claiming, Idle, Preparing, Receiving, Executing,
+Draining or Acknowledging, including attempted byte progress. Errors block
+transport reentry and retain mapping/locality/device state. No timeout or
+destructor writes CommandReady, responseRetry, cancel, reset, locality release or
+padding bytes. Only confirmed complete response drain permits the explicit final
+CommandReady acknowledgement. Draining/acknowledgement proves protocol completion,
+not physical erasure of a TPM's internal response storage. No CPU backing is
+adopted or refunded by this transport.
+
+The allocation-free FDT parser accepts a bounded version-17 blob, root cells
+2/2, and one enabled `tcg,tpm-tis-mmio` device. It accepts either a direct-root
+resource or one enabled simple-bus with cells 1/1 and one checked 1/2/1 `ranges`
+translation. The complete 0x5000 span must fit the translated physical window;
+only locality zero is accessed. Unsupported/deeper translations, duplicate
+critical properties/devices, disabled ancestors and malformed layout reject.
+Limits are 1 MiB, depth 32, 1024 nodes and 8192 properties. It is not a general
+kernel FDT backend or an authenticity check on a host-supplied tree.
+
+```sh
+python3 -B scripts/run-tpm-fifo-test.py --output target/tpm-fifo
+```
+
+This runner owns network-isolated QEMU/swtpm containers and private provisioning
+inputs. Guest CPUs stay paused and no guest firmware executes. Host Rust uses
+QEMU's qtest socket to exercise the real FIFO device: Arm valid authorization,
+Arm wrong authorization and x86 valid authorization. The Arm case consumes its
+captured DTB and validates the actual simple-bus translation; x86 uses explicit
+fixture geometry, not ACPI discovery. The engine submits Startup once after the
+fixture's exclusive reset, then acquires NV locks, reads the complete snapshot
+and observes zero, unmeasured PCRs. This qualifies neither measured boot nor
+kernel/Arm instruction-level barriers. Every case has a 120-second host test
+deadline; software TPM startup/socket readiness has separate bounded probes.
+Passing requires exact verdicts and confirmed process/container disposal.
+See the [FIFO checkpoint](../reports/audits/2026-12-28-tpm-fifo.md).
+
+### CRB command ownership
 
 The CRB engine owns locality zero and one mapped 4 KiB page. Both advertised
 buffers must remain wholly inside that page, above the register area, with at
@@ -632,7 +697,7 @@ removal even if creation did not return successfully. Unconfirmed disposal
 fails the campaign. Private inputs belong to its temporary-directory owner. The fixture cannot protect against a host
 operator restoring the emulator's entire private state.
 
-The next work must add FIFO and Arm CRB discovery/transport qualification, bind
+The next work must add native FIFO kernel integration and Arm CRB discovery/transport qualification, bind
 kernel-side release to approved measurements at the actual executed phase,
 independently enforce the selected verifier and recipient custody, and qualify
 writer exclusion/recovery. The complete path must execute on AArch64. Kernel
