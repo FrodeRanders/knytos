@@ -233,7 +233,9 @@ increment methods reject without submitting a command. The explicit
 `fenced-fixture` UEFI feature holds authorization, protocol and the full fence in
 one terminal pre-boot frame through selection and child use. Any rejection
 after acquisition terminates in that frame. There is no enclosing kernel lock
-or IRQ guard, and no secret recipient is released by this path.
+or IRQ guard. The separate [recipient fixture](boot-recipient-release.md) adds
+signed release enrollment and native key use; the fenced fixture alone releases
+no recipient.
 
 `pcr_snapshot` accepts exactly one SHA-256 selection for PCRs 4 and 7, two
 32-byte digests, the update counter and no trailing data. It exposes nothing
@@ -264,7 +266,7 @@ kernel. The startup-scoped fence still permits separately authorized hierarchy
 deletion/reset and does not settle concurrent installation or recovery across
 restart. Protocol exclusivity supplies no physical TPM identity or protected
 bus. ExitBootServices and kernel fence-owner transfer are not qualified by
-these sentinel controls. Native recipient release/erasure, measured-chain authorization, protected
+these sentinel controls. Production recipient custody, measured-chain authorization, protected
 enrollment, firmware rollback, AArch64 execution and physical qualification
 remain separate acceptance gates. See [cleanup ownership](cleanup-recovery-details.md#captured-boot-preparation).
 
@@ -523,7 +525,9 @@ The [recipient qualification record](../reports/audits/2026-12-27-boot-recipient
 retains the passing controls separately from a preliminary `tpm2_policynv`
 process crash with an oversized 512-byte operand. Bounded operands avoid that
 input; neither the crash's cause nor general tool robustness is qualified.
-Native chain-bound release, UEFI/kernel consumption, protected installation,
+The separate [native recipient fixture](boot-recipient-release.md) now qualifies
+release and local management authentication using separately signed expected
+PCR values. Protected kernel consumption, installation,
 platform/TPM authentication and AArch64/physical qualification remain open.
 
 ## Qualification and native integration

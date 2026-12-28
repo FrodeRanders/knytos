@@ -223,8 +223,11 @@ The [explicit native fenced fixture](boot-installation.md#native-startup-scoped-
 acquires and verifies the same NV lock profile before selection and captures
 firmware PCRs 4/7 before child loading. Its image-change control distinguishes
 PCR 4 from unchanged firmware-policy PCR 7. No observed value is automatically
-accepted as a new release expectation; native key release and protected
-measurement enrollment remain open.
+accepted as a new release expectation. The [native recipient fixture](boot-recipient-release.md)
+now requires separately signed enrollment, exact object Name/policy and complete
+installed state, then authenticates management with a released fresh recipient.
+Protected kernel consumption, production enrollment and physical channel custody
+remain open.
 
 ## Protected integration still required
 

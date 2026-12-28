@@ -15,6 +15,7 @@ use super::{
 use crate::sha256;
 
 pub mod fence;
+pub mod recipient;
 
 pub const RESPONSE_CAPACITY: usize = 1024;
 const NO_SESSIONS: u16 = 0x8001;

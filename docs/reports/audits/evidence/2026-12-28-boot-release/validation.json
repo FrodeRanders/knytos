@@ -1,0 +1,65 @@
+{
+  "baseline": "2a69c99d",
+  "native_release_controls": 7,
+  "native_regression_controls": 5,
+  "host_checks": 119,
+  "new_recipient_tests": 6,
+  "ordinary_host_real_nv_test_ignored": 1,
+  "strict_clippy": {
+    "host_tests_examples": true,
+    "x86_uefi_recipient": true,
+    "aarch64_uefi_recipient": true
+  },
+  "workspace_format_check": true,
+  "python_syntax_files": 4,
+  "python_checks": [
+    {
+      "file": "test-boot-release-results.py",
+      "tests": 3,
+      "passed": true
+    },
+    {
+      "file": "test-boot-guard-results.py",
+      "tests": 10,
+      "passed": true
+    },
+    {
+      "file": "test-boot-handoff-results.py",
+      "tests": 3,
+      "passed": true
+    },
+    {
+      "file": "test-boot-image-policy.py",
+      "tests": 4,
+      "passed": true
+    },
+    {
+      "file": "test-boot-recipient-policy.py",
+      "tests": 2,
+      "passed": true
+    }
+  ],
+  "manual": {
+    "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+    "passes": 2,
+    "passed": true,
+    "pages": 286,
+    "sha256": "86d369e42ece267ffcce1f1bd65b90b7bbe0b8e9f29277c641b9375cfcde9830"
+  },
+  "captures": {
+    "preliminary": "seven native cases passed before final stage diagnostics; intermediate source snapshots unavailable",
+    "pre-final": "seven native cases passed before retaining public record/resource inputs; intermediate source snapshots unavailable",
+    "qualified": "seven native cases passed with explicit same-policy assertion and retained public inputs; source manifest matches final files",
+    "regression": "five existing native cases passed; no new recipient use",
+    "setup-diagnostics": "missing test-only std import and constant-chunk Clippy diagnostics; corrected before final qualification; no failed native campaign"
+  },
+  "limits": [
+    "Public fixture roots/passwords; no production enrollment",
+    "Plain software TPM channel; no identity authentication or parameter encryption",
+    "No protected kernel secret transfer or ExitBootServices qualification",
+    "No object-update/recovery/rollback/hierarchy exclusion qualification",
+    "No AArch64 execution or physical qualification",
+    "Known x86 UEFI dependency future-incompatibility warnings remain",
+    "No dependency changes or new advisory scan"
+  ]
+}

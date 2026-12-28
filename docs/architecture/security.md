@@ -117,14 +117,18 @@ A host software-TPM fixture now seals a fresh recipient under PCR, complete
 installation-state and Unseal-only policy, with verified boot-time NV write locks.
 The released key opens the installed management resource. Synthetic measurements
 and startup-scoped locks do not authenticate native entry or establish protected
-cross-reboot custody. Native release and hierarchy/recovery integration remain open.
+cross-reboot custody. Production custody and hierarchy/recovery integration remain open.
 
 The explicit native fenced fixture now acquires and verifies that startup-scoped
 NV profile before selection. It retains the full transport and attempted phase
 through rejection/child use and blocks observation replay. Firmware PCR 4/7
 capture precedes child loading; the signed image-change control isolates a PCR 4
 change from unchanged PCR 7. These observations are not protected enrollment or
-a native recipient-release policy.
+a recipient-release authority. A separate [native recipient fixture](../reference/boot-recipient-release.md)
+now verifies signed enrollment for complete state, expected PCRs and an exact
+policy-only TPM object. It releases a fresh key, authenticates installed management
+and retires its local secret owners before child entry. Protected kernel consumption
+and physical TPM/channel custody remain open.
 
 ## Local authority and revocation
 

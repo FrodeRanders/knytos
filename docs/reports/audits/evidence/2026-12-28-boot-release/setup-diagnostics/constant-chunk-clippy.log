@@ -1,0 +1,15 @@
+    Checking knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+error: using `chunks_exact` with a constant chunk size
+   --> crates/knytos-launch/src/trust/installation/tpm2/recipient.rs:387:47
+    |
+387 |         for (number, part) in snapshot.record.chunks_exact(32).enumerate() {
+    |                                               ^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<32>().0.iter()`
+    |
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: could not compile `knytos-launch` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `knytos-launch` (lib) due to 1 previous error
+error: could not compile `knytos-launch` (lib test) due to 1 previous error

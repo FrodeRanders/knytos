@@ -1,7 +1,13 @@
 //! Public development fixture. No production enrollment, TPM identity binding,
-//! recipient key release or Knytos kernel publication occurs in this executable.
+//! or Knytos kernel publication occurs in this executable. Recipient release
+//! requires its explicit disposable fixture feature and signed enrollment.
 use core::mem::MaybeUninit;
 
+#[cfg(not(feature = "recipient-fixture"))]
+use installation::nv::{
+    NvAccess,
+    NvStore,
+};
 use knytos_boot_guard::{
     BOOTSTRAP,
     CLUSTER,
@@ -17,10 +23,6 @@ use knytos_launch::trust::{
         BootArtifacts,
         OpenMode,
         Session,
-        nv::{
-            NvAccess,
-            NvStore,
-        },
         tpm2::{
             RESPONSE_CAPACITY,
             SubmitCommand,
@@ -59,6 +61,8 @@ pub enum GuardError {
     Path,
     Load(Status),
     Returned,
+    #[cfg(feature = "recipient-fixture")]
+    Release(installation::tpm2::recipient::ReleaseError),
 }
 impl core::fmt::Display for GuardError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -71,6 +75,8 @@ impl core::fmt::Display for GuardError {
             Self::RamDisk(status) => write!(f, "RamDisk({status:?})"),
             Self::Path => f.write_str("Path"),
             Self::Returned => f.write_str("Returned"),
+            #[cfg(feature = "recipient-fixture")]
+            Self::Release(error) => write!(f, "Release({error:?})"),
         }
     }
 }
@@ -125,7 +131,12 @@ fn open_transport() -> Result<FirmwareCommand, GuardError> {
         boot::open_protocol_exclusive::<Tcg>(tpm).map_err(|_| GuardError::TpmUnavailable)?;
     let capability = protocol.get_capability().map_err(|_| GuardError::TpmUnavailable)?;
     if !capability.tpm_present()
-        || capability.max_command_size < 67
+        || usize::from(capability.max_command_size)
+            < if cfg!(feature = "recipient-fixture") {
+                installation::tpm2::recipient::MAX_COMMAND
+            } else {
+                67
+            }
         || usize::from(capability.max_response_size) < RESPONSE_CAPACITY
     {
         return Err(GuardError::TpmUnavailable);
@@ -185,16 +196,94 @@ pub fn guard_fenced() -> ! {
     uefi::println!(" update={}", pcr.update_counter);
     // Borrow into the installed store; errors cannot destroy the fence. This
     // pre-boot frame has no kernel/IRQ guards and never returns after mutation.
-    if let Err(error) = guard_with_reader(&mut fence) {
+    #[cfg(feature = "recipient-fixture")]
+    let result = guard_with_recipient(&mut fence);
+    #[cfg(not(feature = "recipient-fixture"))]
+    let result = guard_with_reader(&mut fence);
+    if let Err(error) = result {
         reject(error);
     }
     reject(GuardError::Returned)
 }
+#[cfg(not(feature = "recipient-fixture"))]
 fn guard_with_reader<I: NvAccess>(reader: I) -> Result<(), GuardError> {
     let mut store = NvStore::installed(reader).map_err(GuardError::State)?;
+    guard_with_store(&mut store, |_, _| Ok(()))
+}
+#[cfg(feature = "recipient-fixture")]
+fn guard_with_recipient<S: SubmitCommand>(
+    fence: &mut installation::tpm2::fence::FencedNv<'_, S>,
+) -> Result<(), GuardError> {
+    use installation::{
+        CommitOutcome,
+        ProtectedStore,
+        Record,
+        tpm2::recipient::{
+            ENROLLMENT_LEN,
+            verify_enrollment,
+        },
+    };
+    struct Captured(Record);
+    impl ProtectedStore for Captured {
+        fn read_resolved(&mut self) -> Result<Option<Record>, installation::Error> {
+            Ok(Some(self.0))
+        }
+
+        fn compare_exchange(&mut self, _: Option<&Record>, _: &Record) -> CommitOutcome {
+            CommitOutcome::Rejected
+        }
+    }
+    // This private adapter captures only the exact fenced TPM state; filesystem
+    // modules and names never supply the installed expectation or authority.
+    let snapshot = fence.installed_snapshot().map_err(GuardError::State)?;
+    let mut store = Captured(*snapshot.record());
+    guard_with_store(&mut store, |selected, root| {
+        let bytes = crate::files::read(root, cstr16!("\\knytos\\recipient.bin"), ENROLLMENT_LEN)
+            .map_err(GuardError::Files)?;
+        let enrollment = verify_enrollment(
+            &bytes,
+            &BOOTSTRAP,
+            selected.installation_digest(),
+            snapshot.counter(),
+        )
+        .map_err(GuardError::Release)?;
+        uefi::println!("KNYTOS_BOOT_GUARD recipient enrollment verified");
+        let released = match fence.release_recipient(&enrollment, &snapshot) {
+            Ok(owner) => owner,
+            Err(retained) => {
+                let error = retained.error();
+                uefi::println!(
+                    "KNYTOS_BOOT_GUARD recipient rejected command=0x{:x}",
+                    retained.command_code()
+                );
+                let _retained = retained;
+                uefi::println!("KNYTOS_BOOT_GUARD rejected {}", GuardError::Release(error));
+                stop(GuardError::Release(error));
+            }
+        };
+        let resource = selected
+            .artifacts()
+            .management
+            .ok_or(GuardError::Release(installation::tpm2::recipient::ReleaseError::Selection))?;
+        let profile = released
+            .open_management(resource, selected.policy().policy().public())
+            .map_err(GuardError::Release)?;
+        uefi::println!("KNYTOS_BOOT_GUARD recipient management authenticated");
+        drop(profile);
+        uefi::println!("KNYTOS_BOOT_GUARD recipient owners retired");
+        Ok(())
+    })
+}
+fn guard_with_store<T: installation::ProtectedStore>(
+    store: &mut T,
+    consume: impl FnOnce(
+        &installation::SelectedBoot<'_>,
+        &mut uefi::proto::media::file::Directory,
+    ) -> Result<(), GuardError>,
+) -> Result<(), GuardError> {
     let bootstrap = BootstrapKey::new(BOOTSTRAP).map_err(|e| GuardError::State(e.into()))?;
     let cluster = knytos_launch::trust::cluster_id(CLUSTER).unwrap();
-    let mut session = Session::open(&mut store, &bootstrap, cluster, OpenMode::Installed)
+    let mut session = Session::open(store, &bootstrap, cluster, OpenMode::Installed)
         .map_err(GuardError::State)?;
     let mut filesystem = boot::get_image_file_system(boot::image_handle())
         .map_err(|e| GuardError::Files(e.status()))?;
@@ -221,6 +310,7 @@ fn guard_with_reader<I: NvAccess>(reader: I) -> Result<(), GuardError> {
         "KNYTOS_BOOT_GUARD selected policy={}",
         selected.policy().policy().public().sequence
     );
+    consume(&selected, &mut root)?;
     if !knytos_boot_guard::efi_application(selected.artifacts().loader) {
         return Err(GuardError::Load(Status::UNSUPPORTED));
     }

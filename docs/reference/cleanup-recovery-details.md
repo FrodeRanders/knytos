@@ -126,6 +126,15 @@ Current contracts: [capability admission](capability-admission.md),
 
 ### Captured boot preparation
 
+The [native recipient operation](boot-recipient-release.md) holds its complete
+fence borrow, typed policy-session phase, last command and erasing key arena.
+StartSubmitted and Flushing uncertainty retain the full owner without another
+command; local key bytes erase before a failure is exposed. A key is returned
+only after confirmed session flush. Consuming management authentication erases
+the recipient and returns the profile with its fence borrow. The native fixture
+retires that profile outside kernel/IRQ guards before child entry. Firmware
+copies, physical channel custody and kernel secret transfer remain unqualified.
+
 The native TPM `PendingFence` owns the complete transport, authorization borrow,
 indices and attempted-lock phase. Acquisition consumes it once. Failure returns
 the full inert owner; destruction retains the transport without unlock, protocol

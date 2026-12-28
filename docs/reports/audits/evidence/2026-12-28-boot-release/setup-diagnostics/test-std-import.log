@@ -1,0 +1,252 @@
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+error[E0433]: cannot find module or crate `std` in this scope
+ --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:2:5
+  |
+2 | use std::{cell::{Cell,RefCell},collections::VecDeque,rc::Rc};
+  |     ^^^ use of unresolved module or unlinked crate `std`
+  |
+  = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:68:98
+   |
+68 |         let mut extended=original.clone();extended.push(0);variants.push(extended);variants.push(std::vec![0;1025]);
+   |                                                                                                  ^^^ use of unresolved module or unlinked crate `std`
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:29:20
+   |
+29 |     let mut frames=std::vec![Ok(public),Ok(response(NO_SESSIONS,&blob(&[6;32]))),Ok(response(NO_SESSIONS,&session)),Ok(empty.clone())];
+   |                    ^^^ use of unresolved module or unlinked crate `std`
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:18:15
+   |
+18 |     let mut p=std::vec![0,8,0,11,0,0,0,0x12];p.extend(blob(policy));p.extend_from_slice(&[0,0x10]);p.extend(blob(&[8;32]));
+   |               ^^^ use of unresolved module or unlinked crate `std`
+
+error[E0433]: cannot find module or crate `std` in this scope
+ --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:7:36
+  |
+7 | struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+  |                                    ^^^ use of unresolved module or unlinked crate `std`
+  |
+  = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+  |
+1 + use alloc::vec;
+  |
+help: if you import `vec`, refer to it directly
+  |
+7 - struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+7 + struct Peer{frames:VecDeque<Result<vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+  |
+
+error[E0433]: cannot find module or crate `std` in this scope
+ --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:7:79
+  |
+7 | struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+  |                                                                               ^^^ use of unresolved module or unlinked crate `std`
+  |
+  = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+  |
+1 + use alloc::vec;
+  |
+help: if you import `vec`, refer to it directly
+  |
+7 - struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+7 + struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+  |
+
+error[E0433]: cannot find module or crate `std` in this scope
+ --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:7:93
+  |
+7 | struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+  |                                                                                             ^^^ use of unresolved module or unlinked crate `std`
+  |
+  = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+  |
+1 + use alloc::vec;
+  |
+help: if you import `vec`, refer to it directly
+  |
+7 - struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<std::vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+7 + struct Peer{frames:VecDeque<Result<std::vec::Vec<u8>,Error>>,calls:Rc<RefCell<std::vec::Vec<vec::Vec<u8>>>>,drops:Rc<Cell<usize>>}
+  |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:14:16
+   |
+14 | fn peer(frames:std::vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::...
+   |                ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+14 - fn peer(frames:std::vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::Vec::new())),drops:Rc::new(Cell::new(0))}}
+14 + fn peer(frames:vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::Vec::new())),drops:Rc::new(Cell::new(0))}}
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:14:37
+   |
+14 | fn peer(frames:std::vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::...
+   |                                     ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+14 - fn peer(frames:std::vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::Vec::new())),drops:Rc::new(Cell::new(0))}}
+14 + fn peer(frames:std::vec::Vec<Result<vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::Vec::new())),drops:Rc::new(Cell::new(0))}}
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:14:123
+   |
+14 | ...mes.into(),calls:Rc::new(RefCell::new(std::vec::Vec::new())),drops:Rc::new(Cell::new(0))}}
+   |                                          ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+   = note: struct `crate::otlp::tests::Vec` exists but is inaccessible
+help: consider importing this struct
+   |
+ 1 + use alloc::vec::Vec;
+   |
+help: if you import `Vec`, refer to it directly
+   |
+14 - fn peer(frames:std::vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(std::vec::Vec::new())),drops:Rc::new(Cell::new(0))}}
+14 + fn peer(frames:std::vec::Vec<Result<std::vec::Vec<u8>,Error>>)->Peer{Peer{frames:frames.into(),calls:Rc::new(RefCell::new(Vec::new())),drops:Rc::new(Cell::new(0))}}
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:15:34
+   |
+15 | fn response(tag:u16,body:&[u8])->std::vec::Vec<u8>{let mut r=tag.to_be_bytes().to_vec();r.extend_from_slice(&((10+body.len()) as u32...
+   |                                  ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+15 - fn response(tag:u16,body:&[u8])->std::vec::Vec<u8>{let mut r=tag.to_be_bytes().to_vec();r.extend_from_slice(&((10+body.len()) as u32).to_be_bytes());r.extend_from_slice(&0u32.to_be_bytes());r.extend_from_slice(body);r}
+15 + fn response(tag:u16,body:&[u8])->vec::Vec<u8>{let mut r=tag.to_be_bytes().to_vec();r.extend_from_slice(&((10+body.len()) as u32).to_be_bytes());r.extend_from_slice(&0u32.to_be_bytes());r.extend_from_slice(body);r}
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:16:23
+   |
+16 | fn blob(bytes:&[u8])->std::vec::Vec<u8>{let mut r=(bytes.len() as u16).to_be_bytes().to_vec();r.extend_from_slice(bytes);r}
+   |                       ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+16 - fn blob(bytes:&[u8])->std::vec::Vec<u8>{let mut r=(bytes.len() as u16).to_be_bytes().to_vec();r.extend_from_slice(bytes);r}
+16 + fn blob(bytes:&[u8])->vec::Vec<u8>{let mut r=(bytes.len() as u16).to_be_bytes().to_vec();r.extend_from_slice(bytes);r}
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:17:30
+   |
+17 | fn public(policy:&[u8;32])->(std::vec::Vec<u8>,[u8;34]){
+   |                              ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+17 - fn public(policy:&[u8;32])->(std::vec::Vec<u8>,[u8;34]){
+17 + fn public(policy:&[u8;32])->(vec::Vec<u8>,[u8;34]){
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:25:14
+   |
+25 | fn setup()->(std::vec::Vec<Result<std::vec::Vec<u8>,Error>>,InstalledSnapshot,VerifiedEnrollment){
+   |              ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+25 - fn setup()->(std::vec::Vec<Result<std::vec::Vec<u8>,Error>>,InstalledSnapshot,VerifiedEnrollment){
+25 + fn setup()->(vec::Vec<Result<std::vec::Vec<u8>,Error>>,InstalledSnapshot,VerifiedEnrollment){
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:25:35
+   |
+25 | fn setup()->(std::vec::Vec<Result<std::vec::Vec<u8>,Error>>,InstalledSnapshot,VerifiedEnrollment){
+   |                                   ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+25 - fn setup()->(std::vec::Vec<Result<std::vec::Vec<u8>,Error>>,InstalledSnapshot,VerifiedEnrollment){
+25 + fn setup()->(std::vec::Vec<Result<vec::Vec<u8>,Error>>,InstalledSnapshot,VerifiedEnrollment){
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:50:21
+   |
+50 |     let mut covered=std::vec::Vec::new();
+   |                     ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+   = note: struct `crate::otlp::tests::Vec` exists but is inaccessible
+help: consider importing this struct
+   |
+ 1 + use alloc::vec::Vec;
+   |
+help: if you import `Vec`, refer to it directly
+   |
+50 -     let mut covered=std::vec::Vec::new();
+50 +     let mut covered=Vec::new();
+   |
+
+error[E0433]: cannot find module or crate `std` in this scope
+  --> crates/knytos-launch/src/trust/installation/tpm2/recipient_tests.rs:67:131
+   |
+67 | ...(|n|original[..n].to_vec()).collect::<std::vec::Vec<_>>();
+   |                                          ^^^ use of unresolved module or unlinked crate `std`
+   |
+   = help: if you wanted to use a crate named `std`, use `cargo add std` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use alloc::vec;
+   |
+help: if you import `vec`, refer to it directly
+   |
+67 -         let original=valid[point].as_ref().unwrap();let mut variants=(0..original.len()).map(|n|original[..n].to_vec()).collect::<std::vec::Vec<_>>();
+67 +         let original=valid[point].as_ref().unwrap();let mut variants=(0..original.len()).map(|n|original[..n].to_vec()).collect::<vec::Vec<_>>();
+   |
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `knytos-launch` (lib test) due to 17 previous errors

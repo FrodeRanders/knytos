@@ -53,8 +53,9 @@ impl<S: SubmitCommand> FenceFailure<'_, S> {
 /// prevents ordinary NV writes only until startup clears the locks. Hierarchy
 /// deletion/reset exclusion and TPM identity remain the platform's obligations.
 pub struct FencedNv<'a, S: SubmitCommand> {
-    reader: ManuallyDrop<ReadOnlyNv<'a, S>>,
-    blocked: bool,
+    pub(super) reader: ManuallyDrop<ReadOnlyNv<'a, S>>,
+    pub(super) blocked: bool,
+    pub(super) release_started: bool,
 }
 /// A public observation, never an authenticated enrollment or release decision.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -104,6 +105,7 @@ impl<'a, S: SubmitCommand> PendingFence<'a, S> {
             Ok(()) => Ok(FencedNv {
                 reader: self.reader,
                 blocked: false,
+                release_started: false,
             }),
             Err(error) => Err(FenceFailure {
                 owner: self,

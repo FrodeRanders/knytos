@@ -40,10 +40,10 @@ pub struct NvStore<I: NvAccess> {
     blocked: bool,
 }
 
-struct Snapshot {
-    counter: u64,
-    active: Option<usize>,
-    record: Option<Record>,
+pub(super) struct Snapshot {
+    pub(super) counter: u64,
+    pub(super) active: Option<usize>,
+    pub(super) record: Option<Record>,
 }
 
 impl<I: NvAccess> NvStore<I> {
@@ -67,7 +67,7 @@ impl<I: NvAccess> NvStore<I> {
         })
     }
 
-    fn snapshot(&mut self) -> Result<Snapshot, Error> {
+    pub(super) fn snapshot(&mut self) -> Result<Snapshot, Error> {
         if self.blocked {
             return Err(Error::Blocked);
         }

@@ -1,0 +1,140 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 417B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#2 DONE 1.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update && apt-get install -y --no-install-recommends swtpm tpm2-tools python3 ca-certificates qemu-system-x86 ovmf mtools dosfstools && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 writing image sha256:5a9a55726538fbf8a0944475c1f05308a6b3c9c3c704ea1f2939b0872494af91 done
+#6 naming to docker.io/library/knytos-boot-guard-test:local done
+#6 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/veu9bii65zx84l0m1yp07k92g
+[
+    {
+        "Id": "sha256:5a9a55726538fbf8a0944475c1f05308a6b3c9c3c704ea1f2939b0872494af91",
+        "RepoTags": [
+            "knytos-boot-guard-test:local"
+        ],
+        "RepoDigests": [],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-27T13:24:08.855672418Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "sleep",
+                "infinity"
+            ],
+            "ArgsEscaped": true
+        },
+        "Architecture": "arm64",
+        "Os": "linux",
+        "Size": 321259796,
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/8843901d5a2960b301ec3a3d68e4ab0f98e13e2d0c4091c3b86b68713b21d9ff/diff",
+                "MergedDir": "/var/lib/docker/overlay2/5046tssfhh7xzlynooo63oktm/merged",
+                "UpperDir": "/var/lib/docker/overlay2/5046tssfhh7xzlynooo63oktm/diff",
+                "WorkDir": "/var/lib/docker/overlay2/5046tssfhh7xzlynooo63oktm/work"
+            },
+            "Name": "overlay2"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:5de7abcf0b931c66a9dd4d75fc69ae8b34866bcb2adf1e550e9a12a3bd156879",
+                "sha256:6d4a4995f8ddb7a9b815090cf2ae1e05266ec90548bb2ace1650cc17e23a9d0d"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-28T00:13:54.429399209Z"
+        }
+    }
+]
+2b108e754d6c1df15c27fc4763ced6d97060f28f893bc028b9ffcacaffbdb199
+......+....+...+.....+.......+.....+......+......+++++++++++++++++++++++++++++++++++++++*......+........+.............+..+.......+...+...............+.....+................+..+.......+...............+.....+++++++++++++++++++++++++++++++++++++++*...+.+............+...+..+......+.+.....+.........+......+.+...+..+....+...+.....+...+............+...+.......+..+....+.................+....+...+...+..+............+....+..+...............+.......+......+.........+...+..............+.........+.......+..............+.+..............+......+............+...+....+..............+.+...+......+.........+..+....+.................+...+....+..+......+.......+...............+........+.........+..................+.+......+...+......+......+...............+........+.......+......+...+...........+.+..++++++
+..+++++++++++++++++++++++++++++++++++++++*.+...............+......+++++++++++++++++++++++++++++++++++++++*...+.+...+..+.+.....+.............+.....+....+..+.+..+.+......+........+...+.......+........+.............+.....+.+.....+...+.......+...+.......................+...+......+.+............+....................+..........+..+...+.......+.........+..+....+.....................+...+.....+....+..+....+..+............+.+..+..........+..+.......++++++
+-----
+.....+...+...+.+++++++++++++++++++++++++++++++++++++++*.......+..+..........+......+..+....+++++++++++++++++++++++++++++++++++++++*.....+...+..+...+.........+...+.........+......+.......+..+......+....+.....+...+.+..+...............+...+....+......+.....+.+......+...+..+...+......+...............+....+............+..+.......+.....+...+......+.........+.+.........+...+...+.....+......+....+......+......+..+............+.+..................+..+....+.........+..+.......++++++
+..+....+......+.....+...+++++++++++++++++++++++++++++++++++++++*..+..............+.+...............+...+.....+.+........+...+.........+.+.....+...+......+...+.+......+........+..........+++++++++++++++++++++++++++++++++++++++*...+..++++++
+-----
+........+......+......+++++++++++++++++++++++++++++++++++++++*......+.+..+++++++++++++++++++++++++++++++++++++++*.+..+.+.....+...+............+.........+....+.....+....+.....++++++
+.....+.+.........+.....+.+..+...+....+...........+......................+..+....+..+.........+......+...+.+...+.....+.+.........+...+.........+.....+.........+.+.....+...+...+...+....+......+.........+......+..+.........+....+......+......+..+...+..................+......+..........+...+...........+.+.........+++++++++++++++++++++++++++++++++++++++*..+...+....+...+++++++++++++++++++++++++++++++++++++++*.+.......+...+......+.....+....+......+...........+....+......+...+...+..............+......+.........+....+..+....+.....+......+...+.+.........+.....+.+......+.................+.+..+...+.........+.......+..............+....+........+.......+.....+.......+......+.....+...++++++
+-----
+.........+++++++++++++++++++++++++++++++++++++++*.+..+++++++++++++++++++++++++++++++++++++++*..+..+.+..+.....................+....+......+.....+......+.+...+...........+.+..+...+...+.+......+.........+..............+......+......+.........+....+..+.......+.....+...+.......+.....+............+......+.......+..+......+....+.....+.+...+..+.............+...........+...+...+......................+............+........+.+.........+...+.....+...+......+.........+..........+..............+......+..........+..+...+......+.+...+.....+......................+.....+....+.....+..................+.+......+...+..+...+......+.......+..+.......+......+.........+......+.....+....+.....+...+............+...............+.+..+...+.......+..+...+................+......+.....+...............+....+..............+......+.......+...+..+.......+............+...............+.........+..+....+.........+.....+..........+..+..........+..+.......+...........+...+.......+...+......+...+........+....+........+.......+.....+....+.....+......+......+..........+.........+.....+.+........+.......+.....+.......+..+...+......+....+...........+.+......+..+.+............+..+.+..+.......+..+.+....................+...+......+....+..............+...+...+....+......+.....+.......+..+.+...........+......+....+......+..+............+.........+....+..+.+.................+.+...............+..+....+...............+........+...+..........+..................+.....+..........+......+...+..+....+............++++++
+..+.......+........+............+.+.........+...+........+....+++++++++++++++++++++++++++++++++++++++*......+......+..+++++++++++++++++++++++++++++++++++++++*..+..........+...........+....+........+...+.......+..+.+..+.............+..+....+...+.....+......+....+...+..............+.........+....+.....+...+....+...+...+.....+...+.......+...+..+.........................+...+.....+......+...+......+.+...........+.......+...+..+.......+.....+.........+................+...++++++
+-----
+INFO: reading raw edk2 varstore from /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/template.fd
+INFO: var store range: 0x64 -> 0x40000
+INFO: create variable KEK
+INFO: add KEK cert file /Users/froran/Projects/private/knytos/target/boot-release-preliminary/foreign.crt
+INFO: create variable db
+INFO: add db cert file /Users/froran/Projects/private/knytos/target/boot-release-preliminary/foreign.crt
+INFO: writing raw edk2 varstore to /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/inherited-vars.fd
+INFO: reading raw edk2 varstore from /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/inherited-vars.fd
+INFO: var store range: 0x64 -> 0x40000
+WARNING: variable PK not found
+INFO: delete variable: KEK
+INFO: delete variable: db
+INFO: create variable PK
+INFO: clear PK sigdb
+INFO: add PK cert file /Users/froran/Projects/private/knytos/target/boot-release-preliminary/pk.crt
+INFO: create variable KEK
+INFO: add KEK cert file /Users/froran/Projects/private/knytos/target/boot-release-preliminary/kek.crt
+INFO: create variable db
+INFO: add db cert file /Users/froran/Projects/private/knytos/target/boot-release-preliminary/db.crt
+INFO: add dummy dbx entry
+INFO: create variable dbx
+INFO: create variable SecureBootEnable
+INFO: set variable SecureBootEnable: True
+INFO: create variable CustomMode
+INFO: set variable CustomMode: False
+INFO: writing raw edk2 varstore to /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/enrolled-vars.fd
+INFO: reading raw edk2 varstore from /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/enrolled-vars.fd
+INFO: var store range: 0x64 -> 0x40000
+INFO: writing json varstore to /Users/froran/Projects/private/knytos/target/boot-release-preliminary/enrollment.json
+   Compiling knytos-boot-guard v0.1.0 (/Users/froran/Projects/private/knytos/tools/boot-guard)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 5.03s
+warning: the following packages contain code that will be rejected by a future version of Rust: chacha20 v0.10.2, curve25519-dalek v5.1.0, poly1305 v0.9.1, sha2 v0.11.0
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 2`
+Succeeded
+Succeeded
+Succeeded
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 5.49s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_handoff_management /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/credentials /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/resources /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/recipient.key`
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 8.60s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_guard_fixture /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/selection /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/loader.efi /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/config /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/kernel /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/resources/good.bin /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/recipient.key`
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.07s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_guard_fixture /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/changed-selection /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/loader.efi /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/config /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/kernel /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/changed-management /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/recipient.key`
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4.08s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_release_enrollment /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/selection/installation.bin 2 /Users/froran/Projects/private/knytos/target/boot-release-preliminary/pcr.expected /Users/froran/Projects/private/knytos/target/boot-release-preliminary/release.policy /Users/froran/Projects/private/knytos/target/boot-release-preliminary/recipient.name /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/enrollment`
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.08s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_release_enrollment /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/changed-selection/installation.bin 2 /Users/froran/Projects/private/knytos/target/boot-release-preliminary/pcr.expected /Users/froran/Projects/private/knytos/target/boot-release-preliminary/release.policy /Users/froran/Projects/private/knytos/target/boot-release-preliminary/recipient.name /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/changed-enrollment`
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.06s
+     Running `/Users/froran/Projects/private/knytos/target/debug/examples/generate_boot_release_enrollment /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/selection/installation.bin 3 /Users/froran/Projects/private/knytos/target/boot-release-preliminary/pcr.expected /Users/froran/Projects/private/knytos/target/boot-release-preliminary/release.policy /Users/froran/Projects/private/knytos/target/boot-release-preliminary/recipient.name /Users/froran/Projects/private/knytos/target/boot-release-1oh05p9n/counter-enrollment`
+PASS release-valid
+PASS release-other-guard
+PASS release-signature
+PASS release-missing
+PASS release-missing-object
+PASS release-management-change
+PASS release-counter-change

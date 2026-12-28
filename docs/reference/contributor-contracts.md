@@ -255,6 +255,12 @@ the corrected RPC polling paths, and the remaining notification gaps.
   API, and observation failure blocks its parent. Retain the transport and full
   authorization borrow in a terminal frame. A PCR snapshot is public observation,
   never authority to learn new protected release expectations.
+  Recipient release requires separately authenticated enrollment for the complete
+  installation, expected PCRs and exact policy-only object Name. Session creation,
+  policy, Unseal and flush retain one phase-correct owner; expose no key before
+  confirmed flush. Error erases local key bytes and retains the terminal session/
+  fence without replay. Consuming management preparation keeps the fence borrow
+  through local erasure. Plain policy sessions supply no protected physical bus.
 - Boot hardware composition prepares all storage/entropy/network driver grants
   before starting any sibling driver thread. Keep every boot hardware-driver
   image in the signed bootstrap set; preparation cannot wait on the object

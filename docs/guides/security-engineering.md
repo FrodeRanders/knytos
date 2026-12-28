@@ -429,6 +429,14 @@ on later observation errors rather than construct a replacement store. Treat
 native PCR snapshots as observations: expected release values require independent
 protected provisioning at the intended measurement phase.
 
+Bind separately signed release enrollment to complete installed state, approved
+PCR values and the sealed object's exact public Name/policy. A valid enrollment
+signature cannot rewrite a TPM object's policy. Retain one session phase through
+creation, policy evaluation, Unseal and confirmed flush; expose no key before
+that flush completes. On uncertainty, erase local secret bytes, retain the whole
+session/fence owner and prohibit transport reentry. A functional native policy
+session does not establish physical channel authentication or encryption.
+
 Use the lifecycle for the actual firmware image class. Application exit unloads
 an image; resident driver return has different obligations. Observe the owned
 image after rejected startup before attempting unload. A failed unload cannot

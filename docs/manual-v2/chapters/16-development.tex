@@ -230,7 +230,12 @@ The explicit native fenced fixture now acquires and verifies that NV profile
 before selection, retaining the complete owner on rejection. Firmware PCR 4/7
 capture precedes child loading; a signed image-change control changes PCR 4
 while PCR 7 stays unchanged. These observations supply no release enrollment.
-Native release, hierarchy exclusion and protected restart/recovery remain open.
+The separate native recipient fixture now verifies signed complete-state/PCR/
+object enrollment, releases a fresh TPM recipient and authenticates installed
+management. Confirmed session flush precedes key exposure; local recipient and
+profile owners retire before child entry. No opened secret is passed to the
+sentinel. Protected kernel consumption, physical channel custody, hierarchy
+exclusion and restart/recovery remain open.
 
 The native captured-state qualification covers x86 with public fixture keys and
 recipient material. Production builds remain disabled. Authenticated platform
