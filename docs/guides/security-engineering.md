@@ -429,6 +429,23 @@ on later observation errors rather than construct a replacement store. Treat
 native PCR snapshots as observations: expected release values require independent
 protected provisioning at the intended measurement phase.
 
+Revalidate installed state in the consuming kernel through its captured hardware
+transport, including the exact locked public profile and a stable full snapshot.
+Delivered module bytes are a comparison input, not a protected-store replacement.
+Carry the TPM engine/fence with the prepared trust and through publication; never
+replay firmware lock acquisition or release the mapping on uncertain completion.
+Select FIFO/CRB and firmware invocation from validated discovery, with independent
+Arm/x86 qualification. Missing early IRQ readiness needs a bounded terminal poll
+policy that preserves the caller's mask and complete accepted owner.
+
+Keep measured boot distinct from verification and custody. Limine PCR 8/9
+measurements need approved expectations at the actual kernel-side release phase.
+Production should keep ciphertext on persistent storage and protect node-local
+key use/release with enrolled TPM identity, complete installed state, rollback
+policy and privileged-writer/reset exclusion. A sealed key released into RAM
+still requires owned lifetime and erasure; enabling measurement is not permission
+to enable the production build mode.
+
 Bind separately signed release enrollment to complete installed state, approved
 PCR values and the sealed object's exact public Name/policy. A valid enrollment
 signature cannot rewrite a TPM object's policy. Retain one session phase through

@@ -17,6 +17,11 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [28 December kernel TPM state](2026-12-28-kernel-tpm.md) records independent
+  locked CRB reads before authority, retained transport ownership, the initial
+  ECAM collision and the cross-architecture block-placement correction. FIFO,
+  Arm TPM execution and protected kernel recipient custody remain open.
+
 - [28 December native recipient release](2026-12-28-boot-release.md) records
   signed enrollment, policy-only TPM release, management authentication and
   terminal session ownership. Kernel transfer and physical custody remain open.

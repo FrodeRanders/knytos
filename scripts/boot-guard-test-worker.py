@@ -75,6 +75,8 @@ def case(name, timeout):
             ]:
                 if name in guard_test.FENCE_CASES and name != "fence-unfenced-media":
                     attributes += "|write_stclear"
+                if name in guard_test.HANDOFF_CASES and name != "handoff-tpm-unlocked":
+                    attributes += "|write_stclear"
                 if name == "fence-wrong-attributes" and index == "0x1500041":
                     attributes = "authread|authwrite|no_da|write_stclear"
                 if name == "missing-index" and index == "0x1500042":
@@ -105,6 +107,8 @@ def case(name, timeout):
     guard = {"image-direct-child": "loader.efi", "image-unsigned-current": "unsigned-guard.efi", "image-foreign-current": "foreign.efi", "image-other-guard": "other-guard.efi", "certificate-other-guard": "other-guard.efi", "image-retired-guard": "retired-guard.efi", "certificate-retired-guard": "retired-guard.efi", "unsigned-guard": "unsigned-guard.efi", "foreign-guard": "foreign.efi"}.get(name, "guard.efi")
     if name in guard_test.FENCE_CASES and name != "fence-legacy-reader":
         guard = "other-fenced.efi" if name == "fence-other-guard" else "fenced-guard.efi"
+    if name in guard_test.HANDOFF_CASES and name != "handoff-tpm-unlocked":
+        guard = "fenced-guard.efi"
     run("mcopy", "-i", media, FIXTURE / guard, "::/EFI/BOOT/BOOTX64.EFI")
     files = {"loader": ("unsigned-child.efi" if name in ("unsigned-child", "fence-unsigned-child") else "loader.efi", "LOADER.EFI"), "config": ("config", "limine.conf"), "kernel": ("kernel", "kernel.elf"), "management": ("management", "management.bin")}
     if name in ("image-other-child", "certificate-other-child", "image-unsigned-child", "image-foreign-child"):
@@ -119,7 +123,7 @@ def case(name, timeout):
         files["loader"] = ("limine.efi", "LOADER.EFI")
         files["management"] = (name + ".management", "management.bin")
     for key, (source, destination) in files.items():
-        if name in ("management-missing", "valid-no-management", "handoff-absent", "handoff-duplicate-config") and key == "management":
+        if name in ("management-missing", "valid-no-management", "handoff-absent", "handoff-duplicate-config", "handoff-tpm-record") and key == "management":
             continue
         data = (FIXTURE / source).read_bytes()
         if name == key + "-tamper":
@@ -141,7 +145,8 @@ def case(name, timeout):
         tpm = subprocess.Popen(tpm_command, stdout=tpm_errors, stderr=tpm_errors)
         try:
             if name not in ("missing-tpm", "certificate-retired-guard"):
-                command += ["-chardev", f"socket,id=chrtpm,path={socket}.ctrl", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm", "-device", "tpm-tis,tpmdev=tpm0"]
+                device="tpm-crb" if name in guard_test.HANDOFF_CASES and name != "handoff-tpm-interface" else "tpm-tis"
+                command += ["-chardev", f"socket,id=chrtpm,path={socket}.ctrl", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm", "-device", device+",tpmdev=tpm0"]
                 deadline = time.monotonic() + 10
                 while not Path(socket + ".ctrl").exists():
                     if tpm.poll() is not None or time.monotonic() >= deadline:

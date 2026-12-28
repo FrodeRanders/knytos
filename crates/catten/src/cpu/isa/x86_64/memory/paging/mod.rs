@@ -322,7 +322,7 @@ impl AddressSpaceInterface for AddressSpace {
                 if range.1 - curr_page < (n_large_pages * Self::LARGE_PAGE_SIZE) as isize {
                     return Err(<MemoryInterfaceImpl as MemoryInterface>::Error::NoRequestedVAddrRegionAvailable);
                 }
-                if self.is_mapped_large_page(curr_page)? {
+                if pth_walker::PthWalker::new(self, curr_page).block_slot_occupied(false)? {
                     match page_iter.advance_by(nth_page) {
                         Ok(_) => {
                             //logln!("Large page {:?} is already mapped, skipping to next base address.", curr_page);
@@ -358,7 +358,7 @@ impl AddressSpaceInterface for AddressSpace {
                 if range.1 - curr_page < (n_huge_pages * Self::HUGE_PAGE_SIZE) as isize {
                     return Err(<MemoryInterfaceImpl as MemoryInterface>::Error::NoRequestedVAddrRegionAvailable);
                 }
-                if self.is_mapped_huge_page(curr_page)? {
+                if pth_walker::PthWalker::new(self, curr_page).block_slot_occupied(true)? {
                     match page_iter.advance_by(nth_page) {
                         Ok(_) => {
                             //logln!("Huge page {:?} is already mapped, skipping to next base address.", curr_page);

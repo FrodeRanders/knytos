@@ -560,8 +560,10 @@ These assumptions describe work still needed for production. The model adds
 no implementation or qualification of its assumed boundaries. The shared
 transaction core and host slot/counter adapter have executable tests, and a
 public native UEFI fixture delivers a captured boot volume to a kernel adapter.
-That adapter verifies complete input identity and management before early
-selection, retaining installation identity through publication. Its native
+That adapter independently reads a stable installed snapshot through native CRB,
+verifies the exact locked NV profile and compares the delivered record before
+complete input/management verification and early selection. It retains the TPM
+owner and installation identity through publication. Its native
 controls do not establish a refinement proof of the model's platform/storage
 assumptions. Separate hash-only firmware authorization rejects a retired signed
 guard, but an admitted child can execute directly. Image membership does not

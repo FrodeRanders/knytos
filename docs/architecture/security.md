@@ -100,11 +100,15 @@ complete selection and commit ordering against a required protected-store
 interface. The slot/counter backend runs against a software TPM in host
 qualification. A public UEFI guard also reads native TCG2 state, checks the
 captured selection and loads its exact EFI buffer under Secure Boot.
-The public captured-state kernel fixture verifies every delivered input,
+The public captured-state kernel fixture independently verifies locked TPM state
+over native CRB and compares its complete snapshot with the delivered record.
+It verifies every delivered input,
 authenticates/decrypts management before artifact authority selection, and retains
 the complete installation digest through policy publication. Its prepared secret
-owner moves into composition without another source lookup. The trusted module
-adapter still assumes the authenticated parent/fence. A separate disposable
+owner moves into composition without another source lookup, while the published
+trust retains the TPM engine/fence. This still assumes authenticated platform
+discovery and chain origin and uses public fixture enrollment/recipient material.
+A separate disposable
 firmware policy authorizes only selected guard/child Authenticode identities
 and rejects a retired guard despite its trusted-certificate signature.
 An enrolled child can still execute directly: image membership does not establish
@@ -129,6 +133,18 @@ now verifies signed enrollment for complete state, expected PCRs and an exact
 policy-only TPM object. It releases a fresh key, authenticates installed management
 and retires its local secret owners before child entry. Protected kernel consumption
 and physical TPM/channel custody remain open.
+
+Production node custody should leave only ciphertext and public enrollment on
+the NVMe object store. Each enrolled TPM protects a sealed recipient secret or
+an appropriate non-exportable asymmetric key, with release/use authorized by
+approved boot measurements and complete rollback-resistant installed state.
+Limine's measured configuration records configuration/kernel in PCRs 8/9;
+measurement alone is not verification against an approved reference. A sealed
+key becomes plaintext in RAM after release and needs the same owned lifetime
+and erasure as other secrets. The current release fixture's PCR 4/7 policy does
+not yet qualify that kernel-side phase. FIFO and CRB transports, including Arm
+firmware discovery/start methods, are separate platform acceptance gates. See
+[transport profiles](../reference/boot-installation.md#native-tpm-transport-profiles).
 
 ## Local authority and revocation
 

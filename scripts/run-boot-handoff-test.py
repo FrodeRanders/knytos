@@ -41,7 +41,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--openssl", type=Path, default=Path(shutil.which("openssl") or "openssl"))
-    parser.add_argument("--cases", help="comma-separated handoff cases, default all nine")
+    parser.add_argument("--cases", help="comma-separated handoff cases, default all registered cases")
     args = parser.parse_args()
     guard = module("guard", "run-boot-guard-test.py")
     cases = args.cases.split(",") if args.cases else list(guard.HANDOFF_CASES)

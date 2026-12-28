@@ -145,11 +145,25 @@ use and rejection, outside kernel/IRQ guards. Startup reset, hierarchy deletion,
 recipient release/erasure and physical TPM qualification remain outside this
 [native fence contract](boot-installation.md#native-startup-scoped-nv-fence-and-pcr-capture).
 
-`PreparedBootTrust` retains the captured installation digest, recipient and
-prepared erasing management resource through early selection. Composition moves
+The kernel CRB owner retains locality zero and one uncached device-page mapping;
+the global kernel root owns its leaf and original intermediate table charges for
+the kernel lifetime. BSP polling leaves the address-space guard before I/O,
+preserves the outer IRQ mask and has one absolute deadline plus a stalled-clock
+ceiling. A failed command retains the complete engine and blocks reentry; no
+timeout/destructor resets, cancels, wipes in-flight buffers, unmaps or refunds.
+Locked-state adoption sends no write-lock commands. The stable TPM snapshot must
+equal the delivered installation module before selection. No CPU data-frame
+ownership transfers at this boundary. FIFO/Arm discovery and transport remain
+separate qualification work.
+
+`PreparedBootTrust` retains that complete TPM/fence/snapshot, captured installation
+digest, recipient and prepared erasing management resource through early selection.
+Successful publication moves the TPM owner into kernel-lifetime `InstalledTrust`.
+Composition moves
 the profile outside the policy lock; a still-held profile rejects before lock
 entry. Publication compares complete installation identity as well as policy
-identity, and rejection restores the same management owner to its preparation.
+identity, and rejection restores the same management owner to its preparation
+while retaining the TPM owner.
 The [native handoff controls](../reports/audits/2026-12-27-boot-handoff.md)
 exercise held-profile rejection before legitimate publication and exact/missing/
 changed installation identity in deferred scoped slots after live publication. Inherited Limine data remains boot-owned. This

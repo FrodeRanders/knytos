@@ -8,6 +8,8 @@ pub mod iort;
 pub mod ivrs;
 pub mod madt;
 pub mod mcfg;
+#[cfg(feature = "boot_handoff_test")]
+pub mod tpm2;
 
 #[repr(u8)]
 pub enum GasAddressSpace {

@@ -14,6 +14,7 @@ use super::{
 };
 use crate::sha256;
 
+pub mod crb;
 pub mod fence;
 pub mod recipient;
 

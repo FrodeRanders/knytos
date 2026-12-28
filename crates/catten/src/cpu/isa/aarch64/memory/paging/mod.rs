@@ -392,7 +392,7 @@ impl AddressSpaceInterface for AddressSpace {
             return Err(<MemoryInterfaceImpl as MemoryInterface>::Error::VAddrNotLargePageAligned);
         }
         self.find_free_region_generic(n_large_pages, range, LARGE_PAGE_SIZE, |s, v| {
-            s.is_mapped_large_page(v)
+            walker::Walker::new(s, v).block_slot_occupied(false)
         })
     }
 
@@ -405,7 +405,7 @@ impl AddressSpaceInterface for AddressSpace {
             return Err(<MemoryInterfaceImpl as MemoryInterface>::Error::VAddrNotHugePageAligned);
         }
         self.find_free_region_generic(n_huge_pages, range, HUGE_PAGE_SIZE, |s, v| {
-            s.is_mapped_huge_page(v)
+            walker::Walker::new(s, v).block_slot_occupied(true)
         })
     }
 

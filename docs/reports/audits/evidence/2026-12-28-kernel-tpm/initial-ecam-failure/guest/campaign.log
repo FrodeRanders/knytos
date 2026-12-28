@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/tmp/worker.py", line 188, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/worker.py", line 177, in main
+    summary["results"].append(case(name, int(sys.argv[2])))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/worker.py", line 159, in case
+    if serial.exists() and guard_test.observed_result(serial.read_bytes(), guard_test.CASES[name]):
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/run-boot-guard-test.py", line 86, in observed_result
+    return observed_handoff_result(text, expected)
+  File "/tmp/run-boot-guard-test.py", line 191, in observed_handoff_result
+    raise RuntimeError("positive handoff panicked")
+RuntimeError: positive handoff panicked

@@ -5,6 +5,7 @@ import unittest
 spec=importlib.util.spec_from_file_location('handoff',Path(__file__).resolve().parents[1]/'run-boot-guard-test.py')
 handoff=importlib.util.module_from_spec(spec); spec.loader.exec_module(handoff)
 GUARD=b'KNYTOS_BOOT_GUARD selected policy=7\n'
+LOCKED=b'[boot handoff fixture] TPM locked snapshot counter=2 PCR-update=126\n'
 AUTHORITY=b'[boot trust] artifact authority selected before platform services\n'
 IDENTITY=b'[boot handoff fixture] installation identity controls passed\n'
 PUBLISHED=b'[boot trust] admission policy published: revision=7\n'
@@ -14,12 +15,12 @@ class Results(unittest.TestCase):
    selected=f'[boot handoff fixture] selected installed revision=1 policy=7 management={presence}\n'.encode()
    consumed=f'[boot handoff fixture] management resource consumed: present={presence}\n'.encode()
    retained=b'[boot handoff fixture] profile publication rejection retained owner\n' if presence=='true' else b''
-   success=GUARD+selected+AUTHORITY+retained+consumed+PUBLISHED+IDENTITY
+   success=GUARD+LOCKED+selected+AUTHORITY+retained+consumed+PUBLISHED+IDENTITY
    expected='handoff-success-'+presence
    for n in range(len(success)): self.assertFalse(handoff.observed_result(success[:n],expected))
    self.assertTrue(handoff.observed_result(success,expected))
    self.assertTrue(handoff.observed_result(success.replace(b'\n',b'\r\n'),expected))
-   for data in [selected+AUTHORITY+retained+consumed+PUBLISHED+IDENTITY, GUARD+consumed+AUTHORITY+IDENTITY+retained+selected+PUBLISHED,success+b'Kernel panic:\n']:
+   for data in [selected+AUTHORITY+retained+consumed+PUBLISHED+IDENTITY, GUARD+consumed+AUTHORITY+IDENTITY+retained+selected+PUBLISHED,success+b'Kernel panic:\n',success.replace(LOCKED,b'')]:
     with self.assertRaises(RuntimeError): handoff.observed_result(data,expected)
  def test_negative_requires_parent_and_exact_panic_before_any_authority(self):
   for expected in handoff.HANDOFF_CASES.values():

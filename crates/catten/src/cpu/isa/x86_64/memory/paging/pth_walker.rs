@@ -234,6 +234,28 @@ impl<'vas, Prepare: FnMut(TableScope) -> bool> PthWalker<'vas, Prepare> {
         Ok(())
     }
 
+    /// Placement tests the descriptor slot, not just a leaf of the requested
+    /// size. A child table (including an empty retained one) occupies it too.
+    pub fn block_slot_occupied(&self, huge: bool) -> WalkerResult<bool> {
+        let result = (|| {
+            let root = self.root_table_ptr()?;
+            let pdpt = self.walk_next_level(root, self.vaddr.pml4_index(), false, false)?;
+            let entry = unsafe { (*pdpt)[self.vaddr.pdpt_index()] };
+            if !entry.is_present() {
+                return Ok(false);
+            }
+            if huge || entry.get_page_size() {
+                return Ok(true);
+            }
+            let pd = self.walk_next_level(pdpt, self.vaddr.pdpt_index(), false, true)?;
+            Ok(unsafe { (*pd)[self.vaddr.pd_index()].is_present() })
+        })();
+        match result {
+            Err(WalkerError::Unmapped) => Ok(false),
+            other => other,
+        }
+    }
+
     pub fn map_page(
         &mut self,
         frame: PAddr,

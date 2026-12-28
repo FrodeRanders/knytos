@@ -17,6 +17,7 @@ use knytos_launch::trust::{
 use zeroize::Zeroizing;
 
 use super::PreparedBootTrust;
+pub(super) mod tpm;
 
 pub(crate) const CLUSTER: &[u8] = b"installation-tests";
 const BOOTSTRAP: [u8; 32] = [
@@ -25,8 +26,8 @@ const BOOTSTRAP: [u8; 32] = [
 ];
 
 // Documented ABI boundary: the authenticated parent transfers one immutable
-// public snapshot. The guard's captured owner spans the nonreturning boot
-// handoff. This supplies no independent writer fence or production enrollment.
+// public snapshot after the kernel independently reads the locked TPM state.
+// The retained native transport supplies no production TPM identity or custody.
 struct CapturedRecord(Record);
 impl ProtectedStore for CapturedRecord {
     fn read_resolved(&mut self) -> Result<Option<Record>, installation::Error> {
@@ -57,7 +58,12 @@ pub(crate) fn prepare() -> PreparedBootTrust {
     let artifacts = modules
         .artifacts(executable.data())
         .unwrap_or_else(|error| panic!("[boot handoff fixture] executable rejected: {error:?}"));
-    let mut store = CapturedRecord(*modules.record);
+    let hardware = tpm::capture();
+    assert!(
+        modules.record == hardware.record(),
+        "[boot handoff fixture] TPM installation mismatch"
+    );
+    let mut store = CapturedRecord(*hardware.record());
     let bootstrap = BootstrapKey::new(BOOTSTRAP).unwrap();
     let mut session = Session::open(
         &mut store,
@@ -75,6 +81,7 @@ pub(crate) fn prepare() -> PreparedBootTrust {
         PreparedBootTrust::verified(*selected.policy(), CLUSTER, Zeroizing::new([77; 32]))
             .unwrap_or_else(|_| panic!("[boot handoff fixture] recipient mismatch"));
     prepared.installation_digest = Some(selected.installation_digest());
+    prepared.tpm = Some(hardware);
     // Authenticate/decrypt once, outside boot-slot locks and before artifact
     // authority selection. The resulting erasing owner moves into composition.
     prepared.handoff_management = artifacts
@@ -102,6 +109,7 @@ pub(crate) fn check_retained_profile(
     };
     let identity = (profile.bytes().as_ptr(), profile.bytes().len());
     let installation = prepared.installation_digest;
+    let tpm_record = *prepared.tpm.as_ref().expect("retained TPM owner").record();
     let returned = match prepared.publish(name_service) {
         Err(returned) => returned,
         Ok(_) => panic!("[boot handoff fixture] held profile reached publication"),
@@ -109,6 +117,7 @@ pub(crate) fn check_retained_profile(
     let profile = returned.handoff_management.as_ref().expect("retained management owner");
     assert_eq!((profile.bytes().as_ptr(), profile.bytes().len()), identity);
     assert_eq!(returned.installation_digest, installation);
+    assert_eq!(returned.tpm.as_ref().expect("returned TPM owner").record(), &tpm_record);
     assert!(super::configured_admission_trust().is_none());
     crate::logln!("[boot handoff fixture] profile publication rejection retained owner");
     returned

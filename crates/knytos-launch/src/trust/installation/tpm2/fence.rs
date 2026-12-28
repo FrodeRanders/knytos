@@ -65,6 +65,23 @@ pub struct PcrSnapshot {
     pub pcr7: [u8; 32],
 }
 impl<'a, S: SubmitCommand> PendingFence<'a, S> {
+    /// Kernel handover boundary: verify an already-locked profile without
+    /// replaying guard acquisition. Platform/transport origin and prior writer
+    /// quiescence are caller obligations; this alone proves no measured chain.
+    pub fn adopt_locked(mut self) -> Result<FencedNv<'a, S>, FenceFailure<'a, S>> {
+        match qualify(&mut self.reader, LOCKED) {
+            Ok(()) => Ok(FencedNv {
+                reader: self.reader,
+                blocked: false,
+                release_started: false,
+            }),
+            Err(error) => Err(FenceFailure {
+                owner: self,
+                error,
+            }),
+        }
+    }
+
     pub fn new(
         transport: S,
         indices: [u32; 3],

@@ -7,6 +7,13 @@ requires the [native NV fence](boot-installation.md#native-startup-scoped-nv-fen
 Production remains disabled. Kernel secret transfer, authenticated physical TPM
 transport, protected enrollment and restart/recovery remain acceptance gates.
 
+The independent [kernel CRB fixture](boot-installation.md#native-tpm-transport-profiles)
+now verifies locked NV state and retains its transport through trust publication.
+It still uses a compiled public recipient; it neither receives this fixture's
+released key nor performs protected kernel-side release. Limine PCR 8/9 binding
+at that release phase, FIFO support and Arm CRB/discovery qualification remain
+required follow-on work.
+
 ## Signed enrollment
 
 `CBRKEY01` is exactly 256 bytes. There are no optional fields, alternate roots,

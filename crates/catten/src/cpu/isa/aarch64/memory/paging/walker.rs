@@ -272,6 +272,28 @@ impl<'vas, Prepare: FnMut(TableScope) -> bool> Walker<'vas, Prepare> {
         Ok(())
     }
 
+    /// A valid child-table descriptor also occupies a prospective block slot,
+    /// even if dynamic unmap has left its subtree empty and cached.
+    pub fn block_slot_occupied(&self, huge: bool) -> WalkerResult<bool> {
+        let result = (|| {
+            let root = self.root_table_ptr()?;
+            let l1 = self.walk_next_level(root, self.vaddr.pml4_index())?;
+            let entry = unsafe { (*l1)[self.vaddr.pdpt_index()] };
+            if !entry.is_valid() {
+                return Ok(false);
+            }
+            if huge || entry.is_block() {
+                return Ok(true);
+            }
+            let l2 = self.walk_next_level(l1, self.vaddr.pdpt_index())?;
+            Ok(unsafe { (*l2)[self.vaddr.pd_index()].is_valid() })
+        })();
+        match result {
+            Err(WalkerError::Unmapped) => Ok(false),
+            other => other,
+        }
+    }
+
     /// Ensure the root (L0) table exists, allocating one if the relevant TTBR is
     /// empty. Kernel (higher half) mappings already have a root established by
     /// Limine; freshly created user address spaces may not.

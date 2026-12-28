@@ -37,6 +37,16 @@ implemented. A future compactor must detach into an owning transaction, establis
 walk quiescence, and only then recycle/refund frames. Failed invalidation must
 retain or quarantine ownership.
 
+Large/huge virtual-space discovery checks descriptor-slot occupancy on both
+architectures. A live smaller-page subtree, an empty retained subtree or an
+enclosing block excludes that slot. Checking only for a leaf of the requested
+size would report an occupied slot as available and cause a later mapping to
+reject `AlreadyMapped`. Discovery performs no allocation, promotion or teardown.
+The private-root block-placement fixture checks both sizes with a non-base small
+leaf and again after unmap, including bounded-range rejection, unchanged table
+charges/active root and exact backing recovery. The native TPM/ECAM composition
+also exercises an early small kernel MMIO leaf followed by large ECAM placement.
+
 ## Publication and data-frame release
 
 New child tables are zeroed before their parent link becomes valid. A release

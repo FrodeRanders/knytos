@@ -208,10 +208,13 @@ requires protected installation and key custody.
 
 The public UEFI guard reads the installed slot/counter state through TCG2 and
 gives its child a captured FAT16 boot volume. The \texttt{boot\_handoff\_test}
-kernel verifies the delivered record, loader, configuration, executable and
+kernel independently verifies locked TPM state over native CRB, reads a stable
+complete snapshot and requires the delivered record to match it. It then verifies
+loader, configuration, executable and
 optional management input. Management authentication/decryption precedes early
 artifact authority selection. The prepared secret owner moves into composition,
 and complete installation identity remains bound through policy publication.
+The TPM engine/fence remains with the prepared and published trust owner.
 Mixed embedded and handed-off management sources reject. The independent
 compiled-state fixture remains separately selectable, with no error fallback.
 
@@ -241,6 +244,13 @@ The native captured-state qualification covers x86 with public fixture keys and
 recipient material. Production builds remain disabled. Authenticated platform
 and TPM identity, independent-writer exclusion, verifier rollback protection,
 recipient custody, AArch64 execution and physical qualification remain open.
+FIFO support is required for QEMU Arm \texttt{virt}; CRB is also a target on x86
+and Arm platforms advertising it. Discovery and firmware start methods must be
+qualified independently. Limine's measured configuration enables PCR 8/9
+measurements, but approved kernel-side release expectations are still required.
+Production node custody should keep ciphertext on NVMe and protect the node's
+recipient secret or key operations with its enrolled TPM. Released keys still
+need owned RAM lifetime and erasure; production mode remains gated.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]

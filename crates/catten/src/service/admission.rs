@@ -22,6 +22,8 @@ pub(crate) struct PreparedBootTrust {
     recipient: Zeroizing<[u8; 32]>,
     #[cfg(feature = "boot_handoff_test")]
     pub(super) handoff_management: Option<knytos_launch::management::sealed::PreparedProfile>,
+    #[cfg(feature = "boot_handoff_test")]
+    pub(super) tpm: Option<boot_handoff::tpm::CapturedTpm>,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -62,6 +64,8 @@ impl PreparedBootTrust {
             recipient,
             #[cfg(feature = "boot_handoff_test")]
             handoff_management: None,
+            #[cfg(feature = "boot_handoff_test")]
+            tpm: None,
         })
     }
 
@@ -81,6 +85,8 @@ impl PreparedBootTrust {
             recipient: Zeroizing::new(DEVELOPMENT_RECIPIENT_PRIVATE_KEY),
             #[cfg(feature = "boot_handoff_test")]
             handoff_management: None,
+            #[cfg(feature = "boot_handoff_test")]
+            tpm: None,
         }
     }
 
@@ -137,6 +143,8 @@ impl BootTrust {
 struct InstalledTrust {
     view: BootTrust,
     recipient: Zeroizing<[u8; 32]>,
+    #[cfg(feature = "boot_handoff_test")]
+    _tpm: Option<boot_handoff::tpm::CapturedTpm>,
 }
 
 struct SelectedPolicy {
@@ -257,6 +265,8 @@ fn publish_into(
     state.installed = Some(InstalledTrust {
         view,
         recipient: prepared.recipient,
+        #[cfg(feature = "boot_handoff_test")]
+        _tpm: prepared.tpm,
     });
     Ok(result)
 }

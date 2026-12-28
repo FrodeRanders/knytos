@@ -292,14 +292,19 @@ through Limine, checks its 64 MiB bound and uses those bytes for selection.
 | `knytos.configuration` | `limine.conf` |
 | `knytos.management`, optional | `MANAGE.BIN` |
 
-The authenticated guard/loader supplies this snapshot as a trusted ABI input.
-The kernel's private `CapturedRecord` adapter permits only installed-state reads;
-write/commit rejects. An ordinary file or arbitrary Limine module cannot create
-protected installation authority. This fixture still assumes the guard's origin
-and installation fence, and uses an independently compiled public anchor,
-cluster and recipient. It does not authenticate a TPM again in the kernel,
-prevent an older signed verifier from running, settle independent writers or
-provide production custody.
+The kernel independently reads the TPM before accepting the delivered record.
+It requires the exact locked public definitions/Names of the counter and both
+slots, then reads counter/slots/counter through `FencedNv::installed_snapshot`.
+`PendingFence::adopt_locked` verifies this existing state without replaying the
+guard's write-lock commands. The module must equal the complete TPM-selected
+record. Only that independently captured record enters the private, read-only
+`CapturedRecord` adapter. Missing TPM state, an unlocked index or a different
+record cannot fall back to module-only trust.
+
+This remains a public fixture with compiled anchor, cluster, recipient and NV
+authorization. ACPI and the guarded boot chain are trusted platform inputs; a
+working MMIO transport does not authenticate a physical TPM, exclude hierarchy
+administration/reset, authorize the measurement chain or provide key custody.
 
 Before AP startup or platform artifact selection, the BSP opens that record
 through the shared installed-state verifier and compares the entire selection
@@ -308,12 +313,14 @@ When management is present, it verifies the signature/context and decrypts once
 against this same policy and recipient. Rejection precedes artifact authority
 selection. Absence is accepted only when the installed record also says absent.
 
-The resulting `PreparedBootTrust` owns the recipient and prepared erasing
-management profile. It also retains the complete installation digest. The boot
+The resulting `PreparedBootTrust` owns the recipient, prepared erasing
+management profile and complete TPM transport/fence/snapshot. It also retains
+the complete installation digest. The boot
 slot captures that digest alongside the policy and its signed digest. Taking
 the preparation leaves all selected identities intact. Publication must match
 all of them: another installation under the same signed policy is insufficient.
-The published `BootTrust` snapshot keeps the installation identity.
+The published `BootTrust` snapshot keeps the installation identity, and its
+containing `InstalledTrust` retains the TPM owner for the kernel lifetime.
 
 Scheduler-owned composition moves the profile out of that same preparation,
 without decrypting or selecting another source. Publication rejects a still-held
@@ -326,7 +333,7 @@ management launch path. Module backing stays inherited and outside
 Native controls reject missing/changed installation identity under the same
 policy and confirm that exact identity publishes. A present-profile control
 submits an unstarted publication rejection and checks the same profile pointer,
-length and installation identity survive before the legitimate transfer. These
+length, installation identity and TPM owner survive before the legitimate transfer. These
 qualify this boot path only. Forced termination, wider caller/IRQ/destructor
 contexts and physical erasure remain open.
 
@@ -340,13 +347,71 @@ The runner builds test-mode x86 services, signs a private copy under the public
 fixture artifact root, builds the `acpi,boot_handoff_test` release kernel, checks
 native assembly permissions and creates disposable P-384 management credentials.
 It invokes the guard campaign in the same process, retaining temporary inputs
-through confirmed guest/container disposal. Each of the nine cases has a fixed
-180-second deadline. Positive results require full selection, artifact authority, profile-owner
+through confirmed guest/container disposal. Each registered case has a fixed
+180-second deadline. Positive results require a native locked-TPM snapshot,
+full selection, artifact authority, profile-owner
 rejection when present, resource consumption and policy publication in order,
 followed by the deferred scoped installation-identity controls. Negative results require an exact kernel diagnostic before any artifact
-selection or policy publication. The [qualification](../reports/audits/2026-12-27-boot-handoff.md)
-retains inputs, case captures and the separate preliminary scopes. Network TLS,
+selection or policy publication. The [kernel TPM qualification](../reports/audits/2026-12-28-kernel-tpm.md)
+retains the current captures and separate initial failure. The
+[earlier handoff qualification](../reports/audits/2026-12-27-boot-handoff.md)
+preserves its original scope. Network TLS,
 security time, rotation, custody and physical-platform gates are unchanged.
+
+### Native TPM transport profiles
+
+`installation::tpm2::SubmitCommand` is shared by the NV, fence and recipient
+policy layers. Transport selection follows validated platform discovery, rather
+than CPU architecture or a fixed-address fallback. Both FIFO and CRB are required
+targets. The current kernel adapter is an explicitly selected x86 CRB fixture;
+it does not claim AArch64 or general TPM support.
+
+| Platform/interface | Current boundary |
+| --- | --- |
+| x86 QEMU q35, direct CRB | Kernel fixture requires exactly one checksum-valid revision-4, 76-byte client TPM2 ACPI table, start method 7 and a page-aligned control-area base. |
+| x86 TIS/FIFO | Required follow-on transport; this CRB fixture rejects it before MMIO or artifact authority. |
+| AArch64 QEMU `virt`, `tpm-tis-device` | Requires a FIFO engine and validated firmware discovery/MMIO/clock adapter. Not implemented by the x86 fixture. |
+| AArch64 SBSA, direct CRB | Required target alongside FIFO. Needs Arm mapping, barriers, clock and firmware/start-method qualification; not qualified by x86 results. Firmware-mediated CRB needs its own invocation contract. |
+
+QEMU documents the [Arm sysbus FIFO interface](https://www.qemu.org/docs/master/specs/tpm.html).
+[SBSA 7.2 §1.7.10](https://documentation-service.arm.com/static/6728dba3c7fc0d1f211d841f)
+recommends FIFO for directly accessible discrete TPMs and describes the fixed
+buffer-address limitation of CRB chips. SBSA does not imply that every Arm
+platform exposes direct CRB. Reject unsupported discovery/start methods instead
+of driving another interface or reusing an address after validation fails.
+
+The CRB engine owns locality zero and one mapped 4 KiB page. Both advertised
+buffers must remain wholly inside that page, above the register area, with at
+least the shared 1024-byte response capacity. It never follows an external
+command/response address, changes the buffer pointers, resets the TPM or retries
+an accepted command. It rechecks the captured profile before submission and
+after completion, validates the complete response length/tag, and erases used
+device buffers before copying a successful response into the caller's arena.
+
+The BSP reserves a fresh supervisor/NX/uncached kernel MMIO mapping and releases
+the address-space guard before hardware access. The caller has interrupts masked,
+no enclosing kernel guard, and no APs or services running. No TPM IRQ/readiness
+producer is installed at this phase: locality acquisition and each command use
+bounded status polling with one absolute two-second TSC deadline and a
+20-million-observation ceiling for a stalled clock. This is a terminal fixture
+policy, not event-driven readiness or a general TPM latency guarantee.
+Timeout, malformed completion, changed buffers or abandonment retains the engine,
+locality, mapping and original kernel page-table backing without cancellation,
+scrubbing an in-flight buffer, unmapping or replay. `CrbFailure` has no extraction
+or retry API. Later calls on a failed live engine reject without MMIO. The global
+kernel address space owns the fresh leaf and any intermediate tables for its
+lifetime; this adapter adopts no CPU data frame and issues no release/refund.
+
+Measured boot and custody are separate gates. `limine-measured.conf` enables
+configuration/kernel measurements in PCRs 8/9. The current recipient fixture
+uses separately enrolled PCRs 4/7 and complete installed state; it does not yet
+qualify a kernel-side release phase including the executed kernel/configuration.
+Production should keep encrypted resources and public enrollment on the object
+store, with each node's recipient secret sealed by its enrolled TPM or operations
+performed by an appropriate non-exportable TPM key. A released secret still needs
+owned RAM lifetime and erasure. Approved measurements, TPM identity, installation
+rollback, hierarchy/reset/recovery and protected release must all be qualified
+before `KNYTOS_TRUST_MODE=production` can be enabled.
 
 ### Return and teardown
 
@@ -567,9 +632,11 @@ removal even if creation did not return successfully. Unconfirmed disposal
 fails the campaign. Private inputs belong to its temporary-directory owner. The fixture cannot protect against a host
 operator restoring the emulator's entire private state.
 
-The next implementation must independently enforce the selected verifier and
-recipient custody, qualify writer exclusion/recovery, and execute the complete
-path on AArch64. Kernel consumption is implemented only in the public fixture. It must
+The next work must add FIFO and Arm CRB discovery/transport qualification, bind
+kernel-side release to approved measurements at the actual executed phase,
+independently enforce the selected verifier and recipient custody, and qualify
+writer exclusion/recovery. The complete path must execute on AArch64. Kernel
+consumption is implemented only in the public fixture. It must
 protect both installed state and the decision about which executable verifier
 may run.
 An older signed verifier must not bypass the installed-state check or acquire

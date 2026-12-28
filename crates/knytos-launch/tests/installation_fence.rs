@@ -261,3 +261,31 @@ fn malformed_pcr_and_store_read_failures_block_parent_without_transport_reentry(
     assert_eq!(fence.pcr_snapshot(), Err(Error::Blocked));
     assert_eq!(calls.borrow().len(), 10);
 }
+
+#[test]
+// These inert owners retain through ManuallyDrop without requiring a Drop impl.
+#[allow(clippy::drop_non_drop)]
+fn adoption_reads_exact_locked_profiles_without_replaying_acquisition() {
+    let peer = make_peer((0..3).map(|p| Ok(public(p, true))).collect());
+    let calls = peer.calls.clone();
+    let drops = peer.drops.clone();
+    let fence = PendingFence::new(peer, INDICES, &AUTH).unwrap().adopt_locked().ok().unwrap();
+    drop(fence);
+    assert_eq!(calls.borrow().len(), 3);
+    assert!(calls.borrow().iter().all(|c| c[6..10] == [0, 0, 1, 0x69]));
+    assert_eq!(drops.get(), 0);
+    for position in 0..3 {
+        let mut frames = (0..3).map(|p| Ok(public(p, true))).collect::<Vec<_>>();
+        frames[position] = Ok(public(position, false));
+        let peer = make_peer(frames);
+        let calls = peer.calls.clone();
+        let drops = peer.drops.clone();
+        let failure =
+            PendingFence::new(peer, INDICES, &AUTH).unwrap().adopt_locked().err().unwrap();
+        assert_eq!(failure.error(), Error::InvalidNvIndex);
+        assert_eq!(failure.attempted_locks(), 0);
+        drop(failure);
+        assert_eq!(calls.borrow().len(), position + 1);
+        assert_eq!(drops.get(), 0);
+    }
+}

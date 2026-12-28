@@ -1,0 +1,58 @@
+{
+  "baseline": "86f1537f02f9e361edc151c0420fd1b51ac285f4",
+  "scope": "Public x86 direct-CRB kernel NV verification and independent Arm paging regression; no production custody or Arm TPM qualification",
+  "host": {
+    "command": "cargo +nightly-2026-11-14 test --locked --offline --manifest-path crates/knytos-launch/Cargo.toml (from /private/tmp with absolute manifest)",
+    "passed": 126,
+    "failed": 0,
+    "ignored": 1,
+    "focused_crb_and_fence": 12,
+    "clippy": "launch tests/examples: -D warnings passed"
+  },
+  "python": {
+    "test-boot-guard-results.py": 10,
+    "test-boot-handoff-results.py": 3,
+    "test-boot-image-policy.py": 4,
+    "note": "Invoked scripts directly; an initial unittest discovery attempt found zero tests and is not counted."
+  },
+  "native": {
+    "x86_cases": 12,
+    "aarch64_registered_deferred": 17,
+    "aarch64_new_block_placement": "passed; separate from deferred bitmap",
+    "x86_guest_deadline_seconds": 180,
+    "aarch64_guest_deadline_seconds": 180,
+    "assembly_checks": {
+      "x86": 252,
+      "aarch64": 1
+    }
+  },
+  "sources_sha256": {
+    "crates/catten/src/cpu/isa/aarch64/memory/paging/mod.rs": "f2e0e6d6dcadb5a6d8f7146a18f04ee45c6a458688e90d21ffe67f04303fc999",
+    "crates/catten/src/cpu/isa/aarch64/memory/paging/walker.rs": "1a6d3c785aa31f515301d20fac9df2d527c7a81583cb8928583c0a22235d4146",
+    "crates/catten/src/cpu/isa/x86_64/memory/paging/mod.rs": "24c0fa3eca9235c311f36c2cfcc6d1803b085328b68f061ece7cd7adaef0b24e",
+    "crates/catten/src/cpu/isa/x86_64/memory/paging/pth_walker.rs": "998e1e6fe18c15bbbf60a2c9daaa8d813592f8ce4e299df1aed252c17f41e0cb",
+    "crates/catten/src/memory/translation/tests.rs": "fa206d7ef55b5af02f1e933b9f56053a7aacfb9d17cef3eed6715e5680eeca25",
+    "crates/knytos-launch/src/trust/installation/tpm2/crb.rs": "d2e5bcdd462e0248a6322834fe5f9a186b260e49b4f93f6c871f34b1e755e4e0",
+    "crates/knytos-launch/src/trust/installation/tpm2/fence.rs": "6cbbdbb56d88df4b3c7dc90c338b63279e5362a467f6c6b5190752eabbcbcb5f",
+    "crates/knytos-launch/tests/installation_crb.rs": "305237877378814a0a836175d9615dbb3fa2c7b5444899272bc0e8bfdd14a705",
+    "crates/knytos-launch/tests/installation_fence.rs": "62be6347071a9f920b537e5889b25133249b5ec5862439b618cbc9d66524f8da",
+    "limine-measured.conf": "05a4c0c5b6b0eda931fd2492b05704274573d41c095c6803e2cd8aeafa4368bd"
+  },
+  "manual": {
+    "passes": 2,
+    "pages": 286,
+    "sha256": "1c109b9e882b18762037752427411e57f6cfb701888423bd8135ce1116341f4b"
+  },
+  "known_limits": [
+    "Production build remains disabled.",
+    "FIFO and Arm CRB transport/discovery not implemented by this x86 fixture.",
+    "Kernel recipient remains public compiled fixture; kernel measured release including PCRs 8/9 remains open.",
+    "Physical TPM/channel identity, privileged hierarchy/reset exclusion and recovery remain unqualified.",
+    "Existing x86 UEFI dependency future-incompatibility warnings and earlier TPM-tool crashes remain open.",
+    "No dependency changes or new advisory scan."
+  ],
+  "setup_diagnostics": [
+    "Initial busy-register model auto-completed preset START; corrected test peer completion mode; final six CRB tests pass.",
+    "Strict Clippy initially rejected explicit drop_non_drop abandonment checks and one test op_ref; scoped intentional-drop rationale and direct slice comparison pass."
+  ]
+}

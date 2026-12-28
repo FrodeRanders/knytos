@@ -238,7 +238,17 @@ the corrected RPC polling paths, and the remaining notification gaps.
   selection. Retain the complete installation digest through publication, not
   only the signed policy digest. Move prepared secret owners outside policy
   guards and return them intact on rejected publication. Ordinary module bytes
-  supply no authenticated parent, writer fence or production custody.
+  supply no authenticated parent, writer fence or production custody. The native
+  kernel fixture independently verifies the exact locked NV profile and stable
+  installed snapshot; modules must match it. Retain the TPM engine/fence through
+  prepared and published trust, including rejected publication. Never replay
+  guard lock acquisition or fall back to module-only trust. Select FIFO/CRB from
+  validated discovery and qualify each platform's mapping, clock, barrier and
+  start method. Early BSP polling preserves its IRQ mask and releases local
+  guards, with one absolute deadline and a stalled-clock ceiling. Uncertainty
+  retains mapping/locality/engine and blocks reentry, without cancellation,
+  in-flight erasure, reset, unmap or replay. See the native transport profiles in
+  `docs/reference/boot-installation.md`.
   Firmware image authorization must validate the complete replacement database
   before publication and retain independent platform administration. A hash-only
   allowlist does not establish invocation order: qualify direct child entry and
@@ -658,6 +668,11 @@ the corrected RPC polling paths, and the remaining notification gaps.
   never recycle it.
 
 ## CPU backing and page tables
+
+- Large/huge virtual placement must reject every occupied descriptor slot,
+  including a smaller-page subtree and retained empty tables, on both
+  architectures. Leaf-size queries do not prove a block slot is available.
+  Discovery must not compact, free, refund or overwrite those owned tables.
 
 - Shared allocator backing must implement `AllocatorClone` with a documented
   no-unwind, equivalent-allocation-domain proof. Plain `Clone` and the safe

@@ -125,9 +125,62 @@ pub(crate) fn run(
          prefix, retry/cached reuse, sparse partial tree and exact teardown passed (no retained \
          frames)"
     );
+    block_placement();
     raw_frame_abandonment();
     super::admission_tests::run();
     super::shared_tests::run();
+}
+
+fn block_placement() {
+    let active = active_root();
+    let free = PHYSICAL_FRAME_ALLOCATOR.lock().free_frames();
+    let tables = super::account::test_used_pages();
+    let mut space = AddressSpace::try_new_user().unwrap();
+    let data = PreparingUserFrame::allocate_zeroed().unwrap();
+    let base = VAddr::from(0x4000_0000usize);
+    let leaf = base + 4096usize;
+    let large = AddressSpace::LARGE_PAGE_SIZE;
+    let huge = AddressSpace::HUGE_PAGE_SIZE;
+    assert_eq!(space.find_free_region_large_aligned(1, (base, base + 2 * large)).unwrap(), base);
+    assert_eq!(space.find_free_region_huge_aligned(1, (base, base + 2 * huge)).unwrap(), base);
+    space
+        .map_existing_page(MemoryMapping {
+            vaddr: leaf,
+            paddr: data.frame(),
+            page_type: PageType::UserData,
+        })
+        .unwrap();
+    let owned = space.table_account.pages();
+    for cached_empty in [false, true] {
+        if cached_empty {
+            assert_eq!(space.unmap_page(leaf).unwrap(), data.frame());
+        }
+        assert_eq!(
+            space.find_free_region_large_aligned(1, (base, base + 2 * large)).unwrap(),
+            base + large
+        );
+        assert_eq!(
+            space.find_free_region_huge_aligned(1, (base, base + 2 * huge)).unwrap(),
+            base + huge
+        );
+        assert!(space.find_free_region_large_aligned(1, (base, base + large)).is_err());
+        assert!(space.find_free_region_huge_aligned(1, (base, base + huge)).is_err());
+        assert_eq!(space.table_account.pages(), owned);
+        assert_eq!(space.is_mapped(leaf).unwrap(), !cached_empty);
+        if !cached_empty {
+            assert_eq!(space.translate_address(leaf).unwrap(), data.frame());
+        }
+    }
+    assert_eq!(active_root(), active);
+    assert_inactive_root(&space);
+    drop(space);
+    data.release().unwrap();
+    assert_eq!(PHYSICAL_FRAME_ALLOCATOR.lock().free_frames(), free);
+    assert_eq!(super::account::test_used_pages(), tables);
+    crate::logln!(
+        "[block placement] large/huge discovery skips live and retained-empty subtrees; exact \
+         private-root backing recovery passed"
+    );
 }
 
 fn active_root() -> (u64, u64) {

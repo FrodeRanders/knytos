@@ -44,6 +44,9 @@ HANDOFF_CASES = {
     "handoff-management-missing": "handoff-reject-selection rejected: ArtifactMismatch",
     "handoff-management-signature": "handoff-reject-management rejected: Signature",
     "handoff-management-policy": "handoff-reject-management rejected: WrongPolicy",
+    "handoff-tpm-unlocked": "handoff-reject-TPM locked state rejected: InvalidNvIndex",
+    "handoff-tpm-interface": "handoff-reject-TPM descriptor rejected: Profile",
+    "handoff-tpm-record": "handoff-reject-TPM installation mismatch",
 }
 IMAGE_CASES = {
     "image-current": "success",
@@ -188,6 +191,7 @@ def observed_handoff_result(text, expected):
     if "Kernel panic:" in text or "PANIC" in text or "panicked" in text:
         raise RuntimeError("positive handoff panicked")
     present = expected.removeprefix("handoff-success-")
+    locked = re.search(r"^(?:\[\+\s+[0-9]+\.[0-9]+\] )?\[boot handoff fixture\] TPM locked snapshot counter=2 PCR-update=[0-9]+\r?\n",text,re.MULTILINE)
     markers = ["[boot handoff fixture] selected installed revision=1 policy=7 management=" + present,
                authority, "[boot handoff fixture] management resource consumed: present=" + present, published,
                "[boot handoff fixture] installation identity controls passed"]
@@ -199,7 +203,7 @@ def observed_handoff_result(text, expected):
             raise RuntimeError("handoff publication lacks complete prerequisites")
         return False
     positions = [match.start() for match in matches]
-    if not selected_guard or positions != sorted(positions) or selected_guard.start() >= positions[0]:
+    if not selected_guard or not locked or positions != sorted(positions) or not selected_guard.start() < locked.start() < positions[0]:
         raise RuntimeError("handoff authority ordering is invalid")
     return True
 
@@ -259,6 +263,7 @@ def main():
     source_paths += ["scripts/boot-image-policy.py", "scripts/build-retired-boot-guard.py", "scripts/tests/test-boot-image-policy.py"]
     source_paths += ["crates/knytos-launch/examples/support/recipient.rs"]
     source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/fence.rs", "crates/knytos-launch/tests/installation_fence.rs"]
+    source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/crb.rs", "crates/knytos-launch/tests/installation_crb.rs"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
     result["guest_timeout_seconds"] = args.timeout
@@ -291,7 +296,7 @@ def main():
                 sign(binaries / "knytos-boot-sentinel.efi", fixture / "loader.efi")
                 (fixture / "unsigned-guard.efi").write_bytes((binaries / "knytos-boot-guard.efi").read_bytes())
                 (fixture / "unsigned-child.efi").write_bytes((binaries / "knytos-boot-sentinel.efi").read_bytes())
-                if any(name in FENCE_CASES for name in cases):
+                if any(name in FENCE_CASES or name in HANDOFF_CASES for name in cases):
                     run(["cargo", "+nightly-2026-11-14", "build", "--locked", "--offline", "--manifest-path", ROOT / "tools/boot-guard/Cargo.toml", "--target", "x86_64-unknown-uefi", "--features", "fenced-fixture"], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
                     sign(binaries / "knytos-boot-guard.efi", fixture / "fenced-guard.efi")
                     distinct_pe(binaries / "knytos-boot-guard.efi", private / "other-fenced.efi")
@@ -346,14 +351,22 @@ def main():
                     if name == "handoff-duplicate-config": modules.append(modules[-1])
                     if name == "handoff-unknown": modules[1] = ("LOADER.EFI", "knytos.unknown")
                     if name == "handoff-record-size": modules[0] = ("POLICY.BIN", "knytos.installation")
+                    if name == "handoff-tpm-record": modules[0] = ("limine.conf", "knytos.installation")
                     management = "-"
-                    if name not in ("handoff-absent", "handoff-duplicate-config"):
+                    if name not in ("handoff-absent", "handoff-duplicate-config", "handoff-tpm-record"):
                         resource = {"handoff-management-signature": "signature.bin", "handoff-management-policy": "wrong-policy.bin"}.get(name, "good.bin")
                         management = name + ".management"
                         (fixture / management).write_bytes((args.management_resources / resource).read_bytes())
                         if name != "handoff-management-missing": modules.append(("MANAGE.BIN", "knytos.management"))
                     for path, tag in modules:
                         config += " MODULE_PATH: boot():/" + path + "\n MODULE_STRING: " + tag + "\n"
+                    if name == "handoff-tpm-record":
+                        # A correctly sized ordinary module must not replace the
+                        # independently read installed TPM record. Use captured
+                        # config bytes, padded with a harmless Limine comment.
+                        padding = 512 - len(config.encode()) - 2
+                        if padding < 0: raise ValueError("record mismatch control exceeds 512 bytes")
+                        config += "#" + "x" * padding + "\n"
                     config_name = name + ".conf"
                     (fixture / config_name).write_text(config)
                     selections.append((name, "limine.efi", config_name, management))

@@ -201,10 +201,12 @@ preparation, exact-state compare/exchange and blocked selection after an
 uncertain commit. The NV adapter stages two slots and commits through a
 monotonic counter, with host software-TPM qualification. A public UEFI guard
 reads native TCG2 state and executes a checked EFI buffer under Secure Boot.
-The captured-state `boot_handoff_test` kernel consumes the complete delivered
-record, loader, configuration, executable and management inputs before selecting
-artifact authority. It retains the complete installation digest through one-shot
-publication and moves the already-open management owner into composition.
+The captured-state `boot_handoff_test` kernel independently adopts the exact
+locked NV profile over native CRB, reads a stable complete installed snapshot,
+and requires the delivered record to match it. It then verifies loader,
+configuration, executable and management inputs before selecting artifact
+authority. It retains the TPM owner and complete installation digest through
+one-shot publication and moves the already-open management owner into composition.
 The independent `boot_trust_test` still qualifies its compiled-state policy path.
 The separate [firmware image-policy controls](boot-installation.md#firmware-image-authorization)
 reject a historical signed verifier through a hash-only `db`. An admitted child
@@ -228,6 +230,15 @@ now requires separately signed enrollment, exact object Name/policy and complete
 installed state, then authenticates management with a released fresh recipient.
 Protected kernel consumption, production enrollment and physical channel custody
 remain open.
+
+The [native transport contract](boot-installation.md#native-tpm-transport-profiles)
+requires FIFO for QEMU Arm `virt` and CRB support for the x86 and Arm targets that
+advertise it. Only the x86 direct-CRB fixture is currently implemented. Platform
+discovery and start methods must be qualified separately; no interface/address
+fallback may bypass rejected metadata. Limine PCR 8/9 measurement is distinct
+from an approved kernel-side release policy. Production keeps ciphertext on the
+object store and binds node-local recipient custody to authenticated TPM and
+complete approved boot/installation state; the build gate remains closed.
 
 ## Protected integration still required
 
