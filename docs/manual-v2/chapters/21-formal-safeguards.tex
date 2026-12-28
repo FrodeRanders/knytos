@@ -571,7 +571,9 @@ identity and handoff guards, including development-signed platform fallback
 and authority overwrite. A host TPM recipient fixture exercises policy-only
 release with complete state comparison and startup-scoped NV write locks. Its
 synthetic PCR values and single-startup fence do not refine the model's native
-origin, hierarchy exclusion or restart assumptions. Byte-level cryptography, actual storage atomicity,
+origin, hierarchy exclusion or restart assumptions. Native acquisition and
+firmware PCR capture now exercise one startup-scoped fence; they still supply no
+protected release expectation or model refinement proof. Byte-level cryptography, actual storage atomicity,
 erasure, outer contexts and physical lifetime remain outside the projection.
 
 \subsection{Local publication owns its death watch}

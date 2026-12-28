@@ -57,15 +57,15 @@ def case(name, timeout):
                     raise RuntimeError("software TPM startup deadline")
                 time.sleep(0.1)
             auth = work / "auth"
-            auth.write_bytes(bytes([56 if name == "wrong-authorization" else 55]) * 32)
+            auth.write_bytes(bytes([56 if name in ("wrong-authorization", "fence-wrong-authorization") else 55]) * 32)
             auth.chmod(0o600)
             owner = "file:/fixture/owner.auth"
             authorization = "file:" + str(auth)
             run("tpm2_changeauth", "-c", "owner", owner)
-            selection = FIXTURE / (name if name in guard_test.HANDOFF_CASES else {"image-unsigned-child": "unsigned-selection", "image-other-child": "other-child-selection", "certificate-other-child": "other-child-selection", "image-foreign-child": "foreign-child-selection", "unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection"))
+            selection = FIXTURE / (name if name in guard_test.HANDOFF_CASES else {"fence-unsigned-child": "unsigned-selection", "fence-returning-child": "return-selection", "image-unsigned-child": "unsigned-selection", "image-other-child": "other-child-selection", "certificate-other-child": "other-child-selection", "image-foreign-child": "foreign-child-selection", "unsigned-child": "unsigned-selection", "returning-child": "return-selection", "valid-no-management": "absent-selection", "limine-device": "limine-selection"}.get(name, "selection"))
             slot = bytearray((selection / "slot0.bin").read_bytes())
-            if name in ("corrupt-record", "policy-signature"):
-                slot[8 if name == "corrupt-record" else 8 + 375] ^= 1
+            if name in ("corrupt-record", "fence-corrupt-record", "policy-signature"):
+                slot[8 if name != "policy-signature" else 8 + 375] ^= 1
                 slot[520:] = hashlib.sha256(slot[:520]).digest()
             (work / "slot").write_bytes(slot)
             for index, size, attributes, contents in [
@@ -73,6 +73,10 @@ def case(name, timeout):
                 ("0x1500041", 552, "authread|authwrite|writeall|no_da", work / "slot"),
                 ("0x1500042", 552, "authread|authwrite|writeall|no_da", selection / "slot1.bin"),
             ]:
+                if name in guard_test.FENCE_CASES and name != "fence-unfenced-media":
+                    attributes += "|write_stclear"
+                if name == "fence-wrong-attributes" and index == "0x1500041":
+                    attributes = "authread|authwrite|no_da|write_stclear"
                 if name == "missing-index" and index == "0x1500042":
                     continue
                 if name == "wrong-attributes" and index == "0x1500041":
@@ -99,11 +103,13 @@ def case(name, timeout):
     run("mkfs.vfat", media)
     run("mmd", "-i", media, "::/EFI", "::/EFI/BOOT", "::/knytos")
     guard = {"image-direct-child": "loader.efi", "image-unsigned-current": "unsigned-guard.efi", "image-foreign-current": "foreign.efi", "image-other-guard": "other-guard.efi", "certificate-other-guard": "other-guard.efi", "image-retired-guard": "retired-guard.efi", "certificate-retired-guard": "retired-guard.efi", "unsigned-guard": "unsigned-guard.efi", "foreign-guard": "foreign.efi"}.get(name, "guard.efi")
+    if name in guard_test.FENCE_CASES and name != "fence-legacy-reader":
+        guard = "other-fenced.efi" if name == "fence-other-guard" else "fenced-guard.efi"
     run("mcopy", "-i", media, FIXTURE / guard, "::/EFI/BOOT/BOOTX64.EFI")
-    files = {"loader": ("unsigned-child.efi" if name == "unsigned-child" else "loader.efi", "LOADER.EFI"), "config": ("config", "limine.conf"), "kernel": ("kernel", "kernel.elf"), "management": ("management", "management.bin")}
+    files = {"loader": ("unsigned-child.efi" if name in ("unsigned-child", "fence-unsigned-child") else "loader.efi", "LOADER.EFI"), "config": ("config", "limine.conf"), "kernel": ("kernel", "kernel.elf"), "management": ("management", "management.bin")}
     if name in ("image-other-child", "certificate-other-child", "image-unsigned-child", "image-foreign-child"):
         files["loader"] = ({"image-unsigned-child": "unsigned-child.efi", "image-foreign-child": "foreign-child.efi"}.get(name, "other-child.efi"), "LOADER.EFI")
-    if name == "returning-child":
+    if name in ("returning-child", "fence-returning-child"):
         files["config"] = ("return-config", "limine.conf")
     if name == "limine-device":
         files["config"] = ("limine-config", "limine.conf")

@@ -126,6 +126,16 @@ Current contracts: [capability admission](capability-admission.md),
 
 ### Captured boot preparation
 
+The native TPM `PendingFence` owns the complete transport, authorization borrow,
+indices and attempted-lock phase. Acquisition consumes it once. Failure returns
+the full inert owner; destruction retains the transport without unlock, protocol
+close or replay. `FencedNv` is borrowed into the installed store, and observation
+errors block the parent against transport reentry. The explicit UEFI fixture
+retains this graph and authorization in a terminal pre-boot frame through child
+use and rejection, outside kernel/IRQ guards. Startup reset, hierarchy deletion,
+recipient release/erasure and physical TPM qualification remain outside this
+[native fence contract](boot-installation.md#native-startup-scoped-nv-fence-and-pcr-capture).
+
 `PreparedBootTrust` retains the captured installation digest, recipient and
 prepared erasing management resource through early selection. Composition moves
 the profile outside the policy lock; a still-held profile rejects before lock

@@ -19,9 +19,14 @@ fn main() -> uefi::Status {
         firmware::stop("initialization");
     }
     uefi::println!("KNYTOS_BOOT_GUARD public-fixture");
-    if let Err(error) = firmware::guard() {
-        uefi::println!("KNYTOS_BOOT_GUARD rejected {}", error);
-        firmware::stop(error);
+    #[cfg(feature = "fenced-fixture")]
+    firmware::guard_fenced();
+    #[cfg(not(feature = "fenced-fixture"))]
+    {
+        if let Err(error) = firmware::guard() {
+            uefi::println!("KNYTOS_BOOT_GUARD rejected {}", error);
+            firmware::stop(error);
+        }
+        firmware::stop("returned");
     }
-    firmware::stop("returned");
 }

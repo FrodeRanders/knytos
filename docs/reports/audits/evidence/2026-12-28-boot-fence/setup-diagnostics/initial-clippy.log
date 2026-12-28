@@ -1,0 +1,45 @@
+    Blocking waiting for file lock on build directory
+    Checking knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
+   --> crates/knytos-launch/tests/installation_fence.rs:156:5
+    |
+156 |     drop(fence);
+    |     ^^^^^^^^^^^
+    |
+note: argument has type `knytos_launch::trust::installation::tpm2::fence::FencedNv<'_, Peer>`
+   --> crates/knytos-launch/tests/installation_fence.rs:156:10
+    |
+156 |     drop(fence);
+    |          ^^^^^
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#drop_non_drop
+    = note: `-D clippy::drop-non-drop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::drop_non_drop)]`
+
+error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
+   --> crates/knytos-launch/tests/installation_fence.rs:179:9
+    |
+179 |         drop(rejected);
+    |         ^^^^^^^^^^^^^^
+    |
+note: argument has type `knytos_launch::trust::installation::tpm2::fence::FenceFailure<'_, Peer>`
+   --> crates/knytos-launch/tests/installation_fence.rs:179:14
+    |
+179 |         drop(rejected);
+    |              ^^^^^^^^
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#drop_non_drop
+
+error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
+   --> crates/knytos-launch/tests/installation_fence.rs:185:5
+    |
+185 |     drop(PendingFence::new(peer, INDICES, &AUTH).unwrap());
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: argument has type `knytos_launch::trust::installation::tpm2::fence::PendingFence<'_, Peer>`
+   --> crates/knytos-launch/tests/installation_fence.rs:185:10
+    |
+185 |     drop(PendingFence::new(peer, INDICES, &AUTH).unwrap());
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#drop_non_drop
+
+error: could not compile `knytos-launch` (test "installation_fence") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

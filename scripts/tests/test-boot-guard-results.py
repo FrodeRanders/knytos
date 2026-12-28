@@ -93,6 +93,27 @@ class Results(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 guard.observed_result(extra + evidence, "direct-child-rejected")
 
+    def test_fenced_success_requires_complete_ordered_observations(self):
+        held = b"KNYTOS_BOOT_GUARD fence acquired\n"
+        pcr = b"KNYTOS_BOOT_GUARD pcr4=" + b"01" * 32 + b" pcr7=" + b"02" * 32 + b" update=17\n"
+        good = BANNER + held + pcr + SELECTED + VERIFIED + ENTERED
+        for length in range(len(good)):
+            self.assertFalse(guard.observed_result(good[:length], "fence-held|success"))
+        self.assertTrue(guard.observed_result(good, "fence-held|success"))
+        for invalid in (BANNER + SELECTED + VERIFIED + ENTERED, BANNER + pcr + held + SELECTED + VERIFIED + ENTERED, good.replace(b"update=17", b"update=bad")):
+            with self.assertRaises(RuntimeError):
+                guard.observed_result(invalid, "fence-held|success")
+
+    def test_acquisition_failure_requires_attempt_count_and_never_held_state(self):
+        rejected = b"KNYTOS_BOOT_GUARD rejected State(TpmResponse(2466))\nKNYTOS_BOOT_GUARD stopped State(TpmResponse(2466))\n"
+        prefix = BANNER + b"KNYTOS_BOOT_GUARD fence rejected attempted=1\n"
+        expected = "fence-rejected-1|State(TpmResponse(2466))"
+        self.assertTrue(guard.observed_result(prefix + rejected, expected))
+        self.assertFalse(guard.observed_result(BANNER + rejected, expected))
+        self.assertFalse(guard.observed_result(prefix.replace(b"attempted=1", b"attempted=0") + rejected, expected))
+        with self.assertRaises(RuntimeError):
+            guard.observed_result(prefix + b"KNYTOS_BOOT_GUARD fence acquired\n" + rejected, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -226,6 +226,10 @@ The host recipient fixture seals a fresh key under PCR, complete installation
 and Unseal-only policy. Startup-scoped NV write locks fence the counter and both
 slots through release; the released key opens the installed encrypted management
 resource. Host-injected PCR values qualify enforcement, not native entry origin.
+The explicit native fenced fixture now acquires and verifies that NV profile
+before selection, retaining the complete owner on rejection. Firmware PCR 4/7
+capture precedes child loading; a signed image-change control changes PCR 4
+while PCR 7 stays unchanged. These observations supply no release enrollment.
 Native release, hierarchy exclusion and protected restart/recovery remain open.
 
 The native captured-state qualification covers x86 with public fixture keys and

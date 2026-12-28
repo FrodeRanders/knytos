@@ -1,5 +1,6 @@
 //! Bounded TPM 2 NV reader for firmware command transports. Commands use the
 //! standard password authorization session. There are no mutation or retry paths.
+//! The separate [`fence`] adapter acquires a startup-scoped write fence once.
 
 use zeroize::Zeroizing;
 
@@ -12,6 +13,8 @@ use super::{
     },
 };
 use crate::sha256;
+
+pub mod fence;
 
 pub const RESPONSE_CAPACITY: usize = 1024;
 const NO_SESSIONS: u16 = 0x8001;

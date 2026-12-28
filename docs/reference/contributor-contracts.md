@@ -249,6 +249,12 @@ the corrected RPC polling paths, and the remaining notification gaps.
   supplies no NV exclusion. Keep policy-only object attributes explicit and
   test password rejection, complete installed-state binding, post-assertion
   writes and PCR changes. Synthetic PCR values do not qualify native origin.
+  Native fence acquisition consumes one complete owner. Validate every unlocked
+  index before mutation and every exact locked name afterward; include uncertain
+  attempts in retained phase state. Failed acquisition has no retry/extraction
+  API, and observation failure blocks its parent. Retain the transport and full
+  authorization borrow in a terminal frame. A PCR snapshot is public observation,
+  never authority to learn new protected release expectations.
 - Boot hardware composition prepares all storage/entropy/network driver grants
   before starting any sibling driver thread. Keep every boot hardware-driver
   image in the signed bootstrap set; preparation cannot wait on the object

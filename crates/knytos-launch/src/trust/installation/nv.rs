@@ -21,7 +21,9 @@ pub type Slot = [u8; SLOT_LEN];
 ///
 /// Qualify exactly two ordinary persistent SLOT_LEN indices and one persistent
 /// monotonic counter, with protected read/write/deletion policy. Reject ORDERLY
-/// or clear-on-start attributes and weaker replacement definitions. Increment
+/// or data-clear-on-start attributes and weaker replacement definitions. A
+/// separately qualified WRITE_STCLEAR lock clears only exclusion, not stored
+/// data; its owner must acquire/verify that complete fence before use. Increment
 /// must be one command, never replayed on uncertain completion. The TPM/transport
 /// must reject corrupt counter state instead of returning an earlier value.
 pub trait NvAccess {

@@ -1,0 +1,58 @@
+{
+  "baseline": "52b5908f",
+  "native_controls": 13,
+  "native_fenced_controls": 9,
+  "read_only_regression_controls": 4,
+  "host_checks": 113,
+  "new_fence_tests": 5,
+  "ordinary_host_real_nv_test_ignored": 1,
+  "strict_clippy": {
+    "host_tests_examples": true,
+    "x86_uefi_fenced": true,
+    "aarch64_uefi_fenced": true
+  },
+  "workspace_format_check": true,
+  "python_checks": [
+    {
+      "file": "test-boot-guard-results.py",
+      "tests": 10,
+      "passed": true
+    },
+    {
+      "file": "test-boot-handoff-results.py",
+      "tests": 3,
+      "passed": true
+    },
+    {
+      "file": "test-boot-image-policy.py",
+      "tests": 4,
+      "passed": true
+    },
+    {
+      "file": "test-boot-recipient-policy.py",
+      "tests": 2,
+      "passed": true
+    }
+  ],
+  "manual": {
+    "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+    "passes": 2,
+    "passed": true,
+    "pages": 286,
+    "sha256": "32f472119a9ce3d256d51f31a53e7a57332d815f1ad88972e3c74e6210e5f4f6"
+  },
+  "captures": {
+    "preliminary": "nine native cases passed; intermediate source snapshots unavailable",
+    "qualified": "13 native cases passed; manifest matches final sources",
+    "setup-diagnostics": "host build-std configuration failure and initial Clippy drop_non_drop diagnostics; corrected commands pass; no native campaign failure"
+  },
+  "limits": [
+    "No native recipient release or protected measurement enrollment",
+    "PCR values are observations before child loading",
+    "Startup-scoped ordinary-write fence; hierarchy/reset/recovery unqualified",
+    "No ExitBootServices or kernel fence ownership transfer qualification",
+    "No AArch64 execution or physical TPM/channel qualification",
+    "Known x86 UEFI dependency future-incompatibility warnings remain",
+    "No dependency changes or new advisory scan"
+  ]
+}

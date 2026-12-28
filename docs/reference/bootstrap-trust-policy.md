@@ -219,6 +219,13 @@ Its startup-scoped NV locks and policy-only object are qualified in software;
 native measurement origin, authenticated transport, hierarchy exclusion and
 cross-reboot protected installation remain separate requirements.
 
+The [explicit native fenced fixture](boot-installation.md#native-startup-scoped-nv-fence-and-pcr-capture)
+acquires and verifies the same NV lock profile before selection and captures
+firmware PCRs 4/7 before child loading. Its image-change control distinguishes
+PCR 4 from unchanged firmware-policy PCR 7. No observed value is automatically
+accepted as a new release expectation; native key release and protected
+measurement enrollment remain open.
+
 ## Protected integration still required
 
 SEC-04 remains partial until an adapter provides all of these boundaries:

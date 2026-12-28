@@ -421,6 +421,14 @@ policy-only object attributes so empty-password authorization cannot substitute
 for the intended policy. Qualify changes after policy evaluation as well as
 before it. Host-injected PCR values demonstrate enforcement, not firmware origin.
 
+Acquire every participating NV lock before exposing a fence. Keep the complete
+transport and attempted phase on an uncertain response; checking only successful
+lock counts loses a potentially accepted command. Verify exact locked public
+names afterward, and borrow the resulting owner into selection. Block that owner
+on later observation errors rather than construct a replacement store. Treat
+native PCR snapshots as observations: expected release values require independent
+protected provisioning at the intended measurement phase.
+
 Use the lifecycle for the actual firmware image class. Application exit unloads
 an image; resident driver return has different obligations. Observe the owned
 image after rejected startup before attempting unload. A failed unload cannot

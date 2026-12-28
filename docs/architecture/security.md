@@ -119,6 +119,13 @@ The released key opens the installed management resource. Synthetic measurements
 and startup-scoped locks do not authenticate native entry or establish protected
 cross-reboot custody. Native release and hierarchy/recovery integration remain open.
 
+The explicit native fenced fixture now acquires and verifies that startup-scoped
+NV profile before selection. It retains the full transport and attempted phase
+through rejection/child use and blocks observation replay. Firmware PCR 4/7
+capture precedes child loading; the signed image-change control isolates a PCR 4
+change from unchanged PCR 7. These observations are not protected enrollment or
+a native recipient-release policy.
+
 ## Local authority and revocation
 
 The [loader](../../crates/catten/src/service/loader.rs) derives a stable

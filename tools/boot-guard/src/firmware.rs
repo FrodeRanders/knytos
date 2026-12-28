@@ -7,16 +7,22 @@ use knytos_boot_guard::{
     CLUSTER,
     volume::BootVolume,
 };
+#[cfg(not(feature = "fenced-fixture"))]
+use knytos_launch::trust::installation::tpm2::ReadOnlyNv;
+#[cfg(feature = "fenced-fixture")]
+use knytos_launch::trust::installation::tpm2::fence::PendingFence;
 use knytos_launch::trust::{
     installation::{
         self,
         BootArtifacts,
         OpenMode,
         Session,
-        nv::NvStore,
+        nv::{
+            NvAccess,
+            NvStore,
+        },
         tpm2::{
             RESPONSE_CAPACITY,
-            ReadOnlyNv,
             SubmitCommand,
         },
     },
@@ -113,7 +119,7 @@ impl SubmitCommand for FirmwareCommand {
         Ok(size)
     }
 }
-pub fn guard() -> Result<(), GuardError> {
+fn open_transport() -> Result<FirmwareCommand, GuardError> {
     let tpm = boot::get_handle_for_protocol::<Tcg>().map_err(|_| GuardError::TpmUnavailable)?;
     let mut protocol =
         boot::open_protocol_exclusive::<Tcg>(tpm).map_err(|_| GuardError::TpmUnavailable)?;
@@ -124,10 +130,67 @@ pub fn guard() -> Result<(), GuardError> {
     {
         return Err(GuardError::TpmUnavailable);
     }
+    Ok(FirmwareCommand(protocol))
+}
+#[cfg(not(feature = "fenced-fixture"))]
+pub fn guard() -> Result<(), GuardError> {
+    let transport = open_transport()?;
     // Public, disposable fixture authorization, excluded from production APIs.
     let authorization = Zeroizing::new([55; 32]);
-    let reader = ReadOnlyNv::new(FirmwareCommand(protocol), INDICES, &authorization)
-        .map_err(GuardError::State)?;
+    let reader = ReadOnlyNv::new(transport, INDICES, &authorization).map_err(GuardError::State)?;
+    guard_with_reader(reader)
+}
+#[cfg(feature = "fenced-fixture")]
+pub fn guard_fenced() -> ! {
+    fn reject(error: GuardError) -> ! {
+        uefi::println!("KNYTOS_BOOT_GUARD rejected {}", error);
+        stop(error)
+    }
+    let transport = match open_transport() {
+        Ok(owner) => owner,
+        Err(error) => reject(error),
+    };
+    let authorization = Zeroizing::new([55; 32]);
+    let pending = match PendingFence::new(transport, INDICES, &authorization) {
+        Ok(owner) => owner,
+        Err(error) => reject(GuardError::State(error)),
+    };
+    let mut fence = match pending.acquire() {
+        Ok(owner) => owner,
+        Err(retained) => {
+            uefi::println!(
+                "KNYTOS_BOOT_GUARD fence rejected attempted={}",
+                retained.attempted_locks()
+            );
+            let error = retained.error();
+            // The complete terminal owner and authorization remain in this
+            // frame. No later fence or read-only path can replay acquisition.
+            let _retained = retained;
+            reject(GuardError::State(error));
+        }
+    };
+    uefi::println!("KNYTOS_BOOT_GUARD fence acquired");
+    let pcr = match fence.pcr_snapshot() {
+        Ok(value) => value,
+        Err(error) => reject(GuardError::State(error)),
+    };
+    uefi::print!("KNYTOS_BOOT_GUARD pcr4=");
+    for byte in pcr.pcr4 {
+        uefi::print!("{byte:02x}");
+    }
+    uefi::print!(" pcr7=");
+    for byte in pcr.pcr7 {
+        uefi::print!("{byte:02x}");
+    }
+    uefi::println!(" update={}", pcr.update_counter);
+    // Borrow into the installed store; errors cannot destroy the fence. This
+    // pre-boot frame has no kernel/IRQ guards and never returns after mutation.
+    if let Err(error) = guard_with_reader(&mut fence) {
+        reject(error);
+    }
+    reject(GuardError::Returned)
+}
+fn guard_with_reader<I: NvAccess>(reader: I) -> Result<(), GuardError> {
     let mut store = NvStore::installed(reader).map_err(GuardError::State)?;
     let bootstrap = BootstrapKey::new(BOOTSTRAP).map_err(|e| GuardError::State(e.into()))?;
     let cluster = knytos_launch::trust::cluster_id(CLUSTER).unwrap();

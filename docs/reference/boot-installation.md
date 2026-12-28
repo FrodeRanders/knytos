@@ -208,6 +208,66 @@ The separate `limine-device` control remains a loader compatibility check
 using a supplied development kernel. The captured-state kernel fixture below
 qualifies authority preparation and publication instead.
 
+## Native startup-scoped NV fence and PCR capture
+
+`installation::tpm2::fence::PendingFence` owns one transport, the three exact
+indices, its authorization borrow and attempted-lock phase. `acquire(self)`
+validates every written, unlocked definition before any mutation, submits one
+`NV_WriteLock` per index, then checks all three exact locked definitions and
+recomputed SHA-256 Names. Written/unlocked attributes are `0x22044014` for the
+counter and `0x22045004` for either slot; locked values add `0x800`. Persistent
+counter/slot contents remain unchanged. `WRITE_STCLEAR` clears write exclusion
+at startup, not stored data.
+
+Acquisition returns either `FencedNv` or a complete terminal `FenceFailure`.
+Attempt counts include the command whose response failed, since it may have
+taken effect. Neither failure nor abandonment unlocks, closes the transport,
+retries or chooses another reader. The retained transport has no extraction or
+reacquisition API. A prelocked or mismatched initial profile rejects before
+mutation. Locks are not released on ordinary owner destruction.
+
+The installed store borrows the complete fence. Its qualification, counter,
+slot or PCR observation errors block the parent against further transport use;
+failed store construction cannot discard the fence and restart. Write and
+increment methods reject without submitting a command. The explicit
+`fenced-fixture` UEFI feature holds authorization, protocol and the full fence in
+one terminal pre-boot frame through selection and child use. Any rejection
+after acquisition terminates in that frame. There is no enclosing kernel lock
+or IRQ guard, and no secret recipient is released by this path.
+
+`pcr_snapshot` accepts exactly one SHA-256 selection for PCRs 4 and 7, two
+32-byte digests, the update counter and no trailing data. It exposes nothing
+until the complete response is valid. These are **public observations**, not
+an enrollment authority or an expected release policy. The guard captures them
+after fence acquisition and before installed selection/child loading. A later
+loader measurement can change PCR 4. Protected provisioning must bind release
+to the correct phase and complete selected state rather than accept whatever
+PCR values a running image reports.
+
+The [native qualification](../reports/audits/2026-12-28-boot-fence.md) exercises
+acquisition, selection, return cleanup, malformed state, authorization rejection
+and explicit cross-profile rejection. An independently signed image with a
+changed covered COFF timestamp supplies a firmware measurement control under
+the same certificate policy. The campaign compares PCR 4 and PCR 7 observations;
+it does not authenticate a physical TPM, reconstruct a complete event log or
+release a key under those values. The default read-only fixture and explicit
+fenced fixture never select one another on error.
+
+```sh
+python3 -B scripts/run-boot-guard-test.py --output target/boot-fence-run \
+  --kernel target/x86_64-unknown-none-knytos/release/knytos \
+  --cases fence-valid,fence-returning-child,fence-unsigned-child,fence-corrupt-record,fence-wrong-attributes,fence-unfenced-media,fence-wrong-authorization,fence-legacy-reader,fence-other-guard
+```
+
+The sentinel checks the captured kernel bytes; these cases do not execute that
+kernel. The startup-scoped fence still permits separately authorized hierarchy
+deletion/reset and does not settle concurrent installation or recovery across
+restart. Protocol exclusivity supplies no physical TPM identity or protected
+bus. ExitBootServices and kernel fence-owner transfer are not qualified by
+these sentinel controls. Native recipient release/erasure, measured-chain authorization, protected
+enrollment, firmware rollback, AArch64 execution and physical qualification
+remain separate acceptance gates. See [cleanup ownership](cleanup-recovery-details.md#captured-boot-preparation).
+
 ## Kernel captured-state adapter
 
 `boot_handoff_test` is an x86 kernel test feature. It includes `kernel_tests`,
@@ -436,9 +496,10 @@ after `PolicyPCR` must make the subsequent `Unseal` reject `TPM_RC_PCR_CHANGED`.
 The separate controls distinguish these two boundaries.
 
 Written, locked attributes are exactly `0x22044814` for the counter and
-`0x22045804` for either slot. These are a separate host qualification profile;
-the existing native read-only public fixture does not accept or acquire this
-fence. There is no profile fallback. A production adapter must capture protected
+`0x22045804` for either slot. The explicit native fenced fixture now acquires
+this same profile; the default native read-only fixture does not accept it.
+The host recipient policy still uses synthetic expected PCR values, with no
+native release-policy fallback. A production adapter must capture protected
 enrollment, settle competing writers, acquire and verify the whole fence, and
 bind the locked public names/state through release. Any uncertain acquisition
 must terminate with the complete owner retained. A failed command does not

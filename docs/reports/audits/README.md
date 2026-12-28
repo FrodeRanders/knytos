@@ -17,6 +17,10 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [28 December native boot fence](2026-12-28-boot-fence.md) records one-shot NV
+  acquisition, terminal ownership, firmware PCR observations and the signed-image
+  control. Native recipient release remains open.
+
 - [27 December host TPM recipient release](2026-12-27-boot-recipient.md) records
   complete-state policy, startup-scoped NV write fences, management consumption
   and a separately preserved tooling crash. Native custody remains open.

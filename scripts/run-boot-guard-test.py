@@ -59,12 +59,25 @@ IMAGE_CASES = {
     "image-foreign-child": "success",
     "image-direct-child": "direct-child-rejected",
 }
-CASES = {**GUARD_CASES, **HANDOFF_CASES, **IMAGE_CASES}
+FENCE_CASES = {
+    "fence-valid": "fence-held|success",
+    "fence-returning-child": "fence-held|Returned",
+    "fence-unsigned-child": "fence-held|Load(ACCESS_DENIED)",
+    "fence-corrupt-record": "fence-held|State(MalformedRecord)",
+    "fence-wrong-attributes": "fence-rejected-0|State(InvalidNvIndex)",
+    "fence-unfenced-media": "fence-rejected-0|State(InvalidNvIndex)",
+    "fence-wrong-authorization": "fence-rejected-1|State(TpmResponse(2466))",
+    "fence-legacy-reader": "State(InvalidNvIndex)",
+    "fence-other-guard": "fence-held|success",
+}
+CASES = {**GUARD_CASES, **HANDOFF_CASES, **IMAGE_CASES, **FENCE_CASES}
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
 def observed_result(raw, expected):
     text = ANSI.sub("", raw.decode("utf-8", errors="replace"))
+    if expected.startswith("fence-"):
+        return observed_fence_result(raw, text, expected)
     def marker(message):
         return re.search(r"^" + re.escape(message) + r"\r?\n", text, re.MULTILINE)
     if expected.startswith("handoff-"):
@@ -126,6 +139,24 @@ def observed_result(raw, expected):
                     return False
         return bool(stopped and stopped.start() > rejected_line.start())
     return False
+
+
+def observed_fence_result(raw, text, expected):
+    phase, base = expected.split("|", 1)
+    held = re.search(r"^KNYTOS_BOOT_GUARD fence acquired\r?\n", text, re.MULTILINE)
+    pcr = re.search(r"^KNYTOS_BOOT_GUARD pcr4=([0-9a-f]{64}) pcr7=([0-9a-f]{64}) update=([0-9]+)\r?\n", text, re.MULTILINE)
+    if phase.startswith("fence-rejected-") and (held or "KNYTOS_BOOT_GUARD pcr4=" in text):
+        raise RuntimeError("rejected acquisition reached fenced observation")
+    complete = observed_result(raw, base)
+    if not complete:
+        return False
+    if phase.startswith("fence-rejected-"):
+        attempted = phase.removeprefix("fence-rejected-")
+        return bool(re.search(r"^KNYTOS_BOOT_GUARD fence rejected attempted=" + attempted + r"\r?\n", text, re.MULTILINE))
+    reached = re.search(r"^KNYTOS_BOOT_GUARD (selected policy=7|rejected State\(MalformedRecord\))\r?\n", text, re.MULTILINE)
+    if not held or not pcr or not reached or not held.start() < pcr.start() < reached.start():
+        raise RuntimeError("fenced result lacks ordered complete acquisition and PCR observation")
+    return True
 
 
 def observed_handoff_result(text, expected):
@@ -211,6 +242,8 @@ def main():
         parser.error("handoff cases require --management-resources")
     if any(name.endswith("retired-guard") for name in cases) and args.retired_guard is None:
         parser.error("retirement controls require --retired-guard")
+    if any(name in FENCE_CASES for name in cases) and any(name in IMAGE_CASES for name in cases):
+        parser.error("fence and image-policy campaigns use independent explicit firmware profiles")
     if not 1 <= args.timeout <= 300:
         parser.error("timeout must be between 1 and 300 seconds")
     args.output.mkdir(parents=True, exist_ok=False)
@@ -220,9 +253,12 @@ def main():
         result["scope"] = "public x86 guard/TPM/captured volume to one-shot kernel authority and management preparation; no production enrollment, custody, verifier rollback or network TLS qualification"
     if any(name in IMAGE_CASES for name in cases):
         result["scope"] = "disposable x86 firmware authorization of selected Authenticode image identities; certificate controls; no production variable rollback protection or recipient custody"
+    if any(name in FENCE_CASES for name in cases):
+        result["scope"] = "native x86 one-shot NV write fence, firmware PCR observations and captured selection; no recipient release or production TPM/hierarchy qualification"
     source_paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
     source_paths += ["scripts/boot-image-policy.py", "scripts/build-retired-boot-guard.py", "scripts/tests/test-boot-image-policy.py"]
     source_paths += ["crates/knytos-launch/examples/support/recipient.rs"]
+    source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/fence.rs", "crates/knytos-launch/tests/installation_fence.rs"]
     source_paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "tools/boot-guard").rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in source_paths}
     result["guest_timeout_seconds"] = args.timeout
@@ -255,6 +291,11 @@ def main():
                 sign(binaries / "knytos-boot-sentinel.efi", fixture / "loader.efi")
                 (fixture / "unsigned-guard.efi").write_bytes((binaries / "knytos-boot-guard.efi").read_bytes())
                 (fixture / "unsigned-child.efi").write_bytes((binaries / "knytos-boot-sentinel.efi").read_bytes())
+                if any(name in FENCE_CASES for name in cases):
+                    run(["cargo", "+nightly-2026-11-14", "build", "--locked", "--offline", "--manifest-path", ROOT / "tools/boot-guard/Cargo.toml", "--target", "x86_64-unknown-uefi", "--features", "fenced-fixture"], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
+                    sign(binaries / "knytos-boot-guard.efi", fixture / "fenced-guard.efi")
+                    distinct_pe(binaries / "knytos-boot-guard.efi", private / "other-fenced.efi")
+                    sign(private / "other-fenced.efi", fixture / "other-fenced.efi")
                 if any(name in IMAGE_CASES for name in cases):
                     spec = importlib.util.spec_from_file_location("image_policy", ROOT / "scripts/boot-image-policy.py")
                     image_policy = importlib.util.module_from_spec(spec)
@@ -336,6 +377,17 @@ def main():
                 result["results"] = campaign["results"]
                 if not campaign["passed"] or [r["case"] for r in campaign["results"]] != cases:
                     raise RuntimeError("incomplete guest campaign")
+                if "fence-valid" in cases and "fence-other-guard" in cases:
+                    values = {}
+                    for name in ("fence-valid", "fence-other-guard"):
+                        text = (output / (name + ".serial.log")).read_text()
+                        match = re.search(r"^KNYTOS_BOOT_GUARD pcr4=([0-9a-f]{64}) pcr7=([0-9a-f]{64}) update=([0-9]+)$", text, re.MULTILINE)
+                        if match is None:
+                            raise RuntimeError("missing complete firmware PCR capture")
+                        values[name] = {"pcr4": match[1], "pcr7": match[2], "update_counter": int(match[3])}
+                    if values["fence-valid"]["pcr4"] == values["fence-other-guard"]["pcr4"] or values["fence-valid"]["pcr7"] != values["fence-other-guard"]["pcr7"]:
+                        raise RuntimeError("image measurement control did not isolate PCR4 from unchanged firmware policy")
+                    result["firmware_pcr_control"] = values
                 result["passed"] = True
             finally:
                 cleanup = subprocess.run(["docker", "rm", "--force", container], capture_output=True, timeout=60)
