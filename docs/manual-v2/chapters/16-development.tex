@@ -261,8 +261,11 @@ static ACPI readers do not close them. See
 Arm interrupt startup requires a complete bounded MADT profile captured before
 secondary startup. Each CPU resolves its redistributor by full affinity within
 advertised spans. MSI uses advertised ITS or non-secure v2m resources; missing
-or rejected descriptions never select guessed QEMU addresses. Timer discovery,
-other firmware readers and independent SBSA/physical qualification remain open.
+or rejected descriptions never select guessed QEMU addresses. One captured GTDT
+binds virtual-timer PPI enablement and dispatch, with a valid counter frequency
+checked on each CPU. Optional SPCR selection validates the bounded root and full
+UART window without guessed addresses or IRQs. Other firmware readers and
+independent SBSA/physical timing qualification remain open.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]

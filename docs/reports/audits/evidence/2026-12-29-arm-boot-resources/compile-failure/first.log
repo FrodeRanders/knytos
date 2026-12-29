@@ -1,0 +1,35 @@
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error[E0425]: cannot find value `intid` in this scope
+   --> crates/catten/src/self_test/el0_uart.rs:368:13
+    |
+368 |             intid,
+    |             ^^^^^ not found in this scope
+
+error[E0425]: cannot find function `pl011_intid` in this scope
+   --> crates/catten/src/self_test/el0_uart.rs:249:42
+    |
+249 |         crate::device::deliver_interrupt(pl011_intid()),
+    |                                          ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `pl011_intid` in this scope
+   --> crates/catten/src/self_test/el0_uart.rs:318:46
+    |
+318 |         crate::device::interrupt_route_owner(pl011_intid()),
+    |                                              ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `pl011_intid` in this scope
+   --> crates/catten/src/self_test/el0_uart.rs:336:46
+    |
+336 |         crate::device::interrupt_route_owner(pl011_intid()),
+    |                                              ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `pl011_intid` in this scope
+   --> crates/catten/src/self_test/el0_uart.rs:402:46
+    |
+402 |         crate::device::interrupt_route_owner(pl011_intid()),
+    |                                              ^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error: could not compile `catten` (bin "knytos") due to 5 previous errors

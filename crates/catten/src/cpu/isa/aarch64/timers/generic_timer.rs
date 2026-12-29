@@ -5,8 +5,7 @@
 //! - `CNTFRQ_EL0`: the frequency of the system counter in Hz (timestamp source).
 //! - `CNTVCT_EL0`: the current virtual counter value (our monotonic timestamp).
 //! - The EL1 virtual timer (`CNTV_CTL_EL0`, `CNTV_CVAL_EL0`, `CNTV_TVAL_EL0`) as the per-LP
-//!   interrupt source. It raises its PPI (INTID 27 on the GIC of the QEMU `virt` machine) when
-//!   `CNTVCT_EL0 >= CNTV_CVAL_EL0`.
+//!   interrupt source. It raises its GTDT-advertised PPI when `CNTVCT_EL0 >= CNTV_CVAL_EL0`.
 //!
 //! The virtual timer is used in preference to the EL1 physical timer (`CNTP_*`)
 //! because hypervisors such as Apple's HVF only expose the virtual timer to a
@@ -31,7 +30,6 @@ use spin::{
 use crate::{
     cpu::{
         isa::{
-            constants::interrupt_vectors::LAPIC_TIMER_VECTOR,
             interface::timers::{
                 LpTimerError,
                 LpTimerIfce,
@@ -56,13 +54,24 @@ const CNTV_CTL_IMASK: u64 = 1 << 1;
 
 /// The frequency of the system counter in Hz, read from `CNTFRQ_EL0`. This is a
 /// fixed, firmware-programmed value that is identical on every core.
-pub static TIMER_FREQUENCY_HZ: LazyLock<u64> = LazyLock::new(read_cntfrq);
+pub static TIMER_FREQUENCY_HZ: LazyLock<u64> = LazyLock::new(|| {
+    let frequency = read_cntfrq();
+    crate::environment::arm_timer::counter_period_ps(frequency).expect("invalid CNTFRQ_EL0");
+    frequency
+});
 
 /// The period of a single system counter tick.
 pub static TIMER_CYCLE_PERIOD: LazyLock<ExtDuration> = LazyLock::new(|| {
-    let ps = 1_000_000_000_000u128 / *TIMER_FREQUENCY_HZ as u128;
+    let ps = crate::environment::arm_timer::counter_period_ps(*TIMER_FREQUENCY_HZ)
+        .expect("invalid captured timer frequency");
     ExtDuration::from_picos(ps)
 });
+
+static TIMER_DESCRIPTION: Once<crate::environment::arm_timer::Description> = Once::new();
+
+pub(crate) fn interrupt_id() -> u32 {
+    TIMER_DESCRIPTION.get().expect("GTDT was not captured on BSP").intid
+}
 
 static GENERIC_TIMERS: Once<Vec<BootTimer<ArmGenericTimer>>> = Once::new();
 
@@ -139,7 +148,7 @@ impl ArmGenericTimer {
     fn prepared() -> Self {
         Self {
             compare_value: 0,
-            dispatch_num: LAPIC_TIMER_VECTOR,
+            dispatch_num: interrupt_id(),
         }
     }
 
@@ -147,6 +156,7 @@ impl ArmGenericTimer {
         // Ensure the timer starts disabled but with its interrupt unmasked, so
         // that arming it later (by programming CNTV_CVAL and setting ENABLE) is
         // all that is required to make it fire.
+        assert_eq!(read_cntfrq(), *TIMER_FREQUENCY_HZ, "LP counter frequency differs from BSP");
         write_cntv_ctl(0);
     }
 }
@@ -161,6 +171,23 @@ impl LpTimerIfce for ArmGenericTimer {
 
     fn prepare_boot_storage() {
         LazyLock::force(&TIMER_CYCLE_PERIOD);
+        let description = TIMER_DESCRIPTION.call_once(|| {
+            #[cfg(feature = "acpi")]
+            {
+                let bytes = crate::environment::acpi::sdt::discovery::early_singleton(*b"GTDT")
+                    .expect("invalid required GTDT discovery")
+                    .expect("required GTDT missing");
+                crate::environment::arm_timer::Description::from_gtdt(bytes)
+                    .expect("required virtual timer description rejected")
+            }
+            #[cfg(not(feature = "acpi"))]
+            panic!("Arm timer requires the implemented ACPI profile")
+        });
+        crate::logln!(
+            "[acpi-gtdt] virtual timer={:?} frequency={} Hz",
+            description,
+            *TIMER_FREQUENCY_HZ
+        );
         GENERIC_TIMERS.call_once(|| {
             (0..get_lp_count()).map(|_| BootTimer::prepare(Self::prepared())).collect()
         });
@@ -262,10 +289,12 @@ impl LpTimerIfce for ArmGenericTimer {
     }
 
     /// The ARM Generic Timer interrupt is delivered on a fixed, hardware-wired
-    /// PPI, so the dispatch number cannot be reprogrammed. We record the
-    /// requested value for informational purposes only.
+    /// PPI, so only the captured GTDT dispatch number is accepted.
     fn set_isr_dispatch_number(&mut self, num: Self::IntDispatchNum) -> Result<(), LpTimerError> {
-        self.dispatch_num = num;
+        if !TIMER_DESCRIPTION.get().expect("GTDT not prepared").accepts_dispatch(num) {
+            return Err(LpTimerError::DispatchNumberNotSupported);
+        }
+        debug_assert_eq!(self.dispatch_num, num);
         Ok(())
     }
 }

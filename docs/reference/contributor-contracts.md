@@ -152,8 +152,10 @@ the corrected RPC polling paths, and the remaining notification gaps.
 ## Trust, boot and placement
 
 - Early ARM serial discovery must preserve the SPCR interface and GAS access
-  width as well as its base. Never drive an advertised 16550 or unsupported
-  interface as PL011, or use a QEMU address after rejecting a present table.
+  width/spacing, complete mapped span and optional GIC IRQ as well as its base.
+  Never drive an advertised 16550 or unsupported interface as PL011, or use a
+  QEMU address/IRQ when selection is missing or rejected. Capture the complete
+  bounded root/singleton result once; absent/failed consoles stay disabled.
   Bound polling before IRQ/CQ readiness exists and disable a failed log sink
   without enabling IRQs or blocking framebuffer progress. Group 1 GIC startup
   must not unconditionally access a hosted interface's Group 0 priority bank.
@@ -186,6 +188,12 @@ the corrected RPC polling paths, and the remaining notification gaps.
   the actual dispatcher receiver type at the assembly symbol. Cached IORT
   discovery validates node capacity before allocation and
   retains immutable metadata; runtime requester lookup borrows or copies it.
+- Arm timer preparation requires one complete GTDT, a supported level PPI and
+  nonzero 32-bit CNTFRQ. Bind controller enablement, IRQ dispatch and timer state
+  to the captured INTID; reject attempts to retarget hardware wiring. Each LP
+  verifies the original frequency before Ready. GIC wake/RWP uncertainty is
+  terminal under the bounded startup poll, never log-and-continue or replay.
+  These checks do not qualify counter progress, cross-LP phase or security time.
 - Prepare complete bounded MCFG metadata before mapping ECAM. Keep bus-zero
   addressing, advertised ranges, one fixed visited/worklist per window and the
   global device/function quotas. Preserve stable endpoint owners for reset

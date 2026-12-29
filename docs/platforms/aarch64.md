@@ -114,7 +114,8 @@ cornerstone of Catten's async-first model:
 - Bounded MADT capture before AP startup; full-affinity GICR_TYPER resolution
   within advertised spans before redistributor control writes.
 - Redistributor power-up (clear ProcessorSleep, wait ChildrenAsleep) + enable
-  the virtual timer PPI (INTID 27; timer discovery remains a separate gate).
+  the GTDT-advertised level virtual timer PPI (27 in the qualified QEMU profile).
+  Failed wake/register completion stops boot instead of continuing.
 - Distributor enable (affinity routing + Group 1).
 - `send_unicast_ipi` via `ICC_SGI1R_EL1`; acknowledge/EOI via
   `ICC_IAR1_EL1`/`ICC_EOIR1_EL1` (per-LP acked-INTID so the argument-less
@@ -250,7 +251,8 @@ default.
   the operational device-tree backend remain unfinished. The `devicetree`
   feature and dependency do not implement its `get_pcie_segment_groups` branch.
   GIC/MSI resources now require the captured MADT profile without address
-  fallbacks; timer and remaining platform assumptions still require review.
+  fallbacks. GTDT supplies the virtual timer PPI and validates its configuration;
+  remaining firmware readers and physical timing still require review.
   The narrow TPM FDT parser and host-driven FIFO MMIO tests do not close this
   general platform gap. See [platform discovery boundaries](../reference/platform-discovery.md).
 - **EL0 / userspace.** The EL0 drop, syscall path, isolated service domains,

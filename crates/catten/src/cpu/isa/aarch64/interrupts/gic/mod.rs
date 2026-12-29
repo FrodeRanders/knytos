@@ -128,6 +128,7 @@ const GICR_IGROUPR0: usize = 0x0080;
 const GICR_ISENABLER0: usize = 0x0100;
 const GICR_ICENABLER0: usize = 0x0180;
 const GICR_IPRIORITYR: usize = 0x0400;
+const GICR_ICFGR1: usize = 0x0c04;
 
 /// Priority value that permits all interrupts through `ICC_PMR_EL1` (lowest
 /// possible priority threshold; larger numeric values are lower priority).
@@ -230,11 +231,12 @@ impl GicV3 {
             waker &= !GICR_WAKER_PROCESSOR_SLEEP;
             mmio_write32(rd, GICR_WAKER, waker);
             // Wait until the redistributor signals it is awake.
-            if !crate::klib::spin::bounded_spin(1_000_000, || {
-                mmio_read32(rd, GICR_WAKER) & GICR_WAKER_CHILDREN_ASLEEP == 0
-            }) {
-                crate::early_logln!("[GIC] redistributor did not wake; continuing");
-            }
+            assert!(
+                crate::klib::spin::bounded_spin(1_000_000, || {
+                    mmio_read32(rd, GICR_WAKER) & GICR_WAKER_CHILDREN_ASLEEP == 0
+                }),
+                "GIC redistributor did not wake"
+            );
         }
     }
 
@@ -286,10 +288,23 @@ impl GicV3 {
             // leave LP0's PPI permanently undispatchable. Disable first and
             // wait for the redistributor write to complete.
             mmio_write32(sgi, GICR_ICENABLER0, 1 << intid);
-            if !crate::klib::spin::bounded_spin(1_000_000, || {
-                mmio_read32(rd, GICR_CTLR) & GICR_CTLR_RWP == 0
-            }) {
-                crate::early_logln!("[GIC] redistributor register write did not complete");
+            assert!(
+                crate::klib::spin::bounded_spin(1_000_000, || {
+                    mmio_read32(rd, GICR_CTLR) & GICR_CTLR_RWP == 0
+                }),
+                "GIC redistributor register write did not complete"
+            );
+            if intid >= 16 {
+                // The accepted GTDT subset is level-triggered. Polarity is
+                // platform wiring, not programmable through GIC ICFGR.
+                let edge_bit = 1 << (2 * (intid - 16) + 1);
+                let config = mmio_read32(sgi, GICR_ICFGR1) & !edge_bit;
+                mmio_write32(sgi, GICR_ICFGR1, config);
+                assert_eq!(
+                    mmio_read32(sgi, GICR_ICFGR1) & edge_bit,
+                    0,
+                    "GIC rejected level timer PPI configuration"
+                );
             }
             // Group 1 (non-secure): set the corresponding bit in IGROUPR0.
             let mut group = mmio_read32(sgi, GICR_IGROUPR0);
@@ -302,11 +317,12 @@ impl GicV3 {
             core::ptr::write_volatile(prio_ptr, priority);
             // Enable the interrupt.
             mmio_write32(sgi, GICR_ISENABLER0, 1 << intid);
-            if !crate::klib::spin::bounded_spin(1_000_000, || {
-                mmio_read32(rd, GICR_CTLR) & GICR_CTLR_RWP == 0
-            }) {
-                crate::early_logln!("[GIC] redistributor register write did not complete");
-            }
+            assert!(
+                crate::klib::spin::bounded_spin(1_000_000, || {
+                    mmio_read32(rd, GICR_CTLR) & GICR_CTLR_RWP == 0
+                }),
+                "GIC redistributor register write did not complete"
+            );
         }
     }
 
@@ -371,14 +387,14 @@ impl LocalIntCtlrIfce for GicV3 {
             crate::cpu::isa::constants::interrupt_vectors::SCHEDULER_IPI_VECTOR,
             DEFAULT_PRIORITY,
         );
-        // Enable the EL1 virtual timer PPI (INTID 27) so the scheduler tick is
-        // delivered to this core. Its priority is strictly below a device SPI's
+        // Enable the captured level-triggered virtual timer PPI so the
+        // scheduler tick is delivered to this core. Its priority is strictly below a device SPI's
         // (`SPI_PRIORITY`) and below every enabled LPI (QEMU LPIs are always
         // >= 0x80 because the config byte's bit 7 is both the enable and the
         // top priority bit): the timer must never win the cached-hppi
         // preemption tie against a device interrupt.
         Self::enable_private_int(
-            crate::cpu::isa::constants::interrupt_vectors::LAPIC_TIMER_VECTOR,
+            crate::cpu::isa::timers::generic_timer::interrupt_id(),
             TIMER_PRIORITY,
         );
         // Enable LPI delivery on this redistributor (required for ITS MSIs).

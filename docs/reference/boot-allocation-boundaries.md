@@ -67,6 +67,12 @@ initialization and before releasing AP startup. Allocation failure stops mandato
 boot; these fixed, validated platform-count objects are not admitted runtime
 pools. Timestamp-period initialization also precedes AP startup. ARM construction
 only prepares metadata; it no longer writes the BSP timer once per remote slot.
+Arm preparation requires a captured GTDT virtual-timer PPI and valid nonzero
+32-bit counter frequency; the owning LP checks the same frequency before Ready.
+Controller configuration and dispatch use that exact PPI, not a board constant.
+The early root/singleton walker caps its directory at 256 SDTs and each complete
+SDT at 64 KiB, without heap allocation. It is separate from the wider catalog's
+existing cardinality bound below. See [platform discovery](platform-discovery.md).
 
 Each LP initializes its own hardware with CPU interrupts already masked, after
 its local interrupt controller is ready. The slot transitions Prepared to

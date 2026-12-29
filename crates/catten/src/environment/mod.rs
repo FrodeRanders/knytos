@@ -18,6 +18,8 @@ use crate::device_management::drivers::busses::pci_express::topology::PcieSegmen
 pub mod acpi;
 #[cfg(target_arch = "aarch64")]
 pub mod arm_smc;
+#[cfg(target_arch = "aarch64")]
+pub mod arm_timer;
 pub mod boot_protocol;
 #[cfg(all(not(target_arch = "x86_64"), feature = "devicetree"))]
 pub mod devicetree;

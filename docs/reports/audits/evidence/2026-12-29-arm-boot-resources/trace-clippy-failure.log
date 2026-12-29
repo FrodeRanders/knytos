@@ -1,0 +1,25 @@
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error: this function may allocate 1835024 bytes on the stack
+   --> crates/catten/src/debug_trace.rs:107:14
+    |
+107 |     const fn new() -> Self {
+    |              ^^^      ---- `Self` is the largest part, at 917512 bytes for type `debug_trace::DebugTrace`
+    |
+    = note: 1835024 bytes is larger than Clippy's configured `stack-size-threshold` of 512000
+    = note: allocating large amounts of stack space can overflow the stack and cause the program to abort
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#large_unopt_stack_frames
+    = note: `-D clippy::large-unopt-stack-frames` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_unopt_stack_frames)]`
+
+error: this function may allocate 1703952 bytes on the stack
+   --> crates/catten/src/debug_trace.rs:138:14
+    |
+138 |     const fn new() -> Self {
+    |              ^^^      ---- `Self` is the largest part, at 851976 bytes for type `debug_trace::ThreadLifecycleTrace`
+    |
+    = note: 1703952 bytes is larger than Clippy's configured `stack-size-threshold` of 512000
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#large_unopt_stack_frames
+
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error: could not compile `catten` (bin "knytos") due to 2 previous errors

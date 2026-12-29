@@ -3,6 +3,7 @@
 
 pub mod discovery;
 pub mod dmar;
+pub mod early;
 pub mod fadt;
 pub mod iort;
 pub mod ivrs;

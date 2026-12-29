@@ -92,65 +92,59 @@ pub fn fadt_psci_conduit() -> Option<PsciConduit> {
     }
 }
 
-/// The UART base address published by the SPCR (Serial Port Console
-/// Redirection) table, if ACPI is present.
-///
-/// Layout: `SdtHeader` (36) + `InterfaceType` (1) + reserved (3) + a
-/// [`GenericAddressStructure`](super::GenericAddressStructure) whose 64-bit
-/// `address` field lives at byte 4 of the GAS.
-pub fn spcr_uart_base() -> Option<u64> {
-    const SPCR_GAS_OFFSET: u64 = 36 + 1 + 3; // SdtHeader + InterfaceType + reserved
-    const GAS_ADDRESS_OFFSET: u64 = 4;
-    let spcr = find_table_physical(*b"SPCR")?;
-    let header: &SdtHeader = unsafe { &*PAddr::from(spcr).into_hhdm_ptr::<SdtHeader>() };
-    if !header.validate() || header.length < (SPCR_GAS_OFFSET + GAS_ADDRESS_OFFSET + 8) as u32 {
-        return None;
+/// Retained trusted firmware backing, with physical/header bounds checked before
+/// constructing the complete slice. Does not authenticate a mapping or device.
+#[cfg(target_arch = "aarch64")]
+fn early_table(address: u64) -> Result<&'static [u8], super::early::Error> {
+    let mask = *crate::cpu::isa::memory::address::PADDR_MASK as u64;
+    super::early::physical_span(address, 36, mask)?;
+    let pointer = unsafe { PAddr::from(address).into_hhdm_ptr::<u8>() };
+    let length = unsafe { pointer.add(4).cast::<u32>().read_unaligned() } as usize;
+    if !(36..=super::early::MAX_TABLE).contains(&length) {
+        return Err(super::early::Error::Table);
     }
-    let addr = spcr + SPCR_GAS_OFFSET + GAS_ADDRESS_OFFSET;
-    let base = unsafe { (PAddr::from(addr).into_hhdm_ptr::<u64>()).read_unaligned() };
-    (base != 0).then_some(base)
+    super::early::physical_span(address, length, mask)?;
+    Ok(unsafe { core::slice::from_raw_parts(pointer, length) })
 }
 
-/// The advertised firmware console cannot be safely driven by this kernel.
-#[derive(Clone, Copy, Debug)]
-pub struct UnsupportedSerialPort;
+/// The early console cannot allocate the heap-backed catalog. Validate the
+/// complete bounded root and singleton selection without logging/reentrancy.
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn early_singleton(
+    signature: [u8; 4],
+) -> Result<Option<&'static [u8]>, super::early::Error> {
+    let pointer = get_xsdp().ok_or(super::early::Error::Unavailable)?;
+    let rsdp = unsafe { core::slice::from_raw_parts(pointer.as_ptr().cast::<u8>(), 36) };
+    super::early::singleton(
+        rsdp,
+        signature,
+        *crate::cpu::isa::memory::address::PADDR_MASK as u64,
+        early_table,
+    )
+}
 
-/// Preserve the UART interface and GAS access width, not just its base address.
-/// `Ok(None)` means no SPCR; an invalid/unsupported advertised console is an
-/// error and must not authorize a fallback device access.
+#[cfg(target_arch = "aarch64")]
+static SERIAL_DESCRIPTION: spin::Once<
+    Result<Option<crate::environment::serial_port::SerialPort>, super::early::Error>,
+> = spin::Once::new();
+
+/// Optional immutable console description, captured once before heap startup.
+/// Missing, malformed and unsupported inputs all leave the console disabled;
+/// none authorizes a guessed register address or IRQ.
 #[cfg(target_arch = "aarch64")]
 pub fn spcr_console_uart()
--> Result<Option<crate::environment::serial_port::SerialPort>, UnsupportedSerialPort> {
-    let Some(address) = find_table_physical(*b"SPCR") else {
-        return Ok(None);
-    };
-    let header = unsafe { &*PAddr::from(address).into_hhdm_ptr::<SdtHeader>() };
-    let length = header.length;
-    if !(80..=crate::environment::acpi::MAX_ACPI_TABLE_LEN).contains(&length) {
-        return Err(UnsupportedSerialPort);
-    }
-    let bytes = unsafe {
-        core::slice::from_raw_parts(PAddr::from(address).into_hhdm_ptr::<u8>(), length as usize)
-    };
-    crate::environment::serial_port::SerialPort::from_spcr(bytes)
+-> Result<Option<crate::environment::serial_port::SerialPort>, super::early::Error> {
+    *SERIAL_DESCRIPTION.call_once(|| {
+        let Some(bytes) = early_singleton(*b"SPCR")? else {
+            return Ok(None);
+        };
+        crate::environment::serial_port::SerialPort::from_spcr(
+            bytes,
+            *crate::cpu::isa::memory::address::PADDR_MASK as u64,
+        )
         .map(Some)
-        .ok_or(UnsupportedSerialPort)
-}
-
-/// The console UART's interrupt (a GIC SPI INTID) from the SPCR table, if
-/// present. Layout: after the GAS, `InterruptType` (1) + `PCATCompatible` (1),
-/// then the 32-bit `Interrupt` field.
-pub fn spcr_uart_irq() -> Option<u32> {
-    const SPCR_INTERRUPT_OFFSET: u64 = 36 + 1 + 3 + 12 + 1 + 1;
-    let spcr = find_table_physical(*b"SPCR")?;
-    let header: &SdtHeader = unsafe { &*PAddr::from(spcr).into_hhdm_ptr::<SdtHeader>() };
-    if !header.validate() || header.length < (SPCR_INTERRUPT_OFFSET + 4) as u32 {
-        return None;
-    }
-    let irq = unsafe {
-        (PAddr::from(spcr + SPCR_INTERRUPT_OFFSET).into_hhdm_ptr::<u32>()).read_unaligned()
-    };
-    (irq != 0).then_some(irq)
+        .ok_or(super::early::Error::Unsupported)
+    })
 }
 
 /// Capture the complete GIC profile once on the BSP, before AP startup.

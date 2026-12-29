@@ -1,0 +1,117 @@
+{
+  "baseline": "28dc7348",
+  "scope": "bounded early ACPI singleton, captured GTDT PPI/frequency and SPCR console without defaults",
+  "sources_sha256": {
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+    "crates/catten/src/cpu/isa/aarch64/constants/interrupt_vectors.rs": "b0ac68f3ae433aa9b80e1e4d51cad5ec4a14d53d33ba0e02ab378e656ae8938c",
+    "crates/catten/src/cpu/isa/aarch64/interrupts/gic/mod.rs": "748ece49ca32bad09098c3c674da195e641ccb8d969133c08b07ceed7ae11b5f",
+    "crates/catten/src/cpu/isa/aarch64/interrupts/mod.rs": "e11440b4398a619f46b186494e4d37f523a12a0b5a16a8fd51b2029791d54a6c",
+    "crates/catten/src/cpu/isa/aarch64/timers/generic_timer.rs": "b2403578e10fa7b206eab544e71ada59e8d37e4585a85747ef7d9e3fcae05035",
+    "crates/catten/src/cpu/isa/interface/timers/mod.rs": "e947ca604d9722163053fb640e29ca400878faf2d23101bcca5847fa59613508",
+    "crates/catten/src/environment/acpi/sdt/discovery.rs": "613c08ba55aad4f3c7d1378a3e87544814ca2cb0d97ca20640f824bc80159940",
+    "crates/catten/src/environment/acpi/sdt/early.rs": "0cf3fe1d08c6bf23f4ebb4ef5088921d29e3381cb495e743562fac475e372911",
+    "crates/catten/src/environment/acpi/sdt/early_tests.rs": "c26153e31d3452f629121268951df9d027dd5e533bbb76611ff1b56156631c44",
+    "crates/catten/src/environment/acpi/sdt/mod.rs": "04f2026b45f830306abc34008d6315deee9d9ab833415d7a20fb2d768512ba13",
+    "crates/catten/src/environment/arm_timer.rs": "38db9c8497e5bbc28308ba127ab838d6db2cac03c91a3056beabea626fe75987",
+    "crates/catten/src/environment/arm_timer_tests.rs": "3b0903e6975a9569c6b3f81ca4274d032a5f0fcdd7f5a17a19ba081324cad386",
+    "crates/catten/src/environment/mod.rs": "ceea5a524957ad0d3c0e885e9c1cb7e84938427c2ee0cccf98ab73fd5c396da1",
+    "crates/catten/src/environment/serial_port.rs": "9853614c1b63bb353e717a732ac43f379d0409d8961eed853409b255ae98e961",
+    "crates/catten/src/log/mod.rs": "305396f037200e0b7a7254421b6bb75822244244ee731189aff36f140395c571",
+    "crates/catten/src/log/serial.rs": "b2496f05b9f6525673a7de01063f26ec30925c9e80f956a7b9e543203df0689e",
+    "crates/catten/src/self_test/el0_uart.rs": "a6f95acd18a31e0ce5c8f7a2550234d14c7a18cec033625309deea6f3b9ad4d8",
+    "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+    "scripts/run-host-tests.sh": "d04381cb90423fbeca77c3b74800308afb4d163dd95bbb5116bd29ad5e74d6a6",
+    "scripts/tests/test-arm-boot-resources.py": "e2f7a73f5bdcd27997a43d28ab5fe4792f77cfa8008e3ac6d7716f9247311e5c"
+  },
+  "commands": [
+    "python3 -B scripts/tests/test-arm-boot-resources.py",
+    "python3 -B scripts/tests/test-arm-console.py",
+    "python3 -B scripts/tests/test-arm-gic.py",
+    "python3 -B scripts/tests/test-bootstrap-storage.py",
+    "python3 -B scripts/tests/test-boot-profiles.py",
+    "python3 -B scripts/tests/test-boot-results.py",
+    "scripts/run-aarch64.sh debug --tests --smp 4 --timeout 180 --no-network --fresh-storage --instance boot-resources",
+    "scripts/run-aarch64.sh debug --minimal --smp 4 --timeout 120 --no-network --fresh-storage --instance boot-resources",
+    "KNYTOS_AARCH64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none cargo clippy --locked --offline --package catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings",
+    "KNYTOS_AARCH64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none cargo check --locked --offline --package catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests,scheduler_trace",
+    "KNYTOS_X86_64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/x86_64-unknown-none-minimal cargo clippy --locked --offline --package catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi -- -D warnings",
+    "cargo fmt --all -- --check"
+  ],
+  "host": {
+    "early_directory": 4,
+    "timer": 4,
+    "serial": 9,
+    "gic": 10,
+    "bootstrap": 11,
+    "bootstrap_rejecting_controls": 3,
+    "boot_profiles": 10,
+    "boot_results": 5,
+    "strict_pure_parsers": true,
+    "strict_arm_normal_x86": true,
+    "format": true,
+    "full_workspace_rerun": false
+  },
+  "native": {
+    "qemu": "11.2.0",
+    "cpus": 4,
+    "ram_mib": 512,
+    "network": false,
+    "tests": {
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "deadline_seconds": 180,
+      "kernel_sha256": "4d874981d3637c8aa48798672a9b39640c7e88635e240f1298eb42506c1741e9",
+      "asm_entries": 1
+    },
+    "minimal": {
+      "boot_complete": true,
+      "deadline_seconds": 120,
+      "kernel_sha256": "ce3d5ba810b32a713da32c90a6bffa024dfd41d8552ff5aca347e38ff3ffc65f",
+      "asm_entries": 1
+    },
+    "captured_timer": {
+      "intid": 27,
+      "active_low": false,
+      "always_on": false,
+      "frequency_hz": 62500000
+    },
+    "firmware_sha256": "67b319d14dc0d20333950b22df5732c8f1a5d39de22208783341be2f9052d3c0"
+  },
+  "optional_trace": {
+    "compiler_check_passed": true,
+    "strict_clippy_passed": false,
+    "diagnostic": "large_unopt_stack_frames",
+    "estimates_bytes": [
+      1835024,
+      1703952
+    ],
+    "source": "crates/catten/src/debug_trace.rs",
+    "source_sha256": "5c0f1978677480201a248bda01154ed48b4e15ba8fc65ea0073ec71282239baf",
+    "unchanged_from_baseline": true,
+    "runtime_overflow_observed": false,
+    "native_trace_execution": false,
+    "failed_command": "KNYTOS_AARCH64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none cargo clippy --locked --offline --package catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests,scheduler_trace -- -D warnings"
+  },
+  "manual": {
+    "pages": 286,
+    "passes": 2,
+    "sha256": "7999c837490a3359e997514c06da03eb6e18dadc88a12c21fdf08048ff2c5e04"
+  },
+  "setup_failures": [
+    "E0425 stale UART helper references and restart IRQ",
+    "Clippy chunks_exact_to_as_chunks"
+  ],
+  "intermediate_source_captures_available": false,
+  "dependency_versions_changed": false,
+  "fresh_advisory_scan": false,
+  "open_gates": [
+    "native malformed/alternate-PPI/frequency/wake failure injection",
+    "SBSA and physical execution",
+    "general firmware backing/catalog/readers",
+    "FADT/PSCI and x86 interrupt discovery",
+    "counter progress/phase/precision/deep-power qualification",
+    "optional trace strict Clippy",
+    "native Arm TPM integration and production custody"
+  ]
+}

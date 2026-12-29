@@ -1,7 +1,7 @@
 //! Early AArch64 serial console: firmware-described PL011 or byte-MMIO 16550.
 //!
-//! SPCR selects the register family, access width and physical address. Only a
-//! missing SPCR permits the historical QEMU-virt PL011 fallback. Firmware owns
+//! SPCR selects the register family, access width and physical address. Missing
+//! or rejected metadata leaves this sink disabled without guessing. Firmware owns
 //! initial UART programming; this adapter maps its window and transmits without
 //! allocation or interrupt-driven waits. Unsupported/failed consoles disable
 //! output so that framebuffer diagnostics and boot can still make progress.
@@ -46,26 +46,42 @@ const TRANSMIT_POLLS: usize = 100_000;
 static BASE: AtomicUsize = AtomicUsize::new(0);
 static KIND: AtomicU8 = AtomicU8::new(0);
 static READY: AtomicBool = AtomicBool::new(false);
+static ATTEMPTED: AtomicBool = AtomicBool::new(false);
 
 pub static SERIAL: Mutex<SerialConsole> = Mutex::new(SerialConsole);
 
 pub fn init() {
-    if READY.load(Ordering::Acquire) {
+    init_selected(
+        || {
+            #[cfg(feature = "acpi")]
+            {
+                crate::environment::acpi::sdt::discovery::spcr_console_uart().ok().flatten()
+            }
+            #[cfg(not(feature = "acpi"))]
+            {
+                None
+            }
+        },
+        |port| {
+            crate::memory::KERNEL_AS
+                .lock()
+                .map_mmio_region(port.base, port.register_bytes())
+                .is_ok()
+        },
+    );
+}
+
+fn init_selected(
+    select: impl FnOnce() -> Option<SerialPort>,
+    map: impl FnOnce(SerialPort) -> bool,
+) {
+    if ATTEMPTED.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
         return;
     }
-    let fallback = SerialPort {
-        kind: UartKind::Pl011,
-        base: 0x0900_0000,
+    let Some(port) = select() else {
+        return;
     };
-    #[cfg(feature = "acpi")]
-    let port = match crate::environment::acpi::sdt::discovery::spcr_console_uart() {
-        Ok(Some(port)) => port,
-        Ok(None) => fallback,
-        Err(_) => return,
-    };
-    #[cfg(not(feature = "acpi"))]
-    let port = fallback;
-    if crate::memory::KERNEL_AS.lock().map_mmio_region(port.base, 0x1000).is_err() {
+    if !map(port) {
         return;
     }
     BASE.store(port.base, Ordering::Relaxed);
@@ -166,6 +182,63 @@ impl Write for SerialConsole {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn reset_init() {
+        READY.store(false, Ordering::Release);
+        ATTEMPTED.store(false, Ordering::Release);
+        BASE.store(0, Ordering::Relaxed);
+        KIND.store(0, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn absent_or_rejected_selection_never_maps_or_replays() {
+        reset_init();
+        init_selected(|| None, |_| panic!("absent UART mapped"));
+        assert!(!READY.load(Ordering::Acquire));
+        assert_eq!(BASE.load(Ordering::Relaxed), 0);
+        init_selected(|| panic!("failed selection replayed"), |_| panic!("mapping replayed"));
+    }
+
+    #[test]
+    fn mapping_failure_disables_console_without_reentry() {
+        reset_init();
+        let port = SerialPort {
+            kind: UartKind::Pl011,
+            base: 0x900_0000,
+            intid: Some(33),
+        };
+        init_selected(
+            || Some(port),
+            |selected| {
+                assert_eq!(selected, port);
+                false
+            },
+        );
+        assert!(!READY.load(Ordering::Acquire));
+        init_selected(|| panic!("mapping failure replayed"), |_| panic!("mapping replayed"));
+    }
+
+    #[test]
+    fn selected_register_window_is_published_once_after_mapping() {
+        reset_init();
+        let port = SerialPort {
+            kind: UartKind::Mmio16550,
+            base: 0x3fff_03f8,
+            intid: None,
+        };
+        init_selected(
+            || Some(port),
+            |selected| {
+                assert_eq!(selected.register_bytes(), 8);
+                assert!(!READY.load(Ordering::Acquire));
+                true
+            },
+        );
+        assert!(READY.load(Ordering::Acquire));
+        assert_eq!(BASE.load(Ordering::Relaxed), port.base);
+        init_selected(|| panic!("successful selection replayed"), |_| panic!("mapping replayed"));
+        READY.store(false, Ordering::Release); // no host MMIO backing was adopted
+    }
 
     #[repr(align(4))]
     struct Registers([u8; 64]);

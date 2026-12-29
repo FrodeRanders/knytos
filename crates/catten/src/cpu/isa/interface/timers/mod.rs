@@ -8,6 +8,7 @@ pub(crate) mod bootstrap;
 pub enum LpTimerError {
     DeadlinePassed,
     DivisorNotSupported,
+    DispatchNumberNotSupported,
     DurationNotSet,
     DurationOutOfRange,
     TimerAlreadyStarted,

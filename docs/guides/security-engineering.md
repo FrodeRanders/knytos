@@ -455,6 +455,12 @@ entry does not authorize access when later entries are malformed. Preserve
 resource spans and explicit optionality; an address resembling a known board is
 not evidence of an MSI device. Resolve redistributors by advertised CPU identity
 and bounded hardware affinity reads rather than dense-core arithmetic.
+Bind timer enablement and IRQ dispatch to the same captured firmware description.
+An informational dispatch-number setter must not pretend to rewire a fixed PPI.
+Validate the counter rate before duration arithmetic and each LP's publication;
+that does not authenticate time or prove counter progress. Optional console
+failure disables the sink rather than selecting a guessed UART/IRQ or replaying
+initialization after uncertainty.
 FIFO's CommandReady can abort accepted work, so it cannot discover quiescence.
 Require the existing complete reset/handover owner before initial access; permit
 response acknowledgement only after exact confirmed drain. Retain the attempted

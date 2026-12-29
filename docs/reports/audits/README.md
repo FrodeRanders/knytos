@@ -17,6 +17,11 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [29 December Arm timer/console resources](2026-12-29-arm-boot-resources.md)
+  records bounded early singleton selection, captured GTDT PPI/frequency, removal
+  of UART address/IRQ defaults, host rejection checks and native test/minimal
+  boots. Optional trace Clippy remains blocked by a separate captured diagnostic.
+
 - [29 December Arm interrupt discovery](2026-12-29-arm-gic.md) records bounded
   complete MADT capture, removal of guessed GIC/MSI resources, exact-affinity
   redistributor resolution, host rejection checks and native test/minimal boots.

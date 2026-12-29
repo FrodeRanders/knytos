@@ -63,7 +63,9 @@ fn counter_frequency_hz() -> u64 {
             value = out(reg) value,
             options(nomem, nostack, preserves_flags)
         );
-        value
+        // A bad firmware frequency disables timestamp decoration. Mandatory
+        // timer preparation rejects it before scheduler/comparator activation.
+        crate::environment::arm_timer::counter_period_ps(value).map(|_| value).unwrap_or(0)
     }
 
     #[cfg(target_arch = "x86_64")]

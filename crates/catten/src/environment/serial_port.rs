@@ -10,18 +10,29 @@ pub enum UartKind {
 pub struct SerialPort {
     pub kind: UartKind,
     pub base: usize,
+    pub intid: Option<u32>,
 }
 
 impl SerialPort {
+    pub fn register_bytes(self) -> usize {
+        match self.kind {
+            UartKind::Pl011 => 0x48,
+            UartKind::Mmio16550 => 8,
+        }
+    }
+
     /// Only memory-mapped interfaces implemented by the early console qualify.
     /// An unsupported or malformed SPCR must not select a QEMU fallback address.
-    pub fn from_spcr(bytes: &[u8]) -> Option<Self> {
-        if bytes.len() < 80 || bytes.get(..4)? != b"SPCR" {
+    pub fn from_spcr(bytes: &[u8], physical_mask: u64) -> Option<Self> {
+        if !(80..=65536).contains(&bytes.len()) || bytes.get(..4)? != b"SPCR" {
             return None;
         }
         let length = u32::from_le_bytes(bytes.get(4..8)?.try_into().ok()?) as usize;
         let table = bytes.get(..length)?;
-        if length < 80 || table.iter().fold(0u8, |sum, byte| sum.wrapping_add(*byte)) != 0 {
+        if length != bytes.len()
+            || length < 80
+            || table.iter().fold(0u8, |sum, byte| sum.wrapping_add(*byte)) != 0
+        {
             return None;
         }
         let revision = table[8];
@@ -31,7 +42,7 @@ impl SerialPort {
             return None;
         }
         let kind = match (revision, interface) {
-            (2.., 3 | 14) if matches!(table[43], 0 | 3) => UartKind::Pl011,
+            (2.., 3 | 14) if table[41] == 32 && matches!(table[43], 0 | 3) => UartKind::Pl011,
             (1, 0 | 1) | (2.., 0 | 1 | 0x12) if table[41] == 8 && matches!(table[43], 0 | 1) => {
                 UartKind::Mmio16550
             }
@@ -41,10 +52,26 @@ impl SerialPort {
         if base == 0 || (kind == UartKind::Pl011 && !base.is_multiple_of(4)) {
             return None;
         }
-        base.checked_add(0x48)?;
+        let footprint = match kind {
+            UartKind::Pl011 => 0x48,
+            UartKind::Mmio16550 => 8,
+        };
+        let last = base.checked_add(footprint - 1)?;
+        // The mapper covers whole pages. Check that full extent, not only the
+        // first register; arbitrary wider neighbouring pages are not requested.
+        if (base as u64) & !physical_mask != 0 || ((last | 0xfff) as u64) & !physical_mask != 0 {
+            return None;
+        }
+        let gsiv = u32::from_le_bytes(table[54..58].try_into().ok()?);
+        let intid = match (table[52], table[53], gsiv) {
+            (0, 0, 0) => None,
+            (8, 0, 32..=1019) => Some(gsiv),
+            _ => return None,
+        };
         Some(Self {
             kind,
             base,
+            intid,
         })
     }
 }
@@ -75,18 +102,20 @@ mod tests {
     fn firmware_selects_register_family_and_width() {
         for kind in [3, 14] {
             assert_eq!(
-                SerialPort::from_spcr(&table(kind, 32, 3, 0x0900_0000)),
+                SerialPort::from_spcr(&table(kind, 32, 3, 0x0900_0000), u64::MAX),
                 Some(SerialPort {
                     kind: UartKind::Pl011,
-                    base: 0x0900_0000
+                    base: 0x0900_0000,
+                    intid: None
                 })
             );
         }
         assert_eq!(
-            SerialPort::from_spcr(&table(0x12, 8, 1, 0x3fff_03f8)),
+            SerialPort::from_spcr(&table(0x12, 8, 1, 0x3fff_03f8), u64::MAX),
             Some(SerialPort {
                 kind: UartKind::Mmio16550,
-                base: 0x3fff_03f8
+                base: 0x3fff_03f8,
+                intid: None
             })
         );
     }
@@ -95,7 +124,7 @@ mod tests {
     fn rejects_truncation_checksum_unknown_interface_and_unsafe_gas() {
         let original = table(0x12, 8, 1, 0x3fff_03f8);
         for length in 0..80 {
-            assert_eq!(SerialPort::from_spcr(&original[..length]), None);
+            assert_eq!(SerialPort::from_spcr(&original[..length], u64::MAX), None);
         }
         for (offset, value) in
             [(0, b'X'), (4, 81), (8, 0), (36, 0xff), (40, 1), (41, 32), (42, 1), (43, 3)]
@@ -103,13 +132,44 @@ mod tests {
             let mut changed = original;
             changed[offset] = value;
             checksum(&mut changed);
-            assert_eq!(SerialPort::from_spcr(&changed), None, "offset {offset}");
+            assert_eq!(SerialPort::from_spcr(&changed, u64::MAX), None, "offset {offset}");
         }
         let mut corrupt = original;
         corrupt[9] ^= 1;
-        assert_eq!(SerialPort::from_spcr(&corrupt), None);
-        assert_eq!(SerialPort::from_spcr(&table(3, 32, 3, 0)), None);
-        assert_eq!(SerialPort::from_spcr(&table(3, 32, 3, 1)), None);
-        assert_eq!(SerialPort::from_spcr(&table(0x12, 8, 1, u64::MAX)), None);
+        assert_eq!(SerialPort::from_spcr(&corrupt, u64::MAX), None);
+        assert_eq!(SerialPort::from_spcr(&table(3, 32, 3, 0), u64::MAX), None);
+        assert_eq!(SerialPort::from_spcr(&table(3, 32, 3, 1), u64::MAX), None);
+        assert_eq!(SerialPort::from_spcr(&table(0x12, 8, 1, u64::MAX), u64::MAX), None);
+    }
+
+    #[test]
+    fn full_window_width_interrupt_and_exact_table_are_required() {
+        let mask = (1 << 48) - 1;
+        for width in [0, 8, 16, 64] {
+            assert_eq!(SerialPort::from_spcr(&table(3, width, 3, 0x900_0000), mask), None);
+        }
+        for base in [1 << 48, (1 << 48) - 4] {
+            assert_eq!(SerialPort::from_spcr(&table(3, 32, 3, base), mask), None);
+        }
+        // The last register can fit while its containing mapped page does not.
+        assert_eq!(SerialPort::from_spcr(&table(0x12, 8, 1, 0x2000), 0x200f), None);
+        let mut bytes = table(3, 32, 3, 0x900_0000);
+        bytes[52] = 8;
+        bytes[54..58].copy_from_slice(&33u32.to_le_bytes());
+        checksum(&mut bytes);
+        let port = SerialPort::from_spcr(&bytes, mask).unwrap();
+        assert_eq!(port.intid, Some(33));
+        assert_eq!(port.register_bytes(), 0x48);
+        for (kind, gsiv) in [(0u8, 33u32), (1, 33), (9, 33), (8, 0), (8, 31), (8, 1020), (8, 65569)]
+        {
+            let mut changed = bytes;
+            changed[52] = kind;
+            changed[54..58].copy_from_slice(&gsiv.to_le_bytes());
+            checksum(&mut changed);
+            assert_eq!(SerialPort::from_spcr(&changed, mask), None);
+        }
+        let mut extended = bytes.to_vec();
+        extended.push(0);
+        assert_eq!(SerialPort::from_spcr(&extended, mask), None);
     }
 }

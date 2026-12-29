@@ -53,33 +53,17 @@ const fn packed_name(bytes: &[u8]) -> u64 {
 }
 
 #[cfg(target_arch = "aarch64")]
-/// This fixture's driver requires a page-aligned PL011, not just a UART base.
-/// A present unsupported SPCR never authorizes the QEMU-virt fallback.
-fn pl011_base() -> Option<usize> {
+/// The fixture requires an advertised page-aligned PL011 and GIC SPI.
+fn pl011_resource() -> Option<(usize, u32)> {
     #[cfg(feature = "acpi")]
     {
         use crate::environment::serial_port::UartKind;
-        match crate::environment::acpi::sdt::discovery::spcr_console_uart() {
-            Ok(Some(port)) if port.kind == UartKind::Pl011 && port.base.is_multiple_of(4096) => {
-                return Some(port.base);
-            }
-            Ok(None) => {}
-            _ => return None,
+        let port = crate::environment::acpi::sdt::discovery::spcr_console_uart().ok()??;
+        if port.kind == UartKind::Pl011 && port.base.is_multiple_of(4096) {
+            return Some((port.base, port.intid?));
         }
     }
-    Some(0x0900_0000)
-}
-
-#[cfg(target_arch = "aarch64")]
-/// The console PL011's GIC SPI INTID, discovered from the SPCR table (QEMU
-/// `virt` uses INTID 33).
-#[cfg(target_arch = "aarch64")]
-fn pl011_intid() -> u32 {
-    #[cfg(feature = "acpi")]
-    if let Some(irq) = crate::environment::acpi::sdt::discovery::spcr_uart_irq() {
-        return irq;
-    }
-    33
+    None
 }
 
 #[cfg(target_arch = "aarch64")]
@@ -93,6 +77,7 @@ struct TestState {
     name_service: NameServiceHandle,
     driver: Option<ServiceDomain>,
     uart_base: usize,
+    uart_intid: u32,
     driver_config: PAddr,
     client_config: PAddr,
 }
@@ -118,7 +103,7 @@ const OP_CRASH: u32 = 5;
 pub fn test_el0_uart() {
     #[cfg(target_arch = "aarch64")]
     {
-        let Some(base) = pl011_base() else {
+        let Some((base, intid)) = pl011_resource() else {
             logln!(
                 "[uart] fixture unavailable: firmware console is not a supported page-aligned \
                  PL011"
@@ -140,7 +125,7 @@ pub fn test_el0_uart() {
             DriverGrant {
                 mmio_phys_base: base,
                 mmio_pages: 1,
-                intid: pl011_intid(),
+                intid,
                 dma_requester_id: None,
                 dma_msi_address: None,
             },
@@ -168,6 +153,7 @@ pub fn test_el0_uart() {
                 name_service,
                 driver: Some(driver),
                 uart_base: base,
+                uart_intid: intid,
                 driver_config,
                 client_config,
             });
@@ -262,7 +248,7 @@ extern "C" fn verify_el0_uart() {
         }
     }
     assert!(
-        crate::device::deliver_interrupt(pl011_intid()),
+        crate::device::deliver_interrupt(state.uart_intid),
         "[uart] injected PL011 interrupt must have a live delegated route"
     );
     {
@@ -331,7 +317,7 @@ extern "C" fn verify_el0_uart() {
         }
     }
     assert_eq!(
-        crate::device::interrupt_route_owner(pl011_intid()),
+        crate::device::interrupt_route_owner(state.uart_intid),
         Some(driver_asid),
         "[uart] live driver must own the PL011 interrupt route"
     );
@@ -349,7 +335,7 @@ extern "C" fn verify_el0_uart() {
     // Device reset: teardown must have reclaimed the interrupt route (and the
     // MMIO mapping with the address space).
     assert_eq!(
-        crate::device::interrupt_route_owner(pl011_intid()),
+        crate::device::interrupt_route_owner(state.uart_intid),
         None,
         "[uart] teardown must unroute the crashed driver's interrupt"
     );
@@ -381,7 +367,7 @@ extern "C" fn verify_el0_uart() {
         DriverGrant {
             mmio_phys_base: state.uart_base,
             mmio_pages: 1,
-            intid: pl011_intid(),
+            intid: state.uart_intid,
             dma_requester_id: None,
             dma_msi_address: None,
         },
@@ -415,7 +401,7 @@ extern "C" fn verify_el0_uart() {
     let reply = wait_reply(write, "generation-2 console write reply");
     assert_eq!(reply.result, 0, "[uart] generation-2 console write must succeed");
     assert_eq!(
-        crate::device::interrupt_route_owner(pl011_intid()),
+        crate::device::interrupt_route_owner(state.uart_intid),
         Some(driver2_asid),
         "[uart] restarted driver must own the PL011 interrupt route"
     );

@@ -11,7 +11,6 @@ use crate::{
     cpu::isa::{
         constants::interrupt_vectors::{
             ASYNC_IPI_VECTOR,
-            LAPIC_TIMER_VECTOR,
             SCHEDULER_IPI_VECTOR,
         },
         lp::ops::{
@@ -355,12 +354,13 @@ pub extern "C" fn irq_dispatcher() {
     if (1020..=1023).contains(&intid) {
         return;
     }
+    let timer_intid = crate::cpu::isa::timers::generic_timer::interrupt_id();
     #[cfg(feature = "scheduler_trace")]
-    if intid != LAPIC_TIMER_VECTOR {
+    if intid != timer_intid {
         crate::debug_trace::trace(crate::debug_trace::TAG_OTHER_IRQ_BEGIN, intid as u64, 0, 0);
     }
     match intid {
-        LAPIC_TIMER_VECTOR => {
+        value if value == timer_intid => {
             #[cfg(feature = "scheduler_trace")]
             {
                 // Read-only observation after GIC acknowledgement, before any
@@ -435,7 +435,7 @@ pub extern "C" fn irq_dispatcher() {
         }
     }
     #[cfg(feature = "scheduler_trace")]
-    if intid != LAPIC_TIMER_VECTOR {
+    if intid != timer_intid {
         crate::debug_trace::trace(crate::debug_trace::TAG_OTHER_IRQ_END, intid as u64, 0, 0);
     }
     gic::end_of_int(intid);
