@@ -194,6 +194,16 @@ the corrected RPC polling paths, and the remaining notification gaps.
   verifies the original frequency before Ready. GIC wake/RWP uncertainty is
   terminal under the bounded startup poll, never log-and-continue or replay.
   These checks do not qualify counter progress, cross-LP phase or security time.
+- Capture Arm's required FADT PSCI conduit on the BSP; poweroff consumes that
+  immutable selection only after existing domain/device drain proofs. No runtime
+  reparse, inferred SMC/HVC fallback or resume after returned SYSTEM_OFF.
+- Prepare the required x86 I/O APIC from the complete singleton MADT before AP
+  startup. Validate the full register window and actual hardware ID/version/pin
+  count, then retain controller and exact GSI range together. Invalid GSIs/pins
+  reject before vector claim or indexed access; runtime paths cannot lazily map
+  or rediscover a controller under device guards. Preserve both redirection
+  halves and install destination while masked. Masking supplies no drain or
+  physical-release proof. See [platform discovery](platform-discovery.md).
 - Prepare complete bounded MCFG metadata before mapping ECAM. Keep bus-zero
   addressing, advertised ranges, one fixed visited/worklist per window and the
   global device/function quotas. Preserve stable endpoint owners for reset

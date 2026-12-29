@@ -264,7 +264,11 @@ advertised spans. MSI uses advertised ITS or non-secure v2m resources; missing
 or rejected descriptions never select guessed QEMU addresses. One captured GTDT
 binds virtual-timer PPI enablement and dispatch, with a valid counter frequency
 checked on each CPU. Optional SPCR selection validates the bounded root and full
-UART window without guessed addresses or IRQs. Other firmware readers and
+UART window without guessed addresses or IRQs. Arm captures its required FADT
+PSCI conduit before secondary startup. x86 similarly prepares the advertised
+I/O APIC and its checked hardware pin range; no default address or runtime
+rediscovery is used. Static table and resource validation remain required with
+AML support. General namespace/PCI routing, remaining firmware readers and
 independent SBSA/physical timing qualification remain open.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 

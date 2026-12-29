@@ -40,8 +40,11 @@ pub mod sdt;
 /// Construct firmware catalogs before secondary startup and runtime DMA grants.
 pub(crate) fn prepare_boot_storage() {
     LazyLock::force(&TABLE_MAP);
+    #[cfg(target_arch = "x86_64")]
+    crate::cpu::isa::interrupts::device_irq::prepare_boot_storage();
     #[cfg(target_arch = "aarch64")]
     {
+        sdt::discovery::prepare_psci();
         sdt::discovery::prepare_gic_discovery();
         sdt::iort::prepare_boot_discovery();
     }

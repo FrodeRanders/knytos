@@ -5,6 +5,13 @@ integration exposes it; it does not create it. Current operational boots use
 ACPI table readers and a limited set of qualified machine profiles. A successful
 boot or a TPM transport test does not establish general Arm/server discovery.
 
+AML namespace evaluation adds device identification, resource methods and power
+methods. Static FADT/MADT parsing and validation remain required with an AML
+interpreter: they supply Arm PSCI and interrupt-controller descriptions used by
+the kernel. Captured resource bounds and driver ownership also remain required
+when a future namespace method supplies a resource. These are shared platform
+boundaries, independent of management protocols.
+
 ## Current coverage
 
 | Surface | Implemented boundary | Remaining limitation |
@@ -110,10 +117,45 @@ is attempted once; failed selection/mapping or a later transmitter failure does
 not replay it. Missing serial output is not boot-completion evidence; a platform
 without an accepted serial console needs another qualified diagnostic sink.
 
+## Captured PSCI and x86 I/O APIC
+
+Arm BSP preparation requires one complete FADT selected through the bounded
+singleton reader. The supported subset is FADT 5.1+ or version 6 with its complete
+minimum structure, Hardware-reduced ACPI and PSCI-compliant flags, and no unknown
+Arm boot flags. Its SMC/HVC selection is copied once. Shutdown borrows that
+captured selection after the existing domain/device quiescence gates; it never
+rereads firmware or guesses another conduit. A returned SYSTEM_OFF remains fatal.
+This does not implement general AML power methods or x86 `_S5` poweroff.
+
+The x86 BSP uses the same bounded singleton reader for one complete MADT. The
+current profile requires one exact 12-byte I/O APIC descriptor, a nonzero aligned
+4 KiB register window within the physical mask, an ID in 0..15 and GSI base below
+256. The whole entry list is bounded, including later malformed records; extra
+controllers reject instead of first-wins selection. No `0xfec00000` fallback or
+raw-entry overlay iterator remains. Other entries have bounded outer records
+and known x86 minimum sizes; their routing semantics are not implemented here.
+
+Before AP startup, the adapter maps the advertised controller through the
+kernel-root MMIO path and checks its actual ID, version (0x11/0x20) and redirection
+count. It accepts 1..120 pins whose full GSI interval fits the 256-GSI namespace;
+120 is the limit imposed by the 8-bit indexed register window. The immutable pin
+range and controller are retained together for the kernel lifetime. Runtime
+access cannot lazily initialize or reparse firmware under a device guard. Invalid
+GSIs reject before vector claim/indexed access, and direct pin accesses check the
+captured count before reading or writing any redirection register.
+
+The adapter preserves all 64 bits of a redirection entry across read/modify/write.
+It writes a masked low word, then the complete high destination word, then the
+final low word. Mask/unmask retains destination, vector, polarity and trigger
+fields. This ordering is not proof of device drain, interrupt delivery completion
+or safe vector reuse. Existing kernel-root mapping/table charges remain retained;
+no MMIO address is adopted as a CPU data-frame owner or a shutdown receipt.
+
 ## Remaining platform assumptions
 
-The captured profiles do not validate general firmware backing/capture, other MADT
-consumers (including x86), AML, IORT requester-to-ITS routing, or the ITS engine's
+The captured profiles do not validate general firmware backing/capture, AML,
+general PCI/ISA routing (`_PRT`, interrupt overrides, polarity/trigger policy),
+IORT requester-to-ITS routing, or the ITS engine's
 backing, completion and recovery. Hardware authentication, cache/access attributes
 against the complete platform memory map and physical qualification remain open.
 Supporting multiple GICR ranges/ITS units or v4 geometry needs a larger explicit
@@ -134,7 +176,8 @@ portability convenience.
    IRQ/DMA publication or key release. The Arm GIC/MSI path now uses captured
    validated metadata; the virtual timer and optional serial console also reject
    invalid descriptions without defaults. Audit the remaining catalog/readers,
-   including PSCI/FADT and x86 interrupt discovery.
+   including catalog/backing and general PCI/ISA interrupt routing. PSCI/FADT
+   and the supported singleton x86 I/O APIC profile now use captured validation.
 2. Carry typed device identity, physical span, access width, cache attributes,
    interrupt topology and original backing ownership through driver preparation.
    Keep unsupported resources disabled. An address or a platform-looking name is

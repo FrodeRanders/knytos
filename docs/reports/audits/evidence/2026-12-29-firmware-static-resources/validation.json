@@ -1,0 +1,135 @@
+{
+  "baseline": "8f309bd3",
+  "scope": "boot-captured static FADT/PSCI and MADT/I/O APIC profiles; full indexed redirection preservation",
+  "sources_sha256": {
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+    "crates/catten/src/cpu/isa/aarch64/power.rs": "e037159cec8357b27e3be1fcc646468c494cab884082b0ac0edf8e893633d03b",
+    "crates/catten/src/cpu/isa/x86_64/interrupts/device_irq.rs": "ad94fdbd0ec82c50b2f9116d83220f8f15ed9f823a09034896c97152913adeed",
+    "crates/catten/src/cpu/isa/x86_64/interrupts/ioapic/mod.rs": "65153c1570522375aa0959e493222cb5305224a4528d71d03c52a5fd84210873",
+    "crates/catten/src/environment/acpi/mod.rs": "6a91e2f478a06c03a35a6be5e0eba517286b226b4f24a609db183aa3d45746ec",
+    "crates/catten/src/environment/acpi/sdt/discovery.rs": "fdb35d945f8cd0108e345bf424332bf4300153e9cb3db73772d6919b40ee6edc",
+    "crates/catten/src/environment/acpi/sdt/fadt.rs": "9bccdd1706184ec4988b4d1395c3de6a8f3d36a4c70976c5c446d836b90c03ba",
+    "crates/catten/src/environment/acpi/sdt/fadt_tests.rs": "7abed517186acb1e18634cebe47399e81c6e1e4ef95402186c424f5874e5a5d1",
+    "crates/catten/src/environment/acpi/sdt/madt/ioapic.rs": "18adb134e0f446b2aaaf6a896269074eee385d9a7dd524a115e3499ee2532a76",
+    "crates/catten/src/environment/acpi/sdt/madt/ioapic_tests.rs": "66e5d75b0f431f6aefdbf20b194ef3134b799d39f20ac671fca73a94d9805ca6",
+    "crates/catten/src/environment/acpi/sdt/madt/mod.rs": "989404f3df1fac42f5271434fa2f47b76ef36360ded50bd83042e398db480c36",
+    "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+    "scripts/run-host-tests.sh": "f2b28552dbfbeeea61416a3b845be79bfdb0a7f6a7a878524663101afb84e64a",
+    "scripts/tests/fixtures/ioapic-registers.rs": "c550122bb73609627abe3864577c991a9672050cebadca45fac1575aaa6a65d4",
+    "scripts/tests/test-firmware-static-resources.py": "f8995364b42978ea3bf2435b203a7facd1c9d969f472f38544de54b178490e87"
+  },
+  "removed_baseline_sources_sha256": {
+    "crates/catten/src/environment/acpi/sdt/madt/entry_types/interrupt_source_override.rs": "a2f6cf1b033becb3d69d446729f5e48e1e8f72c2e287d5e6818d0c3f89c2fc0d",
+    "crates/catten/src/environment/acpi/sdt/madt/entry_types/ioapic.rs": "263c0d0783ab6480ce348e77430761a734e114c2e8b727b3c1684a302e0be94e",
+    "crates/catten/src/environment/acpi/sdt/madt/entry_types/local_x2apic_nmi.rs": "24c98d640989006c1da17a3172a2c588ac0ee8a5e4af186ae1c06b9de391b368",
+    "crates/catten/src/environment/acpi/sdt/madt/entry_types/mod.rs": "809b46c44af67d11eecb65c2bebe71a74b2ce64a02a72a6a3a5a51b3c501aecf",
+    "crates/catten/src/environment/acpi/sdt/madt/entry_types/nmi_source.rs": "d993f9c208c718e024504c130d12f652dc075f7c82524528a3ee068d9fb8368a",
+    "crates/catten/src/environment/acpi/sdt/madt/interrupt_flags.rs": "8122de6af83abed091e1fc27c8caa837ff01cb0739d9858853036d6a7723dc18"
+  },
+  "commands": [
+    "python3 -B scripts/tests/test-firmware-static-resources.py",
+    "python3 -B scripts/tests/test-arm-boot-resources.py",
+    "python3 -B scripts/tests/test-arm-gic.py",
+    "python3 -B scripts/tests/test-arm-console.py",
+    "scripts/run-aarch64.sh debug --tests --smp 4 --timeout 180 --no-network --fresh-storage --instance static-firmware-arm",
+    "scripts/run-aarch64.sh debug --tests --shutdown-test --smp 4 --timeout 180 --no-network --fresh-storage --instance static-firmware-shutdown",
+    "scripts/run-x86_64.sh debug --tests --iommu intel --smp 4 --timeout 180 --no-network --fresh-storage --instance static-firmware-intel",
+    "scripts/run-x86_64.sh debug --tests --iommu amd --smp 4 --timeout 180 --no-network --fresh-storage --instance static-firmware-amd",
+    "scripts/run-x86_64.sh debug --minimal --iommu intel --smp 4 --timeout 120 --no-network --fresh-storage --instance static-firmware-x86-minimal",
+    "scripts/run-aarch64.sh debug --minimal --smp 4 --timeout 120 --no-network --fresh-storage --instance static-firmware-arm-minimal",
+    "cargo fmt --all -- --check",
+    "KNYTOS_AARCH64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none cargo clippy --locked --offline --package catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings",
+    "KNYTOS_X86_64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/x86_64-unknown-none cargo clippy --locked --offline --package catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings"
+  ],
+  "host": {
+    "fadt": 3,
+    "madt": 4,
+    "additional_actual_adapter_models": 3,
+    "adapter_harness_parser_repeats": 4,
+    "former_upper_word_control_rejected": true,
+    "related_early_and_timer": 8,
+    "related_gic": 10,
+    "related_serial": 9,
+    "strict_normal_profiles": true,
+    "format": true,
+    "full_workspace_rerun": false
+  },
+  "native": {
+    "arm": {
+      "kind": "regression",
+      "passed": 17,
+      "boot_complete": false,
+      "deadline_seconds": 180,
+      "kernel_sha256": "6c9b49bfc1f377512e1fad40c63cde669bfda0976072021cacd220651afa963c",
+      "cpus": 4,
+      "generic_diagnostic_reason": "complete"
+    },
+    "shutdown": {
+      "kind": "shutdown",
+      "passed": 1,
+      "boot_complete": false,
+      "deadline_seconds": 180,
+      "kernel_sha256": "9d13062d2903cb6ab9b68fc8c7a62285d13744cc31ec1ece468f3ceeb01c17e6",
+      "cpus": 4,
+      "generic_diagnostic_reason": "guest-exited"
+    },
+    "intel": {
+      "kind": "regression",
+      "passed": 15,
+      "boot_complete": false,
+      "deadline_seconds": 180,
+      "kernel_sha256": "f8f90dcfef4b911cc602255c3b02c7356987bffc50f1611bbd9cd279f9e80810",
+      "cpus": 4,
+      "generic_diagnostic_reason": "complete"
+    },
+    "amd": {
+      "kind": "regression",
+      "passed": 15,
+      "boot_complete": false,
+      "deadline_seconds": 180,
+      "kernel_sha256": "f8f90dcfef4b911cc602255c3b02c7356987bffc50f1611bbd9cd279f9e80810",
+      "cpus": 4,
+      "generic_diagnostic_reason": "complete"
+    },
+    "arm-minimal": {
+      "kind": "minimal",
+      "passed": null,
+      "boot_complete": true,
+      "deadline_seconds": 120,
+      "kernel_sha256": "81e0f676a5f121d6145697e12c584fe1401e9bcb5030a3a701ce17431039b7f0",
+      "cpus": 4,
+      "generic_diagnostic_reason": "complete"
+    },
+    "x86-minimal": {
+      "kind": "minimal",
+      "passed": null,
+      "boot_complete": true,
+      "deadline_seconds": 120,
+      "kernel_sha256": "0a0badbb599b4151af59a715db865028d54ecab2669fb08b432ca29e33b58120",
+      "cpus": 4,
+      "generic_diagnostic_reason": "complete"
+    }
+  },
+  "qemu_version": "11.2.0",
+  "manual": {
+    "pages": 286,
+    "passes": 2,
+    "sha256": "3b6ed66c0bf3531114a54f841f1bd36f858605ae4c1eb547adce3319c90dbe21"
+  },
+  "compile_diagnostic": "Initial x86 preflight rejected Arm-only SdtHeader import; separate original log retained",
+  "intermediate_source_snapshots_available": false,
+  "dependency_versions_changed": false,
+  "fresh_advisory_scan": false,
+  "no_management_protocol_added": true,
+  "static_validation_required_with_aml": true,
+  "open_gates": [
+    "general firmware catalog/backing/alias qualification",
+    "native malformed/controller/mapping failure injection",
+    "SBSA/physical/VMware renewed execution",
+    "general namespace/_PRT/ISA routing and policy",
+    "physical wired nonzero-destination delivery, interrupt drain/vector reuse",
+    "AML power methods",
+    "earlier optional trace strict Clippy",
+    "native Arm TPM custody and production trust"
+  ]
+}

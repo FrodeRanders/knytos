@@ -461,6 +461,12 @@ Validate the counter rate before duration arithmetic and each LP's publication;
 that does not authenticate time or prove counter progress. Optional console
 failure disables the sink rather than selecting a guessed UART/IRQ or replaying
 initialization after uncertainty.
+Capture the firmware conduit before shutdown rather than reparsing firmware
+after services have drained. A full AML interpreter still needs static table
+validation and captured resources. For indexed interrupt controllers, validate
+both the advertised window and actual pin count before public vector claims.
+Test a nonzero destination through mask/unmask: a half-word mask can erase
+ownership-relevant routing even when a controller at the expected address boots.
 FIFO's CommandReady can abort accepted work, so it cannot discover quiescence.
 Require the existing complete reset/handover owner before initial access; permit
 response acknowledgement only after exact confirmed drain. Retain the attempted

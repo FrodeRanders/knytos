@@ -73,6 +73,11 @@ Controller configuration and dispatch use that exact PPI, not a board constant.
 The early root/singleton walker caps its directory at 256 SDTs and each complete
 SDT at 64 KiB, without heap allocation. It is separate from the wider catalog's
 existing cardinality bound below. See [platform discovery](platform-discovery.md).
+The bounded singleton reader also selects Arm's FADT conduit and x86's MADT
+I/O APIC profile. Both are captured before AP startup. x86 controller mapping
+and ID/version/pin qualification occur once on the BSP, never under a runtime
+device registry guard. Controller and immutable GSI range stay in fixed storage;
+existing kernel-root mapping/table backing remains charged for its boot lifetime.
 
 Each LP initializes its own hardware with CPU interrupts already masked, after
 its local interrupt controller is ready. The slot transitions Prepared to

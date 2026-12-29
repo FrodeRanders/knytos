@@ -1,0 +1,145 @@
+>>> Limine 12.9.6: checked-in files verified
+>>> Resolving pinned workspace dependencies...
+/Users/froran/Projects/private/knytos/.dependencies/sitas
+>>> Rebuilding embedded EL0 service bundle...
+    Finished `release` profile [optimized] target(s) in 0.16s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none-minimal.
+>>> Building Knytos kernel (aarch64, debug, headless)...
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 44.97s
+>>> Kernel boot profile verified: minimal.
+>>> Boot payload architecture: aarch64 (EFI 0xaa64, ELF 183)
+>>> Kernel assembly permissions: 1 native entries verified
+>>> Kernel payload: ./target/aarch64-unknown-none-knytos/debug/knytos
+>>> Kernel SHA-256: 81e0f676a5f121d6145697e12c584fe1401e9bcb5030a3a701ce17431039b7f0
+>>> Kernel symbols: ./target/aarch64-unknown-none-knytos/debug/knytos.symbols
+>>> Archived symbols: /Users/froran/Projects/private/knytos/target/kernel-symbols/81e0f676a5f121d6145697e12c584fe1401e9bcb5030a3a701ce17431039b7f0.symbols
+>>> Creating boot image ./os-images/knytos-aarch64-debug-static-firmware-arm-minimal-minimal.img...
+>>> Producing initial NVMe disk image ./os-images/nvme-disk-static-firmware-arm-minimal-minimal.img from the signed bundle...
+staged agent.elf (328016 bytes) at object 0xfffe8a15c0f8e1e6
+staged clusterctl.elf (302760 bytes) at object 0xfffe67a1ac4d26a2
+staged deployd.elf (868704 bytes) at object 0xfffed3aee13decce
+staged disco.elf (149248 bytes) at object 0xfffe9399c8d09299
+staged dns.elf (963768 bytes) at object 0xfffe2f18f4769a5c
+staged frouter.elf (153792 bytes) at object 0xfffecf00fa6360a8
+staged fs.elf (114944 bytes) at object 0xfffe4d07b541bede
+staged grantctl.elf (113864 bytes) at object 0xfffef46ec91a2e02
+staged httpd.elf (875096 bytes) at object 0xfffe34c925b26453
+staged kafka.elf (513200 bytes) at object 0xfffe59cf60b4b461
+staged kafka_step.elf (129584 bytes) at object 0xfffe59979b58ebb8
+staged net.elf (109296 bytes) at object 0xfffed2192571b218
+staged ns.elf (180232 bytes) at object 0xfffe3d07b5586b66
+staged nvme.elf (97136 bytes) at object 0xfffe68ba60acc467
+staged objstore.elf (152552 bytes) at object 0xfffe98e3598db0fb
+staged observe.elf (122816 bytes) at object 0xfffe0e5c71e67b3f
+staged otlp.elf (166704 bytes) at object 0xfffedfb44eabb292
+staged relmsg.elf (127408 bytes) at object 0xfffe294d9ab4828d
+staged rng.elf (107392 bytes) at object 0xfffea1196113ad12
+staged s3.elf (462432 bytes) at object 0xfffefd07b578cde3
+staged tcpip.elf (283288 bytes) at object 0xfffe4e18259857d1
+staged time.elf (135784 bytes) at object 0xfffe85ef2e9f9384
+staged uart.elf (90336 bytes) at object 0xfffebee445cffa95
+wrote ./os-images/nvme-disk-static-firmware-arm-minimal-minimal.img (16777216 bytes, 23 objects)
+>>> Per-run diagnostics: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-mmcmiqou
+>>> Booting under QEMU (120s timeout, serial to /tmp/knytos-static-firmware-arm-minimal-minimal-serial.log)...
+>>> Selected boot result observed after 8s.
+>>> Diagnostic outcome: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-mmcmiqou/result.json
+qemu-system-aarch64: terminating on signal 15 from pid 72518 (<unknown process>)
+>>> Serial log (/tmp/knytos-static-firmware-arm-minimal-minimal-serial.log):
+UEFI firmware (version edk2-stable202608-prebuilt.qemu.org built at 17:21:12 on Aug 21 2026)
+PeiDelayedDispatchOnEndOfPei Count of dispatch cycles is 0
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0004661E000 start failed: 00000001
+Error: Image at 000465E7000 start failed: Not Found
+Ftw: Init.. WorkSpaceRefresh failed: Status = Aborted
+Error: Image at 00046297000 start failed: Unsupported
+Error: Image at 0004626B000 start failed: Not Found
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0002 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0002 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+[001;001H[001;001H[001;001Hl[001;002Hi[001;003Hm[001;004Hi[001;005Hn[001;006He[001;007H:[001;008H [001;009HL[001;010Ho[001;011Ha[001;012Hd[001;013Hi[001;014Hn[001;015Hg[001;016H [001;017He[001;018Hx[001;019He[001;020Hc[001;021Hu[001;022Ht[001;023Ha[001;024Hb[001;025Hl[001;026He[001;027H [001;028H`[001;029Hb[001;030Ho[001;031Ho[001;032Ht[001;033H([001;034H)[001;035H:[001;036H/[001;037Hk[001;038Hn[001;039Hy[001;040Ht[001;041Ho[001;042Hs[001;043H`[001;044H.[001;045H.[001;046H.[001;047H[001;001H[002;001H[2J[H[+     0.005098] Knytos Kernel Version 0.8.1
+[+     0.005444] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.005856] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.006382] Resource policy: development-default (compile-time)
+[+     0.006712] Kernel heap: usable=441 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.017784] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.018224] KNYTOS_BOOT_MODE=minimal
+[+     0.018878] [boot validation] memory passed: usable=441 MiB, free=94461 frames, heap reserve=64 MiB
+[+     0.020440] [boot trust] artifact authority selected before platform services
+[+     0.021506] [acpi-gtdt] virtual timer=Description { intid: 27, active_low: false, always_on: false } frequency=62500000 Hz
+[+     0.024188] [ACPI] registered 6 tables; ignored 2 unsupported entries
+[+     0.024778] [acpi-fadt] captured PSCI conduit=Hvc
+[+     0.025784] [acpi-gic] captured distributor=0x8000000 ITS=None MSI=Some(MsiFrame { span: Span { base: 134348800, bytes: 4096 }, spi: Some((80, 64)) })
+[+     0.027476] Logical Processor with local interrupt controller ID = 3 has been designated LP 3.
+[+     0.027832] Logical Processor with local interrupt controller ID = 2 has been designated LP 1.
+[+     0.028172] Logical Processor with local interrupt controller ID = 1 has been designated LP 2.
+[+     0.028510] [MPIDR] LP2 mpidr=2147483649 aff=0.0.0.1
+[+     0.028700] [MPIDR] LP1 mpidr=2147483650 aff=0.0.0.2
+[+     0.028946] [MPIDR] LP3 mpidr=2147483651 aff=0.0.0.3
+[+     0.031566] [acpi-gic] LP0 affinity-checked redistributor=0x80a0000
+[+     0.032462] [acpi-gic] LP2 affinity-checked redistributor=0x80c0000
+[+     0.032810] [acpi-gic] LP1 affinity-checked redistributor=0x80e0000
+[+     0.033232] [acpi-gic] LP3 affinity-checked redistributor=0x8100000
+[+     0.040636] [bootstrap storage] all 4 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.097590] [node] name service started (asid=1, tid=4)
+[+     0.105126] [node] capability grant controller started (asid=2, tid=5)
+[+     0.111858] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.112734] [node] observability service started (asid=3, tid=6)
+[+     0.116680] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.130022] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.134282] CPU Vendor: ARM
+[+     0.134436] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.134840] Physical Address bits implemented: 40
+[+     0.135028] Virtual Address bits implemented: 48
+[+     0.135200] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.135370] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.137032] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.139600] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.140186] [boot trust] admission policy published: revision=1
+[+     0.141296] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.141514] [launch] NVMe controller at BAR0=0x8000008000 intid=80
+[+     0.164944] [launch] virtio-rng at BAR4=0x8000004000 requester=0x20
+[+     0.170580] [launch] driver grant batch prepared before threads: storage=true entropy=true network=false
+[+     0.196020] [EL0 LOG] lp=0 asid=5 [rng] serving host-backed VirtIO entropy
+[+     0.524554] [store] bootstrap seed complete: retained=8 written=0
+[+     0.524984] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     0.525652] [launch] steady-state service set published.
+[+     0.526810] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     3.529646] [node] boot-done marker registered (generation 1).
+[+     3.529888] BOOT COMPLETE: validation passed; local storage ready; services submitted
+>>> Minimal boot validation passed; no regression suite requested.

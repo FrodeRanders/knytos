@@ -1,8 +1,8 @@
 //! AArch64 firmware power transitions.
 
-use crate::environment::acpi::sdt::discovery::{
-    PsciConduit,
-    fadt_psci_conduit,
+use crate::environment::acpi::sdt::{
+    discovery::psci_conduit,
+    fadt::PsciConduit,
 };
 
 /// PSCI v0.2 `SYSTEM_OFF` function identifier.
@@ -15,8 +15,7 @@ const PSCI_SYSTEM_OFF: u64 = 0x8400_0008;
 /// `SYSTEM_OFF`; returning is treated as a fatal firmware failure because the
 /// node is no longer allowed to resume ordinary scheduling after shutdown.
 pub fn power_off() -> ! {
-    let conduit = fadt_psci_conduit()
-        .expect("AArch64 system poweroff requires a PSCI conduit advertised by ACPI");
+    let conduit = psci_conduit();
     crate::logln!("[shutdown] POWER-OFF REQUESTED via PSCI {:?}", conduit);
     crate::mask_interrupts!();
     let status: i64;

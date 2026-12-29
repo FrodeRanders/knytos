@@ -17,6 +17,12 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [29 December PSCI and I/O APIC resources](2026-12-29-firmware-static-resources.md)
+  records boot-captured FADT/MADT profiles, removal of x86 default addressing,
+  bounded hardware pins, complete redirection-word preservation and qualification
+  across Arm/Intel/AMD plus PSCI shutdown. Static validation remains required
+  with AML namespace support; general routing and physical qualification stay open.
+
 - [29 December Arm timer/console resources](2026-12-29-arm-boot-resources.md)
   records bounded early singleton selection, captured GTDT PPI/frequency, removal
   of UART address/IRQ defaults, host rejection checks and native test/minimal

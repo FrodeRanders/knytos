@@ -125,6 +125,9 @@ cornerstone of Catten's async-first model:
 - GIC MMIO mapped as Device memory before first use.
 
 ### 5. Boot enablement
+- **Captured firmware power conduit**: BSP FADT validation requires the supported
+  hardware-reduced PSCI profile and retains its SMC/HVC selection for shutdown.
+  SYSTEM_OFF follows existing service/device drain proofs without reparsing ACPI.
 - **Firmware-selected serial console** (`log/serial.rs`): PL011 word MMIO or
   16550 byte MMIO from validated SPCR metadata, mapped as Device memory through
   the HHDM. `early_log`/`log`/`logln` use this sink. Failed transmit polling is

@@ -12,7 +12,7 @@ use core::sync::atomic::{
     Ordering,
 };
 
-use spin::LazyLock;
+use spin::Once;
 
 use crate::cpu::{
     interrupt_routing::InterruptHandler,
@@ -37,18 +37,30 @@ use crate::cpu::{
     multiprocessor::spin::mutex::Mutex,
 };
 
-/// The system's first I/O APIC controller. QEMU `q35` exposes one.
-static IOAPIC: LazyLock<Mutex<IoApic>> = LazyLock::new(|| {
-    let (address, gsi_base) =
-        crate::environment::acpi::sdt::discovery::madt_ioapic().unwrap_or((0xfec0_0000, 0));
-    IOAPIC_GSI_BASE.store(gsi_base, Ordering::Relaxed);
-    let mut ioapic = IoApic::new(address);
-    ioapic.map_mmio();
-    Mutex::new(ioapic)
-});
+struct CapturedIoApic {
+    controller: Mutex<IoApic>,
+    range: crate::environment::acpi::sdt::madt::ioapic::PinRange,
+}
 
-/// GSI base of the discovered IOAPIC (0 when there is a single controller).
-static IOAPIC_GSI_BASE: AtomicU32 = AtomicU32::new(0);
+static IOAPIC: Once<CapturedIoApic> = Once::new();
+
+/// Mandatory BSP-only preparation before APs, IRQ publication or device grants.
+/// Runtime routing must not initialize a controller under an enclosing guard.
+pub(crate) fn prepare_boot_storage() {
+    IOAPIC.call_once(|| {
+        let descriptor = crate::environment::acpi::sdt::discovery::ioapic_descriptor();
+        let (controller, range) = IoApic::prepare(descriptor);
+        crate::logln!("[acpi-ioapic] captured {:?} pins={}", descriptor, range.count());
+        CapturedIoApic {
+            controller: Mutex::new(controller),
+            range,
+        }
+    });
+}
+
+fn ioapic() -> &'static CapturedIoApic {
+    IOAPIC.get().expect("IOAPIC was not prepared on BSP")
+}
 
 /// Maps a dynamic-vector offset (0..[`DYN_VECS_PER_LP`]) to the GSI routed
 /// through it. `u32::MAX` marks an unused slot.
@@ -89,11 +101,6 @@ fn release_vector(offset: u32, intid: u32) {
     }
 }
 
-/// Translate a GSI to its IOAPIC redirection-table pin index.
-fn gsi_to_pin(gsi: u32) -> u32 {
-    gsi - IOAPIC_GSI_BASE.load(Ordering::Relaxed)
-}
-
 /// Translate a dynamic-vector offset to the architectural IDT vector it was
 /// registered under (the first dynamic vector is `FIXED_INTERRUPT_VECTOR_COUNT
 /// - 1`, matching [`register_dynamic_isr_gates`]).
@@ -125,6 +132,9 @@ pub fn enable_irq(gsi: u32, target_lp: LpId) {
     if gsi >= crate::device::MSI_INTID_BASE {
         return;
     }
+    let Some(pin) = ioapic().range.pin(gsi) else {
+        return;
+    };
     let slot = gsi as usize;
     if slot >= MAX_GSI {
         return;
@@ -156,15 +166,15 @@ pub fn enable_irq(gsi: u32, target_lp: LpId) {
         let handler: InterruptHandler = ih_device_interrupt;
         DYN_IH_MATRIX.set_dyn_ih(target_lp, offset as InterruptVectorNum, handler);
         let vector = offset_to_vector(offset);
-        let mut ioapic = IOAPIC.lock();
-        ioapic
-            .setup_ext_int(target_lp, vector, gsi_to_pin(gsi), false, true, false)
+        let mut controller = ioapic().controller.lock();
+        controller
+            .setup_ext_int(target_lp, vector, pin, false, true, false)
             .expect("failed to route a GSI through the IOAPIC");
         return;
     }
     // Already routed: just re-arm (unmask) the source.
-    let mut ioapic = IOAPIC.lock();
-    let _ = ioapic.set_ext_int_mask_state(gsi_to_pin(gsi), false);
+    let mut controller = ioapic().controller.lock();
+    controller.set_ext_int_mask_state(pin, false).expect("captured IOAPIC pin rejected");
 }
 
 /// Mask (disable) a routed GSI. MSI interrupts have no IOAPIC pin to mask.
@@ -172,14 +182,20 @@ pub fn disable_irq(gsi: u32) {
     if gsi >= crate::device::MSI_INTID_BASE {
         return;
     }
-    let mut ioapic = IOAPIC.lock();
-    let _ = ioapic.set_ext_int_mask_state(gsi_to_pin(gsi), true);
+    let Some(pin) = ioapic().range.pin(gsi) else {
+        return;
+    };
+    let mut controller = ioapic().controller.lock();
+    controller.set_ext_int_mask_state(pin, true).expect("captured IOAPIC pin rejected");
 }
 
 /// Permanently release a route and make its vector available for reuse.
 pub fn release_irq(intid: u32) {
     if intid >= crate::device::MSI_INTID_BASE {
         release_vector(intid - crate::device::MSI_INTID_BASE, intid);
+        return;
+    }
+    if ioapic().range.pin(intid).is_none() {
         return;
     }
     let slot = intid as usize;
