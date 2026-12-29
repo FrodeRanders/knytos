@@ -70,9 +70,10 @@ only prepares metadata; it no longer writes the BSP timer once per remote slot.
 Arm preparation requires a captured GTDT virtual-timer PPI and valid nonzero
 32-bit counter frequency; the owning LP checks the same frequency before Ready.
 Controller configuration and dispatch use that exact PPI, not a board constant.
-The early root/singleton walker caps its directory at 256 SDTs and each complete
-SDT at 64 KiB, without heap allocation. It is separate from the wider catalog's
-existing cardinality bound below. See [platform discovery](platform-discovery.md).
+The single pre-heap catalog caps its directory at 256 SDTs and each complete
+SDT at 64 KiB. It copies into a fixed 1 MiB static arena with 258 metadata
+entries, including XSDT and linked DSDT; at most 1024 captured map regions
+qualify every source span. Capture allocates no heap storage. See [platform discovery](platform-discovery.md).
 The bounded singleton reader also selects Arm's FADT conduit and x86's MADT
 I/O APIC profile. Both are captured before AP startup. x86 controller mapping
 and ID/version/pin qualification occur once on the BSP, never under a runtime
@@ -104,9 +105,14 @@ controller no longer calibrates a separate unused copy. See the
 [APIC calibration investigation](../reports/audits/2026-11-06-apic-calibration.md)
 for the reproduced ordering mechanism and historical attribution limits.
 
-ACPI's catalog is also prepared before AP startup. Table lookup returns a static
-borrow instead of cloning a vector for each DMA request. Its XSDT length bounds
-address cardinality to at most 8187; catalog growth/control overhead remains Q4.
+ACPI lookup returns a static borrow of immutable kernel-owned bytes instead of
+a physical firmware address or a cloned vector for each DMA request. Complete
+capture precedes the heap and all consumers, including the early Arm console.
+The fixed arena, captured map and metadata remain for the kernel lifetime;
+there is no catalog heap-growth path or retry of failed capture. The full
+1 MiB arena plus 24 KiB of map storage and fixed catalog metadata consume kernel
+image backing even when firmware tables occupy only a few KiB. No runtime
+admission ceiling is raised.
 IORT discovery validates the node count against the actual remaining table bytes
 and a minimum 16-byte node before reserving its exact vector. At the 64 KiB table
 ceiling there can be at most 4093 nodes. Invalid node/mapping geometry returns
@@ -299,10 +305,10 @@ for executed native profiles and artifact identities.
 
 ## Remaining review
 
-The current supported firmware path is ACPI. An ARM `devicetree`-only strict
-compile fails at four ACPI references in `cpu/isa/aarch64/power.rs` and
-`device/smmu.rs`; the device-tree module is a stub and PCI segment discovery is
-`todo!`. That optional profile has no operational qualification. Its existence
+The current supported firmware path is ACPI. Arm power, timer/console and IOMMU
+integration depend on ACPI; the device-tree module is a stub and PCI segment
+discovery is `todo!`. The `devicetree`-only feature has no operational
+qualification or current compile acceptance. Its existence
 as a Cargo feature does not establish a reachable FDT allocation producer or a
 supported boot exclusion. Complete discovery/power/IOMMU integration before
 claiming support; this boot sub-batch does not implement it.

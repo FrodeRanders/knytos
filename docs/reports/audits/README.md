@@ -17,6 +17,11 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [30 December immutable ACPI catalog](2026-12-30-acpi-catalog.md) records the
+  single pre-heap backing/copy boundary, linked DSDT and ordered SSDTs, fixed
+  budgets, shared consumers, native boot/TPM handoff qualification and the
+  required AML integration contract. Interpreter execution remains pending.
+
 - [29 December PSCI and I/O APIC resources](2026-12-29-firmware-static-resources.md)
   records boot-captured FADT/MADT profiles, removal of x86 default addressing,
   bounded hardware pins, complete redirection-word preservation and qualification

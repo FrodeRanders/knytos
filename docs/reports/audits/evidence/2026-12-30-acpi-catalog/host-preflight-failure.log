@@ -1,0 +1,19 @@
+error: variant `Unavailable` is never constructed
+ --> /Users/froran/Projects/private/knytos/crates/catten/src/environment/acpi/sdt/early.rs:5:5
+  |
+4 | pub enum Error {
+  |          ----- variant in this enum
+5 |     Unavailable,
+  |     ^^^^^^^^^^^
+  |
+  = note: `-D dead-code` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: aborting due to 1 previous error
+
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/tests/test-acpi-catalog.py", line 19, in <module>
+    subprocess.run([rustc, "--edition=2024", "--test", "-D", "warnings", str(source), "-o", str(binary)], check=True)
+  File "/opt/local/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/bin/rustc', '--edition=2024', '--test', '-D', 'warnings', '/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/knytos-acpi-catalog-zcl_ilvm/catalog.rs', '-o', '/var/folders/ld/gmfpcx6n12j8w922_4_sbcvc0000gn/T/knytos-acpi-catalog-zcl_ilvm/catalog']' returned non-zero exit status 1.

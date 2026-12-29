@@ -1,0 +1,237 @@
+>>> Limine 12.9.6: checked-in files verified
+>>> Resolving pinned workspace dependencies...
+/Users/froran/Projects/private/knytos/.dependencies/sitas
+>>> Rebuilding embedded EL0 service bundle...
+    Finished `release` profile [optimized] target(s) in 0.29s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Blessed raft.elf as raft (service, release 1, flags 0x0).
+>>> Blessed servicemgr.elf as servicemgr (admin, release 1, flags 0x0).
+>>> Blessed echo.elf as echo (service, release 1, flags 0x0).
+>>> Blessed client.elf as client (service, release 1, flags 0x0).
+>>> Blessed nvme_client.elf as nvme_client (service, release 1, flags 0x0).
+>>> Blessed objstore_client.elf as objstore_client (service, release 1, flags 0x0).
+>>> Blessed nclient.elf as nclient (service, release 1, flags 0x0).
+>>> Blessed rclient.elf as rclient (service, release 1, flags 0x0).
+>>> Blessed tcpclient.elf as tcpclient (service, release 1, flags 0x0).
+>>> Blessed greet.elf as greet (service, release 1, flags 0x7).
+>>> Blessed shutdown_probe.elf as shutdown_probe (service, release 1, flags 0x0).
+>>> Blessed security_probe.elf as security_probe (service, release 1, flags 0x1).
+>>> Blessed s3_smoke.elf as s3_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_smoke.elf as kafka_smoke (service, release 1, flags 0x0).
+>>> Blessed cclient.elf as cclient (service, release 1, flags 0x0).
+>>> Blessed kafka_fence_smoke.elf as kafka_fence_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_step_proc.elf as kafka_step_proc (service, release 1, flags 0x0).
+>>> Blessed kafka_step_input.elf as kafka_step_input (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none.
+>>> Building knytos-user ...
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.23s
+>>> Stripping ELF for embedding ...
+>>> Embedded ELF size:   176616 bytes
+>>> Validating ELF LOAD segments ...
+>>> LOAD segments verified (3 segments, no W+X or page overlap).
+>>> Copied ELF to /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none/sitas-user.elf
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed sitas-user.elf as sitas-user (service, release 1, flags 0x0).
+>>> ELF entry verified (0x20000).
+
+>>> Done. ELF at /tmp/knytos-user.elf (  176616 bytes).
+>>> Building Knytos kernel (aarch64, debug, headless)...
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 28.71s
+>>> Kernel boot profile verified: test.
+>>> Boot payload architecture: aarch64 (EFI 0xaa64, ELF 183)
+>>> Kernel assembly permissions: 1 native entries verified
+>>> Kernel payload: ./target/aarch64-unknown-none-knytos/debug/knytos
+>>> Kernel SHA-256: a77d471c3d8135078ae5270232de89a309b35a08adbc81b57f146c4315f6d297
+>>> Kernel symbols: ./target/aarch64-unknown-none-knytos/debug/knytos.symbols
+>>> Archived symbols: /Users/froran/Projects/private/knytos/target/kernel-symbols/a77d471c3d8135078ae5270232de89a309b35a08adbc81b57f146c4315f6d297.symbols
+>>> Creating boot image ./os-images/knytos-aarch64-debug-acpi-catalog-shutdown.img...
+>>> Producing initial NVMe disk image ./os-images/nvme-disk-acpi-catalog-shutdown.img from the signed bundle...
+staged agent.elf (328016 bytes) at object 0xfffe8a15c0f8e1e6
+staged cclient.elf (84936 bytes) at object 0xfffeed3eb94289a1
+staged client.elf (84856 bytes) at object 0xfffea73e7986f3de
+staged clusterctl.elf (302760 bytes) at object 0xfffe67a1ac4d26a2
+staged deployd.elf (868704 bytes) at object 0xfffed3aee13decce
+staged disco.elf (149248 bytes) at object 0xfffe9399c8d09299
+staged dns.elf (963768 bytes) at object 0xfffe2f18f4769a5c
+staged echo.elf (97920 bytes) at object 0xfffee56026044164
+staged frouter.elf (153792 bytes) at object 0xfffecf00fa6360a8
+staged fs.elf (114944 bytes) at object 0xfffe4d07b541bede
+staged grantctl.elf (113864 bytes) at object 0xfffef46ec91a2e02
+staged greet.elf (104480 bytes) at object 0xfffeea29637fe28a
+staged httpd.elf (875096 bytes) at object 0xfffe34c925b26453
+staged kafka.elf (513200 bytes) at object 0xfffe59cf60b4b461
+staged kafka_fence_smoke.elf (89544 bytes) at object 0xfffefc7f0685dc65
+staged kafka_smoke.elf (108752 bytes) at object 0xfffe12ccda23dc93
+staged kafka_step.elf (129584 bytes) at object 0xfffe59979b58ebb8
+staged kafka_step_input.elf (92000 bytes) at object 0xfffec08d98bc733b
+staged kafka_step_proc.elf (98008 bytes) at object 0xfffef71fdbeb8ec1
+staged nclient.elf (85144 bytes) at object 0xfffe4a09a9a1565a
+staged net.elf (109296 bytes) at object 0xfffed2192571b218
+staged ns.elf (180232 bytes) at object 0xfffe3d07b5586b66
+staged nvme.elf (97136 bytes) at object 0xfffe68ba60acc467
+staged nvme_client.elf (90024 bytes) at object 0xfffedc9f9371ac67
+staged objstore.elf (152552 bytes) at object 0xfffe98e3598db0fb
+staged objstore_client.elf (100936 bytes) at object 0xfffee9965587870b
+staged observe.elf (122816 bytes) at object 0xfffe0e5c71e67b3f
+staged otlp.elf (166704 bytes) at object 0xfffedfb44eabb292
+staged raft.elf (403464 bytes) at object 0xfffe151fd203a04e
+staged rclient.elf (95848 bytes) at object 0xfffe876bf35f47ee
+staged relmsg.elf (127408 bytes) at object 0xfffe294d9ab4828d
+staged rng.elf (107392 bytes) at object 0xfffea1196113ad12
+staged s3.elf (462432 bytes) at object 0xfffefd07b578cde3
+staged s3_smoke.elf (108784 bytes) at object 0xfffe80deb7398bed
+staged security_probe.elf (451424 bytes) at object 0xfffe9cee7bbe9cce
+staged servicemgr.elf (90448 bytes) at object 0xfffe4ae5b3fe2ee2
+staged shutdown_probe.elf (91784 bytes) at object 0xfffe093230f92d1e
+staged sitas-user.elf (177352 bytes) at object 0xfffe0ed4dca3d175
+staged tcpclient.elf (121568 bytes) at object 0xfffef45cc5052dbf
+staged tcpip.elf (283288 bytes) at object 0xfffe4e18259857d1
+staged time.elf (135784 bytes) at object 0xfffe85ef2e9f9384
+staged uart.elf (90336 bytes) at object 0xfffebee445cffa95
+wrote ./os-images/nvme-disk-acpi-catalog-shutdown.img (16777216 bytes, 42 objects)
+>>> Per-run diagnostics: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-q3u6oxrn
+>>> Booting under QEMU (180s timeout, serial to /tmp/knytos-acpi-catalog-shutdown-serial.log)...
+>>> Guest completed verified shutdown and powered off through PSCI.
+>>> Diagnostic outcome: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-q3u6oxrn/result.json
+>>> Serial log (/tmp/knytos-acpi-catalog-shutdown-serial.log):
+UEFI firmware (version edk2-stable202608-prebuilt.qemu.org built at 17:21:12 on Aug 21 2026)
+PeiDelayedDispatchOnEndOfPei Count of dispatch cycles is 0
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0004661E000 start failed: 00000001
+Error: Image at 000465E7000 start failed: Not Found
+Ftw: Init.. WorkSpaceRefresh failed: Status = Aborted
+Error: Image at 00046297000 start failed: Unsupported
+Error: Image at 0004626B000 start failed: Not Found
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0002 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0002 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x3,0x0)
+[001;001H[001;001H[001;001Hl[001;002Hi[001;003Hm[001;004Hi[001;005Hn[001;006He[001;007H:[001;008H [001;009HL[001;010Ho[001;011Ha[001;012Hd[001;013Hi[001;014Hn[001;015Hg[001;016H [001;017He[001;018Hx[001;019He[001;020Hc[001;021Hu[001;022Ht[001;023Ha[001;024Hb[001;025Hl[001;026He[001;027H [001;028H`[001;029Hb[001;030Ho[001;031Ho[001;032Ht[001;033H([001;034H)[001;035H:[001;036H/[001;037Hk[001;038Hn[001;039Hy[001;040Ht[001;041Ho[001;042Hs[001;043H`[001;044H.[001;045H.[001;046H.[001;047H[001;001H[002;001H[2J[H[+     0.006260] Knytos Kernel Version 0.8.1
+[+     0.006598] Logical Processor with local interrupt controller ID = 0 has been designated LP 0.
+[+     0.007002] [MPIDR] LP0 mpidr=2147483648 aff=0.0.0.0
+[+     0.007534] Resource policy: development-default (compile-time)
+[+     0.007886] Kernel heap: usable=437 MiB initial=8 MiB reserve=64 MiB total=72 MiB
+[+     0.019191] [hardware ASID] boot return storage prepared: 256 tags, 512 requested bytes; retirement cannot grow
+[+     0.019634] KNYTOS_BOOT_MODE=tests
+[+     0.020292] [boot validation] memory passed: usable=437 MiB, free=93408 frames, heap reserve=64 MiB
+[+     0.021916] [boot trust] artifact authority selected before platform services
+[+     0.023021] [acpi-gtdt] virtual timer=Description { intid: 27, active_low: false, always_on: false } frequency=62500000 Hz
+[+     0.024146] [acpi-catalog] captured 10 tables in 6945 immutable bytes
+[+     0.024657] [acpi-fadt] captured PSCI conduit=Hvc
+[+     0.025573] [acpi-gic] captured distributor=0x8000000 ITS=None MSI=Some(MsiFrame { span: Span { base: 134348800, bytes: 4096 }, spi: Some((80, 64)) })
+[+     0.027207] Logical Processor with local interrupt controller ID = 2 has been designated LP 1.
+[+     0.027570] Logical Processor with local interrupt controller ID = 3 has been designated LP 2.
+[+     0.027903] Logical Processor with local interrupt controller ID = 1 has been designated LP 3.
+[+     0.028236] [MPIDR] LP3 mpidr=2147483649 aff=0.0.0.1
+[+     0.028421] [MPIDR] LP2 mpidr=2147483651 aff=0.0.0.3
+[+     0.028602] [MPIDR] LP1 mpidr=2147483650 aff=0.0.0.2
+[+     0.056433] [acpi-gic] LP0 affinity-checked redistributor=0x80a0000
+[+     0.056902] [acpi-gic] LP3 affinity-checked redistributor=0x80c0000
+[+     0.057515] [acpi-gic] LP1 affinity-checked redistributor=0x80e0000
+[+     0.058232] [acpi-gic] LP2 affinity-checked redistributor=0x8100000
+[+     0.072924] [bootstrap storage] all 4 LP timers ready; shared timer queues and IRQ storage prepared
+[+     0.131319] [node] name service started (asid=1, tid=4)
+[+     0.140595] [node] capability grant controller started (asid=2, tid=5)
+[+     0.147280] KNYTOS_TELEMETRY_ARCHIVE_INTERVAL_MS=0;
+[+     0.148189] [node] observability service started (asid=3, tid=6)
+[+     0.159891] [smmu] enabled SMMUv3 at 0x9050000: 16 StreamID bits, 4 KiB stage-1 translation
+[+     0.160465] [IOMMU unit initialization] 3 allocated region prefixes plus complete private preparation refunded; 5 real waits and publication outside backend/lifecycle/device/table guards; installed once, caller IRQ policy preserved
+[+     0.161331] Running self tests...
+[+     0.172541] [EL0 LOG] lp=0 asid=3 [log level=INFO id=observe.history] [observe] history=memory archive=disabled
+[+     0.176882] CPU Vendor: ARM
+[+     0.177021] CPU Model: Part Number: 0x0471
+Revision: 15
+Variant: 2
+Architecture: 0x7
+
+[+     0.177331] Physical Address bits implemented: 40
+[+     0.177481] Virtual Address bits implemented: 48
+[+     0.177622] The ARM Generic Timer frequency is 62500000 Hz.
+[+     0.177792] The ARM Generic Timer period is 16000 picoseconds.
+[+     0.179325] [PCI] ECAM PAddr { raw: 275146342400 } -> VAddr(0xffff820000000000) (256 MiB)
+[+     0.203089] [backend node real rejection] 32 quota denials before NVMe reset/ID/table publication; requester, registry, authority and table charges unchanged
+[+     0.204019] [backend registry rejection] every required node rejected before reset/domain IDs/backing; original requester/registry snapshot, table charges and authority preserved
+[+     0.210070] [DMA creation phases] complete installed-unit claim, allocation, initial configuration and exact restoration outside backend/lifecycle/device/table/allocator guards; preserved IRQ policy, exact-root busy close and nested mutation/reset exclusion passed
+[+     0.219029] [DMA metadata rejection] mapping/walker admission rejected before new table/data leaves; exact pin cleanup and unchanged table charges; same domain remains usable
+[+     0.224598] [DMA close recovery] original payload cell/authority survived actual rejected drain; public close claim fenced nested close/map/root through real maintenance and physical release, then confirmed success consumed authority once without reinsertion
+[+     0.235016] [DMA private rollback] all 5 allocated prefixes plus complete preparation rejected; physical/metadata cleanup outside backend/lifecycle/device/config guards, exact charge/capability refund and root close passed
+[+     0.236748] [DMA creation rollback] real configuration followed by injected rejection; unlocked maintenance/physical phase with PCI config released and bus mastering disabled, exact charge/capability refund and root close passed
+[+     0.240626] [DMA map readiness] root=5:1 cap=4 domain=10 waiting on original unit
+[+     0.243472] [DMA map readiness] root=5:1 cap=4 domain=10 unit claim admitted once
+[+     0.249912] [DMA map readiness] root=5:1 cap=4 domain=10 waiting on original unit
+[+     0.251665] [DMA map readiness] root=5:1 cap=4 domain=10 unit claim admitted once
+[+     0.252501] [DMA map readiness] real map and map-exclusive parked behind complete unit ownership, resumed original pin/root/cap once, and confirmed unmap before backing release
+[+     0.255538] [DMA mapping maintenance] real map/unmap/prefix completion outside backend/lifecycle/device/table guards; exact-root/capability busy close, unit-wide mutation/reset exclusion and rejected-unmap pin retention until real retirement passed
+[+     0.256096] [IOMMU recovery] detached physical-release boundary keeps pins/source claim, guards available and competing operations fenced; hardware table charges retained until drain, node pressure refunded capability, rejected sparse-prefix cleanup retained pin until real retirement
+[+     0.258543] [DMA creation phases] complete installed-unit claim, allocation, initial configuration and exact restoration outside backend/lifecycle/device/table/allocator guards; preserved IRQ policy, exact-root busy close and nested mutation/reset exclusion passed
+[+     0.259396] [DMA creation closing] real configuration with retained root/reservation; staged close stayed Pending, publication rejected before activation, confirmed post-guard rollback refunded authority and original closing owner completed
+[+     0.262376] [DMA metadata admission] 32 real ordinary map denials after root promotion; unchanged tables/charges and returned pins; fresh trusted grant maps/unmaps under ordinary pressure; original backing fully refunded
+[+     0.262890] [PCI reset publication] 5 real grants: exact root and published capability remain busy with BME disabled until explicit post-publication activation
+[+     0.263255] [PCI reset claim] 14 real reset wait boundaries: local config/device/lifecycle/backend/table/allocator guards available, bus mastering disabled, ordinary config/MSI lookup rejected and captured BAR ranges fenced; IRQ policy preserved
+[+     0.263814] [backend registry phases] 72 node-preparation and 75 disposal entries outside local backend/lifecycle/device/capability/table/physical/heap guards; entry IRQ state preserved
+[+     0.264247] [DMA metadata phases] 20 preparation and 18 disposal entries outside local guards; entry IRQ state preserved
+[+     0.264539] [device authority phases] 66 preparation-entry and 138 disposal-entry boundaries outside local lifecycle/device/backend/table/physical/heap/capability guards; entry IRQ state preserved
+[+     0.264992] [device registry phases] 132 allocated-node and 75 disposal boundaries outside local lifecycle/device/backend/table/physical/heap guards; entry IRQ state preserved
+[+     0.265398] [capability record phases] 81 prepared-node and 81 disposal boundaries outside local capability/heap guards; entry IRQ state preserved
+[+     0.265733] [device recovery] rejected drain retained/fenced DMA; real retry, old-MMIO exclusion and QEMU NVMe reset/reassignment passed
+[+     0.266060] [security] DEVELOPMENT image: public fixture trust; not suitable for production.
+[+     0.266763] [boot trust] admission policy published: revision=1
+[+     0.267715] [nvme] MSI-X vector 0: address=0x8020040 data=80 intid=80
+[+     0.267941] [launch] NVMe controller at BAR0=0x8000008000 intid=80
+[+     0.274192] [launch] virtio-rng at BAR4=0x8000004000 requester=0x20
+[+     0.279333] [launch] driver grant batch prepared before threads: storage=true entropy=true network=false
+[+     0.297483] [EL0 LOG] lp=0 asid=4 [rng] serving host-backed VirtIO entropy
+[+     0.862970] [store] bootstrap seed complete: retained=9 written=0
+[+     0.863335] KNYTOS_OTLP_PROFILE_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;
+[+     0.863997] [launch] steady-state service set published.
+[+     0.989018] [boot trust] signed handoff, cluster/recipient rejection, shared manifest/gate policy and one-shot publication passed; early artifact selection retained
+[+     0.989597] Testing cooperative and forced protected-domain shutdown...
+[+     1.019789] Isolated domain-shutdown verifier is pending.
+[+     1.020840] SELFTEST WAITING: passed=0 pending=1 passed_bitmap=0x0 pending_bitmap=0x8000000
+[+     1.021533] [scheduler rebalance] moved 0 certified Ready thread(s) at boot quiescence.
+[+     1.028263] [shutdown worker] preparation/scheduler rejection, absent roster, competing winner, inert abandonment and input-before-dispatch passed
+[+     1.034266] [supervisor] node shutdown acknowledged asid=7 generation=1
+[+     1.034491] [supervisor] node retirement completed asid=7 generation=1 principal=0x7368757400000001 acknowledged=true forced=false
+[+     1.034817] [shutdown] cooperative cleanup acknowledged and domain reclaimed
+[+     1.196923] [supervisor] node retirement completed asid=8 generation=1 principal=0x7368757400000002 acknowledged=false forced=true
+[+     1.197274] [shutdown] unresponsive domain forcibly terminated and reclaimed
+[+     1.199577] [shutdown] HttpIngress: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2
+[+     1.200838] [shutdown] Time: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2
+[+     1.201992] [shutdown] ObjectStore: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2
+[+     1.202361] [shutdown] reverse dependency phases gated and reclaimed in order
+[+     1.203960] [shutdown] device domain required quiescence acknowledgement before reclamation
+[+     1.206232] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("obj") generation=1
+[+     1.215216] [shutdown] ObjectStore: acknowledged=1 unacknowledged=0 forced=0 lifecycle_status=2
+[+     1.217758] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("blk0") generation=1
+[+     1.218020] [EL0 LOG] lp=0 asid=1 [ns] endpoint-death retired Some("rng") generation=1
+[+     1.228356] [shutdown] production object store and 2 device adapter(s) flushed/reset and quiesced
+[+     1.228616] [shutdown] SUCCESS: bounded domain retirement and reverse-order service drain verified
+[+     1.229311] SELFTEST COMPLETE: passed=1 failed=0 pending=0 passed_bitmap=0x8000000 failed_bitmap=0x0 pending_bitmap=0x0
+[+     1.229905] [shutdown] POWER-OFF REQUESTED via PSCI Hvc
+>>> All registered deferred self-tests passed.

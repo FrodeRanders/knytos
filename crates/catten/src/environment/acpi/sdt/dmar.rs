@@ -7,21 +7,11 @@
 //! the PCI requester id itself (bus:device:function), so no separate id
 //! translation table is required.
 
-use core::{
-    mem::size_of,
-    ptr,
-};
+use core::ptr;
 
-use crate::{
-    environment::acpi::{
-        self,
-        AcpiTableType,
-        SdtHeader,
-    },
-    memory::physical::PhysicalAddress,
-};
+use crate::environment::acpi;
 
-const DMAR_HEADER_SIZE: usize = size_of::<SdtHeader>() + 12;
+const DMAR_HEADER_SIZE: usize = acpi::SDT_HEADER_BYTES + 12;
 const DRHD_TYPE: u16 = 0;
 const DRHD_HEADER_SIZE: usize = 16;
 const DRHD_FLAG_INCLUDE_PCI_ALL: u8 = 1;
@@ -53,13 +43,9 @@ fn read_u8(base: *const u8, offset: usize) -> u8 {
 
 /// Discover the first DMA remapping unit (DRHD).
 pub fn discover_vtd() -> Option<DmarConfig> {
-    let table = *acpi::find_table_type(AcpiTableType::DMAR).ok()?.first()?;
-    let base = unsafe { table.into_hhdm_ptr::<u8>() };
-    let header = unsafe { &*base.cast::<SdtHeader>() };
-    if !header.validate() {
-        return None;
-    }
-    let table_len = header.length as usize;
+    let bytes = acpi::table(*b"DMAR").ok()??;
+    let base = bytes.as_ptr();
+    let table_len = bytes.len();
     if table_len < DMAR_HEADER_SIZE {
         return None;
     }
@@ -100,17 +86,11 @@ pub fn covers_requester(config: DmarConfig, requester_id: u16) -> bool {
         return true;
     }
 
-    let Some(table) =
-        acpi::find_table_type(AcpiTableType::DMAR).ok().and_then(|tables| tables.first().copied())
-    else {
+    let Ok(Some(bytes)) = acpi::table(*b"DMAR") else {
         return false;
     };
-    let base = unsafe { table.into_hhdm_ptr::<u8>() };
-    let header = unsafe { &*base.cast::<SdtHeader>() };
-    if !header.validate() {
-        return false;
-    }
-    let table_len = header.length as usize;
+    let base = bytes.as_ptr();
+    let table_len = bytes.len();
     let mut offset = DMAR_HEADER_SIZE;
     while offset + 4 <= table_len {
         let kind = read_u16(base, offset);

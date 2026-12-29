@@ -187,7 +187,6 @@ pub extern "C" fn bsp_main() -> ! {
     #[cfg(target_arch = "aarch64")]
     {
         crate::cpu::isa::lp::ops::enable_fp_simd();
-        crate::log::serial::init();
     }
     #[cfg(target_arch = "x86_64")]
     {
@@ -195,6 +194,12 @@ pub extern "C" fn bsp_main() -> ! {
         #[cfg(feature = "kernel_tests")]
         crate::self_test::verify_x86_boot_fp();
     }
+    #[cfg(feature = "acpi")]
+    let catalog_result = crate::environment::acpi::capture_boot_catalog();
+    #[cfg(target_arch = "aarch64")]
+    crate::log::serial::init();
+    #[cfg(feature = "acpi")]
+    catalog_result.expect("required ACPI catalog capture rejected");
     // Firmware and Limine can leave the cursor over longer diagnostic lines.
     // Clear the visible serial screen once so their tails cannot survive the
     // kernel banner. Earlier output remains in the raw serial capture.

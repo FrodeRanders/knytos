@@ -263,12 +263,19 @@ secondary startup. Each CPU resolves its redistributor by full affinity within
 advertised spans. MSI uses advertised ITS or non-secure v2m resources; missing
 or rejected descriptions never select guessed QEMU addresses. One captured GTDT
 binds virtual-timer PPI enablement and dispatch, with a valid counter frequency
-checked on each CPU. Optional SPCR selection validates the bounded root and full
+checked on each CPU. Optional SPCR selection validates the full
 UART window without guessed addresses or IRQs. Arm captures its required FADT
 PSCI conduit before secondary startup. x86 similarly prepares the advertised
 I/O APIC and its checked hardware pin range; no default address or runtime
-rediscovery is used. Static table and resource validation remain required with
-AML support. General namespace/PCI routing, remaining firmware readers and
+rediscovery is used. Before the heap and early Arm console, one backing-checked catalog copies all
+SDTs into a fixed 1 MiB arena, including linked DSDT and ordered SSDTs. Consumers
+borrow immutable bytes; no runtime reader follows firmware table addresses.
+The supported profile requires Limine base revision 6, at most 1024 map regions,
+256 XSDT entries and 64 KiB per SDT. Static table and resource validation remain
+required with AML support. Namespace integration also requires execution budgets,
+scoped operation-region authority and a bootstrap component available before any
+TPM-dependent key release; see
+\repofiletext|docs/reference/acpi-namespace.md|{the namespace integration contract}. General namespace/PCI routing, remaining firmware readers and
 independent SBSA/physical timing qualification remain open.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 

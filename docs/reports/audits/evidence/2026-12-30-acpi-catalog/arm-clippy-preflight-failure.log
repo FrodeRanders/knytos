@@ -1,0 +1,25 @@
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+    Checking catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+error: this `if` statement can be collapsed
+   --> crates/catten/src/environment/acpi/catalog.rs:206:13
+    |
+206 | /             if entry.signature == *b"FACP" {
+207 | |                 if fadt.replace(index).is_some() {
+208 | |                     return Err(Error::Duplicate);
+209 | |                 }
+210 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://clippy.rust-lang.org/main/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+206 ~             if entry.signature == *b"FACP"
+207 ~                 && fadt.replace(index).is_some() {
+208 |                     return Err(Error::Duplicate);
+209 ~                 }
+    |
+
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error: could not compile `catten` (bin "knytos") due to 1 previous error

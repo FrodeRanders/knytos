@@ -4,23 +4,13 @@
 //! node. The parser deliberately preserves the requester-ID translation
 //! instead of assuming that PCI BDF and SMMU StreamID are identical.
 
-use core::{
-    mem::size_of,
-    ptr,
-};
+use core::ptr;
 
 use spin::Once;
 
-use crate::{
-    environment::acpi::{
-        self,
-        AcpiTableType,
-        SdtHeader,
-    },
-    memory::physical::PhysicalAddress,
-};
+use crate::environment::acpi;
 
-const IORT_HEADER_SIZE: usize = size_of::<SdtHeader>() + 12;
+const IORT_HEADER_SIZE: usize = acpi::SDT_HEADER_BYTES + 12;
 const NODE_HEADER_SIZE: usize = 16;
 const NODE_SMMUV3: u8 = 4;
 const NODE_PCI_ROOT_COMPLEX: u8 = 2;
@@ -90,15 +80,8 @@ pub fn discover_smmuv3() -> Option<SmmuV3Config> {
 }
 
 fn parse_smmuv3() -> Option<SmmuV3Config> {
-    let table = *acpi::find_table_type(AcpiTableType::IORT).ok()?.first()?;
-    let base = unsafe { table.into_hhdm_ptr::<u8>() };
-    let header = unsafe { &*base.cast::<SdtHeader>() };
-    if !header.validate() {
-        return None;
-    }
-    let table_len = header.length as usize;
-    // Header validation bounds the trusted firmware slice before construction.
-    parse_table(unsafe { core::slice::from_raw_parts(base, table_len) })
+    let bytes = acpi::table(*b"IORT").ok()??;
+    parse_table(bytes)
 }
 
 fn parse_table(bytes: &[u8]) -> Option<SmmuV3Config> {
@@ -107,8 +90,8 @@ fn parse_table(bytes: &[u8]) -> Option<SmmuV3Config> {
         return None;
     }
     let base = bytes.as_ptr();
-    let node_count = read_u32(base, size_of::<SdtHeader>()) as usize;
-    let mut offset = read_u32(base, size_of::<SdtHeader>() + 4) as usize;
+    let node_count = read_u32(base, acpi::SDT_HEADER_BYTES) as usize;
+    let mut offset = read_u32(base, acpi::SDT_HEADER_BYTES + 4) as usize;
     // Every node consumes at least one complete header in this bounded table.
     // Reject impossible firmware counts before requesting any heap storage.
     if offset < IORT_HEADER_SIZE || node_count > table_len.checked_sub(offset)? / NODE_HEADER_SIZE {

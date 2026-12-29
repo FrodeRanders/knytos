@@ -1,0 +1,197 @@
+{
+  "base_revision": "7fc7e1a2a4b22ac06fb5c6d08a9e5a42dcc188a8",
+  "completed_local_date": "2026-12-30",
+  "timezone": "Europe/Stockholm",
+  "scope": "one immutable ACPI snapshot; no AML execution or production custody qualification",
+  "native": [
+    {
+      "profile": "arm",
+      "command": "scripts/run-aarch64.sh debug --tests --smp 4 --timeout 180 --no-network --fresh-storage --instance acpi-catalog-arm",
+      "exit_code": 0,
+      "passed_tests": 17,
+      "kernel_sha256": "ad3a8f02983913e1fee3c625b5ce81356c0a5960881b4a655b153dcf953bebd9",
+      "catalog_marker": "[acpi-catalog] captured 10 tables in 6945 immutable bytes",
+      "diagnostic_result": {
+        "reason": "complete",
+        "snapshot": "not-requested"
+      }
+    },
+    {
+      "profile": "intel",
+      "command": "scripts/run-x86_64.sh debug --tests --iommu intel --smp 4 --timeout 180 --no-network --fresh-storage --instance acpi-catalog-intel",
+      "exit_code": 0,
+      "passed_tests": 15,
+      "kernel_sha256": "09b4107ad79cbd69c000e7e3f98917148feb629458314b80ff6cc1f884d54a71",
+      "catalog_marker": "[acpi-catalog] captured 9 tables in 9574 immutable bytes",
+      "diagnostic_result": {
+        "reason": "complete",
+        "snapshot": "not-requested"
+      }
+    },
+    {
+      "profile": "amd",
+      "command": "scripts/run-x86_64.sh debug --tests --iommu amd --smp 4 --timeout 180 --no-network --fresh-storage --instance acpi-catalog-amd",
+      "exit_code": 0,
+      "passed_tests": 15,
+      "kernel_sha256": "09b4107ad79cbd69c000e7e3f98917148feb629458314b80ff6cc1f884d54a71",
+      "catalog_marker": "[acpi-catalog] captured 9 tables in 9655 immutable bytes",
+      "diagnostic_result": {
+        "reason": "complete",
+        "snapshot": "not-requested"
+      }
+    },
+    {
+      "profile": "shutdown",
+      "command": "scripts/run-aarch64.sh debug --shutdown-test --smp 4 --timeout 180 --no-network --fresh-storage --instance acpi-catalog-shutdown",
+      "exit_code": 0,
+      "passed_tests": 1,
+      "kernel_sha256": "a77d471c3d8135078ae5270232de89a309b35a08adbc81b57f146c4315f6d297",
+      "catalog_marker": "[acpi-catalog] captured 10 tables in 6945 immutable bytes",
+      "diagnostic_result": {
+        "reason": "guest-exited",
+        "snapshot": "unavailable"
+      }
+    },
+    {
+      "profile": "arm-minimal",
+      "command": "scripts/run-aarch64.sh debug --minimal --smp 4 --timeout 120 --no-network --fresh-storage --instance acpi-catalog-minimal-arm",
+      "exit_code": 0,
+      "passed_tests": null,
+      "kernel_sha256": "e39682b01bdea97f85f3781547a85b973fcc00037029970ca74d1ee575487eba",
+      "catalog_marker": "[acpi-catalog] captured 10 tables in 6945 immutable bytes",
+      "diagnostic_result": {
+        "reason": "complete",
+        "snapshot": "not-requested"
+      }
+    },
+    {
+      "profile": "x86-minimal",
+      "command": "scripts/run-x86_64.sh debug --minimal --iommu intel --smp 4 --timeout 120 --no-network --fresh-storage --instance acpi-catalog-minimal-x86",
+      "exit_code": 0,
+      "passed_tests": null,
+      "kernel_sha256": "e3a37164bac332f6e8c46398b5aedf65c5ad8d69b434c430ccbd33f34938c06c",
+      "catalog_marker": "[acpi-catalog] captured 9 tables in 9574 immutable bytes",
+      "diagnostic_result": {
+        "reason": "complete",
+        "snapshot": "not-requested"
+      }
+    }
+  ],
+  "host": [
+    {
+      "command": "python3 -B scripts/tests/test-acpi-catalog.py",
+      "exit_code": 0,
+      "log": "catalog.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-arm-boot-resources.py",
+      "exit_code": 0,
+      "log": "root-timer.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-arm-console.py",
+      "exit_code": 0,
+      "log": "console.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-arm-gic.py",
+      "exit_code": 0,
+      "log": "gic.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-firmware-static-resources.py",
+      "exit_code": 0,
+      "log": "static-resources.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-bootstrap-storage.py",
+      "exit_code": 0,
+      "log": "bootstrap-storage.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-boot-guard-results.py",
+      "exit_code": 0,
+      "log": "guard-results.log"
+    },
+    {
+      "command": "python3 -B scripts/tests/test-boot-handoff-results.py",
+      "exit_code": 0,
+      "log": "handoff-results.log"
+    }
+  ],
+  "handoff": {
+    "command": "python3 -B scripts/run-boot-handoff-test.py --output target/acpi-catalog-handoff --openssl /opt/homebrew/opt/openssl@4/bin/openssl",
+    "exit_code": 0,
+    "passed_cases": 12,
+    "kernel_sha256": "611bd7a63de6701157d39e34b027dfa6b00c4d3f12c67af90e9ded92d81eecdc",
+    "results": "handoff/results.json"
+  },
+  "build": [
+    {
+      "command": "KNYTOS_AARCH64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none cargo clippy --locked --offline --package catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings",
+      "exit_code": 0,
+      "log": "arm-clippy.log"
+    },
+    {
+      "command": "KNYTOS_X86_64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/x86_64-unknown-none cargo clippy --locked --offline --package catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi,kernel_tests -- -D warnings",
+      "exit_code": 0,
+      "log": "x86-clippy.log"
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "exit_code": 0,
+      "log": "format.log"
+    },
+    {
+      "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+      "cwd": "docs/manual-v2",
+      "passes": 2,
+      "exit_code": 0,
+      "pages": 287
+    }
+  ],
+  "preflight_failures": [
+    {
+      "log": "host-preflight-failure.log",
+      "reason": "private host module / denied dead code",
+      "source_snapshot_available": false
+    },
+    {
+      "log": "arm-clippy-preflight-failure.log",
+      "reason": "collapsible conditional",
+      "source_snapshot_available": false
+    }
+  ],
+  "checkpoint_sources_sha256": {
+    "crates/catten/src/cpu/isa/aarch64/timers/generic_timer.rs": "66cd42c113d87b2871a39f772abbcd6e4946ce4635e010ce5f62d4caaf1065a1",
+    "crates/catten/src/environment/acpi/aml/mod.rs": "b0f523c7bac82bc554dabacd15bd713b060da4b270d004b7d6fbb6458e2cf4ca",
+    "crates/catten/src/environment/acpi/mod.rs": "d614ce6796f2690cd116e407b5f50c1915a02415dda329d62c8af42493c03dca",
+    "crates/catten/src/environment/acpi/sdt/discovery.rs": "94887971a677935280b852098f65135dca28ba32054e6fcca7f05760ba6c9263",
+    "crates/catten/src/environment/acpi/sdt/dmar.rs": "538cb3972422b2f4182d2372986e38cbc364c9a82d1355d2fa9170a1ace739dd",
+    "crates/catten/src/environment/acpi/sdt/early.rs": "e99e9eb8d164a9147d35e784e9a9493cebdd0b7d1afa6297b76f9f1614ac6795",
+    "crates/catten/src/environment/acpi/sdt/early_tests.rs": "c41de122ccca8d64febd9e5f3b31c3cdef8e767e8d692d5ce723b80ff08e3233",
+    "crates/catten/src/environment/acpi/sdt/iort.rs": "e81075163ff7ca961f6f334564b2eafe460d50863ef43bb09a6fe7a3fc61f464",
+    "crates/catten/src/environment/acpi/sdt/ivrs.rs": "cf76df44ae7db5a1df70270ecc21ea40e2668a51e2aeaa61740070b3e750d38e",
+    "crates/catten/src/environment/acpi/sdt/mcfg.rs": "d02d40f2a3a438fa970b9adc145eaecd64164a86f7a4588f85ac1d0c3a6d753b",
+    "crates/catten/src/environment/acpi/sdt/tpm2.rs": "3bed92eea29d59e6908230c51b2ad7e068f4c5e8e134966e45679453d3b0e3b0",
+    "crates/catten/src/main.rs": "7dc0c01af47ac4e994647c9cf5f12763bdb915a50fdee0c05694f6eb9258d899",
+    "docs/guides/security-engineering.md": "478c3e7548866a20710220097957302884e49da2b4000d2f8bcaaad007aa3331",
+    "docs/manual-v2/chapters/16-development.tex": "ce328bebfacb8accb12fc26d924940c38baf0fd8c2b8cbc9a1e42987f98aa06e",
+    "docs/manual-v2/knytos.pdf": "41b8a69b3268cc98f51b3dff025937eb2fb8156ae0775dfd550cad39c447914a",
+    "docs/reference/README.md": "02be056f6a1a8588b47d4a1c7fc661ab7ba80246e8e1923605729105d126d869",
+    "docs/reference/boot-allocation-boundaries.md": "19630068d00abe579f5be2a2dea77a094dc8a8327cfa49a373543ec95dbe40fe",
+    "docs/reference/contributor-contracts.md": "807ed5b08da42f888150b08e2710730be747e802e00554640b3c9397b2c7f421",
+    "docs/reference/platform-discovery.md": "3f51376b093951520b75c8a2ef539a133895dc9250d9217eab03cdab9c18ed65",
+    "docs/reference/security-remediation.md": "d9c418225937cd42f7e7699da92a45ddc73a7fb5beaa9e6a6e6fb9f42129f754",
+    "scripts/run-host-tests.sh": "61fa3f877b8286098c5a9a6909c8bbcbc1da04675c35db9336901d58e79e9ee0",
+    "scripts/tests/fixtures/bootstrap-storage.rs": "67a2508c584ec0c2a47973b02b51f353d77834941da71dc2be74148909897d50",
+    "crates/catten/src/environment/acpi/catalog.rs": "29d37db004ac8dc09fb81ffabe19326b2113a4635263fb186a22a889a9e3a14b",
+    "crates/catten/src/environment/acpi/catalog_tests.rs": "33c6b88c49af0afd022662a972b9e331f681ace3b0bde4d78828a60525f409f3",
+    "crates/catten/src/environment/acpi/snapshot.rs": "344a27eae2f9cb89ff3f2f270962c49d0de57d3b9e5cfc12fa8163ecd6022aab",
+    "scripts/tests/test-acpi-catalog.py": "9683781f240c5969cd7067ae0079130d0bb16034e7df01585b9dd149c71b0f8a",
+    "docs/reference/acpi-namespace.md": "ae8e7ccea017d82865921f896afcfa8b1b223800d3d5cd696e34e11a5309b0a0"
+  },
+  "firmware_sha256": {
+    "/opt/homebrew/share/qemu/edk2-aarch64-code.fd": "67b319d14dc0d20333950b22df5732c8f1a5d39de22208783341be2f9052d3c0"
+  }
+}

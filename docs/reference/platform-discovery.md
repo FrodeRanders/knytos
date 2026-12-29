@@ -16,8 +16,8 @@ boundaries, independent of management protocols.
 
 | Surface | Implemented boundary | Remaining limitation |
 | --- | --- | --- |
-| Limine and ACPI catalog | Boot responses, XSDT catalog and subsystem-specific SDT readers. PCIe uses MCFG; Arm startup uses readers for interrupt, serial, timer, PSCI and IOMMU information. GIC and early timer/console use the bounded profiles below. | General catalog/backing validation, remaining readers, required/optional distinctions and every caller's fallback policy require explicit qualification. |
-| ACPI device namespace | `environment/acpi/aml/mod.rs` is a placeholder. | No general AML namespace evaluation, device `_HID`/`_CID`/`_STA`/`_CRS` discovery, dynamic resource methods or general power methods. Static SDT support does not supply these operations. |
+| Limine and ACPI catalog | One allocation-free, backing-checked immutable copy before heap/AP startup. All SDT consumers borrow captured bytes, including linked DSDT and ordered SSDTs. | The supported bounds below are explicit profile limits. Remaining body parsers, required/optional distinctions, hardware memory attributes and physical qualification remain open. |
+| ACPI device namespace | `environment/acpi/aml/mod.rs` is a placeholder. | No general AML namespace evaluation, device `_HID`/`_CID`/`_STA`/`_CRS` discovery, dynamic resource methods or general power methods. Static SDT support does not supply these operations. See the [namespace integration contract](acpi-namespace.md). |
 | Device-tree kernel environment | `environment/devicetree.rs` is a stub; its PCIe branch is `todo!`. | The Cargo feature is not an implemented operational DT boot profile. A narrow parser for one TPM resource does not implement PCI, interrupt routing, bus translation or device lifecycle generally. |
 | TPM | The x86 kernel fixture discovers direct CRB through one validated TPM2 table. The shared FIFO engine has a narrow QEMU Arm FDT parser. | FIFO kernel discovery, Arm MMIO/barriers/clock ownership, ACPI namespace resources and firmware-mediated start methods remain separate integration gates. Host-driven MMIO does not qualify guest execution. |
 | Runtime firmware services | Generic `environment/arm_smc` and `environment/uefi_rts` modules are empty. Specific PSCI calls exist elsewhere. | Do not infer general SMC/FF-A or UEFI runtime-service support from a working shutdown primitive. |
@@ -27,6 +27,51 @@ claim that firmware standards universally forbid exposing both descriptions.
 Supported boot profiles and their authoritative input must be selected
 explicitly. A rejected description must not trigger access through another
 description or a guessed QEMU address.
+
+## Captured firmware catalog
+
+The BSP requires the project's Limine base revision 6 contract and captures the
+boot memory map into at most 1024 fixed region records. The RSDP request supplies
+the root address; map classification checks its backing and never supplies an
+alternative discovery address. Each complete source span must lie within the
+union of ACPI reclaimable, ACPI NVS or mapped-reserved regions (Limine types
+2/3/8). Gaps, arithmetic overflow, physical-mask violations and any overlap with
+a different region class reject. Adjacent allowed regions are supported;
+usable, executable/module, framebuffer and bootloader-reclaimable memory cannot
+supply tables. Checked HHDM arithmetic precedes every source copy. These classes
+are mapped by the required [Limine protocol](https://github.com/Limine-Bootloader/limine-protocol/blob/trunk/PROTOCOL.md)
+and excluded from the current usable-frame allocator.
+
+Before the heap or Arm SPCR console exists, one non-retryable initializer copies
+the 36-byte ACPI 2+ RSDP, checks both checksums and follows one checksum-valid
+XSDT with at most 256 entries. Every referenced SDT has a complete 36..65536-byte
+length/checksum and a disjoint source span. The full header must agree between
+header inspection and body copy. Later malformed, repeated or overlapping tables
+reject the whole capture, including unknown signatures. One static 1 MiB arena
+(including alignment) bounds total table bytes; 258 fixed metadata entries cover
+XSDT, its 256 entries and one linked DSDT. No catalog heap growth is possible.
+Failure retains the private partial arena without publication, retry or reset.
+
+One FADT is mandatory: the supported pointer layout is version 3..6, at least
+148 bytes. Its legacy/extended DSDT pointers must agree when both are nonzero;
+one complete DSDT is captured, reusing a matching root entry if present. SSDTs
+retain XSDT order. Capturing AML bytes does not execute them. FACS is not an SDT
+and is not copied or exposed as a synchronization service.
+
+Runtime callers borrow immutable kernel-owned slices; physical source addresses
+are diagnostic metadata only. Required singleton lookups reject duplicates.
+MCFG can consume multiple tables through the same snapshot. MADT, GTDT, SPCR,
+FADT, MCFG, IORT, DMAR, IVRS and TPM2 no longer reread live firmware tables.
+Their body parsers and hardware access policies still need their own validation;
+this boundary alone does not qualify every IOMMU requester policy or PCI route.
+
+The bootloader and firmware remain trusted inputs. Checksums and a captured map
+do not authenticate hardware identity, exclude independent DMA writers during
+copy, prove bus liveness or establish device MMIO/cache attributes. The arena is
+in kernel image storage, exposed immutably through Rust; this is not a new
+read-only page-mapping claim. Firmware source ranges remain excluded from frame
+allocation for the boot lifetime. Rejected early Arm capture can also leave the
+SPCR console unavailable; absent output is not successful rejection evidence.
 
 ## Captured Arm interrupt profile
 
@@ -68,17 +113,9 @@ does not touch an absent MSI frame. No QEMU GIC/MSI address fallback remains.
 
 ## Captured Arm timer and console
 
-Early SPCR selection and mandatory GTDT preparation share an allocation-free
-singleton lookup. Its current profile accepts the 36-byte ACPI 2+ RSDP, checks
-both RSDP checksums and the signature/revision/length, and validates a complete
-checksum-valid XSDT with at most 256 entries. Every referenced SDT has a complete
-36..65536-byte header/length/checksum and a checked full physical extent. The
-whole directory is scanned: a later duplicate requested signature or malformed
-table rejects selection rather than returning an earlier usable prefix. No
-logging or heap-backed catalog initialization occurs during that walk. The
-firmware reader still relies on retained mapped immutable backing; these checks
-do not authenticate arbitrary physical pointers or their HHDM aliases. Other
-catalog/readers have not all migrated to this boundary.
+Early SPCR selection and mandatory GTDT preparation borrow singleton bytes from
+the complete captured catalog above. They perform no physical table reads,
+heap-backed catalog initialization or fallback discovery.
 
 The BSP requires one GTDT before preparing timer slots or starting APs. Revisions
 2/3 supply the EL1 virtual system-register timer, with a full-width GSIV in
@@ -153,7 +190,7 @@ no MMIO address is adopted as a CPU data-frame owner or a shutdown receipt.
 
 ## Remaining platform assumptions
 
-The captured profiles do not validate general firmware backing/capture, AML,
+The captured profiles do not implement AML,
 general PCI/ISA routing (`_PRT`, interrupt overrides, polarity/trigger policy),
 IORT requester-to-ITS routing, or the ITS engine's
 backing, completion and recovery. Hardware authentication, cache/access attributes
@@ -175,8 +212,9 @@ portability convenience.
    reject malformed, conflicting or missing mandatory descriptions before MMIO,
    IRQ/DMA publication or key release. The Arm GIC/MSI path now uses captured
    validated metadata; the virtual timer and optional serial console also reject
-   invalid descriptions without defaults. Audit the remaining catalog/readers,
-   including catalog/backing and general PCI/ISA interrupt routing. PSCI/FADT
+   invalid descriptions without defaults. The single backing-checked catalog is
+   captured before all consumers. Audit remaining body parsers and general
+   PCI/ISA interrupt routing. PSCI/FADT
    and the supported singleton x86 I/O APIC profile now use captured validation.
 2. Carry typed device identity, physical span, access width, cache attributes,
    interrupt topology and original backing ownership through driver preparation.
@@ -187,8 +225,9 @@ portability convenience.
    register contracts. Qualify it independently of the ACPI route. The TPM parser
    intentionally accepts only direct-root resources or one specified simple-bus
    translation; it rejects deeper/ambiguous layouts.
-4. Define the required ACPI namespace/method subset before choosing an AML
-   implementation. General AML is a larger interpreter and lifecycle boundary:
+4. Qualify an AML engine against the [namespace integration contract](acpi-namespace.md)
+   and its required method/resource subset. General AML is a larger interpreter
+   and lifecycle boundary:
    execution/storage budgets, blocking/IRQ context, operation-region access,
    synchronization, resource changes and power sequencing need contracts. A
    byte-pattern search for `_CRS` is not namespace evaluation.
@@ -204,3 +243,10 @@ reader. [Security status](security-remediation.md) keeps production gates open.
 The [Arm interrupt checkpoint](../reports/audits/2026-12-29-arm-gic.md) records host
 rejection coverage, native test/minimal boots and the unavailable native negative
 injection mechanism; none establishes general SBSA or physical qualification.
+
+The [namespace integration contract](acpi-namespace.md) defines the first AML
+consumer results, operation-region authority, execution budgets and pre-key
+bootstrap dependency. Interpreter integration remains pending.
+
+The [catalog checkpoint](../reports/audits/2026-12-30-acpi-catalog.md) records
+backing/copy rejection coverage, native boot/shutdown and TPM handoff results.

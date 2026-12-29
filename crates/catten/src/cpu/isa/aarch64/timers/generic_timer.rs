@@ -174,7 +174,7 @@ impl LpTimerIfce for ArmGenericTimer {
         let description = TIMER_DESCRIPTION.call_once(|| {
             #[cfg(feature = "acpi")]
             {
-                let bytes = crate::environment::acpi::sdt::discovery::early_singleton(*b"GTDT")
+                let bytes = crate::environment::acpi::table(*b"GTDT")
                     .expect("invalid required GTDT discovery")
                     .expect("required GTDT missing");
                 crate::environment::arm_timer::Description::from_gtdt(bytes)

@@ -22,24 +22,17 @@ mod memory { pub mod physical {
 }}
 mod environment { pub mod acpi {
     pub const MAX_ACPI_TABLE_LEN:u32=65536;
-    pub enum AcpiTableType { IORT }
-    #[repr(C,packed)]
-    pub struct SdtHeader { signature:[u8;4],pub length:u32,rest:[u8;28] }
-    impl SdtHeader {
-        pub fn validate(&self)->bool {
-            let length=self.length;
-            if !(36..=MAX_ACPI_TABLE_LEN).contains(&length) {return false;}
-            let bytes=unsafe {core::slice::from_raw_parts(core::ptr::from_ref(self).cast::<u8>(),length as usize)};
-            bytes.iter().fold(0u8,|sum,byte|sum.wrapping_add(*byte))==0
-        }
-    }
-    #[derive(Clone, Copy)] pub struct TableAddress;
-    static ADDRESSES:[TableAddress;1]=[TableAddress];
+    pub const SDT_HEADER_BYTES:usize=36;
     pub static TABLE:core::sync::atomic::AtomicPtr<u8>=core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
-    impl crate::memory::physical::PhysicalAddress for TableAddress {
-        unsafe fn into_hhdm_ptr<T>(&self)->*const T {TABLE.load(core::sync::atomic::Ordering::Acquire).cast()}
+    // This host boundary keeps the fixture table alive until immutable IORT
+    // metadata is captured, then invalidates it to check runtime independence.
+    pub fn table(signature:[u8;4])->Result<Option<&'static[u8]>,()> {
+        assert_eq!(signature,*b"IORT");
+        let pointer=TABLE.load(core::sync::atomic::Ordering::Acquire);
+        if pointer.is_null() {return Ok(None);}
+        let length=unsafe {pointer.add(4).cast::<u32>().read_unaligned()} as usize;
+        Ok(Some(unsafe {core::slice::from_raw_parts(pointer,length)}))
     }
-    pub fn find_table_type(_:AcpiTableType)->Result<&'static[TableAddress],()> {Ok(&ADDRESSES)}
 }}
 #[path="@BOOT_TIMER@"] mod boot_timer;
 #[path="@CALIBRATION@"] mod calibration;

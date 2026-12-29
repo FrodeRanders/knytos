@@ -5,21 +5,11 @@
 //! block. The AMD-Vi device id is the PCI requester id itself, so no separate
 //! id translation table is required.
 
-use core::{
-    mem::size_of,
-    ptr,
-};
+use core::ptr;
 
-use crate::{
-    environment::acpi::{
-        self,
-        AcpiTableType,
-        SdtHeader,
-    },
-    memory::physical::PhysicalAddress,
-};
+use crate::environment::acpi;
 
-const IVRS_HEADER_SIZE: usize = size_of::<SdtHeader>() + 12;
+const IVRS_HEADER_SIZE: usize = acpi::SDT_HEADER_BYTES + 12;
 const IVHD_TYPE: u8 = 0x10;
 
 #[derive(Debug, Clone, Copy)]
@@ -41,13 +31,9 @@ fn read_u8(base: *const u8, offset: usize) -> u8 {
 
 /// Discover the first I/O Virtualization Hardware Definition block.
 pub fn discover_amd_vi() -> Option<IvrsConfig> {
-    let table = *acpi::find_table_type(AcpiTableType::IVRS).ok()?.first()?;
-    let base = unsafe { table.into_hhdm_ptr::<u8>() };
-    let header = unsafe { &*base.cast::<SdtHeader>() };
-    if !header.validate() {
-        return None;
-    }
-    let table_len = header.length as usize;
+    let bytes = acpi::table(*b"IVRS").ok()??;
+    let base = bytes.as_ptr();
+    let table_len = bytes.len();
     if table_len < IVRS_HEADER_SIZE {
         return None;
     }

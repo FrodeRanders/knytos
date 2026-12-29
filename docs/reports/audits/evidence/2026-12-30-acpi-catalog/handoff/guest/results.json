@@ -1,0 +1,154 @@
+{
+  "passed": true,
+  "scope": "public x86 guard/TPM/captured volume to one-shot kernel authority and management preparation; no production enrollment, custody, verifier rollback or network TLS qualification",
+  "cases": [
+    "handoff-present",
+    "handoff-absent",
+    "handoff-missing-record",
+    "handoff-duplicate-config",
+    "handoff-unknown",
+    "handoff-record-size",
+    "handoff-management-missing",
+    "handoff-management-signature",
+    "handoff-management-policy",
+    "handoff-tpm-unlocked",
+    "handoff-tpm-interface",
+    "handoff-tpm-record"
+  ],
+  "sources_sha256": {
+    "Cargo.toml": "58105ce73ad0db30a170864b2f2c1106bff29a86759004449729480b6e40ba61",
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5",
+    "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+    "tools/boot-guard/Cargo.toml": "63e716b87ae2586e855190e99fe1a4fc4c5781ed460be59b439c84032bfabdd6",
+    "scripts/secure-boot-test-requirements.txt": "828aec4173f75fe5da553ce758c65d665876eea01aad7c5833a85898c572a1e7",
+    "scripts/tests/test-boot-guard-results.py": "a04bbb600a0ab5432ef0471af79950d554141e55d3362cdbc586a5f184ff00a6",
+    "docker/boot-guard-test/Dockerfile": "7acf1ea34043b208e3aab8eff0c46916b4fc42387f7184e68e60d0b86614d1a9",
+    "scripts/run-boot-guard-test.py": "cced2b0141813716f6c686afd6e72c1d23ea47ea275cfcdbcab91cd36a6ee889",
+    "scripts/boot-guard-test-worker.py": "a49e364c3d0519287573512bcf813b32cad8ec843cbe1149d4f56532ed8d2a1b",
+    "scripts/run-secure-boot-test.py": "ed95a518ed61470133863a9d12e38063f3c7c031e6548a3b3bb2754f4239de73",
+    "crates/knytos-launch/src/trust/installation.rs": "30c00b6e46831d94b4d11aa3b6ad7bd445d992ee61211776b5ac84e2b96c64a4",
+    "crates/knytos-launch/src/trust/installation/nv.rs": "5481c7bcf527d05856e4042048d0fc965ce1bd070ad5920b23427dac58312ba9",
+    "crates/knytos-launch/src/trust/installation/tpm2.rs": "bec0325333f24642b3068a734d92c87f348f10adb9e2de2e220f402803ea6446",
+    "crates/knytos-launch/examples/generate_boot_guard_fixture.rs": "0fcc9e1e511de153086318bd8832c7440d11e6fadc9c5d10a8f05cdc6a23a83d",
+    "scripts/boot-image-policy.py": "c161c1726f4faec51eb99557ad164322c6927e08ce96577610270ec9a69bfdb1",
+    "scripts/build-retired-boot-guard.py": "73e558e580cf98bb2d4a62f13fa885c2fccd0c084895915ee6da62c1a8f324e8",
+    "scripts/tests/test-boot-image-policy.py": "b48050d93bf334e4be34385a51ab29c60323aff2c5937bca9fa1b4bb526070c9",
+    "crates/knytos-launch/examples/support/recipient.rs": "6261c96f29269a25a66bf8b0810eb8ea4d89e77c1f6ad8fa8132571761efcd2c",
+    "crates/knytos-launch/src/trust/installation/tpm2/fence.rs": "6cbbdbb56d88df4b3c7dc90c338b63279e5362a467f6c6b5190752eabbcbcb5f",
+    "crates/knytos-launch/tests/installation_fence.rs": "62be6347071a9f920b537e5889b25133249b5ec5862439b618cbc9d66524f8da",
+    "crates/knytos-launch/src/trust/installation/tpm2/crb.rs": "8d1e75131d50824d63ea23b72e7786698d9cff80b2935db2591ae6424f0bd391",
+    "crates/knytos-launch/tests/installation_crb.rs": "4c2b690d400d25ec64ed2bc51893452b4d7f97367b32f20bb00cc5c008873765",
+    "crates/knytos-launch/src/trust/installation/tpm2/mmio.rs": "fd6d5ee65d6b6c6d024bf7fe187d362459b3d9f73e5b454ebb1bba3876b6a236",
+    "crates/knytos-launch/src/trust/installation/tpm2/fifo.rs": "75b63709ee89fb107ee0ff07faaa7628978dbba40269396e716e7f0fa8775a6b",
+    "crates/knytos-launch/src/trust/installation/tpm2/fifo/fdt.rs": "7eb04381898eb31594d11f594ea0402cd44110d09e14e49925f5dfc6788e19c9",
+    "tools/boot-guard/src/files.rs": "779d9efedd6e0ab18f16e43892abffbecca0b97eff3e5f1e52d5977edb9e397b",
+    "tools/boot-guard/src/firmware.rs": "aed2f96c6f746a1f700204e186843010a93ff1b1d8bd2a5bb49ab468d6fb59a0",
+    "tools/boot-guard/src/lib.rs": "9951ca66058fff1e716554fc69a9d08330cb0d2a1ff5866c9fc0fbe266c601e3",
+    "tools/boot-guard/src/main.rs": "7763c542348dcb9b7fa2a5c7c73ffc1814816e4ef2e0f00b7a934e4770d27c30",
+    "tools/boot-guard/src/ramdisk.rs": "9424f3e0071581a949473a0fa65206cb15b52cd8c985b1600d4d6512ca020642",
+    "tools/boot-guard/src/sentinel.rs": "25b2ad3bdfd84e55e70f2afd270244231cb9db0932675af7ea2e3db63db46da6",
+    "tools/boot-guard/src/volume.rs": "bdb1e942ff00dfe1203ee61dd3cc78e7790d0221e5a87464fca585bda7b9e9ba"
+  },
+  "guest_timeout_seconds": 180,
+  "image_id": "sha256:5a9a55726538fbf8a0944475c1f05308a6b3c9c3c704ea1f2939b0872494af91",
+  "artifacts_sha256": {
+    "handoff-tpm-record.conf": "198e81cbcc384cddf816220f9497dfd41e69991dfeb38f588b79b44e718b3ecf",
+    "handoff-management-policy.management": "9d0cc4c0237b9246150b7fca29dd6f346cd3c2d6e688f8730048dbaf1b684d5d",
+    "handoff-management-policy.conf": "a0745ba2265b889930b44bc207e277d795414820bc6877061e4f2e594de824b6",
+    "handoff-management-signature.conf": "a0745ba2265b889930b44bc207e277d795414820bc6877061e4f2e594de824b6",
+    "fenced-guard.efi": "6b4dca9dc716a0be92eca321df4407b844d6766d68577c2d0a11e4ce6e5871e5",
+    "handoff-missing-record.conf": "3fc979d5a0e687fb2666e966e1ac9d7d2790a6607ab0da9d69b464c895f85a74",
+    "handoff-present.conf": "a0745ba2265b889930b44bc207e277d795414820bc6877061e4f2e594de824b6",
+    "handoff-management-missing.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "config": "806e873550dfa57c4eb92750c024ece83e2f52ed08221d0ae5915143e0b44914",
+    "foreign.efi": "fdc1b154c5c5348b93d50013037423444a7d0119e7014eea09551c147144db61",
+    "handoff-absent.conf": "75cd8560acc9d535df188be86e41617e330b9652d67d0808d38dc7f66c678db0",
+    "unsigned-child.efi": "33340f28b48384530f50e9db2db25c50ea2e66caac54a7558d3246aa388918a3",
+    "vars.fd": "95f09aa51e922352836271cdb5cc3d246f9686127d832486734dca13aff00baf",
+    "handoff-tpm-unlocked.conf": "a0745ba2265b889930b44bc207e277d795414820bc6877061e4f2e594de824b6",
+    "management": "bb32054467ae7f28b3358c7e1e2bff91e140f4a07cb4a9a2eea68cf7bafdd0d6",
+    "handoff-tpm-interface.conf": "a0745ba2265b889930b44bc207e277d795414820bc6877061e4f2e594de824b6",
+    "handoff-management-missing.conf": "75cd8560acc9d535df188be86e41617e330b9652d67d0808d38dc7f66c678db0",
+    "loader.efi": "9c1e77f5c81c0575377ab12c9ebe409ce7ce9e4a34d712107baaa219b9d66af0",
+    "handoff-management-signature.management": "9d0daab832237be4c8d0a049a1844e854af6f10089903bba7f5811619b330977",
+    "handoff-record-size.conf": "b22203f91829145eb57e872f87d91c2c00e81950370b8f170923044bb9bf5d7f",
+    "handoff-missing-record.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "handoff-tpm-unlocked.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "limine-config": "a9e4909c8394e4a2fcb365fe1d2ef22d1cd9a8b0f6cd8202bcc958bd7114d738",
+    "return-config": "1e881707995edf086aead6823754e2571a36b0d58488725cfe2b15ddb6e37645",
+    "handoff-unknown.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "handoff-present.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "other-fenced.efi": "bf14575e9b23a1b4cecced1ebf37bd8204ce5b892dd38fb7fa25653203a70bb8",
+    "unsigned-guard.efi": "7ef834950baa59fc21bd60b37c3f9b5a233b005a0ea507c1c5bf74d4a6af31bb",
+    "handoff-tpm-interface.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "guard.efi": "edfa8c6d76bac051cc13448022022e4b749c3c26aba62626c24ed832a704c725",
+    "limine.efi": "5ee114027bc4321b8c612f781039d4cbe1deea38096f43b0e3484b9de163bd7b",
+    "handoff-record-size.management": "a1bbf9903d01929031b5e173b7b1e6dd935ab9f23992631e07e2748292cd77f5",
+    "handoff-duplicate-config.conf": "55fafc4bc39a382446734850312912793f5cdd57f6c117da0055ea0fbbc6f3b2",
+    "kernel": "611bd7a63de6701157d39e34b027dfa6b00c4d3f12c67af90e9ded92d81eecdc",
+    "handoff-unknown.conf": "3ab2bfc3f12db84dc20c4bb7d74c809a4ad092cd06b785e93b5039f601abdb84"
+  },
+  "firmware_sha256": "1a46295574430cfb7f825ee3e4dc64b052acbef08e310377ed7c64cb757a9dc1",
+  "results": [
+    {
+      "case": "handoff-present",
+      "evidence": "handoff-success-true",
+      "passed": true
+    },
+    {
+      "case": "handoff-absent",
+      "evidence": "handoff-success-false",
+      "passed": true
+    },
+    {
+      "case": "handoff-missing-record",
+      "evidence": "handoff-reject-modules rejected: MissingModule",
+      "passed": true
+    },
+    {
+      "case": "handoff-duplicate-config",
+      "evidence": "handoff-reject-modules rejected: DuplicateModule",
+      "passed": true
+    },
+    {
+      "case": "handoff-unknown",
+      "evidence": "handoff-reject-modules rejected: UnknownModule",
+      "passed": true
+    },
+    {
+      "case": "handoff-record-size",
+      "evidence": "handoff-reject-modules rejected: Size",
+      "passed": true
+    },
+    {
+      "case": "handoff-management-missing",
+      "evidence": "handoff-reject-selection rejected: ArtifactMismatch",
+      "passed": true
+    },
+    {
+      "case": "handoff-management-signature",
+      "evidence": "handoff-reject-management rejected: Signature",
+      "passed": true
+    },
+    {
+      "case": "handoff-management-policy",
+      "evidence": "handoff-reject-management rejected: WrongPolicy",
+      "passed": true
+    },
+    {
+      "case": "handoff-tpm-unlocked",
+      "evidence": "handoff-reject-TPM locked state rejected: InvalidNvIndex",
+      "passed": true
+    },
+    {
+      "case": "handoff-tpm-interface",
+      "evidence": "handoff-reject-TPM descriptor rejected: Profile",
+      "passed": true
+    },
+    {
+      "case": "handoff-tpm-record",
+      "evidence": "handoff-reject-TPM installation mismatch",
+      "passed": true
+    }
+  ]
+}

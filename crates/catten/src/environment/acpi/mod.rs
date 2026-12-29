@@ -1,45 +1,29 @@
-#![allow(dead_code)]
-//! # Advanced Configuration and Power Interface (ACPI)
-//!
-//! ACPI describes hardware configuration, discovery and power management through
-//! System Description Tables (SDTs) and ACPI Machine Language (AML) bytecode.
-//!
-//! This module locates the XSDT, collects the physical addresses of other tables,
-//! and defines their shared headers. The `sdt` submodule contains table parsers;
-//! `aml` is currently a placeholder.
-//!
-//! The main reference is the [ACPI specification](https://uefi.org/specs/ACPI/6.6/).
-//! The [uACPI source](https://github.com/uACPI/uACPI) can also help explain firmware
-//! quirks and edge cases. We implement the subsystem in Rust within the kernel
-//! and add features as we need them. Our current support assumes conforming
-//! firmware; handling firmware quirks remains limited.
+//! Captured ACPI tables and subsystem-specific resource parsers.
+//! All consumers borrow the one immutable catalog; no physical table address
+//! escapes into runtime lookup. AML namespace evaluation remains a separate gate.
 
-use alloc::{
-    format,
-    string::String,
-    vec::Vec,
-};
-use core::ptr::NonNull;
-
-use hashbrown::HashMap;
-use spin::LazyLock;
-
-use crate::{
-    cpu::isa::interface::memory::address::Address,
-    environment::boot_protocol::limine::RSDP_REQUEST,
-    logln,
-    memory::{
-        PAddr,
-        physical::PhysicalAddress,
-    },
-};
-
+use crate::logln;
 pub mod aml;
+pub mod catalog;
 pub mod sdt;
+mod snapshot;
+pub use sdt::early::Error;
+pub const MAX_ACPI_TABLE_LEN: u32 = sdt::early::MAX_TABLE as u32;
+pub const SDT_HEADER_BYTES: usize = 36;
 
-/// Construct firmware catalogs before secondary startup and runtime DMA grants.
+/// BSP entry invokes this before the allocator and early Arm console exist.
+pub(crate) fn capture_boot_catalog() -> Result<(), Error> {
+    snapshot::capture_boot()
+}
+
+/// Prepare hardware metadata only after complete catalog publication.
 pub(crate) fn prepare_boot_storage() {
-    LazyLock::force(&TABLE_MAP);
+    let catalog = snapshot::get().expect("ACPI catalog capture rejected");
+    logln!(
+        "[acpi-catalog] captured {} tables in {} immutable bytes",
+        catalog.count(),
+        catalog.bytes_used()
+    );
     #[cfg(target_arch = "x86_64")]
     crate::cpu::isa::interrupts::device_irq::prepare_boot_storage();
     #[cfg(target_arch = "aarch64")]
@@ -50,279 +34,18 @@ pub(crate) fn prepare_boot_storage() {
     }
 }
 
-static TABLE_MAP: LazyLock<HashMap<AcpiTableType, Vec<PAddr>>> = LazyLock::new(|| {
-    if let Some(xsdp_ptr) = get_xsdp() {
-        let xsdp: &Xsdp = unsafe { xsdp_ptr.as_ref() };
-        if !xsdp.validate() {
-            panic!("Invalid ACPI Extended System Description Pointer (XSDP)");
-        }
-        let xsdt_addr = PAddr::from(xsdp.xsdt_address);
-        if xsdt_addr.is_null() {
-            panic!("ACPI Extended System Description Table (XSDT) required but not found");
-        }
-        parse_xsdt(xsdt_addr)
-    } else {
-        panic!("ACPI not available");
-    }
-});
+pub(crate) fn table(signature: [u8; 4]) -> Result<Option<&'static [u8]>, Error> {
+    snapshot::get()?.singleton(signature)
+}
+
+pub(crate) fn tables(signature: [u8; 4]) -> Result<impl Iterator<Item = &'static [u8]>, Error> {
+    Ok(snapshot::get()?.tables(signature).map(|table| table.bytes))
+}
 
 pub fn print_table_map() {
-    let mut output = String::new();
-    output.push_str("ACPI Table Map:\n");
-    for (table_type, addrs) in TABLE_MAP.iter() {
-        output.push_str(&format!("{:?}: {:?}\n", table_type, addrs));
-    }
-    logln!("{output}");
-}
-
-#[derive(Debug)]
-pub enum Error {
-    AcpiUnavailable,
-    InvalidXsdp,
-    XsdtNotFound,
-    TableNotFound,
-    InvalidTableSignature,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum AcpiTableType {
-    RSDT, /* Root System Description Table, contains 32-bit physical addresses of other ACPI
-           * tables => Unused by Catten since we require ACPI 2.0 or higher */
-    XSDT, /* Extended System Description Table, contains 64-bit physical addresses of other ACPI tables => Used by Catten to find the physical addresses of other ACPI tables */
-    FADT, /* Fixed ACPI Description Table, contains fixed hardware configuration information
-           * and pointers to other tables like the DSDT => Used by Catten to find the physical
-           * address of the DSDT and determine if the system supports 64-bit PM timer access
-           * and other features */
-    MADT, /* Multiple APIC Description Table, contains information about the system's
-           * interrupt controllers => Used by Catten to configure platform level interrupt
-           * controllers since processor local ones are usually more easily found by other
-           * means */
-    SRAT, /* System Resource Affinity Table, contains information about the system's NUMA nodes
-           * and their proximity to CPUs and memory => Unused by Catten since we don't
-           * currently have any NUMA-aware features planned. Will be used eventually when NUMA
-           * support lands */
-    MCFG, /* Memory-Mapped Configuration Space Base Address Description Table, contains
-           * information about the system's PCI Express configuration spaces => Used by Catten
-           * to find the physical address of all PCI Express configuration spaces and access
-           * them to configure PCI Express devices */
-    HPET, /* High Precision Event Timer Table, contains information about the system's HPET
-           * timer => Currently unused given that all timing on x86_64 is done using the TSC
-           * and APIC timers */
-    WAET, /* Windows ACPI Emulated Devices Table, used by Windows to detect if it's running in
-           * a virtual machine => Unused by Catten */
-    BGRT, /* Boot Graphics Resource Table, used to pass a boot logo from the firmware to the OS
-           * => Unused by Catten */
-    IVRS, /* I/O Virtualization Reporting Structure, used by AMD's SVM => Used by Catten to
-           * determine if AMD SVM is supported */
-    UEFI, /* UEFI ACPI table, used by UEFI drivers to avoid name collisions with ACPI tables =>
-           * Unused by Catten */
-    TPM2, /* TPM 2.0 descriptor; direct CRB is consumed by the explicit kernel handoff fixture. */
-    MSDM, /* Microsoft Data Management Table, used for Windows Product Activation => Unused by
-           * Catten */
-    BOOT, /* Microsoft Boot Table, used for Windows boot configuration => Unused by Catten */
-    SLIC, /* Software Licensing Description Table, used for Windows activation => Unused by
-           * Catten */
-    VFCT, /* Video Firmware Configuration Table, used for early VBIOS access particularly with
-           * AMD GPUs => Unused so far, may be used in the future */
-    CRAT, /* Coherent Resource Affinity Table, is used in systems with heterogeneous computing,
-           * such as AMD APUs, to describe the topology, affinity, and coherence of memory and
-           * processing units to the operating system => Not presently used, may be used in the
-           * future */
-    CDIT, /* Coherent Device Information Table, used to provide information about coherent devices to the operating system
-          => Not presently used, may be used in the future */
-    FPDT, /* Firmware Performance Data Table, used to provide performance data about the
-           * firmware => Unused by Catten */
-    WSMT, /* Windows SMM Security Mitigations Table, used to indicate support for various SMM
-           * security mitigations => Unused by Catten, may be used in the future if possible */
-    RHCT, /* RISC-V Hart Capabilities Table, used to describe the capabilities of RISC-V harts
-           * => Used to query hart ISA functionality on RISC-V systems */
-    GTDT, /* Generic Timer Description Table, contains information about the system's generic
-           * timers on ARM systems => Used by Catten to find the physical address of the
-           * generic timer */
-    SPCR, /* Serial Port Console Redirection Table; supplies the Arm early serial register
-           * contract. */
-    IORT, /* I/O Remapping Table. Describes PCI requester-ID routing through an
-           * Arm SMMU and onward to interrupt translation services. */
-    DMAR, /* DMA Remapping Table. Describes the Intel VT-d remapping units and
-           * the PCI devices each one covers. */
-    DSDT, /* Main AML description. Namespace evaluation is not implemented. */
-    SSDT, /* Additional AML descriptions. Namespace evaluation is not implemented. */
-}
-
-impl TryFrom<[u8; 4]> for AcpiTableType {
-    type Error = Error;
-
-    fn try_from(signature: [u8; 4]) -> Result<Self, Self::Error> {
-        match signature {
-            [b'R', b'S', b'D', b'T'] => Ok(Self::RSDT),
-            [b'X', b'S', b'D', b'T'] => Ok(Self::XSDT),
-            [b'F', b'A', b'C', b'P'] => Ok(Self::FADT),
-            [b'A', b'P', b'I', b'C'] => Ok(Self::MADT),
-            [b'S', b'R', b'A', b'T'] => Ok(Self::SRAT),
-            [b'M', b'C', b'F', b'G'] => Ok(Self::MCFG),
-            [b'H', b'P', b'E', b'T'] => Ok(Self::HPET),
-            [b'W', b'A', b'E', b'T'] => Ok(Self::WAET),
-            [b'B', b'G', b'R', b'T'] => Ok(Self::BGRT),
-            [b'I', b'V', b'R', b'S'] => Ok(Self::IVRS),
-            [b'U', b'E', b'F', b'I'] => Ok(Self::UEFI),
-            [b'T', b'P', b'M', b'2'] => Ok(Self::TPM2),
-            [b'M', b'S', b'D', b'M'] => Ok(Self::MSDM),
-            [b'B', b'O', b'O', b'T'] => Ok(Self::BOOT),
-            [b'S', b'L', b'I', b'C'] => Ok(Self::SLIC),
-            [b'V', b'F', b'C', b'T'] => Ok(Self::VFCT),
-            [b'C', b'R', b'A', b'T'] => Ok(Self::CRAT),
-            [b'C', b'D', b'I', b'T'] => Ok(Self::CDIT),
-            [b'F', b'P', b'D', b'T'] => Ok(Self::FPDT),
-            [b'W', b'S', b'M', b'T'] => Ok(Self::WSMT),
-            [b'R', b'H', b'C', b'T'] => Ok(Self::RHCT),
-            [b'G', b'T', b'D', b'T'] => Ok(Self::GTDT),
-            [b'S', b'P', b'C', b'R'] => Ok(Self::SPCR),
-            [b'I', b'O', b'R', b'T'] => Ok(Self::IORT),
-            [b'D', b'M', b'A', b'R'] => Ok(Self::DMAR),
-            [b'D', b'S', b'D', b'T'] => Ok(Self::DSDT),
-            [b'S', b'S', b'D', b'T'] => Ok(Self::SSDT),
-            _ => Err(Error::InvalidTableSignature),
-        }
-    }
-}
-
-#[repr(C, packed)]
-#[derive(Debug)]
-pub struct Xsdp {
-    signature: [u8; 8],
-    checksum: u8,
-    oem_id: [u8; 6],
-    revision: u8,
-    rsdt_address: u32, // deprecated since version 2.0
-
-    length: u32,
-    xsdt_address: u64,
-    extended_checksum: u8,
-    reserved: [u8; 3],
-}
-
-/// Largest ACPI table the kernel will walk. Firmware-supplied lengths are
-/// untrusted, so a length outside the header size and this cap is rejected
-/// before any byte is read.
-pub const MAX_ACPI_TABLE_LEN: u32 = 64 * 1024;
-
-impl Xsdp {
-    fn validate(&self) -> bool {
-        let header_len = size_of::<Self>() as u32;
-        if self.length < header_len || self.length > MAX_ACPI_TABLE_LEN {
-            return false;
-        }
-        let mut sum = 0u8;
-        unsafe {
-            let ptr = &raw const *self as *const u8;
-            for i in 0..self.length as usize {
-                sum = sum.wrapping_add(*ptr.add(i));
-            }
-        }
-        sum == 0
-    }
-}
-
-#[repr(C, packed)]
-#[derive(Debug, Clone, Copy)]
-pub struct SdtHeader {
-    signature: [u8; 4],
-    length: u32,
-    revision: u8,
-    checksum: u8,
-    oem_id: [u8; 6],
-    oem_table_id: [u8; 8],
-    oem_revision: u32,
-    creator_id: u32,
-    creator_revision: u32,
-}
-
-impl SdtHeader {
-    pub fn validate(&self) -> bool {
-        let header_len = size_of::<Self>() as u32;
-        if self.length < header_len || self.length > MAX_ACPI_TABLE_LEN {
-            return false;
-        }
-        let mut sum = 0u8;
-        unsafe {
-            let ptr = &raw const *self as *const u8;
-            for i in 0..self.length as usize {
-                sum = sum.wrapping_add(*ptr.add(i));
-            }
-        }
-        sum == 0
-    }
-}
-
-pub fn get_xsdp() -> Option<NonNull<Xsdp>> {
-    if let Some(res) = RSDP_REQUEST.response() {
-        NonNull::new(res.address as *mut Xsdp)
-    } else {
-        None
-    }
-}
-
-pub fn is_acpi_available() -> bool {
-    get_xsdp().is_some()
-}
-
-pub fn find_table_type(table: AcpiTableType) -> Result<&'static [PAddr], Error> {
-    if let Some(table_addrs) = TABLE_MAP.get(&table) {
-        Ok(table_addrs.as_slice())
-    } else {
-        Err(Error::TableNotFound)
-    }
-}
-
-fn parse_xsdt(xsdt_addr: PAddr) -> HashMap<AcpiTableType, Vec<PAddr>> {
-    let mut tables = HashMap::new();
-    let xsdt_header: &SdtHeader =
-        unsafe { (xsdt_addr.into_hhdm_ptr::<SdtHeader>()).as_ref().unwrap() };
-    if !xsdt_header.validate() {
-        panic!(
-            "[ACPI] XSDT checksum validation failed. This machine's firmware is invalid or has \
-             been corrupted."
-        );
-    }
-    // HHDM pointers bypass Rust's ownership tracking. Keep access read-only
-    // here, and use an owned mapping when one is available. These firmware
-    // table reads still require valid backing and correct pointer alignment.
-    let xsdt_data_ptr = unsafe {
-        NonNull::new_unchecked((xsdt_addr + size_of::<SdtHeader>()).into_hhdm_mut::<u64>())
-    };
-    let data_length = (xsdt_header.length as usize)
-        .saturating_sub(size_of::<SdtHeader>())
-        .min(MAX_ACPI_TABLE_LEN as usize);
-    let num_entries = data_length / size_of::<u64>();
-    let mut table_addrs = Vec::<PAddr>::with_capacity(num_entries);
-    for i in 0..num_entries {
-        let entry_addr = unsafe { xsdt_data_ptr.as_ptr().add(i).read_unaligned() };
-        if entry_addr != 0 {
-            table_addrs.push(PAddr::from(entry_addr));
-        }
-    }
-
-    for table_addr in &table_addrs {
-        if let Some(signature) = get_table_signature(*table_addr)
-            && let Ok(table_type) = AcpiTableType::try_from(signature)
-        {
-            tables.entry(table_type).or_insert_with(Vec::new).push(*table_addr);
-        }
-    }
-    let registered: usize = tables.values().map(Vec::len).sum();
-    logln!(
-        "[ACPI] registered {} tables; ignored {} unsupported entries",
-        registered,
-        table_addrs.len().saturating_sub(registered)
-    );
-    tables
-}
-
-fn get_table_signature(table_addr: PAddr) -> Option<[u8; 4]> {
-    if table_addr.is_null() {
-        None
-    } else {
-        let header = unsafe { (table_addr.into_hhdm_ptr::<SdtHeader>()).read() };
-        Some(header.signature)
+    logln!("ACPI captured table catalog:");
+    for table in snapshot::get().expect("ACPI catalog not captured").iter() {
+        let signature = core::str::from_utf8(&table.signature).unwrap_or("????");
+        logln!("  {} source={:#x} bytes={}", signature, table.source, table.bytes.len());
     }
 }

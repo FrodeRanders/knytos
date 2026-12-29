@@ -11,6 +11,8 @@ should be updated with the implementation when those contracts change.
 - [Platform discovery boundaries](platform-discovery.md) — working ACPI readers,
   unfinished AML/device-tree backends, fixed-profile assumptions and acceptance.
 
+- [ACPI namespace integration](acpi-namespace.md) — required discovery results,
+  executable-firmware authority, budgets and bootstrap placement gates.
 - [Subsystem contributor contracts](contributor-contracts.md) — detailed rules
   selected by the repository's contributor reading map.
 - [Security engineering lessons](../guides/security-engineering.md) — recurring

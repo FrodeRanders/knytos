@@ -450,6 +450,11 @@ Separate firmware coverage from a working device path. Static SDT readers do not
 implement an AML namespace, and a narrow FDT resource parser is not an operational
 device-tree backend. Track required/malformed/absent resources and implicit
 platform defaults independently; see [platform discovery](../reference/platform-discovery.md).
+Capture all ACPI table bytes once into bounded kernel-owned storage before
+consumers run. Validate source backing before reading a header or body; a valid
+checksum cannot make an arbitrary physical pointer safe. Later namespace
+execution needs explicit budgets and operation-region ownership, including its
+pre-key bootstrap dependency; see the [namespace contract](../reference/acpi-namespace.md).
 Capture a complete interrupt profile before secondary startup: a valid early
 entry does not authorize access when later entries are malformed. Preserve
 resource spans and explicit optionality; an address resembling a known board is

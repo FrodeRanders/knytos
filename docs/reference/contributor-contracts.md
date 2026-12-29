@@ -151,6 +151,14 @@ the corrected RPC polling paths, and the remaining notification gaps.
 
 ## Trust, boot and placement
 
+- All ACPI consumers borrow the one pre-heap captured catalog. Check complete
+  source spans against captured Limine revision-6 mapped firmware backing before
+  header/body reads, then bound/checksum/copy before publication. Retain the
+  fixed arena on failure without retry. No runtime raw firmware dereference,
+  secondary table catalog or address fallback. DSDT/SSDT capture grants no AML
+  execution or operation-region authority. See [platform discovery](platform-discovery.md)
+  and the [namespace contract](acpi-namespace.md).
+
 - Early ARM serial discovery must preserve the SPCR interface and GAS access
   width/spacing, complete mapped span and optional GIC IRQ as well as its base.
   Never drive an advertised 16550 or unsupported interface as PL011, or use a
