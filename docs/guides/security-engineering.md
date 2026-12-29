@@ -450,6 +450,11 @@ Separate firmware coverage from a working device path. Static SDT readers do not
 implement an AML namespace, and a narrow FDT resource parser is not an operational
 device-tree backend. Track required/malformed/absent resources and implicit
 platform defaults independently; see [platform discovery](../reference/platform-discovery.md).
+Capture a complete interrupt profile before secondary startup: a valid early
+entry does not authorize access when later entries are malformed. Preserve
+resource spans and explicit optionality; an address resembling a known board is
+not evidence of an MSI device. Resolve redistributors by advertised CPU identity
+and bounded hardware affinity reads rather than dense-core arithmetic.
 FIFO's CommandReady can abort accepted work, so it cannot discover quiescence.
 Require the existing complete reset/handover owner before initial access; permit
 response acknowledgement only after exact confirmed drain. Retain the attempted

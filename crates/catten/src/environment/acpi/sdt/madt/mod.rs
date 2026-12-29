@@ -2,6 +2,7 @@
 //! # Multiple APIC Description Table (MADT)
 
 mod entry_types;
+pub mod gic;
 mod interrupt_flags;
 
 use alloc::vec::Vec;

@@ -23,8 +23,9 @@
   boots on AArch64 (see "Display / framebuffer" below), but a usable framebuffer
   is not always provisioned by QEMU/edk2 on `virt`; the kernel falls back to the
   PL011 serial console when none is available, so serial is the reliable log
-  sink on macOS. ACPI discovers GIC bases and the serial register contract;
-  QEMU-`virt` fallbacks remain where firmware descriptions are absent. Device-tree
+  sink on macOS. ACPI supplies a bounded captured GIC/MSI profile and the serial
+  register contract. Missing or invalid GIC resources reject without guessed
+  addresses. Device-tree
   support remains incomplete. EL0 userspace, cross-domain IPC, service restart,
   delegated device access, and a two-node Raft election are exercised by the
   deferred QEMU TCG boot tests. Networking is present in an ordinary TCG boot;
@@ -110,8 +111,10 @@ cornerstone of Catten's async-first model:
 
 ### 4. GICv3 interrupt controller (`cpu/isa/aarch64/interrupts/`)
 - CPU interface via `ICC_*_EL1` system registers (SRE, PMR, Group 1 enable).
+- Bounded MADT capture before AP startup; full-affinity GICR_TYPER resolution
+  within advertised spans before redistributor control writes.
 - Redistributor power-up (clear ProcessorSleep, wait ChildrenAsleep) + enable
-  the per-core timer PPI (INTID 30).
+  the virtual timer PPI (INTID 27; timer discovery remains a separate gate).
 - Distributor enable (affinity routing + Group 1).
 - `send_unicast_ipi` via `ICC_SGI1R_EL1`; acknowledge/EOI via
   `ICC_IAR1_EL1`/`ICC_EOIR1_EL1` (per-LP acked-INTID so the argument-less
@@ -246,7 +249,8 @@ default.
   the SPCR serial register contract, but general AML namespace evaluation and
   the operational device-tree backend remain unfinished. The `devicetree`
   feature and dependency do not implement its `get_pcie_segment_groups` branch.
-  Implicit GIC defaults and fixed MSI/topology assumptions still require review.
+  GIC/MSI resources now require the captured MADT profile without address
+  fallbacks; timer and remaining platform assumptions still require review.
   The narrow TPM FDT parser and host-driven FIFO MMIO tests do not close this
   general platform gap. See [platform discovery boundaries](../reference/platform-discovery.md).
 - **EL0 / userspace.** The EL0 drop, syscall path, isolated service domains,

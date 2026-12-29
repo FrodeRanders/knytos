@@ -1,0 +1,81 @@
+>>> Limine 12.9.6: checked-in files verified
+>>> Resolving pinned workspace dependencies...
+/Users/froran/Projects/private/knytos/.dependencies/sitas
+>>> Rebuilding embedded EL0 service bundle...
+    Finished `release` profile [optimized] target(s) in 0.44s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Blessed raft.elf as raft (service, release 1, flags 0x0).
+>>> Blessed servicemgr.elf as servicemgr (admin, release 1, flags 0x0).
+>>> Blessed echo.elf as echo (service, release 1, flags 0x0).
+>>> Blessed client.elf as client (service, release 1, flags 0x0).
+>>> Blessed nvme_client.elf as nvme_client (service, release 1, flags 0x0).
+>>> Blessed objstore_client.elf as objstore_client (service, release 1, flags 0x0).
+>>> Blessed nclient.elf as nclient (service, release 1, flags 0x0).
+>>> Blessed rclient.elf as rclient (service, release 1, flags 0x0).
+>>> Blessed tcpclient.elf as tcpclient (service, release 1, flags 0x0).
+>>> Blessed greet.elf as greet (service, release 1, flags 0x7).
+>>> Blessed shutdown_probe.elf as shutdown_probe (service, release 1, flags 0x0).
+>>> Blessed security_probe.elf as security_probe (service, release 1, flags 0x1).
+>>> Blessed s3_smoke.elf as s3_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_smoke.elf as kafka_smoke (service, release 1, flags 0x0).
+>>> Blessed cclient.elf as cclient (service, release 1, flags 0x0).
+>>> Blessed kafka_fence_smoke.elf as kafka_fence_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_step_proc.elf as kafka_step_proc (service, release 1, flags 0x0).
+>>> Blessed kafka_step_input.elf as kafka_step_input (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none.
+>>> Building knytos-user ...
+   Compiling knytos-app-sitas v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-app-sitas)
+   Compiling knytos-user v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-user)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 2.63s
+>>> Stripping ELF for embedding ...
+>>> Embedded ELF size:   176616 bytes
+>>> Validating ELF LOAD segments ...
+>>> LOAD segments verified (3 segments, no W+X or page overlap).
+>>> Copied ELF to /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none/sitas-user.elf
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed sitas-user.elf as sitas-user (service, release 1, flags 0x0).
+>>> ELF entry verified (0x20000).
+
+>>> Done. ELF at /tmp/knytos-user.elf (  176616 bytes).
+>>> Building Knytos kernel (aarch64, debug, headless)...
+   Compiling knytos-launch v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-launch)
+   Compiling knytos-protocol-kafka v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-protocol-kafka)
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+   Compiling knytos-kafka-step v0.1.0 (/Users/froran/Projects/private/knytos/crates/knytos-kafka-step)
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error[E0793]: reference to field of packed struct is unaligned
+   --> crates/catten/src/environment/acpi/sdt/discovery.rs:170:62
+    |
+170 |         if !(44..=super::super::MAX_ACPI_TABLE_LEN).contains(&header.length) {
+    |                                                              ^^^^^^^^^^^^^^
+    |
+    = note: this struct is 1-byte aligned, but the type of this field may require higher alignment
+    = note: creating a misaligned reference is undefined behavior (even if that reference is never dereferenced)
+    = help: copy the field contents to a local variable, or replace the reference with a raw pointer and use `read_unaligned`/`write_unaligned` (loads and stores via `*p` must be properly aligned even when using raw pointers)
+
+For more information about this error, try `rustc --explain E0793`.
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+error: could not compile `catten` (bin "knytos") due to 1 previous error

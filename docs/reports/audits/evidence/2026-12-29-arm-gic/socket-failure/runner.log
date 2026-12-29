@@ -1,0 +1,122 @@
+>>> Limine 12.9.6: checked-in files verified
+>>> Resolving pinned workspace dependencies...
+/Users/froran/Projects/private/knytos/.dependencies/sitas
+>>> Rebuilding embedded EL0 service bundle...
+    Finished `release` profile [optimized] target(s) in 0.17s
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed ns.elf as ns (bootstrap, release 1, flags 0x0).
+>>> Blessed observe.elf as observe (bootstrap, release 1, flags 0x0).
+>>> Blessed otlp.elf as otlp (service, release 1, flags 0x0).
+>>> Blessed grantctl.elf as grantctl (admin, release 1, flags 0x0).
+>>> Blessed nvme.elf as nvme (bootstrap, release 1, flags 0x0).
+>>> Blessed objstore.elf as objstore (bootstrap, release 1, flags 0x0).
+>>> Blessed net.elf as net (service, release 1, flags 0x0).
+>>> Blessed disco.elf as disco (service, release 1, flags 0x0).
+>>> Blessed frouter.elf as frouter (service, release 1, flags 0x0).
+>>> Blessed dns.elf as dns (service, release 1, flags 0x0).
+>>> Blessed agent.elf as agent (service, release 1, flags 0x0).
+>>> Blessed relmsg.elf as relmsg (service, release 1, flags 0x0).
+>>> Blessed tcpip.elf as tcpip (service, release 1, flags 0x0).
+>>> Blessed httpd.elf as httpd (service, release 1, flags 0x0).
+>>> Blessed time.elf as time (service, release 1, flags 0x0).
+>>> Blessed s3.elf as s3 (service, release 1, flags 0x0).
+>>> Blessed kafka.elf as kafka (service, release 1, flags 0x0).
+>>> Blessed rng.elf as rng (service, release 1, flags 0x0).
+>>> Blessed fs.elf as fs (service, release 1, flags 0x0).
+>>> Blessed clusterctl.elf as clusterctl (admin, release 1, flags 0x0).
+>>> Blessed deployd.elf as deployd (service, release 1, flags 0x0).
+>>> Blessed uart.elf as uart (bootstrap, release 1, flags 0x0).
+>>> Blessed kafka_step.elf as kafka_step (service, release 1, flags 0x0).
+>>> Blessed raft.elf as raft (service, release 1, flags 0x0).
+>>> Blessed servicemgr.elf as servicemgr (admin, release 1, flags 0x0).
+>>> Blessed echo.elf as echo (service, release 1, flags 0x0).
+>>> Blessed client.elf as client (service, release 1, flags 0x0).
+>>> Blessed nvme_client.elf as nvme_client (service, release 1, flags 0x0).
+>>> Blessed objstore_client.elf as objstore_client (service, release 1, flags 0x0).
+>>> Blessed nclient.elf as nclient (service, release 1, flags 0x0).
+>>> Blessed rclient.elf as rclient (service, release 1, flags 0x0).
+>>> Blessed tcpclient.elf as tcpclient (service, release 1, flags 0x0).
+>>> Blessed greet.elf as greet (service, release 1, flags 0x7).
+>>> Blessed shutdown_probe.elf as shutdown_probe (service, release 1, flags 0x0).
+>>> Blessed security_probe.elf as security_probe (service, release 1, flags 0x1).
+>>> Blessed s3_smoke.elf as s3_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_smoke.elf as kafka_smoke (service, release 1, flags 0x0).
+>>> Blessed cclient.elf as cclient (service, release 1, flags 0x0).
+>>> Blessed kafka_fence_smoke.elf as kafka_fence_smoke (service, release 1, flags 0x0).
+>>> Blessed kafka_step_proc.elf as kafka_step_proc (service, release 1, flags 0x0).
+>>> Blessed kafka_step_input.elf as kafka_step_input (service, release 1, flags 0x0).
+>>> Staged and signed AArch64 EL0 service bundle at /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none.
+>>> Building knytos-user ...
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.13s
+>>> Stripping ELF for embedding ...
+>>> Embedded ELF size:   176616 bytes
+>>> Validating ELF LOAD segments ...
+>>> LOAD segments verified (3 segments, no W+X or page overlap).
+>>> Copied ELF to /Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none/sitas-user.elf
+>>> DEVELOPMENT signing: fixture-root images are not suitable for production.
+>>> Blessed sitas-user.elf as sitas-user (service, release 1, flags 0x0).
+>>> ELF entry verified (0x20000).
+
+>>> Done. ELF at /tmp/knytos-user.elf (  176616 bytes).
+>>> Building Knytos kernel (aarch64, debug, headless)...
+warning: catten@0.8.1: DEVELOPMENT image: public fixture trust; do not deploy to production
+   Compiling catten v0.8.1 (/Users/froran/Projects/private/knytos/crates/catten)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 06s
+>>> Kernel boot profile verified: test.
+>>> Boot payload architecture: aarch64 (EFI 0xaa64, ELF 183)
+>>> Kernel assembly permissions: 1 native entries verified
+>>> Kernel payload: ./target/aarch64-unknown-none-knytos/debug/knytos
+>>> Kernel SHA-256: 74a4c0ec42ca95e9535bed4a634060a799c3fbfb9f0c56a8876438a381fc28ec
+>>> Kernel symbols: ./target/aarch64-unknown-none-knytos/debug/knytos.symbols
+>>> Archived symbols: /Users/froran/Projects/private/knytos/target/kernel-symbols/74a4c0ec42ca95e9535bed4a634060a799c3fbfb9f0c56a8876438a381fc28ec.symbols
+>>> Creating boot image ./os-images/knytos-aarch64-debug-gic-qualified.img...
+>>> Producing initial NVMe disk image ./os-images/nvme-disk-gic-qualified.img from the signed bundle...
+staged agent.elf (328016 bytes) at object 0xfffe8a15c0f8e1e6
+staged cclient.elf (84936 bytes) at object 0xfffeed3eb94289a1
+staged client.elf (84856 bytes) at object 0xfffea73e7986f3de
+staged clusterctl.elf (302760 bytes) at object 0xfffe67a1ac4d26a2
+staged deployd.elf (868704 bytes) at object 0xfffed3aee13decce
+staged disco.elf (149248 bytes) at object 0xfffe9399c8d09299
+staged dns.elf (963768 bytes) at object 0xfffe2f18f4769a5c
+staged echo.elf (97920 bytes) at object 0xfffee56026044164
+staged frouter.elf (153792 bytes) at object 0xfffecf00fa6360a8
+staged fs.elf (114944 bytes) at object 0xfffe4d07b541bede
+staged grantctl.elf (113864 bytes) at object 0xfffef46ec91a2e02
+staged greet.elf (104480 bytes) at object 0xfffeea29637fe28a
+staged httpd.elf (875096 bytes) at object 0xfffe34c925b26453
+staged kafka.elf (513200 bytes) at object 0xfffe59cf60b4b461
+staged kafka_fence_smoke.elf (89544 bytes) at object 0xfffefc7f0685dc65
+staged kafka_smoke.elf (108752 bytes) at object 0xfffe12ccda23dc93
+staged kafka_step.elf (129584 bytes) at object 0xfffe59979b58ebb8
+staged kafka_step_input.elf (92000 bytes) at object 0xfffec08d98bc733b
+staged kafka_step_proc.elf (98008 bytes) at object 0xfffef71fdbeb8ec1
+staged nclient.elf (85144 bytes) at object 0xfffe4a09a9a1565a
+staged net.elf (109296 bytes) at object 0xfffed2192571b218
+staged ns.elf (180232 bytes) at object 0xfffe3d07b5586b66
+staged nvme.elf (97136 bytes) at object 0xfffe68ba60acc467
+staged nvme_client.elf (90024 bytes) at object 0xfffedc9f9371ac67
+staged objstore.elf (152552 bytes) at object 0xfffe98e3598db0fb
+staged objstore_client.elf (100936 bytes) at object 0xfffee9965587870b
+staged observe.elf (122816 bytes) at object 0xfffe0e5c71e67b3f
+staged otlp.elf (166704 bytes) at object 0xfffedfb44eabb292
+staged raft.elf (403464 bytes) at object 0xfffe151fd203a04e
+staged rclient.elf (95848 bytes) at object 0xfffe876bf35f47ee
+staged relmsg.elf (127408 bytes) at object 0xfffe294d9ab4828d
+staged rng.elf (107392 bytes) at object 0xfffea1196113ad12
+staged s3.elf (462432 bytes) at object 0xfffefd07b578cde3
+staged s3_smoke.elf (108784 bytes) at object 0xfffe80deb7398bed
+staged security_probe.elf (451424 bytes) at object 0xfffe9cee7bbe9cce
+staged servicemgr.elf (90448 bytes) at object 0xfffe4ae5b3fe2ee2
+staged shutdown_probe.elf (91784 bytes) at object 0xfffe093230f92d1e
+staged sitas-user.elf (177352 bytes) at object 0xfffe0ed4dca3d175
+staged tcpclient.elf (121568 bytes) at object 0xfffef45cc5052dbf
+staged tcpip.elf (283288 bytes) at object 0xfffe4e18259857d1
+staged time.elf (135784 bytes) at object 0xfffe85ef2e9f9384
+staged uart.elf (90336 bytes) at object 0xfffebee445cffa95
+wrote ./os-images/nvme-disk-gic-qualified.img (16777216 bytes, 42 objects)
+>>> Per-run diagnostics: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-f_ts9l3d
+>>> Booting under QEMU (180s timeout, serial to /tmp/knytos-gic-qualified-serial.log)...
+qemu-system-aarch64: -qmp unix:/tmp/ctdiag-nkr0exa7/qmp.sock,server=on,wait=off: Failed to bind socket to /tmp/ctdiag-nkr0exa7/qmp.sock: Operation not permitted
+error: QEMU exited before the 180s test window elapsed
+>>> Serial log (/tmp/knytos-gic-qualified-serial.log):
+>>> Diagnostic outcome: /Users/froran/Projects/private/knytos/target/boot-diagnostics/aarch64-f_ts9l3d/result.json

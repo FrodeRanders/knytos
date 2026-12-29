@@ -1,0 +1,84 @@
+{
+  "baseline": "03506f6f",
+  "scope": "bounded complete Arm MADT/GIC discovery, advertised MSI, exact-affinity redistributors",
+  "sources_sha256": {
+    "crates/catten/src/environment/acpi/sdt/madt/gic.rs": "0f972643460e3156fe2ad349a2d01deb19dd1d1396fa430d3d4736ba317f9533",
+    "crates/catten/src/environment/acpi/sdt/madt/gic_tests.rs": "504ce260779aa8bb464093a9e5ff8b6f00a56236e4dbc12cc19e239eeaf8b893",
+    "crates/catten/src/environment/acpi/sdt/madt/mod.rs": "a58f6cae74f25e6f94839e510b3ec152cc24051203699d65897110d8e4e60406",
+    "crates/catten/src/environment/acpi/sdt/discovery.rs": "ba9cd50d108ffed6a9e20bc6e7e9147046fef8866e4552a6aec20659478c0ec6",
+    "crates/catten/src/environment/acpi/mod.rs": "7eed58888cd3191ea169768c7243703ea30b01447cb089f60ef0d91653fce678",
+    "crates/catten/src/cpu/isa/aarch64/interrupts/gic/mod.rs": "4a90d51baae67e52711ce282073e4c836d74de40e8878775d7435abe7043787f",
+    "crates/catten/src/cpu/isa/aarch64/interrupts/gic/its.rs": "1eb40acf37a15b43a9b537f1dc196a2354f365ac0e7360007c7170185b7f91ea",
+    "scripts/tests/test-arm-gic.py": "495af877610fdc9db09e964653aac636c504b30dfa2b1daa512a751cd5513ba7",
+    "scripts/run-host-tests.sh": "3c831089aca65e1da91314903720c812d89afab98ef4ae5b0c7d4de33e8a7b33",
+    "rust-toolchain.toml": "a0665391d1aa1a019bb02e2af6b9e19dde456912abdd252b9d8ca5afc8cd82d4",
+    "Cargo.lock": "8f68d0665630d887bf2659e15df22df385ac69f81b76a635e01f97b6e408a3e5"
+  },
+  "host": {
+    "gic_tests": 10,
+    "serial_tests": 5,
+    "boot_profile_tests": 10,
+    "boot_result_tests": 5,
+    "strict_parser_clippy": true,
+    "strict_arm_x86_minimal_clippy": true,
+    "format": true
+  },
+  "commands": [
+    "python3 -B scripts/tests/test-arm-gic.py",
+    "scripts/run-aarch64.sh debug --tests --smp 4 --timeout 180 --no-network --fresh-storage --instance gic-final",
+    "scripts/run-aarch64.sh debug --minimal --smp 4 --timeout 120 --no-network --fresh-storage --instance gic-minimal",
+    "KNYTOS_AARCH64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/aarch64-unknown-none-minimal cargo clippy --locked --offline --package catten --target target_specs/aarch64-unknown-none-knytos.json --no-default-features --features acpi -- -D warnings",
+    "KNYTOS_X86_64_SERVICE_BUNDLE=/Users/froran/Projects/private/knytos/target/embedded-services/x86_64-unknown-none-minimal cargo clippy --locked --offline --package catten --target target_specs/x86_64-unknown-none-knytos.json --no-default-features --features acpi -- -D warnings",
+    "cargo fmt --all -- --check"
+  ],
+  "native": {
+    "qemu_version": "11.2.0",
+    "cpus": 4,
+    "ram_mib": 512,
+    "network": false,
+    "tests": {
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "deadline_seconds": 180,
+      "kernel_sha256": "0916d0b290a70049c688d1be0e29860b7c08027664913385af09955f9bf1cc0d",
+      "asm_entries": 1
+    },
+    "minimal": {
+      "boot_complete": true,
+      "deadline_seconds": 120,
+      "kernel_sha256": "cdcd55376e582bde297657815c0663b6854ad15f272e7be53669f66a69f6b685",
+      "asm_entries": 1
+    },
+    "firmware_sha256": "67b319d14dc0d20333950b22df5732c8f1a5d39de22208783341be2f9052d3c0"
+  },
+  "negative_native": {
+    "guest_executed": false,
+    "setup_error": "QEMU Arm -acpitable unsupported",
+    "qemu_exit": 1,
+    "reaped": true,
+    "deadline_seconds": 45
+  },
+  "manual": {
+    "pages": 286,
+    "passes": 2,
+    "sha256": "b82cb74e17dca10cec694026023cf63edd80ff9e595f4f9fca50dcaf65e6fe9b"
+  },
+  "remaining": [
+    "general firmware catalog/backing and remaining readers",
+    "native negative MADT execution",
+    "SBSA execution: firmware absent",
+    "physical qualification",
+    "timer/GTDT and serial fallback review",
+    "IORT-to-ITS routing, ITS backing/completion/recovery",
+    "native Arm TPM integration and production custody"
+  ],
+  "diagnostics": [
+    "Initial packed-field E0793 build failure",
+    "Initial QEMU diagnostic socket bind rejected by sandbox before guest execution",
+    "Native negative attempt unsupported by QEMU before guest execution"
+  ],
+  "intermediate_source_captures_available": false,
+  "dependency_versions_changed": false,
+  "fresh_advisory_scan": false
+}

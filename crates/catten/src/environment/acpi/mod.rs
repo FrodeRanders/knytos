@@ -41,7 +41,10 @@ pub mod sdt;
 pub(crate) fn prepare_boot_storage() {
     LazyLock::force(&TABLE_MAP);
     #[cfg(target_arch = "aarch64")]
-    sdt::iort::prepare_boot_discovery();
+    {
+        sdt::discovery::prepare_gic_discovery();
+        sdt::iort::prepare_boot_discovery();
+    }
 }
 
 static TABLE_MAP: LazyLock<HashMap<AcpiTableType, Vec<PAddr>>> = LazyLock::new(|| {

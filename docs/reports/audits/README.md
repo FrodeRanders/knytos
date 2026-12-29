@@ -17,6 +17,12 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [29 December Arm interrupt discovery](2026-12-29-arm-gic.md) records bounded
+  complete MADT capture, removal of guessed GIC/MSI resources, exact-affinity
+  redistributor resolution, host rejection checks and native test/minimal boots.
+  The attempted native negative probe was unsupported before guest execution;
+  SBSA, general firmware discovery and physical qualification remain open.
+
 - [28 December FIFO and discovery boundary](2026-12-28-tpm-fifo.md) records the
   bounded transport, Arm simple-bus discovery, host-driven QEMU MMIO, separate
   setup failures and the wider AML/device-tree architecture gap. Native Arm

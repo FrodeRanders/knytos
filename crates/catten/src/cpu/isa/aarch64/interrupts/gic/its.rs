@@ -137,14 +137,7 @@ unsafe fn mmio_write64(base: usize, offset: usize, value: u64) {
 /// The ITS MMIO base, discovered from the ACPI MADT (a GIC ITS entry), if the
 /// platform exposes one.
 pub fn its_base() -> Option<usize> {
-    #[cfg(feature = "acpi")]
-    {
-        crate::environment::acpi::sdt::discovery::madt_its_base().map(|b| b as usize)
-    }
-    #[cfg(not(feature = "acpi"))]
-    {
-        None
-    }
+    super::GIC_BASES.its
 }
 
 fn alloc_zeroed_frame() -> PAddr {
@@ -155,7 +148,7 @@ fn alloc_zeroed_frame() -> PAddr {
 
 fn map_mmio(base: usize) {
     let mut kas = KERNEL_AS.lock();
-    let _ = kas.map_mmio_region(base, 0x2_0000);
+    kas.map_mmio_region(base, 0x2_0000).expect("Failed to map advertised ITS MMIO");
 }
 
 /// Enable the ITS: map its MMIO, configure the command queue and the device /

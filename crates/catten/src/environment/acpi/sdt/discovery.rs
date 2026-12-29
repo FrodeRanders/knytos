@@ -153,107 +153,47 @@ pub fn spcr_uart_irq() -> Option<u32> {
     (irq != 0).then_some(irq)
 }
 
-/// The GIC distributor and redistributor base addresses from the MADT.
-///
-/// Returns `(gicd_base, gicr_base)`. The GICD base comes from the GIC
-/// Distributor entry; the GICR base from that entry's GICR field, falling back
-/// to a GIC Redistributor entry if the field is absent.
-pub fn madt_gic_bases() -> Option<(u64, u64)> {
-    const GIC_CPU_INTERFACE: u8 = 0x0b;
-    const GIC_DISTRIBUTOR: u8 = 0xc;
-    const GIC_REDISTRIBUTOR: u8 = 0xe;
-    const MADT_HEADER_SIZE: u64 = 36 + 4 + 4; // SdtHeader + LAPIC address + flags
-    const GICD_ENTRY_BASE_OFFSET: u64 = 8;
-    // A GICC structure carries the redistributor base for that CPU at offset
-    // 60. The system-wide GICR structure carries the discovery-range base at
-    // offset 4.  A GIC Distributor structure is only 24 bytes long and has no
-    // redistributor field; reading one at offset 44 crosses into the following
-    // MADT entry and can silently turn unrelated bytes into a bogus MMIO base.
-    const GICC_ENTRY_GICR_OFFSET: u64 = 60;
-    const GICR_ENTRY_BASE_OFFSET: u64 = 4;
-
-    let madt = find_table_physical(*b"APIC")?;
-    let header: &SdtHeader = unsafe { &*PAddr::from(madt).into_hhdm_ptr::<SdtHeader>() };
-    let end = madt + header.length as u64;
-    let mut ptr = madt + MADT_HEADER_SIZE;
-    let mut gicd = 0u64;
-    let mut gicr = 0u64;
-    while ptr < end {
-        let entry = unsafe { PAddr::from(ptr).into_hhdm_ptr::<u8>() };
-        let entry_type = unsafe { *entry };
-        let entry_len = unsafe { *entry.add(1) } as u64;
-        if entry_len == 0 || ptr + entry_len > end {
-            break;
+/// Capture the complete GIC profile once on the BSP, before AP startup.
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn prepare_gic_discovery() {
+    let resources = GIC_RESOURCES.call_once(|| {
+        let tables = super::super::find_table_type(super::super::AcpiTableType::MADT)
+            .map_err(|_| super::madt::gic::Error::Missing)?;
+        if tables.len() != 1 {
+            return Err(super::madt::gic::Error::Duplicate);
         }
-        match entry_type {
-            GIC_CPU_INTERFACE if entry_len >= GICC_ENTRY_GICR_OFFSET + 8 => {
-                let rbase = unsafe {
-                    (PAddr::from(ptr + GICC_ENTRY_GICR_OFFSET).into_hhdm_ptr::<u64>())
-                        .read_unaligned()
-                };
-                // Per-CPU GICC entries normally enumerate consecutive
-                // redistributors.  Retain the lowest base as the start of the
-                // discovery range used by the GIC driver.
-                if rbase != 0 && (gicr == 0 || rbase < gicr) {
-                    gicr = rbase;
-                }
-            }
-            GIC_DISTRIBUTOR => {
-                gicd = unsafe {
-                    (PAddr::from(ptr + GICD_ENTRY_BASE_OFFSET).into_hhdm_ptr::<u64>())
-                        .read_unaligned()
-                };
-            }
-            GIC_REDISTRIBUTOR => {
-                let rbase = unsafe {
-                    (PAddr::from(ptr + GICR_ENTRY_BASE_OFFSET).into_hhdm_ptr::<u64>())
-                        .read_unaligned()
-                };
-                if rbase != 0 {
-                    gicr = rbase;
-                }
-            }
-            _ => {}
+        // Current firmware backing is trusted and retained for the boot
+        // lifetime. Bound the full table before creating a slice; the parser
+        // validates signature, declared length, checksum and every entry.
+        let pointer = unsafe { tables[0].into_hhdm_ptr::<SdtHeader>() };
+        let header = unsafe { pointer.read_unaligned() };
+        let length = header.length;
+        if !(44..=super::super::MAX_ACPI_TABLE_LEN).contains(&length) {
+            return Err(super::madt::gic::Error::Table);
         }
-        ptr += entry_len;
-    }
-    (gicd != 0 && gicr != 0).then_some((gicd, gicr))
+        let bytes = unsafe { core::slice::from_raw_parts(pointer.cast::<u8>(), length as usize) };
+        super::madt::gic::parse(bytes, *crate::cpu::isa::memory::address::PADDR_MASK as u64)
+    });
+    let resources = resources.as_ref().expect("required ACPI GIC profile rejected");
+    crate::logln!(
+        "[acpi-gic] captured distributor={:#x} ITS={:?} MSI={:?}",
+        resources.distributor.base,
+        resources.its,
+        resources.msi
+    );
 }
 
-/// The GIC ITS base address from the MADT, if the platform publishes one.
-///
-/// QEMU `sbsa-ref` emits a GIC ITS entry whose 64-bit base sits at offset 8.
-/// MADT type 0x0E is the distinct GIC Redistributor structure and must never be
-/// interpreted as an ITS: doing so directs ITS command writes into GICR MMIO.
-pub fn madt_its_base() -> Option<u64> {
-    const GIC_ITS: u8 = 0x0f;
-    const MADT_HEADER_SIZE: u64 = 36 + 4 + 4;
-    const ENTRY_BASE_OFFSET: u64 = 8;
+#[cfg(target_arch = "aarch64")]
+static GIC_RESOURCES: spin::Once<Result<super::madt::gic::Resources, super::madt::gic::Error>> =
+    spin::Once::new();
 
-    let madt = find_table_physical(*b"APIC")?;
-    let header: &SdtHeader = unsafe { &*PAddr::from(madt).into_hhdm_ptr::<SdtHeader>() };
-    let end = madt + header.length as u64;
-    let mut ptr = madt + MADT_HEADER_SIZE;
-    while ptr < end {
-        let entry = unsafe { PAddr::from(ptr).into_hhdm_ptr::<u8>() };
-        let entry_type = unsafe { *entry };
-        let entry_len = unsafe { *entry.add(1) } as u64;
-        if entry_len == 0 || ptr + entry_len > end {
-            break;
-        }
-        if entry_type == GIC_ITS {
-            let base = unsafe {
-                (PAddr::from(ptr + ENTRY_BASE_OFFSET).into_hhdm_ptr::<u64>()).read_unaligned()
-            };
-            // A plausible ITS MMIO base lives in the server MMIO window (not
-            // the garbage from a misaligned read or a RAM address).
-            if base != 0 && base < 0x100_0000_0000 {
-                return Some(base);
-            }
-        }
-        ptr += entry_len;
-    }
-    None
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn gic_resources() -> &'static super::madt::gic::Resources {
+    GIC_RESOURCES
+        .get()
+        .expect("GIC discovery was not prepared on BSP")
+        .as_ref()
+        .expect("required ACPI GIC profile rejected")
 }
 
 /// The first I/O APIC base address and its global-system-interrupt (GSI) base

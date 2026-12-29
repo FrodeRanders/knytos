@@ -157,6 +157,14 @@ the corrected RPC polling paths, and the remaining notification gaps.
   Bound polling before IRQ/CQ readiness exists and disable a failed log sink
   without enabling IRQs or blocking framebuffer progress. Group 1 GIC startup
   must not unconditionally access a hosted interface's Group 0 priority bank.
+- Arm GIC initialization consumes the BSP-captured complete MADT profile. Reject
+  missing/duplicate mandatory resources, short entries and overlapping spans
+  before GIC control writes; never substitute QEMU addresses or infer an MSI
+  frame from a distributor address. Match each enabled CPU by full MPIDR affinity
+  and bound GICR_TYPER discovery by the advertised span and supported geometry.
+  Missing optional MSI resources disable allocation, including direct v2m calls.
+  Keep kernel-root Device mappings for their actual boot lifetime. See
+  [platform discovery](platform-discovery.md).
 - Validate the firmware LP count through the shared scheduler limit before any
   per-LP factory or secondary startup. Optional framebuffer consoles retain the
   complete opaque C backend context for the boot lifetime; never adopt its base

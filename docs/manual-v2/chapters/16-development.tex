@@ -258,6 +258,11 @@ This does not qualify native Arm TPM execution. General AML namespace and
 operational device-tree discovery remain platform gaps beyond TPM; working
 static ACPI readers do not close them. See
 \repofiletext|docs/reference/platform-discovery.md|{platform discovery boundaries}.
+Arm interrupt startup requires a complete bounded MADT profile captured before
+secondary startup. Each CPU resolves its redistributor by full affinity within
+advertised spans. MSI uses advertised ITS or non-secure v2m resources; missing
+or rejected descriptions never select guessed QEMU addresses. Timer discovery,
+other firmware readers and independent SBSA/physical qualification remain open.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]

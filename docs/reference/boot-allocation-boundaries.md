@@ -105,6 +105,15 @@ publication guards. The immutable optional SMMUv3 configuration is retained once
 runtime stream-ID translation neither reparses firmware nor allocates metadata.
 This changes no requester translation, backend reset or DMA completion policy.
 
+Arm interrupt discovery also runs on the BSP before AP startup. Its
+[bounded GIC profile](platform-discovery.md#captured-arm-interrupt-profile)
+copies at most 256 CPU identities and fixed optional resource spans without
+heap allocation. Each LP retains its resolved redistributor in a fixed 256-entry
+atomic array. Discovery maps complete advertised frames through the existing
+kernel-root Device mapping path; intermediate-table charges remain owned by
+that root for the kernel lifetime. Fixed metadata does not authenticate firmware
+backing, qualify mapping aliases or supply device shutdown/reset authority.
+
 The [bootstrap qualification](../reports/audits/2026-11-05-bootstrap-storage.md)
 records actual tests and limitations. Serial host adapters qualify allocation
 phases and parser/cache behavior, not IRQ masking or physical hardware. Native

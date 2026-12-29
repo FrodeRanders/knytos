@@ -13,8 +13,9 @@
 //!   where interrupts are acknowledged (`ICC_IAR1_EL1`), completed (`ICC_EOIR1_EL1`), and generated
 //!   as IPIs (`ICC_SGI1R_EL1`).
 //!
-//! MMIO base addresses come from the ACPI MADT when available, with QEMU
-//! `virt` defaults as a fallback. Device-tree discovery is still missing.
+//! MMIO resources come from the validated, BSP-captured ACPI MADT profile.
+//! Missing or rejected descriptions never authorize guessed device addresses.
+//! Device-tree discovery is still missing.
 //! See the ARM Generic Interrupt Controller Architecture Specification,
 //! GIC architecture version 3 and version 4.
 
@@ -51,56 +52,47 @@ pub type LocalIntCtlr = GicV3;
 mod its;
 mod lpi;
 
-/// QEMU `virt` GIC distributor MMIO physical base address (fallback when the
-/// firmware does not publish the interrupt topology, e.g. no ACPI).
-const GICD_BASE_FALLBACK: usize = 0x0800_0000;
-/// QEMU `virt` GIC redistributor region MMIO physical base address. Each core's
-/// redistributor occupies two consecutive 64 KiB frames (RD_base + SGI_base).
-const GICR_BASE_FALLBACK: usize = 0x080a_0000;
-/// Size of a single core's redistributor region (two 64 KiB frames: the
-/// RD_base control frame and the SGI_base frame for private interrupts).
+/// A v3 redistributor comprises RD_base and SGI_base, each 64 KiB.
 const GICR_STRIDE: usize = 0x2_0000;
-/// Offset from a redistributor's RD_base to its SGI_base frame.
 const GICR_SGI_OFFSET: usize = 0x1_0000;
 
-/// The resolved GIC MMIO bases, discovered from the MADT ACPI table (GIC
-/// Distributor and Redistributor entries) and falling back to the QEMU `virt`
-/// geometry when ACPI is absent or does not describe the GIC.
 #[derive(Clone, Copy)]
+struct MsiFrame {
+    base: usize,
+    spi: Option<(u32, u32)>,
+}
+
 struct GicBases {
     gicd: usize,
-    gicr: usize,
+    its: Option<usize>,
+    msi: Option<MsiFrame>,
 }
 
 static GIC_BASES: LazyLock<GicBases> = LazyLock::new(|| {
     #[cfg(feature = "acpi")]
-    if let Some((gicd, gicr)) = crate::environment::acpi::sdt::discovery::madt_gic_bases() {
-        return GicBases {
-            gicd: gicd as usize,
-            gicr: gicr as usize,
-        };
+    {
+        let resources = crate::environment::acpi::sdt::discovery::gic_resources();
+        GicBases {
+            gicd: resources.distributor.base as usize,
+            its: resources.its.map(|span| span.base as usize),
+            msi: resources.msi.map(|frame| MsiFrame {
+                base: frame.span.base as usize,
+                spi: frame.spi,
+            }),
+        }
     }
-    GicBases {
-        gicd: GICD_BASE_FALLBACK,
-        gicr: GICR_BASE_FALLBACK,
-    }
+    #[cfg(not(feature = "acpi"))]
+    panic!("Arm GIC requires the implemented ACPI profile; DT discovery is unavailable")
 });
 
-/// The GIC distributor MMIO base.
 #[inline]
 fn gicd_base() -> usize {
     GIC_BASES.gicd
 }
 
-/// The GIC redistributor region MMIO base.
-#[inline]
-fn gicr_base() -> usize {
-    GIC_BASES.gicr
-}
+static REDISTRIBUTORS: [AtomicU64; crate::cpu::scheduler::system_scheduler::MAX_TRACKED_LPS] =
+    [const { AtomicU64::new(0) }; crate::cpu::scheduler::system_scheduler::MAX_TRACKED_LPS];
 
-/// QEMU `virt,msi=gicv2m` MSI frame. Platform discovery should replace this
-/// fixed address when Knytos consumes the firmware interrupt topology.
-const GICV2M_BASE: usize = 0x0802_0000;
 const GICV2M_MSI_TYPER: usize = 0x0008;
 const GICV2M_SETSPI_NS: usize = 0x0040;
 
@@ -184,16 +176,42 @@ unsafe fn mmio_write8(base: usize, offset: usize, value: u8) {
     unsafe { core::ptr::write_volatile(ptr, value) }
 }
 
-/// The RD_base MMIO address of the calling core's redistributor.
-///
-/// QEMU `virt` lays redistributors out densely by Aff0. `get_lic_id()` is also
-/// Aff0 on AArch64, so spelling the affinity out here does not change behavior.
-/// Platforms with sparse or multi-level affinity require GICR_TYPER discovery
-/// before they can use this implementation.
+/// Already validated exact-affinity redistributor of the calling LP.
 #[inline]
 fn gicr_rd_base() -> usize {
-    let aff0 = (crate::cpu::isa::lp::ops::mpidr() & 0xff) as usize;
-    gicr_base() + aff0 * GICR_STRIDE
+    let lp = crate::cpu::isa::lp::ops::get_lp_id() as usize;
+    let base = REDISTRIBUTORS[lp].load(Ordering::Acquire);
+    assert_ne!(base, 0, "redistributor not prepared for this LP");
+    base as usize
+}
+
+/// Resolve the calling LP before any GIC control write. Every discovery read
+/// stays within a complete advertised frame and retains its kernel-root Device
+/// mapping. These kernel-lifetime mappings are not CPU data-frame ownership.
+fn prepare_redistributor() {
+    #[cfg(feature = "acpi")]
+    {
+        use crate::environment::acpi::sdt::{
+            discovery::gic_resources,
+            madt::gic::Error,
+        };
+        let resources = gic_resources();
+        let base = resources
+            .redistributor(crate::cpu::isa::lp::ops::mpidr(), |span| {
+                crate::memory::KERNEL_AS
+                    .lock()
+                    .map_mmio_region(span.base as usize, span.bytes as usize)
+                    .map_err(|_| Error::Address)?;
+                let pointer = unsafe { PAddr::from(span.base + 8).into_hhdm_ptr::<u64>() };
+                Ok(unsafe { core::ptr::read_volatile(pointer) })
+            })
+            .expect("required redistributor affinity/geometry rejected");
+        let lp = crate::cpu::isa::lp::ops::get_lp_id() as usize;
+        REDISTRIBUTORS[lp].store(base, Ordering::Release);
+        crate::logln!("[acpi-gic] LP{} affinity-checked redistributor={:#x}", lp, base);
+    }
+    #[cfg(not(feature = "acpi"))]
+    panic!("Arm redistributor discovery requires ACPI");
 }
 
 /// The SGI_base MMIO address of the calling core's redistributor.
@@ -322,6 +340,7 @@ impl LocalIntCtlrIfce for GicV3 {
         // into the kernel address space (Device memory via the HHDM) before we
         // touch any GIC register. Limine does not HHDM-map MMIO from base
         // revision 3 onwards, so we map it explicitly here.
+        prepare_redistributor();
         Self::map_mmio();
         // The distributor is system-wide; enabling affinity routing and Group 1
         // is idempotent and safe to repeat from each core as it comes online.
@@ -458,35 +477,15 @@ static GICV2M_ALLOCATED: AtomicU64 = AtomicU64::new(0);
 static GICV2M_SPI_BASE: AtomicU32 = AtomicU32::new(0);
 static GICV2M_SPI_COUNT: AtomicU32 = AtomicU32::new(0);
 
-/// Whether the kernel's MSI mechanism — a GICv2m MSI frame — is present on
-/// this platform. QEMU `virt` places one at `GICD + 0x20000`; `sbsa-ref` uses
-/// the GIC ITS (not yet supported), so probing the fixed GICv2m address there
-/// faults. Callers gate MSI-X setup on this rather than touching the absent
-/// frame.
+/// Advertised MSI mechanism in the captured profile. Absence disables MSI;
+/// a familiar distributor address supplies no evidence of an MSI frame.
 pub fn msi_available() -> bool {
-    // Two MSI mechanisms are supported: the GIC ITS (QEMU `sbsa-ref`, real
-    // server platforms) and the GICv2m frame (QEMU `virt`).
-    if its::available() {
-        return true;
-    }
-    #[cfg(feature = "acpi")]
-    {
-        // The v2m allocator programs the hardcoded QEMU-virt GICv2m frame, which
-        // sits at `GICD + 0x20000` on virt (GICD = 0x0800_0000). sbsa-ref's GICD
-        // is 0x4006_0000 and MSI goes through the GIC ITS. Derive v2m
-        // availability from the discovered GICD base.
-        crate::environment::acpi::sdt::discovery::madt_gic_bases()
-            .is_some_and(|(gicd, _)| gicd == GICD_BASE_FALLBACK as u64)
-    }
-    #[cfg(not(feature = "acpi"))]
-    {
-        false
-    }
+    its::available() || GIC_BASES.msi.is_some()
 }
 
 /// Allocate one MSI for a PCI function identified by `device_id` (its PCI
-/// Requester ID). Prefers the GIC ITS when present (sbsa-ref); otherwise falls
-/// back to the QEMU `virt` GICv2m frame, which does not use the requester ID.
+/// Requester ID). Prefers an advertised ITS; otherwise uses an advertised
+/// non-secure v2m frame, which does not use the requester ID.
 pub fn allocate_msi(
     device_id: u32,
 ) -> Option<
@@ -512,14 +511,22 @@ pub fn allocate_v2m_msi() -> Option<
         device_management::drivers::busses::pci_express::ecam::capabilities::standard::msi::MsiMessage,
     };
 
+    let frame = GIC_BASES.msi?;
     let mut current = AddressSpace::get_current();
-    current.map_mmio_region(GICV2M_BASE, 0x1000).ok()?;
-    let typer = unsafe { mmio_read32(GICV2M_BASE, GICV2M_MSI_TYPER) };
-    let spi_base = (typer >> 16) & 0x3ff;
-    let spi_count = typer & 0x3ff;
-    if spi_count == 0 || spi_count > 64 || spi_base < FIRST_SPI {
-        return None;
-    }
+    current.map_mmio_region(frame.base, 0x1000).ok()?;
+    let (spi_base, spi_count) = if let Some(spi) = frame.spi {
+        spi
+    } else {
+        let typer = unsafe { mmio_read32(frame.base, GICV2M_MSI_TYPER) };
+        // Preserve the complete 16-bit fields before checking the supported
+        // SPI interval; masking to 10 bits could turn invalid metadata valid.
+        let base = typer >> 16;
+        let count = typer & 0xffff;
+        if base < FIRST_SPI || count == 0 || count > 64 || base.checked_add(count)? > 1020 {
+            return None;
+        }
+        (base, count)
+    };
     GICV2M_SPI_BASE.store(spi_base, Ordering::Release);
     GICV2M_SPI_COUNT.store(spi_count, Ordering::Release);
 
@@ -546,7 +553,7 @@ pub fn allocate_v2m_msi() -> Option<
                 return None;
             }
             return Some(MsiMessage {
-                address: (GICV2M_BASE + GICV2M_SETSPI_NS) as u64,
+                address: (frame.base + GICV2M_SETSPI_NS) as u64,
                 data: intid,
                 intid,
             });
@@ -568,8 +575,7 @@ fn ensure_distributor_mapped() {
         interface::memory::AddressSpaceInterface,
     };
     let mut current = AddressSpace::get_current();
-    let _ = current.map_mmio_region(gicd_base(), 0x1_0000);
-    let _ = current.map_mmio_region(GICV2M_BASE, 0x1000);
+    current.map_mmio_region(gicd_base(), 0x1_0000).expect("Failed to map GIC distributor MMIO");
 }
 
 /// Enable a Shared Peripheral Interrupt at the distributor and route it to
