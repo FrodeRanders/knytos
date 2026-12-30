@@ -147,6 +147,13 @@ def fixtures(output):
     data[9] = 0
     data[9] = -sum(data) & 255
     (output / "malformed-ssdt.aml").write_bytes(data)
+    for name, expression in (
+        ("package-depth", "Package () { " * 9 + "One" + " }" * 9),
+        ("package-nodes", "Package () { " + ", ".join(["Package () { " + ", ".join(["One"] * 64) + " }"] * 16) + " }")
+    ):
+        source = output / (name + ".asl")
+        source.write_text('DefinitionBlock ("", "DSDT", 2, "KNYTOS", "PKGLIMIT", 1) { Method (MAIN, 0) { Return (' + expression + ') } }\n')
+        run(["iasl", "-p", output / name, source], output / "iasl.log")
     bad = bytearray((output / "discovery.aml").read_bytes())
     bad[9] ^= 1
     (output / "bad-checksum.aml").write_bytes(bad)
@@ -176,6 +183,15 @@ def campaign(binary, output):
 
     case("constant", "\\MAIN", 42)
     case("empty-buffer", "\\EMPT", b"")
+    package = case("package", "\\PACK")
+    require(package["package"][0]["integer"] == 42 and
+            bytes.fromhex(package["package"][1]["hex"]) == b"abc\0" and
+            package["package"][1]["namepath"] is False and
+            bytes.fromhex(package["package"][2]["hex"]) == b"\x01\x02" and
+            package["package"][3]["package"][0]["integer"] == 0, package)
+    case("package-shared-bytes", "\\PBYT", reason="result-limit")
+    case("package-depth", "\\MAIN", reason="result-limit", dsdt=output / "package-depth.aml")
+    case("package-nodes", "\\MAIN", reason="result-limit", dsdt=output / "package-nodes.aml")
     case("os-identity", "\\_OS", b"Knytos AML probe\0")
     case("hid", "\\_SB.TPM0._HID", b"MSFT0101\0")
     case("status", "\\_SB.TPM0._STA", 15)
@@ -207,7 +223,8 @@ def campaign(binary, output):
     case("data-table-region", "\\DREG", reason="table-region")
     case("notify", "\\NOTF", reason="notify-denied")
     case("event-wait", "\\EWT0", reason="wait-denied")
-    case("osi-absent", "\\_OSI", reason="engine-error")
+    case("missing-method", "\\NOEX", reason="not-found")
+    case("osi-absent", "\\_OSI", reason="not-found")
     case("malformed-aml", "\\GOOD", reason="engine-error", dsdt=output / "malformed.aml")
     case("malformed-ssdt", "\\MAIN", reason="engine-error", ssdts=[output / "malformed-ssdt.aml"])
     case("nested-module-error", "\\GOOD", reason="engine-error", dsdt=output / "nested-error.aml")

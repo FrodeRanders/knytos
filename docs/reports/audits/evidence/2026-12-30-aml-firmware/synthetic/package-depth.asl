@@ -1,0 +1,1 @@
+DefinitionBlock ("", "DSDT", 2, "KNYTOS", "PKGLIMIT", 1) { Method (MAIN, 0) { Return (Package () { Package () { Package () { Package () { Package () { Package () { Package () { Package () { Package () { One } } } } } } } } }) } }

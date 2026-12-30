@@ -280,7 +280,11 @@ independent SBSA/physical timing qualification remain open. A pinned uACPI
 candidate now has a host-only probe with cumulative execution/allocation budgets,
 read-only input copies and denied hardware callbacks. Namespace load errors
 reject the entire observation. This adds no kernel/bootstrap interpreter or
-device authority; real firmware, resource parsing and native ownership remain gates.
+device authority. An opt-in native fixture now exports copied DSDT/SSDT bytes
+for host evaluation. Arm raw routing and link buffers are observed; q35 routing
+still rejects at the initial live-allocation cap, and region-dependent queries
+remain denied. Copied package results have shared payload/node/depth limits.
+Native ownership, interrupt-mode initialization and resource admission remain gates.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]

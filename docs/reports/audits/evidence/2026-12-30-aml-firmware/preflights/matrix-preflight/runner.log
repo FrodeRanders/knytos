@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-firmware-test.py", line 130, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-firmware-test.py", line 122, in main
+    validate(observed, expectation)
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-firmware-test.py", line 66, in validate
+    probe.require(observation.get("accepted") is False and
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 25, in require
+    raise RuntimeError(f"AML qualification failed: {detail}")
+RuntimeError: AML qualification failed: {'command': ['/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-preflight/probe', '\\_SB.PCI0._SEG', '100000', '4194304', '250', '16', 'real', '/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-preflight/profile-1/input-000.aml'], 'exit_code': 1, 'observation': {'accepted': False, 'reason': 'engine-error', 'status': 6, 'dispatches': 3252, 'peak_bytes': 171879, 'retained_bytes': 161846, 'allocations': 10269, 'denied_accesses': 0}, 'case': 'pci-segment', 'expectation': 'not-found'}

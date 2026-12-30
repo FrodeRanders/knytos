@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory(prefix="knytos-acpi-catalog-") as temporary:
     #[path = "{ROOT}/crates/catten/src/environment/acpi/sdt/early.rs"] pub mod early;
 }}
 #[path = "{ROOT}/crates/catten/src/environment/acpi/catalog.rs"] pub mod catalog;
+#[path = "{ROOT}/crates/catten/src/environment/acpi/capture.rs"] pub mod capture;
 ''')
     binary = Path(temporary) / "catalog"
     subprocess.run([rustc, "--edition=2024", "--test", "-D", "warnings", str(source), "-o", str(binary)], check=True)

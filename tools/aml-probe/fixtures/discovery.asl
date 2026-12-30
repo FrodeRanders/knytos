@@ -18,6 +18,9 @@ DefinitionBlock ("", "DSDT", 2, "KNYTOS", "AMLPROBE", 1)
             }
         }
     }
+    Name (PKG0, Package () { 42, "abc", Buffer (2) { 1, 2 }, Package () { Zero } })
+    Method (PACK, 0, NotSerialized) { Return (PKG0) }
+    Method (PBYT, 0, NotSerialized) { Return (Package () { Buffer (3000) {}, Buffer (3000) {} }) }
     Method (EMPT, 0, NotSerialized) { Return (Buffer (Zero) {}) }
     Method (MAIN, 0, NotSerialized) { Return (42) }
     Method (LOOP, 0, NotSerialized) { While (One) {} Return (Zero) }

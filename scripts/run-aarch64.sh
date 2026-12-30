@@ -72,6 +72,8 @@
 #   --fresh-storage  Recreate this instance's NVMe store from the blessed bundle
 #   --reuse-storage  Keep it even when the blessed bundle changed (explicitly stale)
 #
+#   --acpi-capture-test  Export captured DSDT/SSDT bytes for offline AML qualification
+#
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -123,6 +125,7 @@ APP_GUEST_PORT="${KNYTOS_APP_GUEST_PORT:-}"
 APP_HOLD_SECONDS="${KNYTOS_APP_HOLD_SECONDS:-0}"
 LIVE_UPGRADE_TEST="0"
 SHUTDOWN_TEST="0"
+ACPI_CAPTURE_TEST="0"
 SECURITY_TEST="0"
 SMP="4"
 TIMEOUT=""
@@ -145,6 +148,7 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --minimal) BOOT_MODE="minimal"; shift ;;
         --tests) BOOT_MODE="test"; shift ;;
+        --acpi-capture-test) ACPI_CAPTURE_TEST="1"; shift ;;
         --build-only) BUILD_ONLY="1"; shift ;;
         --help|-h) sed -n '/^# Usage:/,/^set -euo pipefail/p' "$0" | sed '$d; s/^# *//'; exit 0 ;;
         debug|release) PROFILE="$1"; shift ;;
@@ -215,7 +219,7 @@ done
 # validation/operational composition, and cannot silently enable a test feature.
 if [ "$BOOT_MODE" = "minimal" ]; then
     if [ "$NET_TEST" = "1" ] || [ "$LIVE_UPGRADE_TEST" = "1" ] \
-        || [ "$SHUTDOWN_TEST" = "1" ] || [ "$SECURITY_TEST" = "1" ] \
+        || [ "$SHUTDOWN_TEST" = "1" ] || [ "$SECURITY_TEST" = "1" ] || [ "$ACPI_CAPTURE_TEST" = "1" ] \
         || [ "${EL0_SMOKE:-0}" = "1" ] || [ "${USE_HVF:-0}" = "1" ]; then
         echo "error: --minimal is incompatible with guest test options and the HVF fixture" >&2
         exit 1
@@ -734,6 +738,9 @@ fi
 
 # Feature selection.
 FEATURES="acpi"
+if [ "$ACPI_CAPTURE_TEST" = "1" ]; then
+    FEATURES="${FEATURES},acpi_capture_test"
+fi
 BUILD_EXTRA=""
 if [ "$DISPLAY_MODE" = "1" ]; then
     SYSROOT="$(rustc --print sysroot)"
@@ -745,7 +752,7 @@ if [ "$DISPLAY_MODE" = "1" ]; then
         exit 1
     fi
     export AR_aarch64_unknown_none_knytos="$LLVM_AR"
-    FEATURES="acpi,display,virtio_gpu"
+    FEATURES="${FEATURES},display,virtio_gpu"
     echo ">>> Building Knytos kernel (${ARCH}, ${PROFILE}, display)..."
 else
     echo ">>> Building Knytos kernel (${ARCH}, ${PROFILE}, headless)..."

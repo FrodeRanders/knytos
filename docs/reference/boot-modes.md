@@ -238,3 +238,13 @@ messages or similar filenames. Historical audit evidence remains unchanged.
 The [artifact and execution record](../reports/audits/evidence/2026-10-31-boot-modes.json)
 includes both native modes, blank-disk installation/reboot, the real pre-seeding
 negative control, and separate failed host-fixture/signing attempts.
+
+## Captured AML fixture
+
+`--acpi-capture-test` on either native runner adds `acpi_capture_test`, which
+requires `kernel_tests` and ACPI. It exports only copied DSDT/SSDT bytes from the
+validated catalog before secondary startup, then runs the ordinary selected
+regressions. `--minimal` rejects the option and contains no exporter. The host
+extractor accepts only complete checksum-valid frames bound to matching successful
+boot artifacts. This exports data for [offline AML qualification](acpi-namespace.md);
+it adds no interpreter, device grant or native routing admission.

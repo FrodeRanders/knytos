@@ -36,7 +36,7 @@
 
 static struct {
     const char *failure;
-    size_t live_bytes, peak_bytes, live_count, allocations, heap_limit;
+    size_t live_bytes, peak_bytes, live_count, peak_count, allocations, heap_limit;
     uint64_t dispatches, dispatch_limit, deadline_ns;
     int frozen_clock, table_maps_open;
     unsigned denied_accesses, log_messages;
@@ -92,8 +92,8 @@ uacpi_status knytos_aml_opcode(unsigned int opcode)
 }
 void knytos_aml_fault(uacpi_status status)
 {
-    reject(status == UACPI_STATUS_AML_CALL_STACK_DEPTH_LIMIT ?
-           "call-depth" : "engine-error");
+    reject(status == UACPI_STATUS_NOT_FOUND ? "not-found" :
+           status == UACPI_STATUS_AML_CALL_STACK_DEPTH_LIMIT ? "call-depth" : "engine-error");
 }
 
 /* The budget includes header bytes and actual live requested allocations.
@@ -137,6 +137,7 @@ void *uacpi_kernel_alloc(uacpi_size size)
     allocation->record.magic = ALLOCATION_MAGIC;
     owner.live_bytes += bytes;
     owner.live_count++;
+    if (owner.live_count > owner.peak_count) owner.peak_count = owner.live_count;
     owner.allocations++;
     if (owner.live_bytes > owner.peak_bytes)
         owner.peak_bytes = owner.live_bytes;
@@ -391,15 +392,101 @@ static uint64_t number(const char *text, uint64_t maximum)
     }
     return value;
 }
+/* Copy an observation before releasing the engine borrow. Packages carry no
+ * live object pointers: siblings and payload offsets index this complete owner.
+ * Unknown types, aggregate bytes, nodes and recursion reject before any print. */
+#define RESULT_NODES 1024u
+#define RESULT_DEPTH 8u
+struct result_node {
+    uacpi_object_type type;
+    uacpi_u64 integer;
+    size_t child, next, offset, length;
+    uacpi_bool namepath;
+};
+struct result_snapshot {
+    struct result_node nodes[RESULT_NODES];
+    unsigned char bytes[RESULT_BYTES];
+    size_t count, used;
+};
+static uacpi_status snapshot_result(uacpi_object *object, unsigned depth,
+                                    struct result_snapshot *snapshot, size_t *index)
+{
+    uacpi_status status;
+    if (!object) { reject("result-type"); return UACPI_STATUS_DENIED; }
+    if (depth > RESULT_DEPTH || snapshot->count == RESULT_NODES) {
+        reject("result-limit"); return UACPI_STATUS_DENIED;
+    }
+    if (monotonic_ns() >= owner.deadline_ns) {
+        reject("deadline"); return UACPI_STATUS_TIMEOUT;
+    }
+    *index = snapshot->count++;
+    struct result_node *node = &snapshot->nodes[*index];
+    node->type = uacpi_object_get_type(object);
+    node->child = node->next = SIZE_MAX;
+    if (node->type == UACPI_OBJECT_INTEGER)
+        return uacpi_object_get_integer(object, &node->integer);
+    if (node->type == UACPI_OBJECT_BUFFER || node->type == UACPI_OBJECT_STRING) {
+        uacpi_data_view view;
+        status = uacpi_object_get_string_or_buffer(object, &view);
+        if (status != UACPI_STATUS_OK) return status;
+        if (view.length > RESULT_BYTES - snapshot->used) {
+            reject("result-limit"); return UACPI_STATUS_DENIED;
+        }
+        node->offset = snapshot->used;
+        node->length = view.length;
+        node->namepath = node->type == UACPI_OBJECT_STRING && uacpi_object_is_aml_namepath(object);
+        if (view.length) memcpy(snapshot->bytes + snapshot->used, view.const_bytes, view.length);
+        snapshot->used += view.length;
+        return UACPI_STATUS_OK;
+    }
+    if (node->type == UACPI_OBJECT_PACKAGE) {
+        uacpi_object_array values;
+        status = uacpi_object_get_package(object, &values);
+        if (status != UACPI_STATUS_OK) return status;
+        if (values.count > RESULT_NODES - snapshot->count) {
+            reject("result-limit"); return UACPI_STATUS_DENIED;
+        }
+        size_t previous = SIZE_MAX;
+        for (size_t i = 0; i < values.count; i++) {
+            size_t child;
+            status = snapshot_result(values.objects[i], depth + 1, snapshot, &child);
+            if (status != UACPI_STATUS_OK) return status;
+            if (previous == SIZE_MAX) node->child = child;
+            else snapshot->nodes[previous].next = child;
+            previous = child;
+        }
+        return UACPI_STATUS_OK;
+    }
+    reject("result-type");
+    return UACPI_STATUS_DENIED;
+}
+static void print_result(const struct result_snapshot *snapshot, size_t index)
+{
+    const struct result_node *node = &snapshot->nodes[index];
+    printf("\"kind\":%u", (unsigned)node->type);
+    if (node->type == UACPI_OBJECT_INTEGER)
+        printf(",\"integer\":%" PRIu64, (uint64_t)node->integer);
+    else if (node->type == UACPI_OBJECT_PACKAGE) {
+        fputs(",\"package\":[", stdout);
+        for (size_t child = node->child; child != SIZE_MAX; child = snapshot->nodes[child].next) {
+            if (child != node->child) putchar(',');
+            putchar('{'); print_result(snapshot, child); putchar('}');
+        }
+        putchar(']');
+    } else {
+        fputs(",\"hex\":\"", stdout);
+        for (size_t i = 0; i < node->length; i++) printf("%02x", snapshot->bytes[node->offset + i]);
+        putchar('"');
+        if (node->type == UACPI_OBJECT_STRING)
+            printf(",\"namepath\":%s", node->namepath ? "true" : "false");
+    }
+}
 int main(int argc, char **argv)
 {
     uacpi_status status = UACPI_STATUS_OK;
     uacpi_object *result = NULL;
-    uacpi_u64 integer = 0;
-    uacpi_data_view view = { 0 };
-    uacpi_object_type type = UACPI_OBJECT_UNINITIALIZED;
-    unsigned char output[RESULT_BYTES];
-    size_t output_length = 0;
+    struct result_snapshot snapshot = { 0 };
+    size_t root = 0;
     if (argc < 8) return 2;
     owner.dispatch_limit = number(argv[2], 10000000);
     owner.heap_limit = (size_t)number(argv[3], 16 * 1024 * 1024);
@@ -428,16 +515,8 @@ int main(int argc, char **argv)
     if (!owner.failure && status == UACPI_STATUS_OK)
         status = uacpi_eval_simple(NULL, argv[1], &result);
     if (!owner.failure && status == UACPI_STATUS_OK && result) {
-        type = uacpi_object_get_type(result);
-        if (type == UACPI_OBJECT_INTEGER) status = uacpi_object_get_integer(result, &integer);
-        else if (type == UACPI_OBJECT_BUFFER || type == UACPI_OBJECT_STRING) {
-            status = uacpi_object_get_string_or_buffer(result, &view);
-            if (status == UACPI_STATUS_OK && view.length <= RESULT_BYTES) {
-                output_length = view.length;
-                if (view.length) memcpy(output, view.const_bytes, view.length);
-            } else reject("result-limit");
-        } else reject("result-type");
-    } else if (!owner.failure) reject("engine-error");
+        status = snapshot_result(result, 1, &snapshot, &root);
+    } else if (!owner.failure && status == UACPI_STATUS_OK) reject("engine-error");
     if (status != UACPI_STATUS_OK) knytos_aml_fault(status);
     if (!owner.failure) {
         uacpi_object_unref(result);
@@ -449,14 +528,12 @@ int main(int argc, char **argv)
     if (owner.failure) {
         printf("{\"accepted\":false,\"reason\":\"%s\",", owner.failure);
     } else {
-        printf("{\"accepted\":true,\"kind\":%u,", type);
-        if (type == UACPI_OBJECT_INTEGER) printf("\"integer\":%" PRIu64 ",", integer);
-        else {
-            fputs("\"hex\":\"", stdout);
-            for (size_t i = 0; i < output_length; i++) printf("%02x", output[i]);
-            fputs("\",", stdout);
-        }
+        fputs("{\"accepted\":true,", stdout);
+        print_result(&snapshot, root);
+        putchar(',');
     }
+    printf("\"status\":%u,\"peak_allocations\":%zu,\"retained_allocations\":%zu,",
+           (unsigned)status, owner.peak_count, owner.live_count);
     printf("\"dispatches\":%" PRIu64 ",\"peak_bytes\":%zu,\"retained_bytes\":%zu,"
            "\"allocations\":%zu,\"denied_accesses\":%u}\n",
            owner.dispatches, owner.peak_bytes, owner.live_bytes,

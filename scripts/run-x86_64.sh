@@ -68,6 +68,8 @@
 #   --el0-smoke    Build + sign the x86_64 `smoke` service ELF and run the
 #                  EL0 Rust-ELF round-trip self-test
 #
+#   --acpi-capture-test  Export captured DSDT/SSDT bytes for offline AML qualification
+#
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -109,6 +111,7 @@ DHCP_TEST="0"
 DEPLOY_TEST="0"
 LIVE_UPGRADE_TEST="0"
 SHUTDOWN_TEST="0"
+ACPI_CAPTURE_TEST="0"
 HTTP_HOST_PORT="${KNYTOS_HTTP_HOST_PORT:-8080}"
 DEPLOY_HOST_PORT="${KNYTOS_DEPLOY_HOST_PORT:-8081}"
 S3_TEST="0"
@@ -134,6 +137,7 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --minimal) BOOT_MODE="minimal"; shift ;;
         --tests) BOOT_MODE="test"; shift ;;
+        --acpi-capture-test) ACPI_CAPTURE_TEST="1"; shift ;;
         --help|-h) sed -n '/^# Usage:/,/^set -euo pipefail/p' "$0" | sed '$d; s/^# *//'; exit 0 ;;
         debug|release) PROFILE="$1"; shift ;;
         --clean)       CLEAN_BUILD="1"; shift ;;
@@ -204,7 +208,7 @@ done
 # validation/operational composition, and cannot silently enable a test feature.
 if [ "$BOOT_MODE" = "minimal" ]; then
     if [ "$NET_TEST" = "1" ] || [ "$LIVE_UPGRADE_TEST" = "1" ] \
-        || [ "$SHUTDOWN_TEST" = "1" ] || [ "$SECURITY_TEST" = "1" ] \
+        || [ "$SHUTDOWN_TEST" = "1" ] || [ "$SECURITY_TEST" = "1" ] || [ "$ACPI_CAPTURE_TEST" = "1" ] \
         || [ "${EL0_SMOKE:-0}" = "1" ] || [ "${USE_HVF:-0}" = "1" ]; then
         echo "error: --minimal is incompatible with guest test options and the HVF fixture" >&2
         exit 1
@@ -356,6 +360,9 @@ fi
 knytos_boot_prepare_management
 
 FEATURES="acpi"
+if [ "$ACPI_CAPTURE_TEST" = "1" ]; then
+    FEATURES="${FEATURES},acpi_capture_test"
+fi
 if [ "$BOOT_MODE" = "test" ]; then
     FEATURES="${FEATURES},kernel_tests"
 fi

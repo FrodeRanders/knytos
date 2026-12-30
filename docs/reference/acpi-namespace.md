@@ -1,6 +1,6 @@
 # ACPI namespace integration contract
 
-AML evaluation is not implemented. This is the acceptance contract for adding it;
+Native AML evaluation is not implemented. This is the acceptance contract for adding it;
 static firmware capture and driver resource validation already have separate
 [platform boundaries](platform-discovery.md). Adding namespace support must feed
 those boundaries rather than introduce management-specific discovery rules.
@@ -99,15 +99,18 @@ qualified for native admission. Avoid a new ad hoc AML interpreter or byte-patte
 The host probe consumes copied DSDT and ordered SSDTs with synthetic reduced
 hardware bootstrap descriptors. Input bytes become read-only before execution;
 all hardware callbacks reject, and the initial table-map phase closes after
-pinning. It makes one bounded scalar/string/buffer query. `_CRS` output remains
+pinning. It makes one bounded scalar/string/buffer/package query. `_CRS` output remains
 raw observed bytes, without a resource grant or complete descriptor validation.
-No device enumeration or `_PRT` result is admitted.
+Package observations retain copied values and explicit AML name-path tags;
+no live interpreter pointer escapes. No device enumeration or `_PRT` route is
+admitted. Missing objects retain a distinct `not-found` reason and engine status.
 
 One cumulative budget covers initialization, table loading and the query.
 Defaults are 100,000 dispatch checkpoints, 250 ms observed at checkpoints and
 allocations, 16 method frames, 4 MiB live requested/header bytes, 4096 live and
 100,000 cumulative allocations. Input tables have a separate fixed 1 MiB arena;
-returned bytes are capped at 4096. A parent independently terminates/reaps the
+returned payload bytes are capped at 4096, with at most 1024 copied result nodes
+and nesting depth eight. A parent independently terminates/reaps the
 worker after three seconds. These host bounds are not native resource policy,
 a hard bound on one C operation, or a physical cancellation receipt.
 
@@ -123,8 +126,17 @@ The [engine checkpoint](../reports/audits/2026-12-30-aml-engine.md) records host
 cases and controls. Successful workers confirm engine heap disposal; errors
 retain remaining process-owned RAM until exit. A host process is not a security
 sandbox against arbitrary native-engine memory corruption. Native placement,
-actual captured firmware, complete resource parsing and the pre-key dependency
-remain qualification gates.
+complete resource parsing and the pre-key dependency remain qualification gates.
+
+The [firmware checkpoint](../reports/audits/2026-12-30-aml-firmware.md) uses actual
+DSDT bytes exported from the validated catalog during successful QEMU Arm and
+Intel/AMD boots. Arm's 128 raw `_PRT` rows and four static link buffers are
+observed under hardware denial. q35 `_SEG`/`_BBN` are absent; link resources/status
+need PCI access and HPET status needs memory access. q35 `_PRT` reaches the
+existing 4096-live-allocation cap. Its result remains rejected without a usable
+prefix; no ceiling is raised here. Review complete namespace/return-copy overlap
+and native admission before changing that policy. `_PIC`/`_INI`/`_REG` initialization
+and native routing/device admission remain unqualified.
 
 ## Qualification gates
 

@@ -164,7 +164,7 @@ class BootProfiles(unittest.TestCase):
 
     def test_minimal_rejects_guest_test_options_before_building(self):
         for runner in ("run-aarch64.sh", "run-x86_64.sh"):
-            for flag in ("--security-test", "--http-test", "--reuse-storage"):
+            for flag in ("--security-test", "--http-test", "--reuse-storage", "--acpi-capture-test"):
                 result = subprocess.run([str(ROOT / "scripts" / runner), "--minimal", flag],
                                         capture_output=True, text=True)
                 self.assertNotEqual(result.returncode, 0)

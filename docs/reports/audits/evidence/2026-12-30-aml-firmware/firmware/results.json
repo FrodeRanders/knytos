@@ -1,0 +1,3791 @@
+{
+  "passed": true,
+  "scope": "native-captured tables with host-only hardware-denied AML; x86 routing budget rejection remains open; no resource admission or native interpreter",
+  "sources_sha256": {
+    "scripts/run-aml-firmware-test.py": "bbeecd7fe3afc36df9394af91668cb57f8d9560ee5c419508c86fa2a5b986c0e",
+    "scripts/extract-acpi-capture.py": "2b474020457e31b391a2b35ab54fe7eabf0aed846e8452ad8e6046ae45c941b7",
+    "scripts/run-aml-probe.py": "f64e1dd020dd2ac9e49951c7934965bfbe08bdeaa03900e93f5d7d0675aa8c21",
+    "tools/aml-probe/LICENSE.uacpi": "4df79580512f5c0f701d18fe4d87cb05383a214b9f64d85abe0d55200fd98f3f",
+    "tools/aml-probe/README.md": "09062fb2c33968d3c34cb9ff8d22eb8877b2812b30a05665ec42033e56d52233",
+    "tools/aml-probe/checkpoint.h": "cdac251303c6e280b4bb9c64adde87a4b4b54a9e0600c2b5db5e72558a0ca606",
+    "tools/aml-probe/engine.patch": "e81ad89e51a517a9d8cbe4841910c1b9eb089fe244298fa694211e4feb8a7ece",
+    "tools/aml-probe/fixtures/discovery.asl": "391a3c49e0c54093c098ba6697b0e163c89d0d40af96106bd8350f2ecc2759f4",
+    "tools/aml-probe/fixtures/first.asl": "4fb6b4fb858c65d49bc24ab9934775347aa6ee5f6ca92221c7929f16c18a2c6d",
+    "tools/aml-probe/fixtures/load-loop.asl": "71982db0dfcae05dfe0e83840c5bd7bd961de785213d377decc4a6a7c7b9a72a",
+    "tools/aml-probe/fixtures/nested-error.asl": "721b5e25a41e780e88fa8c31186ce32a701551758c1642544c78988ef99c17bd",
+    "tools/aml-probe/fixtures/second.asl": "f8e38b85e9c162c6b94cc1e7fd73949fa4296957a5447670e0950feb465646f9",
+    "tools/aml-probe/probe.c": "39ec78c9b64cc710c5180552e02439af48761452ecf81666be48136ab81cb7f2",
+    "tools/aml-probe/source.lock": "d4b7f8c18cf57b132ecf03cd76258ecf5481d4e00d231e002df931487aa23000"
+  },
+  "clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "pin": {
+    "repository": "https://github.com/uACPI/uACPI.git",
+    "revision": "7b85651fb9c0d3f7c8a6c060a1788ce62ed56eaa",
+    "archive_sha256": "6668e4b98e151ef1684843f4a4c483bc5be293c7d156babe5079886a3c732743"
+  },
+  "binary_sha256": "66df8466a0eea921c8e8daf570fd4fde28224cde81a991d3c7a1229e0e410701",
+  "profiles": [
+    {
+      "capture": {
+        "format": "KNYTOS_ACPI_CAPTURE",
+        "arch": "aarch64",
+        "kernel_sha256": "989e715d6517e93ecdda906ed4e8d24367e2c6c7558387f38561c639d29941bf",
+        "serial_sha256": "7669865800c9c9e399549e01a7db704b1998a6ee06ab8e981b17f051c9b05e20",
+        "boot_manifest_sha256": "1a7301eca39596f3c69875c45a49696473790482f61f41bda6fa1b435abec360",
+        "tables": [
+          {
+            "index": 0,
+            "signature": "DSDT",
+            "source": 1207898136,
+            "length": 5457,
+            "file": "dsdt.aml",
+            "sha256": "53402ab9ca687bc8a38b96f9ce5011c09377267ba3b5e7f1ce0d3e7d5430c0c8"
+          }
+        ]
+      },
+      "inputs": {
+        "input-000.aml": {
+          "source": "/Users/froran/Projects/private/knytos/target/aml-firmware-arm-tables/dsdt.aml",
+          "sha256": "53402ab9ca687bc8a38b96f9ce5011c09377267ba3b5e7f1ce0d3e7d5430c0c8"
+        }
+      },
+      "routing_observed": true,
+      "routing_admitted": false,
+      "results": [
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._HID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 2,
+            "hex": "504e503041303800",
+            "namepath": false,
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "pci-hid",
+          "expectation": "value"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._CID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 2,
+            "hex": "504e503041303300",
+            "namepath": false,
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "pci-cid",
+          "expectation": "value"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._UID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 0,
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5841,
+            "denied_accesses": 0
+          },
+          "case": "pci-uid",
+          "expectation": "zero"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._SEG",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 0,
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5841,
+            "denied_accesses": 0
+          },
+          "case": "pci-segment",
+          "expectation": "zero"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._BBN",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 0,
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5841,
+            "denied_accesses": 0
+          },
+          "case": "pci-bus",
+          "expectation": "zero"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "880d00020c0000000000ff0000000001871700000c010000000000000010fffffe3e000000000000ff2e871700010c030000000000000000ffff00000000ff3e000001008a2b00000c0100000000000000000000000080000000ffffffffff000000000000000000000000000000800000007900",
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "pci-resources",
+          "expectation": "buffer"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._PRT",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 4,
+            "package": [
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 65535
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 65535
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 65535
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 65535
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 131071
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 131071
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 131071
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 131071
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 196607
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 196607
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 196607
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 196607
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 262143
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 262143
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 262143
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 262143
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 327679
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 327679
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 327679
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 327679
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 393215
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 393215
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 393215
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 393215
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 458751
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 458751
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 458751
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 458751
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 524287
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 524287
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 524287
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 524287
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 589823
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 589823
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 589823
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 589823
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 655359
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 655359
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 655359
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 655359
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 720895
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 720895
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 720895
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 720895
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 786431
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 786431
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 786431
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 786431
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 851967
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 851967
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 851967
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 851967
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 917503
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 917503
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 917503
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 917503
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 983039
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 983039
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 983039
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 983039
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1048575
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1048575
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1048575
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1048575
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1114111
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1114111
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1114111
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1114111
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1179647
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1179647
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1179647
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1179647
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1245183
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1245183
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1245183
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1245183
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1310719
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1310719
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1310719
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1310719
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1376255
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1376255
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1376255
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1376255
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1441791
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1441791
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1441791
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1441791
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1507327
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1507327
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1507327
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1507327
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1572863
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1572863
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1572863
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1572863
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1638399
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1638399
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1638399
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1638399
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1703935
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1703935
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1703935
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1703935
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1769471
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1769471
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1769471
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1769471
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1835007
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1835007
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1835007
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1835007
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1900543
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1900543
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1900543
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1900543
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1966079
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1966079
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1966079
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 1966079
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2031615
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2031615
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2031615
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2031615
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2097151
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303300",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2097151
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 1
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303000",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2097151
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 2
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303100",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              },
+              {
+                "kind": 4,
+                "package": [
+                  {
+                    "kind": 1,
+                    "integer": 2097151
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 3
+                  },
+                  {
+                    "kind": 2,
+                    "hex": "4c30303200",
+                    "namepath": true
+                  },
+                  {
+                    "kind": 1,
+                    "integer": 0
+                  }
+                ]
+              }
+            ],
+            "status": 0,
+            "peak_allocations": 3331,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 7017,
+            "denied_accesses": 0
+          },
+          "case": "pci-routing",
+          "expectation": "routes"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.L000._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "8906000101230000007900",
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "link-0",
+          "expectation": "buffer"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.L001._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "8906000101240000007900",
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "link-1",
+          "expectation": "buffer"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.L002._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "8906000101250000007900",
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "link-2",
+          "expectation": "buffer"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.L003._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-0/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "8906000101260000007900",
+            "status": 0,
+            "peak_allocations": 3208,
+            "retained_allocations": 0,
+            "dispatches": 2041,
+            "peak_bytes": 156864,
+            "retained_bytes": 0,
+            "allocations": 5843,
+            "denied_accesses": 0
+          },
+          "case": "link-3",
+          "expectation": "buffer"
+        }
+      ]
+    },
+    {
+      "capture": {
+        "format": "KNYTOS_ACPI_CAPTURE",
+        "arch": "x86_64",
+        "kernel_sha256": "3b53aa9d5401108354e0dc27c7fd19a1cba7929f67144b6eca5bff1b0fc0f77b",
+        "serial_sha256": "76ab1131fdd03b86628d3bbbb895ac0b3555652ee2481de7e927d251cf501624",
+        "boot_manifest_sha256": "3f956ca358479813b45f4d8814b61acaf53976f700ec301a37f485d2540c9ab0",
+        "tables": [
+          {
+            "index": 0,
+            "signature": "DSDT",
+            "source": 535072768,
+            "length": 8734,
+            "file": "dsdt.aml",
+            "sha256": "aecbba29899cf985454f5269ff93da9a40d3e50ac5e15b2f01bcf418e35b778c"
+          }
+        ]
+      },
+      "inputs": {
+        "input-000.aml": {
+          "source": "/Users/froran/Projects/private/knytos/target/aml-firmware-intel-tables/dsdt.aml",
+          "sha256": "aecbba29899cf985454f5269ff93da9a40d3e50ac5e15b2f01bcf418e35b778c"
+        }
+      },
+      "routing_observed": false,
+      "routing_admitted": false,
+      "results": [
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._HID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 134926401,
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3252,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10290,
+            "denied_accesses": 0
+          },
+          "case": "pci-hid",
+          "expectation": "value"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._CID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 51040321,
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3252,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10290,
+            "denied_accesses": 0
+          },
+          "case": "pci-cid",
+          "expectation": "value"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._UID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 0,
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3252,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10290,
+            "denied_accesses": 0
+          },
+          "case": "pci-uid",
+          "expectation": "zero"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._SEG",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "not-found",
+            "status": 6,
+            "peak_allocations": 3615,
+            "retained_allocations": 3488,
+            "dispatches": 3252,
+            "peak_bytes": 171879,
+            "retained_bytes": 161846,
+            "allocations": 10269,
+            "denied_accesses": 0
+          },
+          "case": "pci-segment",
+          "expectation": "not-found"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._BBN",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "not-found",
+            "status": 6,
+            "peak_allocations": 3615,
+            "retained_allocations": 3488,
+            "dispatches": 3252,
+            "peak_bytes": 171879,
+            "retained_bytes": 161846,
+            "allocations": 10269,
+            "denied_accesses": 0
+          },
+          "case": "pci-bus",
+          "expectation": "not-found"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "880d00020c0000000000ff00000000014701f80cf80c0108880d00010c0300000000f70c0000f80c880d00010c030000000dffff000000f3871700000c030000000000000a00ffff0b000000000000000200871700000c010000000000000020ffffffdf00000000000000c0871700000c0100000000000000f0ffffbffe000000000000c00e8a2b00000c03000000000000000000000000c0000000ffffffffc7000000000000000000000000000000080000007900",
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3252,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10292,
+            "denied_accesses": 0
+          },
+          "case": "pci-resources",
+          "expectation": "buffer"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._PRT",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "allocation-limit",
+            "status": 20,
+            "peak_allocations": 4096,
+            "retained_allocations": 4093,
+            "dispatches": 3262,
+            "peak_bytes": 199189,
+            "retained_bytes": 189333,
+            "allocations": 10890,
+            "denied_accesses": 0
+          },
+          "case": "pci-routing",
+          "expectation": "allocation-limit"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.LNKA._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "pci-access",
+            "status": 20,
+            "peak_allocations": 3615,
+            "retained_allocations": 3491,
+            "dispatches": 3255,
+            "peak_bytes": 171879,
+            "retained_bytes": 161990,
+            "allocations": 10278,
+            "denied_accesses": 1
+          },
+          "case": "link-resources",
+          "expectation": "pci-access"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.LNKA._STA",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "pci-access",
+            "status": 20,
+            "peak_allocations": 3615,
+            "retained_allocations": 3491,
+            "dispatches": 3255,
+            "peak_bytes": 171879,
+            "retained_bytes": 161990,
+            "allocations": 10278,
+            "denied_accesses": 1
+          },
+          "case": "link-status",
+          "expectation": "pci-access"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.HPET._STA",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-1/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "memory-access",
+            "status": 20,
+            "peak_allocations": 3615,
+            "retained_allocations": 3488,
+            "dispatches": 3254,
+            "peak_bytes": 171879,
+            "retained_bytes": 161846,
+            "allocations": 10273,
+            "denied_accesses": 1
+          },
+          "case": "hpet-status",
+          "expectation": "memory-access"
+        }
+      ]
+    },
+    {
+      "capture": {
+        "format": "KNYTOS_ACPI_CAPTURE",
+        "arch": "x86_64",
+        "kernel_sha256": "3b53aa9d5401108354e0dc27c7fd19a1cba7929f67144b6eca5bff1b0fc0f77b",
+        "serial_sha256": "3e85655a84acbcb7857535f1e97e84da09fb004f3042cbca53a87d027ec67346",
+        "boot_manifest_sha256": "793b63ab9ce31851b18c9f0626fedee2c30c9553486d332b6d3e79ade2006938",
+        "tables": [
+          {
+            "index": 0,
+            "signature": "DSDT",
+            "source": 535072768,
+            "length": 8751,
+            "file": "dsdt.aml",
+            "sha256": "e734005cadbbcb2d7c2b1cf861b1296f5cb27ebc3b2876e8143b4c6bdfa7de8a"
+          }
+        ]
+      },
+      "inputs": {
+        "input-000.aml": {
+          "source": "/Users/froran/Projects/private/knytos/target/aml-firmware-amd-tables/dsdt.aml",
+          "sha256": "e734005cadbbcb2d7c2b1cf861b1296f5cb27ebc3b2876e8143b4c6bdfa7de8a"
+        }
+      },
+      "routing_observed": false,
+      "routing_admitted": false,
+      "results": [
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._HID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 134926401,
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3257,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10298,
+            "denied_accesses": 0
+          },
+          "case": "pci-hid",
+          "expectation": "value"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._CID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 51040321,
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3257,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10298,
+            "denied_accesses": 0
+          },
+          "case": "pci-cid",
+          "expectation": "value"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._UID",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 1,
+            "integer": 0,
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3257,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10298,
+            "denied_accesses": 0
+          },
+          "case": "pci-uid",
+          "expectation": "zero"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._SEG",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "not-found",
+            "status": 6,
+            "peak_allocations": 3615,
+            "retained_allocations": 3495,
+            "dispatches": 3257,
+            "peak_bytes": 171879,
+            "retained_bytes": 162206,
+            "allocations": 10277,
+            "denied_accesses": 0
+          },
+          "case": "pci-segment",
+          "expectation": "not-found"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._BBN",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "not-found",
+            "status": 6,
+            "peak_allocations": 3615,
+            "retained_allocations": 3495,
+            "dispatches": 3257,
+            "peak_bytes": 171879,
+            "retained_bytes": 162206,
+            "allocations": 10277,
+            "denied_accesses": 0
+          },
+          "case": "pci-bus",
+          "expectation": "not-found"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 0,
+          "observation": {
+            "accepted": true,
+            "kind": 3,
+            "hex": "880d00020c0000000000ff00000000014701f80cf80c0108880d00010c0300000000f70c0000f80c880d00010c030000000dffff000000f3871700000c030000000000000a00ffff0b000000000000000200871700000c010000000000000020ffffffdf00000000000000c0871700000c0100000000000000f0ffffbffe000000000000c00e8a2b00000c03000000000000000000000000c0000000ffffffffc7000000000000000000000000000000080000007900",
+            "status": 0,
+            "peak_allocations": 3615,
+            "retained_allocations": 0,
+            "dispatches": 3257,
+            "peak_bytes": 171879,
+            "retained_bytes": 0,
+            "allocations": 10300,
+            "denied_accesses": 0
+          },
+          "case": "pci-resources",
+          "expectation": "buffer"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.PCI0._PRT",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "allocation-limit",
+            "status": 20,
+            "peak_allocations": 4096,
+            "retained_allocations": 4093,
+            "dispatches": 3267,
+            "peak_bytes": 199256,
+            "retained_bytes": 189400,
+            "allocations": 10891,
+            "denied_accesses": 0
+          },
+          "case": "pci-routing",
+          "expectation": "allocation-limit"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.LNKA._CRS",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "pci-access",
+            "status": 20,
+            "peak_allocations": 3615,
+            "retained_allocations": 3498,
+            "dispatches": 3260,
+            "peak_bytes": 171879,
+            "retained_bytes": 162350,
+            "allocations": 10286,
+            "denied_accesses": 1
+          },
+          "case": "link-resources",
+          "expectation": "pci-access"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.LNKA._STA",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "pci-access",
+            "status": 20,
+            "peak_allocations": 3615,
+            "retained_allocations": 3498,
+            "dispatches": 3260,
+            "peak_bytes": 171879,
+            "retained_bytes": 162350,
+            "allocations": 10286,
+            "denied_accesses": 1
+          },
+          "case": "link-status",
+          "expectation": "pci-access"
+        },
+        {
+          "command": [
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/probe",
+            "\\_SB.HPET._STA",
+            "100000",
+            "4194304",
+            "250",
+            "16",
+            "real",
+            "/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-qualified/profile-2/input-000.aml"
+          ],
+          "exit_code": 1,
+          "observation": {
+            "accepted": false,
+            "reason": "memory-access",
+            "status": 20,
+            "peak_allocations": 3615,
+            "retained_allocations": 3495,
+            "dispatches": 3259,
+            "peak_bytes": 171879,
+            "retained_bytes": 162206,
+            "allocations": 10281,
+            "denied_accesses": 1
+          },
+          "case": "hpet-status",
+          "expectation": "memory-access"
+        }
+      ]
+    }
+  ]
+}

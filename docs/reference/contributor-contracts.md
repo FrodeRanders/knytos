@@ -157,7 +157,11 @@ the corrected RPC polling paths, and the remaining notification gaps.
   fixed arena on failure without retry. No runtime raw firmware dereference,
   secondary table catalog or address fallback. DSDT/SSDT capture grants no AML
   execution or operation-region authority. See [platform discovery](platform-discovery.md)
-  and the [namespace contract](acpi-namespace.md).
+  and the [namespace contract](acpi-namespace.md). Opt-in `acpi_capture_test`
+  exports only those copied AML bytes before AP startup; minimal mode excludes
+  it. Require complete framing, table integrity and successful matching boot
+  artifacts before accepting exported fixtures. Host observations grant no
+  resource authority or native interrupt-mode selection.
 
 - Early ARM serial discovery must preserve the SPCR interface and GAS access
   width/spacing, complete mapped span and optional GIC IRQ as well as its base.

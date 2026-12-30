@@ -460,6 +460,11 @@ Check table loading, nested errors and dynamic-load opcodes as well as requested
 methods. A compatibility-oriented engine may retain a namespace prefix after a
 load error; admission must reject that complete evaluation. Qualify actual
 allocation disposal, including disabled predefined objects outside its tree walk.
+Copy complete bounded package results before releasing the interpreter borrow;
+share payload/node/depth limits across the whole result and publish no prefix.
+Keep missing descriptions distinct from policy-denied I/O. Capture real firmware
+through the existing validated catalog rather than a second physical scanner;
+bind complete export bytes to actual successful boot artifacts.
 Capture a complete interrupt profile before secondary startup: a valid early
 entry does not authorize access when later entries are malformed. Preserve
 resource spans and explicit optionality; an address resembling a known board is

@@ -4,6 +4,8 @@
 
 use crate::logln;
 pub mod aml;
+#[cfg(feature = "acpi_capture_test")]
+mod capture;
 pub mod catalog;
 pub mod sdt;
 mod snapshot;
@@ -24,6 +26,15 @@ pub(crate) fn prepare_boot_storage() {
         catalog.count(),
         catalog.bytes_used()
     );
+    #[cfg(feature = "acpi_capture_test")]
+    capture::write(
+        || catalog.iter(),
+        |line| {
+            logln!("{line}");
+            Ok(())
+        },
+    )
+    .expect("ACPI fixture capture failed");
     #[cfg(target_arch = "x86_64")]
     crate::cpu::isa::interrupts::device_irq::prepare_boot_storage();
     #[cfg(target_arch = "aarch64")]

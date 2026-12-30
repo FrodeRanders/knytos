@@ -72,10 +72,15 @@ worker bound is independent. A dispatch count is not an AML opcode count or an
 instruction-cost proof: an individual C operation can run between checkpoints.
 Process termination supplies no physical cancellation or native cleanup receipt.
 
-The adapter makes one query, copies at most 4096 returned bytes, and publishes
-only after the whole load/query/cleanup succeeds. Integer, string and buffer
-results are supported; strings include their terminator in the hex view.
-Packages, enumeration, hierarchical device admission and complete `_CRS`/`_PRT`
+The adapter makes one query and copies its complete result into fixed owned
+storage before releasing the engine borrow. Publication requires complete
+load/query/cleanup success. Integers, strings, buffers and nested packages are
+supported, with at most 4096 aggregate payload bytes, 1024 nodes and depth eight.
+Strings include their terminator in the hex view and explicitly mark AML name
+paths; those paths are descriptions, not live object handles or device authority.
+Unknown types and any aggregate limit reject without publishing a prefix.
+Missing queried objects retain the distinct `not-found` reason and engine status.
+Enumeration, hierarchical device admission and complete `_CRS`/`_PRT`
 resource validation are not implemented. Raw `_CRS` bytes do not grant MMIO or IRQ
 authority. Errors retain remaining process-owned RAM, forbid replay and publish
 no partial query value. The host process is not a security sandbox for arbitrary
@@ -100,3 +105,34 @@ accepted prefixes after malformed DSDT, later SSDT and nested module-method
 errors. A frozen-clock loop reaches the independent allocation/deadline bound;
 no unbounded-hang claim is made. A separate control restores the disabled `_OSI`
 retention. The pin's MIT notice is retained in `LICENSE.uacpi`.
+
+## Native-captured firmware
+
+Use `--acpi-capture-test` with the Arm or x86 boot runner to export DSDT and SSDTs
+from the kernel's already validated immutable catalog. This explicit native
+fixture is excluded from minimal mode. The normal selected regressions still
+must pass. The exporter never executes AML or follows physical firmware pointers.
+
+```sh
+scripts/run-aarch64.sh debug --tests --acpi-capture-test --smp 4 \
+  --timeout 180 --no-network --fresh-storage --instance aml-capture
+python3 -B scripts/extract-acpi-capture.py \
+  --diagnostics target/boot-diagnostics/ACTUAL-RUN --output target/aml-tables
+python3 -B scripts/run-aml-firmware-test.py \
+  --capture target/aml-tables --output target/aml-firmware-observations
+```
+
+The extractor requires a successful native diagnostic and matching serial/kernel
+artifact identities, complete ordered framing, exact offsets and byte counts,
+and checksum-valid table bodies. It hashes the copied bytes and publishes its
+manifest last. Tables cannot be inferred from silence, a partial UART line or an
+earlier valid prefix. This is diagnostic provenance, not hardware authentication.
+
+The firmware matrix checks the selected QEMU Arm and Intel/AMD q35 captures under
+the unchanged hardware-denied host profile. Arm exposes 128 raw routing rows and
+four static link resource buffers. q35 `_SEG`/`_BBN` are absent, link queries need
+PCI access, HPET status needs memory access, and `_PRT` reaches the existing 4096
+live-allocation cap. Those rejections publish no partial value; x86 routing
+remains unqualified under this budget. No budget or hardware permission is
+expanded to obtain a passing repeat. `_PIC` and namespace initialization are not
+invoked, so raw routing observations are not an admitted native interrupt mode.

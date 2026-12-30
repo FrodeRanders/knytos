@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-firmware-test.py", line 132, in <module>
+    main()
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-firmware-test.py", line 124, in main
+    validate(observed, expectation)
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-firmware-test.py", line 73, in validate
+    probe.require(observation.get("accepted") and observation["retained_bytes"] == 0 and
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 25, in require
+    raise RuntimeError(f"AML qualification failed: {detail}")
+RuntimeError: AML qualification failed: {'command': ['/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-repeat/probe', '\\_SB.PCI0._PRT', '100000', '4194304', '250', '16', 'real', '/Users/froran/Projects/private/knytos/target/aml-firmware-matrix-repeat/profile-1/input-000.aml'], 'exit_code': 1, 'observation': {'accepted': False, 'reason': 'allocation-limit', 'status': 20, 'dispatches': 3262, 'peak_bytes': 199189, 'retained_bytes': 189333, 'allocations': 10890, 'denied_accesses': 0}, 'case': 'pci-routing', 'expectation': 'routes'}

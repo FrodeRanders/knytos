@@ -19,6 +19,8 @@ default = ["acpi", "display", "kernel_tests"]
 # Development defaults keep the suite; --no-default-features --features acpi
 # builds a headless node with validation and operational services only.
 kernel_tests = []
+# Export only captured AML table bytes for offline qualification.
+acpi_capture_test = ["kernel_tests", "acpi"]
 
 acpi = []
 devicetree = ["dep:flat_device_tree"]

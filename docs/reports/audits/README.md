@@ -17,6 +17,11 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [30 December captured firmware AML](2026-12-30-aml-firmware.md) records opt-in
+  catalog export, real Arm/Intel/AMD DSDTs, bounded package observations and
+  hardware-denied host evaluation. q35 routing remains rejected at the initial
+  live-allocation cap; native interpreter/resource admission is not enabled.
+
 - [30 December AML engine candidate](2026-12-30-aml-engine.md) records the pinned
   uACPI host probe, shared execution/storage budgets, strict namespace failure,
   denied hardware callbacks and disabled `_OSI` cleanup correction. Synthetic
