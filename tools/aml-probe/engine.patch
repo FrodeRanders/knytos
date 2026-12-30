@@ -1,0 +1,77 @@
+--- a/source/interpreter.c
++++ b/source/interpreter.c
+@@ -701,6 +701,10 @@
+     length = peek_next_op(ctx->cur_frame, &op);
+     if (uacpi_unlikely(length == 0))
+         return UACPI_STATUS_AML_BAD_ENCODING;
++
++    uacpi_status policy = knytos_aml_opcode(op);
++    if (uacpi_unlikely_error(policy))
++        return policy;
+ 
+     ctx->cur_op = uacpi_get_op_spec(op);
+     if (uacpi_unlikely(op_is_internal(ctx->cur_op) ||
+@@ -6501,6 +6505,10 @@
+         goto out;
+ 
+     for (;;) {
++        ret = knytos_aml_checkpoint();
++        if (uacpi_unlikely_error(ret))
++            goto out;
++
+         if (!ctx_has_non_preempted_op(ctx)) {
+             if (ctx->cur_frame == UACPI_NULL)
+                 break;
+@@ -6527,6 +6535,7 @@
+         continue;
+ 
+     handle_method_abort:
++        knytos_aml_fault(ret);
+         uacpi_error("aborting %s due to previous error: %s",
+                     ctx->cur_frame->method->named_objects_persist ?
+                         "table load" : "method invocation",
+--- a/source/uacpi.c
++++ b/source/uacpi.c
+@@ -473,7 +473,8 @@
+     ret = uacpi_table_load_with_cause(tbl.index, UACPI_TABLE_LOAD_CAUSE_INIT);
+     if (uacpi_unlikely_error(ret)) {
+         trace_table_load_failure(tbl.hdr, UACPI_LOG_ERROR, ret);
+-        st.failure_counter++;
++        uacpi_table_unref(&tbl);
++        goto out_fatal_error;
+     }
+     st.load_counter++;
+     uacpi_table_unref(&tbl);
+@@ -490,7 +491,8 @@
+         ret = uacpi_table_load_with_cause(tbl.index, UACPI_TABLE_LOAD_CAUSE_INIT);
+         if (uacpi_unlikely_error(ret)) {
+             trace_table_load_failure(tbl.hdr, UACPI_LOG_WARN, ret);
+-            st.failure_counter++;
++            uacpi_table_unref(&tbl);
++            goto out_fatal_error;
+         }
+         st.load_counter++;
+         uacpi_table_unref(&tbl);
+--- a/source/namespace.c
++++ b/source/namespace.c
+@@ -12,7 +12,7 @@
+ #ifndef UACPI_BAREBONES_MODE
+ 
+ #define UACPI_REV_VALUE 2
+-#define UACPI_OS_VALUE "Microsoft Windows NT"
++#define UACPI_OS_VALUE "Knytos AML probe"
+ 
+ #define MAKE_PREDEFINED(c0, c1, c2, c3) \
+     { .name.text = { c0, c1, c2, c3 } }
+@@ -167,6 +167,11 @@
+     for (ns = 0; ns <= UACPI_PREDEFINED_NAMESPACE_MAX; ns++) {
+         node = &predefined_namespaces[ns];
+         uacpi_shareable_init(node);
++
++        /* Disabled _OSI must not leave an unattached owning object. */
++        if (ns == UACPI_PREDEFINED_NAMESPACE_OSI &&
++            uacpi_check_flag(UACPI_FLAG_NO_OSI))
++            continue;
+ 
+         obj = make_object_for_predefined(ns);
+         if (uacpi_unlikely(obj == UACPI_NULL))

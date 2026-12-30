@@ -276,7 +276,11 @@ required with AML support. Namespace integration also requires execution budgets
 scoped operation-region authority and a bootstrap component available before any
 TPM-dependent key release; see
 \repofiletext|docs/reference/acpi-namespace.md|{the namespace integration contract}. General namespace/PCI routing, remaining firmware readers and
-independent SBSA/physical timing qualification remain open.
+independent SBSA/physical timing qualification remain open. A pinned uACPI
+candidate now has a host-only probe with cumulative execution/allocation budgets,
+read-only input copies and denied hardware callbacks. Namespace load errors
+reject the entire observation. This adds no kernel/bootstrap interpreter or
+device authority; real firmware, resource parsing and native ownership remain gates.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]

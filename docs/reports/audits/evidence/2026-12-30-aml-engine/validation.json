@@ -1,0 +1,54 @@
+{
+  "base_revision": "2b2d2a5903c4505855fddb8c9789217ed0cb527a",
+  "completed_local_date": "2026-12-30",
+  "timezone": "Europe/Stockholm",
+  "scope": "restricted host AML candidate; no OS runtime or boot dependency",
+  "commands": [
+    {
+      "command": "python3 -B scripts/run-aml-probe.py --source .dependencies/uacpi-evaluation --output target/aml-probe-admitted --controls",
+      "exit_code": 0,
+      "cases": 37,
+      "controls": 6
+    },
+    {
+      "command": "python3 -B scripts/tests/test-aml-probe.py",
+      "exit_code": 0,
+      "tests": 4
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "exit_code": 0
+    },
+    {
+      "command": "pdflatex --shell-escape -interaction=nonstopmode -halt-on-error knytos.tex",
+      "cwd": "docs/manual-v2",
+      "passes": 2,
+      "exit_code": 0,
+      "pages": 287
+    },
+    {
+      "command": "python3 -B scripts/run-aml-probe.py --source .dependencies/uacpi-evaluation --output target/aml-probe-query-admitted --dsdt target/aml-probe-admitted/discovery.aml --ssdt target/aml-probe-admitted/first.aml --ssdt target/aml-probe-admitted/second.aml --method '\\ORDR'",
+      "exit_code": 0,
+      "input_snapshots": 3,
+      "integer_result": 12
+    }
+  ],
+  "source_comparison": {
+    "repository": "https://github.com/rust-osdev/acpi",
+    "revision": "8f187a917b646f81b6d7504946a1f69fc620985a",
+    "execution_claimed": false,
+    "files_sha256": {
+      "Cargo.toml": "6f18c1d49cd60dc6fdb3ea497294a5f52ad4c53ce341e327c34b12e0d000f69a",
+      "src/aml/mod.rs": "227ee0e01ac295980354b275e46a30a29ef22007dfb0722b92f4cdbba54bf7f5",
+      "src/aml/object.rs": "3351d69eae6df806126c8307ef037737d5fae83dfc71edf3586adadec4cb1206",
+      "src/aml/resource.rs": "abca9e6c8c60e40730cc11b2304acf37e2171942097f8871f5f8a8c7911fae09"
+    }
+  },
+  "final_binary_sha256": "bcfa4d9ab9d57aaf91b8e685af3f5578b27f6a61bccf9df0c6fc943defbb9bd5",
+  "documentation_sha256": {
+    "docs/reference/acpi-namespace.md": "26065704e28deb9fb6942a8bc06433e4239152ef334bd2b9ca8bd68d43f8bea5",
+    "docs/reference/platform-discovery.md": "3998a95850ba46766bd761a12f0c9723cefa02b9fbddad803de38c7473fa9ddb",
+    "docs/manual-v2/chapters/16-development.tex": "0ce7cef8271a8406fe005a1f3a46b3d6c0838b40421b65c1c1f1c762b6ecfbbf",
+    "docs/manual-v2/knytos.pdf": "1c685ecb7ba49d48ffbb1e5370d38b60bb650faac7605f0e89661ab198e66113"
+  }
+}

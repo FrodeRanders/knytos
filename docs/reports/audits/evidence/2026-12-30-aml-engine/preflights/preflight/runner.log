@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 200, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 180, in main
+    result["results"] = campaign(binary, output)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 125, in campaign
+    case("hid", "\\_SB.TPM0._HID", b"MSFT0101")
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 119, in case
+    assert bytes.fromhex(observed.get("hex", "")) == expected, (name, result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('hid', {'command': ['/Users/froran/Projects/private/knytos/target/aml-probe-preflight/probe', '\\_SB.TPM0._HID', '100000', '4194304', '250', '16', 'real', '/Users/froran/Projects/private/knytos/target/aml-probe-preflight/discovery.aml'], 'exit_code': 0, 'observation': {'accepted': True, 'kind': 2, 'hex': '4d5346543031303100', 'dispatches': 74, 'peak_bytes': 16523, 'retained_bytes': 0, 'allocations': 205, 'denied_accesses': 0}})

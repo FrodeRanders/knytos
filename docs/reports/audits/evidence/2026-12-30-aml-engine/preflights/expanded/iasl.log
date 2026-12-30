@@ -1,0 +1,39 @@
+Error    6126 -  Compiler aborting due to parser-detected syntax error(s)
+
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     49:     Method (LOAD, 0, NotSerialized) { Load (LDBF, Local0) Return (One) }
+Error    6126 -                                              syntax error, unexpected PARSEOP_LOAD ^ 
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     50: 
+Error    6126 - syntax error, unexpected PARSEOP_METHOD, expecting $end and premature End-Of-File
+
+Error    6126 -  Compiler aborting due to parser-detected syntax error(s)
+
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     21:     Method (RECU, 0, NotSerialized) { Return (RECU ()) }
+Remark   2098 -                                                                                                Recursive method call ^  (RECU)
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     47:     Method (DREG, 0, NotSerialized) { DataTableRegion (DTRG, "DSDT", "", "") Return (One) }
+Remark   2089 -                                                                                                      Object is not referenced ^  (Name [DTRG] is within a method [DREG])
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     47:     Method (DREG, 0, NotSerialized) { DataTableRegion (DTRG, "DSDT", "", "") Return (One) }
+Remark   2120 -   Control Method should be made Serialized due to creation of named objects within ^  (\DREG)
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     49:     Method (LOAD, 0, NotSerialized) { Load (LDBF, Local0) Return (One) }
+Error    6126 -                                              syntax error, unexpected PARSEOP_LOAD ^ 
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     49:     Method (LOAD, 0, NotSerialized) { Load (LDBF, Local0) Return (One) }
+Remark   2067 -                                                                                 Local or Arg used outside a control method ^ 
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     50: 
+Error    6126 - syntax error, unexpected PARSEOP_METHOD, expecting $end and premature End-Of-File
+
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+Input file:    /Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl - Compilation aborted due to parser-detected syntax error(s)
+
+Compilation failed. 3 Errors, 0 Warnings, 4 Remarks
+No AML files were generated due to syntax error(s)

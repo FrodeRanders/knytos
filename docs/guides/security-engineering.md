@@ -455,6 +455,11 @@ consumers run. Validate source backing before reading a header or body; a valid
 checksum cannot make an arbitrary physical pointer safe. Later namespace
 execution needs explicit budgets and operation-region ownership, including its
 pre-key bootstrap dependency; see the [namespace contract](../reference/acpi-namespace.md).
+An interpreter's loop timeout does not supply a cumulative evaluation budget.
+Check table loading, nested errors and dynamic-load opcodes as well as requested
+methods. A compatibility-oriented engine may retain a namespace prefix after a
+load error; admission must reject that complete evaluation. Qualify actual
+allocation disposal, including disabled predefined objects outside its tree walk.
 Capture a complete interrupt profile before secondary startup: a valid early
 entry does not authorize access when later entries are malformed. Preserve
 resource spans and explicit optionality; an address resembling a known board is

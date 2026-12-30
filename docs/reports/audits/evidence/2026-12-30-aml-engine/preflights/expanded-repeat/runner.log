@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 257, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 214, in main
+    fixtures(output)
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 115, in fixtures
+    run(["iasl", "-p", output / source.stem, source], output / "iasl.log")
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 48, in run
+    raise subprocess.CalledProcessError(status, command)
+subprocess.CalledProcessError: Command '['iasl', '-p', PosixPath('/Users/froran/Projects/private/knytos/target/aml-probe-expanded-repeat/discovery'), PosixPath('/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl')]' returned non-zero exit status 255.

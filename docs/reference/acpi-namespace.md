@@ -70,10 +70,15 @@ broker. Either placement still needs bounded execution and complete ownership.
 There is no unsigned bootstrap fallback or implicit permission to execute general
 firmware methods in the kernel.
 
-Evaluate a maintained engine, including [uACPI](https://github.com/uACPI/uACPI)
-and the current [Rust ACPI project](https://github.com/rust-osdev/acpi), against
-the requirements below before pinning a revision. No engine/dependency is
-selected yet. Avoid a new ad hoc AML interpreter or byte-pattern `_CRS` scanner.
+[uACPI](https://github.com/uACPI/uACPI) revision
+`7b85651fb9c0d3f7c8a6c060a1788ce62ed56eaa` is the current host-evaluation candidate.
+The [qualification probe](../../tools/aml-probe/README.md) pins the archive and
+carries a small reviewed policy/cleanup patch. It is not a kernel or bootstrap
+dependency. The current [Rust ACPI project](https://github.com/rust-osdev/acpi)
+was compared at `8f187a917b646f81b6d7504946a1f69fc620985a`; configurable execution,
+fallible-allocation and panic-free boundaries need more work there. No engine is
+qualified for native admission. Avoid a new ad hoc AML interpreter or byte-pattern
+`_CRS` scanner.
 
 - Enforce instruction/loop, recursion/call-depth, object/heap and elapsed-work
   budgets inside the actual engine. A deadline checked only after evaluation
@@ -88,6 +93,38 @@ selected yet. Avoid a new ad hoc AML interpreter or byte-pattern `_CRS` scanner.
 - Pin source provenance and build options; keep the engine behind the platform
   interface so parser choice does not spread raw handles or operation-region
   authority into management code.
+
+## Current host candidate
+
+The host probe consumes copied DSDT and ordered SSDTs with synthetic reduced
+hardware bootstrap descriptors. Input bytes become read-only before execution;
+all hardware callbacks reject, and the initial table-map phase closes after
+pinning. It makes one bounded scalar/string/buffer query. `_CRS` output remains
+raw observed bytes, without a resource grant or complete descriptor validation.
+No device enumeration or `_PRT` result is admitted.
+
+One cumulative budget covers initialization, table loading and the query.
+Defaults are 100,000 dispatch checkpoints, 250 ms observed at checkpoints and
+allocations, 16 method frames, 4 MiB live requested/header bytes, 4096 live and
+100,000 cumulative allocations. Input tables have a separate fixed 1 MiB arena;
+returned bytes are capped at 4096. A parent independently terminates/reaps the
+worker after three seconds. These host bounds are not native resource policy,
+a hard bound on one C operation, or a physical cancellation receipt.
+
+The local engine patch rejects malformed namespace prefixes, reports nested
+method errors and checks dynamic table/notification opcodes before execution.
+It also avoids an unattached disabled `_OSI` object missed by the pinned reset
+walk. `_OSI` is absent and `_OS` identifies the probe. No automatic namespace
+initialization is requested. Module-level AML still executes; queries can still
+execute methods. Denied I/O, waits, sleeps, callbacks or budget exhaustion fence
+the worker and cannot publish an earlier result or trigger method replay.
+
+The [engine checkpoint](../reports/audits/2026-12-30-aml-engine.md) records host
+cases and controls. Successful workers confirm engine heap disposal; errors
+retain remaining process-owned RAM until exit. A host process is not a security
+sandbox against arbitrary native-engine memory corruption. Native placement,
+actual captured firmware, complete resource parsing and the pre-key dependency
+remain qualification gates.
 
 ## Qualification gates
 

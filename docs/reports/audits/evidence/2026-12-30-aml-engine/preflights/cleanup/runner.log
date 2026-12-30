@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 202, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/froran/Projects/private/knytos/scripts/run-aml-probe.py", line 188, in main
+    assert loop.get("outcome") == "worker-timeout", loop
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'command': ['/Users/froran/Projects/private/knytos/target/aml-probe-cleanup/unpatched-probe', '\\LOOP', '100000', '4194304', '250', '16', 'frozen', '/Users/froran/Projects/private/knytos/target/aml-probe-cleanup/discovery.aml'], 'exit_code': 1, 'observation': {'accepted': False, 'reason': 'heap-limit', 'dispatches': 0, 'peak_bytes': 16619, 'retained_bytes': 8979, 'allocations': 100000, 'denied_accesses': 0}}

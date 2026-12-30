@@ -17,6 +17,11 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [30 December AML engine candidate](2026-12-30-aml-engine.md) records the pinned
+  uACPI host probe, shared execution/storage budgets, strict namespace failure,
+  denied hardware callbacks and disabled `_OSI` cleanup correction. Synthetic
+  cases and controls do not qualify native bootstrap or device admission.
+
 - [30 December immutable ACPI catalog](2026-12-30-acpi-catalog.md) records the
   single pre-heap backing/copy boundary, linked DSDT and ordered SSDTs, fixed
   budgets, shared consumers, native boot/TPM handoff qualification and the
