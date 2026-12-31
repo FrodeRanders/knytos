@@ -1,0 +1,46 @@
+{
+  "base_commit": "d0fc79ab702b99876be76ddee42f2f8fe72dd0c5",
+  "namespace": {
+    "passed": true,
+    "synthetic": 23,
+    "firmware": 3,
+    "controls": 4,
+    "binary_sha256": "fe6765c095b5076e3aca18221fb177f30a1633aa25592016affb6bf1498645a3"
+  },
+  "rust": {
+    "tests": 36,
+    "controls": 4
+  },
+  "regression": {
+    "cases": 42,
+    "controls": 6
+  },
+  "tooling_tests": 4,
+  "runtime_sources_match": true,
+  "rust_sources_sha256": {
+    "crates/catten/src/environment/acpi/resources.rs": "d0f244bb591beb5d2909927af52a26012aae77e7fe0333d159d33da7cb201b29",
+    "crates/catten/src/environment/acpi/resources/decode.rs": "fbd1eefe5cc94ac96ea9093b65868a26b522b051f70dfddb622b5d11e896c2ff",
+    "crates/catten/src/environment/acpi/resources/tests.rs": "984a72c456d103b6e3693023752b28f696ce51a77092ef44da9929dabec2160d",
+    "crates/catten/src/environment/acpi/routing.rs": "7c6b0c0e8cf07a88c7d8c878f47f2778a3c41fcff3b950b34730351efe92b358",
+    "crates/catten/src/environment/acpi/routing/name.rs": "76f36f5e56c3552e3cc897f0664564196364353f417ae96d69f30a57ec2b45c3",
+    "crates/catten/src/environment/acpi/routing/tests.rs": "6f411be592b7b5c017620d04909698a17c93225f567fcb4d3a1691ee5a8b9e57"
+  },
+  "control_artifacts_sha256": {
+    "control-wrong-hid": "5e795f996953814694c345b6df9852c7dfb802d45b15a3873a599f0272890818",
+    "control-naive-lookup": "0a831e89f03d3f2c1609c01652cdbbe6b96716ea035a825d52b442a237a66959",
+    "control-cached-depth": "106377846d6c77887cb08c906aa478e636684f4286ba506be97f2a92e3c1cf1f",
+    "control-disabled-parent": "aee3994b549809ead917244fefed17ea9bb6f9e227693de76c02f7bc574e8cae",
+    "adapter-cached-depth/namespace_probe.h": "4b952b87af48cb15f80b047d149ccc5e4ceaa2343aaaca12a22f2df5a31dba94",
+    "adapter-naive-lookup/namespace_probe.h": "f20f21fbf044cf02287458193af2d2889dbe8345e677f2e74c7a74992421c7d1",
+    "adapter-wrong-hid/namespace_probe.h": "dd28294de9e307c5636b0e4dc5b13cff7eabf2bd0e3e301f0edd98864c832280",
+    "adapter-disabled-parent/namespace_probe.h": "7187203232636d512cd26098e034ad4b583b15ad34d6edc8bacbbc8fdc166f1a"
+  },
+  "native_boots_executed": false,
+  "limits": "Host-only static namespace observation. Native placement/generations, dynamic members, region brokerage and device admission remain open.",
+  "documentation": {
+    "local_links_checked": 493,
+    "manual_pages": 288,
+    "manual_passes": 2,
+    "cargo_fmt_check": true
+  }
+}

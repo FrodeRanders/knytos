@@ -300,6 +300,17 @@ management and retirement can make progress together under pressure on
 all supported backends. See [cleanup ownership](../reference/cleanup-recovery.md)
 and [hardware quiescence](../reference/hardware-quiescence.md).
 
+CPU authority is a separate availability boundary. The kernel's per-LP
+round-robin quantum and thread limits do not provide a delegable CPU budget
+for service work. Retained allocation sponsorship does not charge a server's
+execution to the client that caused it, and authenticated immediate-caller
+identity does not establish transitive client attribution. A deadline limits
+observation; it neither terminates accepted work nor bounds its CPU use.
+The [Composite comparison](../research/related-systems.md#27-composite-resource-management-attribution-and-temporal-authority)
+identifies temporal capabilities as relevant prior art for this open design
+question. Essential-service progress still requires concurrent-load
+qualification under the existing resource gate.
+
 ## Review priorities
 
 | Order | Decision to implement | Evidence required before relying on it |

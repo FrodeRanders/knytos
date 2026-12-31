@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Disposable native UEFI/TCG2 qualification. Public fixtures, no recipient custody."""
+import tomllib
 import argparse
 import hashlib
 import importlib.util
@@ -12,6 +13,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 IMAGE = "knytos-boot-guard-test:local"
 GUARD_CASES = {
     "valid": "success",
@@ -259,7 +261,7 @@ def main():
         result["scope"] = "disposable x86 firmware authorization of selected Authenticode image identities; certificate controls; no production variable rollback protection or recipient custody"
     if any(name in FENCE_CASES for name in cases):
         result["scope"] = "native x86 one-shot NV write fence, firmware PCR observations and captured selection; no recipient release or production TPM/hierarchy qualification"
-    source_paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
+    source_paths = ["Cargo.toml", "Cargo.lock", "tools/cluster-sign/rust-toolchain.toml", "rust-toolchain.toml", "tools/boot-guard/Cargo.toml", "scripts/secure-boot-test-requirements.txt", "scripts/tests/test-boot-guard-results.py", "docker/boot-guard-test/Dockerfile", "scripts/run-boot-guard-test.py", "scripts/boot-guard-test-worker.py", "scripts/run-secure-boot-test.py", "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs", "crates/knytos-launch/src/trust/installation/tpm2.rs", "crates/knytos-launch/examples/generate_boot_guard_fixture.rs"]
     source_paths += ["scripts/boot-image-policy.py", "scripts/build-retired-boot-guard.py", "scripts/tests/test-boot-image-policy.py"]
     source_paths += ["crates/knytos-launch/examples/support/recipient.rs"]
     source_paths += ["crates/knytos-launch/src/trust/installation/tpm2/fence.rs", "crates/knytos-launch/tests/installation_fence.rs"]
@@ -372,7 +374,7 @@ def main():
                     (fixture / config_name).write_text(config)
                     selections.append((name, "limine.efi", config_name, management))
                 for name, loader, config, management in selections:
-                    run(["cargo", "+nightly-2026-11-14", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_guard_fixture", "--", fixture / name, fixture / loader, fixture / config, fixture / "kernel", "-" if management == "-" else fixture / management], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
+                    run(["cargo", f"+{HOST_TOOLCHAIN}", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_guard_fixture", "--", fixture / name, fixture / loader, fixture / config, fixture / "kernel", "-" if management == "-" else fixture / management], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", log=preparation)
                 (fixture / "nv.auth").write_bytes(bytes([55]) * 32)
                 (fixture / "owner.auth").write_bytes(os.urandom(32))
                 for path in fixture.rglob("*"):

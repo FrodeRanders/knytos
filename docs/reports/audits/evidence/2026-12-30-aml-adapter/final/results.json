@@ -1,0 +1,2362 @@
+{
+  "passed": true,
+  "scope": "sanitized host execution and two-target callback link audit; no native launch, custody or retirement qualification",
+  "cross": [
+    {
+      "arch": "aarch64",
+      "compile_command": [
+        "/usr/bin/clang",
+        "--target=aarch64-none-elf",
+        "-std=c17",
+        "-ffreestanding",
+        "-fno-builtin",
+        "-fno-pic",
+        "-fno-pie",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wdate-time",
+        "-ffile-prefix-map=/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine=uacpi",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-mno-outline-atomics",
+        "-DUACPI_NATIVE_MMIO",
+        "-MD",
+        "-MF",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/aarch64/adapter.d",
+        "-MT",
+        "adapter",
+        "-c",
+        "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.c",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/aarch64/adapter.o"
+      ],
+      "link_command": [
+        "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+        "-flavor",
+        "gnu",
+        "-r",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/aarch64/uacpi-core.o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/aarch64/adapter.o",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/aarch64/worker-core.o"
+      ],
+      "adapter_sha256": "25bd85504efa92f9f64b00fe815a929e19f62e6154b8e24f8c73808d6ddfa3ad",
+      "linked_sha256": "44262c014ee7534a87be36d8d820401c4b6bcac3d84a6d02bf55c883fe593d74",
+      "headers": [
+        {
+          "path": "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.c",
+          "kind": "translation-unit",
+          "sha256": "442211e4ddd5c6779aa658d7d9fb6d58b2d72af680c1f059cea6e04c5f999d9d"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+          "kind": "policy-interface",
+          "sha256": "cdac251303c6e280b4bb9c64adde87a4b4b54a9e0600c2b5db5e72558a0ca606"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/status.h",
+          "kind": "pinned-engine",
+          "sha256": "436229a8515e01d298b3c3ad5d1e062ea914cc30058a58eb77e6fe67486616ab"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/internal/compiler.h",
+          "kind": "pinned-engine",
+          "sha256": "98588a76becd6f0863b7f8db30bbe34b5cd4c7a7b702054686c30bf3540a7f74"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/compiler.h",
+          "kind": "pinned-engine",
+          "sha256": "8b1a9498d30b301d5cb557e4500d14380d2b8d77f01220e46000b17abb189181"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/types.h",
+          "kind": "pinned-engine",
+          "sha256": "6e7e3f4392006ffdc78cd47a43fc9c251c0b83f69d9bb535df43f0a79d92ec46"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stdbool.h",
+          "kind": "compiler-builtin",
+          "sha256": "48655faf4ebd4ca0af26a1ee8e3e16f8dc68385c9cd550ffb3629320681305b3"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stdint.h",
+          "kind": "compiler-builtin",
+          "sha256": "f43783466c93f77a6464274ebf18f9e4cc46f0d90770ddee2993c6cf39f7514f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stddef.h",
+          "kind": "compiler-builtin",
+          "sha256": "e8d92dad1b380f2f2130fd7aa446bcb4fc923f7062a41c7c35beb4913093a8f5"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_header_macro.h",
+          "kind": "compiler-builtin",
+          "sha256": "4cf46e8fbb809df048eecbbd63686fa741da27afa8db4245bd1f61c1fb1611dc"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_ptrdiff_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "b4178a57f3711b7013cba747a72a2f178c29fa9364e77d75b2159754072ced43"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_size_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_wchar_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h",
+          "kind": "compiler-builtin",
+          "sha256": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_max_align_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "3c1e4de47f4f06b35e2c5890d670052e84f716760505ff51b022fc8b21a9400f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_offsetof.h",
+          "kind": "compiler-builtin",
+          "sha256": "e5f0f4ff8ff5fc6a1cc8b535f5065f1728eadd2bf1e1401f021f803ec7b4222f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stdarg.h",
+          "kind": "compiler-builtin",
+          "sha256": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_header_macro.h",
+          "kind": "compiler-builtin",
+          "sha256": "7b3fbcc442af2508f36bb2dc98d9ad2b8a1f5c0f5333394fb2159c8bd5ecd5b8"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg___gnuc_va_list.h",
+          "kind": "compiler-builtin",
+          "sha256": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_va_list.h",
+          "kind": "compiler-builtin",
+          "sha256": "81c3055f7033e26e7f53705653bc9d69b5202f25c2692e03b3a4f77ff44a7d76"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_va_arg.h",
+          "kind": "compiler-builtin",
+          "sha256": "274c75a1db86f649439aa3bcc1dead4170725e6f803925c3fc38a2e93307afdc"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg___va_copy.h",
+          "kind": "compiler-builtin",
+          "sha256": "f0a8d3c963338173f2d57b2cbc209dde38c90536107b15eb0cf78166d4caee1f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_va_copy.h",
+          "kind": "compiler-builtin",
+          "sha256": "bb195f56cb08d4cee6a60bd9f62f34466e8ac4f89f6fed043b044cb2f7ead010"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/helpers.h",
+          "kind": "pinned-engine",
+          "sha256": "4895e37da39497ef8c446b24e57c09b7c0f934b17cab5737ebe61dbc2fc53568"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.h",
+          "kind": "adapter-interface",
+          "sha256": "56e03e88c2663ea36c5039b45471484f5555871293f9b51f297adf45846085cf"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/acpi.h",
+          "kind": "pinned-engine",
+          "sha256": "cbec7701e97c94911c52b7f826e7fc8dd810f7c734c906ccde1f8cab60975263"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/types.h",
+          "kind": "pinned-engine",
+          "sha256": "91f5974df674f2062b2af1b630ebcef25b896c107eb03889e0a6513de1a1f052"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/arch_helpers.h",
+          "kind": "pinned-engine",
+          "sha256": "6d60028f61bf45b913c8be1d5fa32279420de3e73b6002d1c2c60d6656a3535f"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/atomic.h",
+          "kind": "pinned-engine",
+          "sha256": "3fbec9d196b4aaa88aa2792def0a276317032d0f4755e064e2046c445449fc4e"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/config.h",
+          "kind": "pinned-engine",
+          "sha256": "dec92ec24ecc68a2d140b9e309223784b3d52bd4b5eb011998c77116a90113e8"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/log.h",
+          "kind": "pinned-engine",
+          "sha256": "791279ed61edd9914e60b6337389c50a705dd709d38fa34453a4a5aa9e925ea4"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/kernel_api.h",
+          "kind": "pinned-engine",
+          "sha256": "4ee38339d70ed579ca9a8630cd4523f125c61a71e37c8277400e7348b5e50bfc"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/internal/opcodes.h",
+          "kind": "pinned-engine",
+          "sha256": "22812d82cfacfda23a0246708e96e44c64a7231138cb6917cb2ab7b09eaa2a34"
+        }
+      ],
+      "imports": [],
+      "resolved_callbacks": 52,
+      "stack_frames": [
+        {
+          "function": "tools/aml-native/adapter.c:80:knytos_aml_adapter_begin",
+          "bytes": 96,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:58:read_clock",
+          "bytes": 32,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:135:knytos_aml_adapter_seal_inputs",
+          "bytes": 48,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:142:knytos_aml_adapter_finish",
+          "bytes": 48,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:152:knytos_aml_adapter_stats",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:154:knytos_aml_checkpoint",
+          "bytes": 32,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:161:knytos_aml_opcode",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:171:knytos_aml_fault",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:226:uacpi_kernel_alloc",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:173:allocate",
+          "bytes": 64,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:227:uacpi_kernel_free",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:229:uacpi_kernel_get_rsdp",
+          "bytes": 48,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:235:uacpi_kernel_map",
+          "bytes": 64,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:263:uacpi_kernel_unmap",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:274:uacpi_kernel_log",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:275:uacpi_kernel_get_nanoseconds_since_boot",
+          "bytes": 32,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:284:uacpi_kernel_create_semaphore",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:285:uacpi_kernel_free_semaphore",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:286:uacpi_kernel_wait_for_semaphore",
+          "bytes": 48,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:295:uacpi_kernel_signal_semaphore",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:303:uacpi_kernel_get_thread_id",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:304:uacpi_kernel_disable_interrupts",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:310:uacpi_kernel_restore_interrupts",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:316:uacpi_kernel_create_spinlock",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:317:uacpi_kernel_free_spinlock",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:318:uacpi_kernel_lock_spinlock",
+          "bytes": 48,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:327:uacpi_kernel_unlock_spinlock",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:337:uacpi_kernel_stall",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:338:uacpi_kernel_sleep",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:339:uacpi_kernel_create_work_item",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:340:uacpi_kernel_free_work_item",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:341:uacpi_kernel_schedule_work",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:344:uacpi_kernel_wait_for_work_completion",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:345:uacpi_kernel_handle_firmware_request",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:347:uacpi_kernel_install_interrupt_handler",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:349:uacpi_kernel_uninstall_interrupt_handler",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:351:uacpi_kernel_pci_device_open",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:353:uacpi_kernel_pci_device_close",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:354:uacpi_kernel_io_map",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:356:uacpi_kernel_io_unmap",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_io_read8",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_io_write8",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_pci_read8",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_pci_write8",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_io_read16",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_io_write16",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_pci_read16",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_pci_write16",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_io_read32",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_io_write32",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_pci_read32",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_pci_write32",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:374:uacpi_kernel_mmio_read8",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:374:uacpi_kernel_mmio_write8",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:375:uacpi_kernel_mmio_read16",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:375:uacpi_kernel_mmio_write16",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:376:uacpi_kernel_mmio_read32",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:376:uacpi_kernel_mmio_write32",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:377:uacpi_kernel_mmio_read64",
+          "bytes": 0,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:377:uacpi_kernel_mmio_write64",
+          "bytes": 0,
+          "kind": "static"
+        }
+      ],
+      "writable_static_bytes": 4323568
+    },
+    {
+      "arch": "x86_64",
+      "compile_command": [
+        "/usr/bin/clang",
+        "--target=x86_64-none-elf",
+        "-std=c17",
+        "-ffreestanding",
+        "-fno-builtin",
+        "-fno-pic",
+        "-fno-pie",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wdate-time",
+        "-ffile-prefix-map=/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine=uacpi",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-mno-red-zone",
+        "-mno-avx",
+        "-DUACPI_NATIVE_MMIO",
+        "-MD",
+        "-MF",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/x86_64/adapter.d",
+        "-MT",
+        "adapter",
+        "-c",
+        "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.c",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/x86_64/adapter.o"
+      ],
+      "link_command": [
+        "/Users/froran/.rustup/toolchains/nightly-2026-11-14-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-lld",
+        "-flavor",
+        "gnu",
+        "-r",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/x86_64/uacpi-core.o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/x86_64/adapter.o",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/x86_64/worker-core.o"
+      ],
+      "adapter_sha256": "1ede41439831e355301e697a490ee9bd9e05f14548efd0fe8e36b0d8745753bf",
+      "linked_sha256": "7a5fb761f29089a3cc9cfca84c048f5d411fb7d5e2f6fb6549203106bc298bac",
+      "headers": [
+        {
+          "path": "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.c",
+          "kind": "translation-unit",
+          "sha256": "442211e4ddd5c6779aa658d7d9fb6d58b2d72af680c1f059cea6e04c5f999d9d"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+          "kind": "policy-interface",
+          "sha256": "cdac251303c6e280b4bb9c64adde87a4b4b54a9e0600c2b5db5e72558a0ca606"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/status.h",
+          "kind": "pinned-engine",
+          "sha256": "436229a8515e01d298b3c3ad5d1e062ea914cc30058a58eb77e6fe67486616ab"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/internal/compiler.h",
+          "kind": "pinned-engine",
+          "sha256": "98588a76becd6f0863b7f8db30bbe34b5cd4c7a7b702054686c30bf3540a7f74"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/compiler.h",
+          "kind": "pinned-engine",
+          "sha256": "8b1a9498d30b301d5cb557e4500d14380d2b8d77f01220e46000b17abb189181"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/types.h",
+          "kind": "pinned-engine",
+          "sha256": "6e7e3f4392006ffdc78cd47a43fc9c251c0b83f69d9bb535df43f0a79d92ec46"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stdbool.h",
+          "kind": "compiler-builtin",
+          "sha256": "48655faf4ebd4ca0af26a1ee8e3e16f8dc68385c9cd550ffb3629320681305b3"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stdint.h",
+          "kind": "compiler-builtin",
+          "sha256": "f43783466c93f77a6464274ebf18f9e4cc46f0d90770ddee2993c6cf39f7514f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stddef.h",
+          "kind": "compiler-builtin",
+          "sha256": "e8d92dad1b380f2f2130fd7aa446bcb4fc923f7062a41c7c35beb4913093a8f5"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_header_macro.h",
+          "kind": "compiler-builtin",
+          "sha256": "4cf46e8fbb809df048eecbbd63686fa741da27afa8db4245bd1f61c1fb1611dc"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_ptrdiff_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "b4178a57f3711b7013cba747a72a2f178c29fa9364e77d75b2159754072ced43"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_size_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_wchar_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_null.h",
+          "kind": "compiler-builtin",
+          "sha256": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_max_align_t.h",
+          "kind": "compiler-builtin",
+          "sha256": "3c1e4de47f4f06b35e2c5890d670052e84f716760505ff51b022fc8b21a9400f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stddef_offsetof.h",
+          "kind": "compiler-builtin",
+          "sha256": "e5f0f4ff8ff5fc6a1cc8b535f5065f1728eadd2bf1e1401f021f803ec7b4222f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/stdarg.h",
+          "kind": "compiler-builtin",
+          "sha256": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_header_macro.h",
+          "kind": "compiler-builtin",
+          "sha256": "7b3fbcc442af2508f36bb2dc98d9ad2b8a1f5c0f5333394fb2159c8bd5ecd5b8"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg___gnuc_va_list.h",
+          "kind": "compiler-builtin",
+          "sha256": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_va_list.h",
+          "kind": "compiler-builtin",
+          "sha256": "81c3055f7033e26e7f53705653bc9d69b5202f25c2692e03b3a4f77ff44a7d76"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_va_arg.h",
+          "kind": "compiler-builtin",
+          "sha256": "274c75a1db86f649439aa3bcc1dead4170725e6f803925c3fc38a2e93307afdc"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg___va_copy.h",
+          "kind": "compiler-builtin",
+          "sha256": "f0a8d3c963338173f2d57b2cbc209dde38c90536107b15eb0cf78166d4caee1f"
+        },
+        {
+          "path": "/Library/Developer/CommandLineTools/usr/lib/clang/21/include/__stdarg_va_copy.h",
+          "kind": "compiler-builtin",
+          "sha256": "bb195f56cb08d4cee6a60bd9f62f34466e8ac4f89f6fed043b044cb2f7ead010"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/helpers.h",
+          "kind": "pinned-engine",
+          "sha256": "4895e37da39497ef8c446b24e57c09b7c0f934b17cab5737ebe61dbc2fc53568"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.h",
+          "kind": "adapter-interface",
+          "sha256": "56e03e88c2663ea36c5039b45471484f5555871293f9b51f297adf45846085cf"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/acpi.h",
+          "kind": "pinned-engine",
+          "sha256": "cbec7701e97c94911c52b7f826e7fc8dd810f7c734c906ccde1f8cab60975263"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/types.h",
+          "kind": "pinned-engine",
+          "sha256": "91f5974df674f2062b2af1b630ebcef25b896c107eb03889e0a6513de1a1f052"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/arch_helpers.h",
+          "kind": "pinned-engine",
+          "sha256": "6d60028f61bf45b913c8be1d5fa32279420de3e73b6002d1c2c60d6656a3535f"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/atomic.h",
+          "kind": "pinned-engine",
+          "sha256": "3fbec9d196b4aaa88aa2792def0a276317032d0f4755e064e2046c445449fc4e"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/platform/config.h",
+          "kind": "pinned-engine",
+          "sha256": "dec92ec24ecc68a2d140b9e309223784b3d52bd4b5eb011998c77116a90113e8"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/log.h",
+          "kind": "pinned-engine",
+          "sha256": "791279ed61edd9914e60b6337389c50a705dd709d38fa34453a4a5aa9e925ea4"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/kernel_api.h",
+          "kind": "pinned-engine",
+          "sha256": "4ee38339d70ed579ca9a8630cd4523f125c61a71e37c8277400e7348b5e50bfc"
+        },
+        {
+          "path": "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include/uacpi/internal/opcodes.h",
+          "kind": "pinned-engine",
+          "sha256": "22812d82cfacfda23a0246708e96e44c64a7231138cb6917cb2ab7b09eaa2a34"
+        }
+      ],
+      "imports": [],
+      "resolved_callbacks": 52,
+      "stack_frames": [
+        {
+          "function": "tools/aml-native/adapter.c:80:knytos_aml_adapter_begin",
+          "bytes": 120,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:58:read_clock",
+          "bytes": 24,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:135:knytos_aml_adapter_seal_inputs",
+          "bytes": 24,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:142:knytos_aml_adapter_finish",
+          "bytes": 24,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:152:knytos_aml_adapter_stats",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:154:knytos_aml_checkpoint",
+          "bytes": 24,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:161:knytos_aml_opcode",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:171:knytos_aml_fault",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:226:uacpi_kernel_alloc",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:173:allocate",
+          "bytes": 56,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:227:uacpi_kernel_free",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:229:uacpi_kernel_get_rsdp",
+          "bytes": 40,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:235:uacpi_kernel_map",
+          "bytes": 40,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:263:uacpi_kernel_unmap",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:274:uacpi_kernel_log",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:275:uacpi_kernel_get_nanoseconds_since_boot",
+          "bytes": 24,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:284:uacpi_kernel_create_semaphore",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:285:uacpi_kernel_free_semaphore",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:286:uacpi_kernel_wait_for_semaphore",
+          "bytes": 40,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:295:uacpi_kernel_signal_semaphore",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:303:uacpi_kernel_get_thread_id",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:304:uacpi_kernel_disable_interrupts",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:310:uacpi_kernel_restore_interrupts",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:316:uacpi_kernel_create_spinlock",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:317:uacpi_kernel_free_spinlock",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:318:uacpi_kernel_lock_spinlock",
+          "bytes": 40,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:327:uacpi_kernel_unlock_spinlock",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:337:uacpi_kernel_stall",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:338:uacpi_kernel_sleep",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:339:uacpi_kernel_create_work_item",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:340:uacpi_kernel_free_work_item",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:341:uacpi_kernel_schedule_work",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:344:uacpi_kernel_wait_for_work_completion",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:345:uacpi_kernel_handle_firmware_request",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:347:uacpi_kernel_install_interrupt_handler",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:349:uacpi_kernel_uninstall_interrupt_handler",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:351:uacpi_kernel_pci_device_open",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:353:uacpi_kernel_pci_device_close",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:354:uacpi_kernel_io_map",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:356:uacpi_kernel_io_unmap",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_io_read8",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_io_write8",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_pci_read8",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:366:uacpi_kernel_pci_write8",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_io_read16",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_io_write16",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_pci_read16",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:367:uacpi_kernel_pci_write16",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_io_read32",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_io_write32",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_pci_read32",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:368:uacpi_kernel_pci_write32",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:374:uacpi_kernel_mmio_read8",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:374:uacpi_kernel_mmio_write8",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:375:uacpi_kernel_mmio_read16",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:375:uacpi_kernel_mmio_write16",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:376:uacpi_kernel_mmio_read32",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:376:uacpi_kernel_mmio_write32",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:377:uacpi_kernel_mmio_read64",
+          "bytes": 8,
+          "kind": "static"
+        },
+        {
+          "function": "tools/aml-native/adapter.c:377:uacpi_kernel_mmio_write64",
+          "bytes": 8,
+          "kind": "static"
+        }
+      ],
+      "writable_static_bytes": 4323568
+    }
+  ],
+  "tests": [
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "allocator"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 0,
+        "peak_bytes": 136,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "allocator-churn"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 0,
+        "peak_bytes": 118784,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "allocator-capacity"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 0,
+        "peak_bytes": 4194304,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "before-begin"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 1,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "sync"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 0,
+        "peak_bytes": 24,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "views"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "config-overlap"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 2,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "config-virtual-overlap"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 2,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "config-overflow"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 2,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "config-rsdp"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 2,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "config-limit"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 2,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "config-clock"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 2,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "live-limit"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 7,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "total-limit"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 7,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "heap-limit"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 6,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "size-overflow"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 6,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "double-free"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 8,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "foreign-free"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 8,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "wrong-kind"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 8,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "deadline"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 4,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "dispatch-limit"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 5,
+        "dispatches": 1,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "clock-overflow"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 3,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "clock-start-failure"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 3,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "clock-reentrant"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 3,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "clock-backwards"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 3,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "clock-failure"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 3,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "map-closed"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 9,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "map-crossing"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 9,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "map-overflow"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 9,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "unmap-foreign"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 10,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "unmap-size"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 10,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "map-limit"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 10,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 1024
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "would-block"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 12,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "semaphore-overflow"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 11,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "recursive-spin"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 11,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "irq-order"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 11,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "held-spin-free"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 11,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "mmio"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 13,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "pci"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 13,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "io"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 13,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "irq"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 13,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "async"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 14,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "sleep"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 12,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "firmware"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 15,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "failure-retention"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 12,
+        "dispatches": 0,
+        "peak_bytes": 24,
+        "retained_bytes": 24,
+        "retained_allocations": 1,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "incomplete"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 18,
+        "dispatches": 0,
+        "peak_bytes": 8,
+        "retained_bytes": 8,
+        "retained_allocations": 1,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "begin-twice"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 1,
+        "dispatches": 0,
+        "peak_bytes": 0,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\MAIN",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "ok"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 116,
+        "peak_bytes": 15864,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\_SB.TPM0._CRS",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "ok"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 0,
+        "dispatches": 118,
+        "peak_bytes": 15960,
+        "retained_bytes": 0,
+        "retained_allocations": 0,
+        "views": 0
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\LOOP",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "dispatch"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 5,
+        "dispatches": 20000,
+        "peak_bytes": 15864,
+        "retained_bytes": 15864,
+        "retained_allocations": 257,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\RECU",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "engine"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 17,
+        "dispatches": 142,
+        "peak_bytes": 56728,
+        "retained_bytes": 40264,
+        "retained_allocations": 273,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\HUGE",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "heap"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 6,
+        "dispatches": 114,
+        "peak_bytes": 15920,
+        "retained_bytes": 15920,
+        "retained_allocations": 259,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\READ",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "input"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 9,
+        "dispatches": 112,
+        "peak_bytes": 15888,
+        "retained_bytes": 15888,
+        "retained_allocations": 258,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\WRIT",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "input"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 9,
+        "dispatches": 115,
+        "peak_bytes": 15888,
+        "retained_bytes": 15888,
+        "retained_allocations": 258,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\IOPR",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "hardware"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 13,
+        "dispatches": 112,
+        "peak_bytes": 15880,
+        "retained_bytes": 15880,
+        "retained_allocations": 258,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\PCI0.DEV0.PCIR",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "hardware"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 13,
+        "dispatches": 112,
+        "peak_bytes": 15960,
+        "retained_bytes": 15928,
+        "retained_allocations": 259,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\SLEP",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "wait"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 12,
+        "dispatches": 113,
+        "peak_bytes": 15864,
+        "retained_bytes": 15864,
+        "retained_allocations": 257,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\STAL",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "wait"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 12,
+        "dispatches": 113,
+        "peak_bytes": 15864,
+        "retained_bytes": 15864,
+        "retained_allocations": 257,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\NOTF",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "opcode"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 16,
+        "dispatches": 111,
+        "peak_bytes": 15832,
+        "retained_bytes": 15832,
+        "retained_allocations": 256,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\DREG",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "opcode"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 16,
+        "dispatches": 111,
+        "peak_bytes": 15832,
+        "retained_bytes": 15832,
+        "retained_allocations": 256,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\BLDR",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "opcode"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 16,
+        "dispatches": 111,
+        "peak_bytes": 15832,
+        "retained_bytes": 15832,
+        "retained_allocations": 256,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\UNLD",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "opcode"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 16,
+        "dispatches": 111,
+        "peak_bytes": 15832,
+        "retained_bytes": 15832,
+        "retained_allocations": 256,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\EWT0",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "wait"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 12,
+        "dispatches": 115,
+        "peak_bytes": 15896,
+        "retained_bytes": 15896,
+        "retained_allocations": 258,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\DLOD",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "opcode"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 16,
+        "dispatches": 112,
+        "peak_bytes": 15832,
+        "retained_bytes": 15832,
+        "retained_allocations": 256,
+        "views": 1
+      }
+    },
+    {
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test",
+        "engine:\\ALIA",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/discovery.aml",
+        "input"
+      ],
+      "exit_code": 0,
+      "observation": {
+        "failure": 9,
+        "dispatches": 112,
+        "peak_bytes": 15888,
+        "retained_bytes": 15888,
+        "retained_allocations": 258,
+        "views": 1
+      }
+    }
+  ],
+  "controls": [
+    {
+      "case": "closed-map",
+      "source_sha256": "20d0f9984ea66bec1e7c9739d754b695da6577690240cc67257b0a502c68b043",
+      "binary_sha256": "6286fe7f5041434fbc5fe12541cb6013873395082785976bff986752f08805b5",
+      "compile_command": [
+        "clang",
+        "-std=c17",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_NATIVE_MMIO",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-I",
+        "/Users/froran/Projects/private/knytos/tools/aml-native",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-closed-map/adapter.c",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/host-common.a",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-closed-map/adapter-test"
+      ],
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-closed-map/adapter-test",
+        "map-closed"
+      ],
+      "exit_code": -6,
+      "outcome": "policy-assertion-rejected"
+    },
+    {
+      "case": "overwrite-failure",
+      "source_sha256": "40d9e5e3c7efd1cf85f7b8d52587e827cbcf4659d4666bc73b3ce660a139e23f",
+      "binary_sha256": "dff4140e3244a9efe12b92f802c82a767bdcc8a54bfa33555d5f0f68fe3fdb4a",
+      "compile_command": [
+        "clang",
+        "-std=c17",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_NATIVE_MMIO",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-I",
+        "/Users/froran/Projects/private/knytos/tools/aml-native",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-overwrite-failure/adapter.c",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/host-common.a",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-overwrite-failure/adapter-test"
+      ],
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-overwrite-failure/adapter-test",
+        "live-limit"
+      ],
+      "exit_code": -6,
+      "outcome": "policy-assertion-rejected"
+    },
+    {
+      "case": "free-after-failure",
+      "source_sha256": "dcf82ceb09718ca47fdaacb9d121a8601b81d696b29b7cae01635fc58d9958b6",
+      "binary_sha256": "a6c90ae0ca78ed95d229e62342460c393c0eac3f3f866edb48d7e97cfbf7455c",
+      "compile_command": [
+        "clang",
+        "-std=c17",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_NATIVE_MMIO",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-I",
+        "/Users/froran/Projects/private/knytos/tools/aml-native",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-free-after-failure/adapter.c",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/host-common.a",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-free-after-failure/adapter-test"
+      ],
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-free-after-failure/adapter-test",
+        "failure-retention"
+      ],
+      "exit_code": -6,
+      "outcome": "policy-assertion-rejected"
+    },
+    {
+      "case": "ignore-deadline",
+      "source_sha256": "03737cb9748d8811b19a013e80aeb35cc44cbf0d6ac3e3e12700feca2b7f6dbf",
+      "binary_sha256": "53890c6d904205e6b2260ae0d2a206e3a95dc74aa1354b5c377549ee29477d9d",
+      "compile_command": [
+        "clang",
+        "-std=c17",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_NATIVE_MMIO",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-I",
+        "/Users/froran/Projects/private/knytos/tools/aml-native",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-ignore-deadline/adapter.c",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/host-common.a",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-ignore-deadline/adapter-test"
+      ],
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-ignore-deadline/adapter-test",
+        "deadline"
+      ],
+      "exit_code": -6,
+      "outcome": "policy-assertion-rejected"
+    },
+    {
+      "case": "ignore-heap-limit",
+      "source_sha256": "d6d04132b5e8b9a55cf8185bcca2823e9b1682780d8796e072a613ab145de871",
+      "binary_sha256": "0be4baa88cbffdec54345808efa5f7f26b9226c96db37a14bbd3220003f262c6",
+      "compile_command": [
+        "clang",
+        "-std=c17",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-DUACPI_REDUCED_HARDWARE",
+        "-DUACPI_NATIVE_MMIO",
+        "-DUACPI_USE_BUILTIN_STRING",
+        "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+        "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+        "-include",
+        "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+        "-I",
+        "/Users/froran/Projects/private/knytos/tools/aml-native",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-ignore-heap-limit/adapter.c",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/host-common.a",
+        "-o",
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-ignore-heap-limit/adapter-test"
+      ],
+      "command": [
+        "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/control-ignore-heap-limit/adapter-test",
+        "heap-limit"
+      ],
+      "exit_code": -6,
+      "outcome": "policy-assertion-rejected"
+    }
+  ],
+  "sources_sha256": {
+    "scripts/test-aml-adapter.py": "cb0bf0deb94f74d03b3d495eb590a50743021c0aa85507908a517c95139384d9",
+    "scripts/build-aml-freestanding.py": "bd752d693d5f0c2bcfd84f065ef0efe65400d25b4ef36a1039e95191f3fcc231",
+    "scripts/run-aml-probe.py": "c826e99745c8e271955775344da73d48316338a355dd4214eeb274bdeaa5a092",
+    "tools/aml-native/adapter.c": "442211e4ddd5c6779aa658d7d9fb6d58b2d72af680c1f059cea6e04c5f999d9d",
+    "tools/aml-native/test-adapter.c": "cf1057560fc6ef8f3b23418a416f7656c51adc740d37e7c007b10a6eb9039781",
+    "tools/aml-native/adapter.h": "56e03e88c2663ea36c5039b45471484f5555871293f9b51f297adf45846085cf",
+    "tools/aml-native/imports.json": "6a788ffccee81960d3e0f4a12423b3b180c2a8fe137b4d32ff66df139d2fae6f",
+    "tools/aml-probe/checkpoint.h": "cdac251303c6e280b4bb9c64adde87a4b4b54a9e0600c2b5db5e72558a0ca606",
+    "tools/aml-probe/engine.patch": "e81ad89e51a517a9d8cbe4841910c1b9eb089fe244298fa694211e4feb8a7ece",
+    "tools/aml-probe/source.lock": "d4b7f8c18cf57b132ecf03cd76258ecf5481d4e00d231e002df931487aa23000",
+    "tools/aml-probe/fixtures/discovery.asl": "391a3c49e0c54093c098ba6697b0e163c89d0d40af96106bd8350f2ecc2759f4"
+  },
+  "core_manifest_sha256": "2762f0a55da32dd8a6e6b206c60c4fb80679b58b3200904b9a2a878bebf58a40",
+  "pin": {
+    "repository": "https://github.com/uACPI/uACPI.git",
+    "revision": "7b85651fb9c0d3f7c8a6c060a1788ce62ed56eaa",
+    "archive_sha256": "6668e4b98e151ef1684843f4a4c483bc5be293c7d156babe5079886a3c732743"
+  },
+  "versions": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+    "ar": "LLVM (http://llvm.org/):\n  LLVM version 22.1.8\n  Optimized build.\n",
+    "readobj": "LLVM (http://llvm.org/):\n  LLVM version 22.1.8\n  Optimized build.\n",
+    "lld": "LLD 23.1.5 (https://github.com/rust-lang/llvm-project.git 0a5579eb649d3634a9c30ac873300cc2944fa070) (compatible with GNU linkers)\n"
+  },
+  "host_compile_command": [
+    "clang",
+    "-std=c17",
+    "-D_POSIX_C_SOURCE=200809L",
+    "-DUACPI_REDUCED_HARDWARE",
+    "-DUACPI_NATIVE_MMIO",
+    "-DUACPI_USE_BUILTIN_STRING",
+    "-DUACPI_DEFAULT_MAX_CALL_STACK_DEPTH=16",
+    "-DUACPI_DEFAULT_LOOP_TIMEOUT_SECONDS=1",
+    "-include",
+    "/Users/froran/Projects/private/knytos/tools/aml-probe/checkpoint.h",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-fno-omit-frame-pointer",
+    "-g",
+    "-O1",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/include",
+    "/Users/froran/Projects/private/knytos/tools/aml-native/adapter.c",
+    "/Users/froran/Projects/private/knytos/tools/aml-native/test-adapter.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/default_handlers.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/event.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/interpreter.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/io.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/mutex.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/namespace.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/notify.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/opcodes.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/opregion.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/osi.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/registers.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/resources.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/sleep.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/stdlib.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/tables.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/types.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/uacpi.c",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/core/engine/source/utilities.c",
+    "-o",
+    "/Users/froran/Projects/private/knytos/target/aml-adapter-complete/adapter-test"
+  ],
+  "binary_sha256": "fb5e6b678a7780a9702acb7f8ae6fe879f14809c2cc325efc3b6108ba33dd9a2",
+  "fixture_sha256": "e4a3604d883c51d8597a2a5e6e124a1dee7c9ed60b464abb84994cf0b9bb36fb",
+  "control_common_archive_sha256": "17f94a592592f1df1065141220132563714204dd9f4bccdf96b2be1c604f5f3f",
+  "control_common_objects_sha256": {
+    "host-common-00.o": "d0f456c1e3ca58895e352ea2ce0c7830261abdbd5c166fed8302bbef5eee37fd",
+    "host-common-01.o": "9f7a9b8fdb8c4f326462e59e177afbf22702475b893f44f0159cac311f0fed39",
+    "host-common-02.o": "7c3defcf52df1febc2fc76e550a62217cee2f310fa2f2e17540a1d6b3920b207",
+    "host-common-03.o": "8da48b5a20aed42cbd9fc24d3979931c9461d131e0f7024a6b2765c813a3e59a",
+    "host-common-04.o": "776e334a24bee087938819e428b4392d0734c4cdf686970ffdda9768f978e50d",
+    "host-common-05.o": "5156c6bd56efa216830cbea89656153dd4a7c2c66aabda67967a61c06f963f8e",
+    "host-common-06.o": "bd7c2d7f96c223b95ce45772d4dc702018f5c5cd58781125fa77ca57a9da0f53",
+    "host-common-07.o": "ada6183c142a7dd21af8bd8a6d7f2add21daaa5be24d191dbf204969826342cd",
+    "host-common-08.o": "3905bf2e00bf52d70e6420c540a77daaf02cf09b00a94998e8d78bfa7061aa92",
+    "host-common-09.o": "468b1de3495c419d0cae907a1384a4569f81fbb46a1d8420e7c64d45791e43f0",
+    "host-common-10.o": "3b19f06633655cf1ff61f50a7f6f3ba2d4ae00e23d90490147e8960cdad2aa9a",
+    "host-common-11.o": "60ef285f7e88e69d50b37be6a4984ed0b9e9cc0b6ed975b98637aa83124fc224",
+    "host-common-12.o": "018510dfe7b0d2468d85884693f7472760e227b6fe942e5e5551f5987556abbc",
+    "host-common-13.o": "facdfdc9b6d56585b80181eccc15706ce233a9dc00d7f57e3afaf536cf17f2cd",
+    "host-common-14.o": "69743b7ba1f4a5643149769d324ccc2af0593557ede3ca3fdba5cbebee74a8ad",
+    "host-common-15.o": "eb901aa546d5dec07b818a6471a726354f132a4687322dc9e8f6ece54c26bd8f",
+    "host-common-16.o": "91aea92203c02cf7345fffb1dde24ec3a537afe5d361bc7e93fe79e34c1e46e8",
+    "host-common-17.o": "9f167b73844a0a842d760e1e4948b51177c261fdf19c18d6675744944d0827df",
+    "host-common-18.o": "31fc33fde0a56539f9f15c285fab0c707615dae98dd7979374c787fcf5d7e5a9"
+  }
+}

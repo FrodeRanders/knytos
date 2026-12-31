@@ -17,6 +17,21 @@ report is useful for a significant investigation or qualification checkpoint.
 
 ## Reports
 
+- [30 December restricted AML callbacks](2026-12-30-aml-adapter.md) records the
+  fixed-image C adapter, two closed target links, 65 sanitized host cases and
+  five mutation controls. Native launch, clock/ownership integration and the
+  custody phase split remain gated.
+
+- [30 December freestanding AML core](2026-12-30-aml-freestanding.md) records
+  two cross-compiled targets, closed callback/header dependencies, static-frame
+  and ELF checks, 14 rejection controls and retained control preflights. It also
+  records the pre-key launch cycle; native execution remains unimplemented.
+
+- [30 December AML namespace observations](2026-12-30-aml-namespace.md) records
+  same-worker engine link resolution, copied static ancestry/status/identity and
+  resources, parser integration, bounded-graph controls and retained preflights.
+  Native ownership/admission and q35 routing remain gated.
+
 - [30 December captured firmware AML](2026-12-30-aml-firmware.md) records opt-in
   catalog export, real Arm/Intel/AMD DSDTs, bounded package observations and
   hardware-denied host evaluation. q35 routing remains rejected at the initial

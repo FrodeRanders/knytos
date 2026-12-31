@@ -144,7 +144,7 @@ def prepare_chain_controls(directory, openssl):
 
 
 def build_signer():
-    channel = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+    channel = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
     # Host tools must build outside the kernel's build-std Cargo configuration.
     subprocess.run(["cargo", "+" + channel, "build", "--locked", "--quiet", "--manifest-path",
                     str(ROOT / "tools/cluster-sign/Cargo.toml")], cwd=tempfile.gettempdir(), check=True)

@@ -29,6 +29,15 @@ or embedded-controller/GPE handling, qualify that operation before admitting the
 platform. General sleep/shutdown (`_PTS`, `_S5` and related transitions) is a
 separate lifecycle gate. Captured Arm PSCI does not implement these operations.
 
+The [current-resource parser](acpi-resources.md) now validates complete buffers
+for an explicit fixed-address/single-interrupt subset without allocation or
+incremental publication. Unsupported descriptors and alternatives reject the
+whole result. Its host tests cover captured Arm/x86 buffers; it has no native
+interpreter or driver caller. The [routing decoder](acpi-routing.md) checks complete
+copied `_PRT` packages with their context, tagged link names and exact descriptor
+indices in host tests. Namespace resolution, resource-source paths, cross-device
+aliases, topology reconciliation and native route admission remain separate gates.
+
 ## Executable firmware and resource authority
 
 Namespace creation and apparently descriptive methods such as `_STA` and `_CRS`
@@ -61,12 +70,14 @@ that profile.
 
 ## Bootstrap placement and engine selection
 
-If discovering the TPM requires AML before key release, the interpreter cannot
-exist only in an encrypted service image unlocked by that TPM. Resolve this
-cycle before selecting placement. A measured and authenticated bootstrap
-component could run a restricted interpreter with explicit region policy;
-a later scheduled domain could host broader evaluation through a scoped resource
-broker. Either placement still needs bounded execution and complete ownership.
+The selected [bootstrap placement](../architecture/acpi-bootstrap.md) is a signed,
+isolated EL0 domain embedded in the authenticated kernel image, available before
+TPM-dependent custody and the ordinary service graph. Its public verifier cannot
+depend on the operational artifact key whose selection needs that discovery.
+Current early admission already owns fixture recipient material; splitting public
+selection from custody remains required. The worker receives no keys or hardware
+grants. A later domain could host broader evaluation through a scoped broker.
+Both phases need bounded execution and complete ownership.
 There is no unsigned bootstrap fallback or implicit permission to execute general
 firmware methods in the kernel.
 
@@ -79,6 +90,15 @@ was compared at `8f187a917b646f81b6d7504946a1f69fc620985a`; configurable executi
 fallible-allocation and panic-free boundaries need more work there. No engine is
 qualified for native admission. Avoid a new ad hoc AML interpreter or byte-pattern
 `_CRS` scanner.
+
+The [freestanding build gate](../../tools/aml-native/README.md) compiles all 18
+engine units for both native architectures, checks the closed strong-import and
+header boundary, ELF permissions and static-frame records, and rejects 14 control
+builds. It executes no engine code. The separate [callback candidate](../../tools/aml-native/adapter.md)
+resolves all required imports in both target links and passes sanitized host
+execution with fixed storage, input-phase closure and sticky hardware denial.
+Native clock/ownership integration, FFI layout, peak stack use, signed image and
+bootstrap launch remain separate gates.
 
 - Enforce instruction/loop, recursion/call-depth, object/heap and elapsed-work
   budgets inside the actual engine. A deadline checked only after evaluation
@@ -100,10 +120,24 @@ The host probe consumes copied DSDT and ordered SSDTs with synthetic reduced
 hardware bootstrap descriptors. Input bytes become read-only before execution;
 all hardware callbacks reject, and the initial table-map phase closes after
 pinning. It makes one bounded scalar/string/buffer/package query. `_CRS` output remains
-raw observed bytes, without a resource grant or complete descriptor validation.
+raw observed bytes, without a resource grant. A separate bounded Rust parser
+checks the supported descriptor subset in host tests; the probe does not
+automatically validate or admit its output through that parser.
 Package observations retain copied values and explicit AML name-path tags;
 no live interpreter pointer escapes. No device enumeration or `_PRT` route is
 admitted. Missing objects retain a distinct `not-found` reason and engine status.
+
+An opt-in same-worker namespace mode now resolves tagged `_PRT` links through
+the engine in the actual query's parent scope before reset. It copies bounded
+ancestry, static status/default markers, root/link identities and their own
+resource buffers. No further AML executes while those static observations are
+collected: method-valued status/identity/resources, aliases, disabled ancestors
+and unsupported identities reject the whole observation. This is a conservative
+host profile, not general device enumeration or a native generation protocol.
+The [probe contract](../../tools/aml-probe/README.md#same-worker-namespace-observations)
+defines the additional graph limits and shared accounting. The
+[namespace checkpoint](../reports/audits/2026-12-30-aml-namespace.md) includes the
+production Rust parser bridge and keeps q35's existing allocation rejection open.
 
 One cumulative budget covers initialization, table loading and the query.
 Defaults are 100,000 dispatch checkpoints, 250 ms observed at checkpoints and
@@ -125,8 +159,9 @@ the worker and cannot publish an earlier result or trigger method replay.
 The [engine checkpoint](../reports/audits/2026-12-30-aml-engine.md) records host
 cases and controls. Successful workers confirm engine heap disposal; errors
 retain remaining process-owned RAM until exit. A host process is not a security
-sandbox against arbitrary native-engine memory corruption. Native placement,
-complete resource parsing and the pre-key dependency remain qualification gates.
+sandbox against arbitrary native-engine memory corruption. Implementing the
+selected native placement, broader resource profiles, native parser integration
+and the pre-key phase split remain qualification gates.
 
 The [firmware checkpoint](../reports/audits/2026-12-30-aml-firmware.md) uses actual
 DSDT bytes exported from the validated catalog during successful QEMU Arm and

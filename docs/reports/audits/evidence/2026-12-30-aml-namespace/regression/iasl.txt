@@ -1,0 +1,81 @@
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     27:     Method (RECU, 0, NotSerialized) { Return (RECU ()) }
+Remark   2098 -                                                                                                Recursive method call ^  (RECU)
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     53:     Method (DREG, 0, NotSerialized) { DataTableRegion (DTRG, "DSDT", "", "") Return (One) }
+Remark   2089 -                                                                                                      Object is not referenced ^  (Name [DTRG] is within a method [DREG])
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     53:     Method (DREG, 0, NotSerialized) { DataTableRegion (DTRG, "DSDT", "", "") Return (One) }
+Remark   2120 -   Control Method should be made Serialized due to creation of named objects within ^  (\DREG)
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     55:     Method (BLDR, 0, NotSerialized) { Load (LDBF, Local0) Return (One) }
+Warning  3144 -                                                                                         Method Local is set but never used ^  (Local0)
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     57:     Method (UNLD, 0, NotSerialized) { Unload (DDBH) Return (One) }
+Warning  3157 -                                                                     Unload is not supported by all operating systems ^ 
+
+/Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl     59:     Method (EWT0, 0, NotSerialized) { Wait (EVNT, Zero) Return (One) }
+Warning  3130 -                                                             Result is not used, possible operator timeout will be missed ^ 
+
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/discovery.asl -    2862 bytes     82 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/discovery.aml -     661 bytes     33 opcodes      49 named objects
+
+Compilation successful. 0 Errors, 3 Warnings, 3 Remarks, 3 Optimizations
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/first.asl -     113 bytes      3 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/first.aml -      61 bytes      3 opcodes       0 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/load-loop.asl -     100 bytes      2 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/load-loop.aml -      46 bytes      1 opcodes       1 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/nested-error.asl -     241 bytes      7 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/nested-error.aml -      82 bytes      3 opcodes       4 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/tools/aml-probe/fixtures/second.asl -     112 bytes      3 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/second.aml -      62 bytes      3 opcodes       0 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/target/aml-namespace-regression/package-depth.asl -     230 bytes      2 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/package-depth.aml -      72 bytes      1 opcodes       1 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 9 Optimizations
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Copyright (c) 2000 - 2026 Intel Corporation
+
+ASL Input:     /Users/froran/Projects/private/knytos/target/aml-namespace-regression/package-nodes.asl -    5465 bytes      2 keywords      0 source lines
+AML Output:    /Users/froran/Projects/private/knytos/target/aml-namespace-regression/package-nodes.aml -    1137 bytes      1 opcodes       1 named objects
+
+Compilation successful. 0 Errors, 0 Warnings, 0 Remarks, 0 Optimizations

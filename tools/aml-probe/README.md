@@ -80,11 +80,62 @@ Strings include their terminator in the hex view and explicitly mark AML name
 paths; those paths are descriptions, not live object handles or device authority.
 Unknown types and any aggregate limit reject without publishing a prefix.
 Missing queried objects retain the distinct `not-found` reason and engine status.
-Enumeration, hierarchical device admission and complete `_CRS`/`_PRT`
-resource validation are not implemented. Raw `_CRS` bytes do not grant MMIO or IRQ
+Enumeration, hierarchical device admission and native routing are not
+implemented. Separate [resource](../../docs/reference/acpi-resources.md) and
+[routing](../../docs/reference/acpi-routing.md) parsers check an explicit `_CRS`
+subset and complete copied `_PRT` packages with exact descriptor indices in host tests; this
+probe still emits raw observations without invoking that parser or admitting
+resources. Raw `_CRS` bytes do not grant MMIO or IRQ
 authority. Errors retain remaining process-owned RAM, forbid replay and publish
 no partial query value. The host process is not a security sandbox for arbitrary
 native-engine memory corruption.
+
+## Same-worker namespace observations
+
+With supplied tables, `--namespace --method '\_SB.PCI0._PRT'` selects an
+opt-in namespace observation. The engine finds the exact `_PRT` node, derives
+its parent scope and evaluates it once. While that result and namespace remain
+live, the adapter resolves tagged link objects through the engine's AML-name-path
+resolver. Ordinary lookup cannot replace its upward single-segment search.
+
+After the initial query, only static objects are inspected. `_STA`, `_HID` or
+`_CRS` methods reject before execution; alias nodes and unsupported types reject.
+Each device ancestor must be present, enabled and functioning under this
+conservative profile. Missing `_STA` is recorded separately with the ACPI default
+`0x0F`; malformed, disabled and method-valued status never use that default.
+The root must have static `PNP0A08`/`PNP0A03` identity and links `PNP0C0F`, as
+strings or compressed EISA integers. Root/link `_CRS` buffers are copied from
+those same nodes. They still need the separate Rust resource parser.
+
+The `namespace` result contains copied canonical paths, parent indices, status
+and its default marker, root/link identity and resource values, and one link
+index per routing row. Indices identify only this worker snapshot. Private node
+pointers are cleared before engine reset and no live object enters the output.
+There is no subsequent AML execution between these static observations. The
+initial query and module loading can execute AML and change namespace state.
+
+Bounds are 64 ancestry nodes, 32 links, 128 rows, depth eight, 64 bytes per
+canonical path and 512 metadata steps. Paths and attribute values share the
+existing 4096-byte payload owner, and copied values share its 1024-node limit.
+Metadata also consumes the original elapsed/heap/allocation budgets. No budget
+is restarted, and any failure rejects the entire observation. The process is
+single-threaded; this is not a native concurrent namespace/generation protocol.
+
+Run the sanitized synthetic, firmware and mutation campaign with:
+
+```sh
+python3 -B scripts/run-aml-namespace-test.py \
+  --capture target/aml-firmware-arm-tables \
+  --capture target/aml-firmware-intel-tables \
+  --capture target/aml-firmware-amd-tables \
+  --output target/aml-namespace-qualification
+python3 -B scripts/tests/test-acpi-routing.py \
+  --namespace target/aml-namespace-qualification/results.json
+```
+
+Use the [namespace checkpoint](../../docs/reports/audits/2026-12-30-aml-namespace.md)
+for captured identities, results and limits. Native placement, region brokerage,
+dynamic status/resources, topology reconciliation and device admission remain open.
 
 ## Reviewed local engine patch
 

@@ -16,7 +16,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/scripts/lib/signing-policy.sh"
 knytos_require_development_trust
-SIGN_TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/rust-toolchain.toml")"
+SIGN_TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/tools/cluster-sign/rust-toolchain.toml")"
 BUNDLE="${1:?usage: sign-service-elfs.sh <bundle-dir> [service-name ...]}"
 shift
 BUNDLE="$(cd "$BUNDLE" && pwd)"

@@ -355,6 +355,69 @@ IPC ABI and memory-message lifecycle.
 
 ---
 
+### 2.7 Composite: resource management, attribution and temporal authority
+
+Composite belongs in Knytos' prior-art comparisons. Its relevance is
+architectural; this comparison does not establish that Knytos derives from its
+implementation. The direct Xous/Sitas design sources remain as described above.
+The comparison uses published mechanisms, rather than treating every Composite
+research result as one qualified implementation. The [repository README](https://github.com/gwsystems/composite)
+distinguishes the component system on `main`, the SPECK work on `ppos`, and
+the largely integrated `tcaps` branch.
+
+Gabriel Parmer's [What are Capability-Based Systems?](https://faculty.cs.gwu.edu/gparmer/posts/2016-10-31-capability-based-systems.html)
+(31 October 2016, accessible at this faculty mirror of the supplied URL)
+describes authority through per-component capability tables, rights that cannot
+increase through delegation, explicit bootstrap grants, and several distinct
+revocation models. These are directly relevant to Knytos' local authority
+boundary. Its discussion of confinement is a design motivation, not evidence
+that Knytos proves information-flow isolation. A linear Rust owner prevents
+accidental local duplication; it does not prevent an authorized service from
+delegating authority or disclosing data.
+
+The companion [Capability-based OS Design](https://www2.seas.gwu.edu/~gparmer/posts/2016-04-06-capability-based-design.html)
+(6 April 2016) explains a more specific difference. Composite gives selected
+managers capabilities to resource tables, including capability tables and page
+tables. Controlled copy/delete operations support userspace sharing policies
+without a kernel-maintained delegation tree. This makes the authority of each
+manager part of the security design.
+
+| Mechanism in the cited Composite work | Current Knytos relationship and implication |
+| --- | --- |
+| Component-based policy, including user-level scheduling and memory management ([project overview](https://composite.seas.gwu.edu/)) | Naming, grant policy and service protocols run in userspace, but the supervisor, physical memory management and scheduler remain in the kernel. Moving them would require a new explicit authority and failure contract. |
+| Higher-order resource tables (2016 design article) | Knytos has kernel-managed typed namespaces and monotonically issued handles, not a public capability to edit another domain's capability/page table. It also lacks a general delegation tree. Closing a handle, destroying an object and selectively revoking delegated descendants are different operations; the last remains open. See [capabilities](../manual-v2/chapters/04-capabilities.tex). |
+| One schedulable entity follows invocations across protection domains ([thread-migration study](https://www2.seas.gwu.edu/~gparmer/publications/ospert10.pdf), 2010) | Knytos enqueues requests for independently scheduled services and retains `PendingCall`/`ReplyToken` owners. This supports shard concurrency but does not carry the client's CPU budget into server execution. Here Composite's “migration” concerns protection domains, not Knytos' separate cross-LP migration mechanism. |
+| Temporal capabilities delegate finite CPU budgets and constrain interference across scheduler domains ([TCaps](https://www2.seas.gwu.edu/~gparmer/publications/rtss17tcaps.pdf), RTSS 2017) | Knytos' per-LP round-robin scheduler has no corresponding delegable execution budget. Allocation sponsorship, thread limits, absolute deadlines and cancellation do not account for CPU consumed by a server on a client's behalf. See [scheduler implementation](../../crates/catten/src/cpu/scheduler/lp_schedulers/round_robin.rs) and [backing sponsorship](../reference/principal-backing-admission.md). |
+| Lock-less kernel objects and quiescence before reuse ([SPECK](https://www2.seas.gwu.edu/~gparmer/publications/rtas15speck.pdf), RTAS 2015) | Knytos retains locks and shared registries. Its exact-root owners and confirmed CPU/device invalidation govern release. SPECK is useful comparison material for contention and reuse, but its kernel execution-time assumptions cannot justify a fixed sleep as Knytos' completion proof. |
+| Component microreboots and interface state machines reconstruct state ([C3](https://www2.seas.gwu.edu/~gparmer/publications/rtss13_c3.pdf), RTSS 2013) | Knytos has generation-fenced replacement and protocol-specific state handoff. Reconnection alone does not reconstruct service state or authorize replay of an uncertain mutation. C3 suggests explicit interface recovery specifications; it does not close Knytos' device cleanup or replay obligations. |
+
+#### Consequences for the security work
+
+The highest-value follow-up is **CPU attribution across asynchronous services**.
+Knytos authenticates the immediate caller in its [IPC envelope](../reference/ipc-receive.md)
+and retains original allocation sponsors in covered owner families. A broker's
+downstream call authenticates that broker; an arbitrary original-client field
+cannot supply transitive authority or CPU funding. Before choosing a temporal
+capability mechanism, specify who funds queued, executing, deferred and nested
+work, how that funding is authorized, and what remains charged after timeout,
+cancellation or client death. Essential cleanup also needs progress when client
+funding is exhausted. This is a research/design task, not an implemented guarantee.
+
+Keep the existing [essential-service progress gate](../reference/security-remediation.md#sec-07-bounded-resource-admission)
+open. Qualify a shared service under hostile request load alongside healthy
+clients, management, timers and teardown; measure per-client service CPU and
+latency as well as retained storage. Fixed queue limits and passing allocation
+tests cannot establish temporal isolation.
+
+For revocation, specify the required policy before choosing between derivation
+tracking, service indirection or privileged table management. Test it against
+forwarded authority, outstanding loans and replacement generations. For recovery,
+define which interface transitions can be reconstructed or retried and which
+must report uncertainty. Neither comparison calls for replacing Knytos' current
+IPC model or broadening userspace page-table authority without that analysis.
+
+---
+
 ## 3. A critical counterargument: transparent distribution
 
 The networking document states:
@@ -1101,6 +1164,11 @@ For architecture refinement, the most useful reading order is:
 12. **TUF and SWIM**
     Ground the signing/bootstrap and auto-discovery halves of the cluster vision.
 
+13. **Composite, Temporal Capabilities, SPECK and C3**
+    Compare service CPU attribution, configurable capability management,
+    quiescence and interface-driven recovery. Section 2.7 identifies the current
+    Knytos boundaries and follow-up questions.
+
 ---
 
 ## 14. Overall assessment
@@ -1472,6 +1540,7 @@ The inheritance is easiest to understand by strength:
 | **Mechanism adopted and changed** | EROS/seL4 authority; Singularity ownership transfer; Barrelfish explicit messages; MINIX service recovery; completion-ring I/O | Implemented in bounded local forms; not a compatibility claim or refinement of those systems |
 | **Focused protocol adopted** | Raft replication; rendezvous placement; Ed25519/SHA-256 artifact verification; RFC 9180 HPKE | Implemented and tested in bounded forms across catalog replication, replica placement, DSR ingress, and role-separated connector launch |
 | **Architecture informed by** | Amoeba distributed invocation; IX/DPDK/Arrakis fast paths; Borg/Kubernetes reconciliation; Maglev/CRUSH stable placement; Nix/TUF/Uptane/in-toto trust and artifacts; SPIFFE workload identity | Implemented cluster foundations with production-scale policy, recovery, and trust lifecycle still open |
+| **Relevant comparative prior art** | Composite resource-table policy; temporal capabilities; SPECK quiescence; C3 interface recovery | Comparative research, without a claim of implementation ancestry. Delegable CPU budgets and general transitive revocation remain open. |
 | **Explicitly rejected or narrowed** | Failure-transparent remote calls; arbitrary transparent process migration; language-only isolation; direct device access by ordinary applications | Remote uncertainty is visible; migration is protocol-specific; MMU/IOMMU and capabilities enforce isolation; drivers retain device authority |
 
 The distinctive Knytos idea is therefore not any single borrowed

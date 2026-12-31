@@ -42,7 +42,7 @@ class CiRuntimeInputs(unittest.TestCase):
         self.assertNotIn('SITAS_REV:', self.workflow)
         self.assertNotIn('gautelis/sitas', self.workflow)
         # Every job using Cargo's workspace needs preparation in its own checkout.
-        jobs = re.split(r'(?m)^  [a-z-]+:\n', self.workflow)[1:]
+        jobs = re.split(r'(?m)^  [a-z0-9-]+:\n', self.workflow)[1:]
         count = 0
         for job in jobs:
             if any(marker in job for marker in ('cargo fmt ', 'cargo clippy ', 'cargo build ',
@@ -62,15 +62,33 @@ class CiRuntimeInputs(unittest.TestCase):
             self.assertIn("warnings", flags)
             self.assertIn("-D", flags)
 
-    def test_ci_toolchains_match_the_repository_pin(self):
+    def test_ci_toolchains_match_the_host_and_target_pins(self):
         channel = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        host = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
         count = 0
         for workflow in (ROOT / ".github/workflows").glob("*.yml"):
-            for pin in re.findall(r"^\s+toolchain:\s+(\S+)\s*$", workflow.read_text(), re.MULTILINE):
-                with self.subTest(workflow=workflow.name, toolchain=pin):
-                    self.assertEqual(pin, channel)
+            steps = re.split(r"(?m)^      - name: ", workflow.read_text())[1:]
+            for step in steps:
+                pin = re.search(r"^\s+toolchain:\s+(\S+)\s*$", step, re.MULTILINE)
+                if pin is None:
+                    continue
+                expected = host if step.startswith("Install pinned host Rust\n") else channel
+                with self.subTest(workflow=workflow.name, step=step.splitlines()[0]):
+                    self.assertEqual(pin.group(1), expected)
                 count += 1
         self.assertGreater(count, 0)
+
+    def test_target_jobs_install_the_host_signer_compiler_on_fresh_runners(self):
+        channel = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        host = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        blocks = re.split(r"(?m)^  ([a-z0-9-]+):\n", self.workflow)
+        jobs = dict(zip(blocks[1::2], blocks[2::2]))
+        for name in ("clippy", "host-tests", "sdk-portability", "el0-build", "build", "test"):
+            with self.subTest(job=name):
+                # The target compiler cannot build the stable host signer by
+                # accident, and +VERSION cannot rely on a preinstalled toolchain.
+                self.assertIn(f"toolchain: {host}\n", jobs[name])
+                self.assertIn(f"toolchain: {channel}\n", jobs[name])
 
     def test_ci_inspects_the_declared_kernel_binary_instead_of_the_package_name(self):
         kernel = tomllib.loads((ROOT / "crates/catten/Cargo.toml").read_text())

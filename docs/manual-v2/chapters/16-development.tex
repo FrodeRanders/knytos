@@ -6,11 +6,20 @@ This chapter gives the current build, boot, test, and code-reading workflow.
 \section{Prerequisites}
 
 \begin{itemize}
-    \item \textbf{Rust nightly}, installed via \texttt{rustup}. The exact
-        toolchain is pinned in the repository's
+    \item \textbf{Two pinned Rust toolchains}, installed via \texttt{rustup}.
+        Kernel/runtime, UEFI images and allocator-backed shared ownership retain
+        nightly, pinned in
         \repofiletext|rust-toolchain.toml|{\texttt{rust-}\allowbreak\texttt{toolchain.toml}}, so
         do not copy a version
         from this manual.
+        Host signing, fixture tools and qualified library suites use stable
+        Rust 1.101.0, pinned in
+        \repofiletext|tools/cluster-sign/rust-toolchain.toml|{the signer toolchain file}.
+        \path{scripts/run-stable-host-checks.sh} runs the stable suites and
+        \path{scripts/run-host-tests.sh} combines them with the remaining nightly
+        harnesses. SDK schema 3 binds separate host and target compiler pins;
+        logic tests and signing use stable while target builds keep nightly.
+        See \repofiletext|docs/reference/rust-toolchains.md|{toolchain selection}.
     \item \textbf{QEMU} for AArch64 (\texttt{qemu-system-aarch64}) or x86-64
         (\texttt{qemu-system-x86\_64}). On macOS, TCG is the default and HVF
         is opt-in. Networking and network-backed services are enabled by
@@ -284,7 +293,43 @@ device authority. An opt-in native fixture now exports copied DSDT/SSDT bytes
 for host evaluation. Arm raw routing and link buffers are observed; q35 routing
 still rejects at the initial live-allocation cap, and region-dependent queries
 remain denied. Copied package results have shared payload/node/depth limits.
+A separate allocation-free Rust parser validates complete \texttt{\_CRS}
+buffers for a fixed-address/single-interrupt profile. Unsupported descriptors,
+alternatives, unresolved source tails and conflicts reject the whole result.
+It preserves translated extents, producer/consumer roles and interrupt flags;
+firmware memory hints do not select CPU cache attributes. Host tests cover
+the captured Arm/x86 buffers, but no boot or driver path invokes the parser.
+See \repofiletext|docs/reference/acpi-resources.md|{the resource profile}.
+A bounded \texttt{\_PRT} decoder now checks complete four-field packages,
+all-functions device addresses, pin/index bounds, tagged link names and their
+originating scope. Duplicate device/pin pairs reject. Link selection uses the
+exact resource-descriptor ordinal and preserves ISA/GSI and electrical flags.
+Standalone parser checks cover all 128 captured Arm rows with fixture link
+associations; the decoder itself does not resolve namespace objects. See
+\repofiletext|docs/reference/acpi-routing.md|{route description boundaries}.
+An opt-in host mode now resolves tagged links through the same engine before
+reset, retaining actual query context, ancestry and static status, identity and
+resource observations. It runs no further AML while collecting those members;
+methods, aliases, unsupported identity or disabled ancestors reject the whole
+result. Missing status carries an explicit default marker. The copied graph
+feeds the Rust parsers, but its indices are not native namespace generations.
 Native ownership, interrupt-mode initialization and resource admission remain gates.
+The selected native placement is a signed isolated public bootstrap domain
+embedded in the authenticated kernel image, with an independent public verifier
+and no keys or hardware grants. Current early admission already owns fixture
+recipient material; public selection and later custody still need separation.
+The complete 18-unit C core cross-compiles for Arm and x86 with a closed
+52-import boundary, static-frame and ELF checks, and 14 rejection controls.
+The separate restricted C callback candidate now resolves every required import
+in both target links and passes 65 sanitized host cases plus five mutation
+controls. It uses fixed private image storage, closes input mapping before
+evaluation and retains state after a sticky failure. Its logical IRQ tokens
+never change CPU interrupt state. Native clock access, single-thread launch,
+image/input/stack ownership and the signed worker remain gates. Private cleanup
+counters grant no kernel retirement authority. Per-function stack records do
+not bound peak stack use. See
+\repofiletext|docs/architecture/acpi-bootstrap.md|{bootstrap placement} and
+\repofiletext|tools/aml-native/adapter.md|{the restricted callback contract}.
 See \repofiletext|docs/reference/boot-installation.md|{the boot installation reference}.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false]

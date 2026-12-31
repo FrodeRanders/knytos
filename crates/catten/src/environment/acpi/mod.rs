@@ -7,6 +7,8 @@ pub mod aml;
 #[cfg(feature = "acpi_capture_test")]
 mod capture;
 pub mod catalog;
+pub mod resources;
+pub mod routing;
 pub mod sdt;
 mod snapshot;
 pub use sdt::early::Error;

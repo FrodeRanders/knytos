@@ -28,6 +28,15 @@ Supported boot profiles and their authoritative input must be selected
 explicitly. A rejected description must not trigger access through another
 description or a guessed QEMU address.
 
+The [current-resource parser](acpi-resources.md) checks complete `_CRS` buffers
+for an explicit fixed-address/single-interrupt profile without allocation.
+Captured Arm/x86 buffers pass host tests. The [routing decoder](acpi-routing.md)
+likewise checks complete copied `_PRT` packages and exact link descriptor indices.
+Neither has a boot or driver caller. A host-only [same-worker namespace mode](../../tools/aml-probe/README.md#same-worker-namespace-observations)
+now supplies engine-resolved links and copied static ancestry/status/identity/resources.
+Unsupported resources reject without a prefix and native namespace/device
+admission remains open.
+
 ## Captured firmware catalog
 
 The BSP requires the project's Limine base revision 6 contract and captures the
@@ -246,7 +255,12 @@ injection mechanism; none establishes general SBSA or physical qualification.
 
 The [namespace integration contract](acpi-namespace.md) defines the first AML
 consumer results, operation-region authority, execution budgets and pre-key
-bootstrap dependency. Interpreter integration remains pending.
+bootstrap dependency. The selected [isolated public bootstrap](../architecture/acpi-bootstrap.md)
+precedes custody; its [freestanding C-core gate](../../tools/aml-native/README.md)
+qualifies compilation and object dependencies on both architectures. The
+[restricted callback candidate](../../tools/aml-native/adapter.md) has two-target
+links and sanitized host execution. Native clock/ownership integration, signed
+worker launch, phase separation and interpreter integration remain pending.
 
 The [catalog checkpoint](../reports/audits/2026-12-30-acpi-catalog.md) records
 backing/copy rejection coverage, native boot/shutdown and TPM handoff results.

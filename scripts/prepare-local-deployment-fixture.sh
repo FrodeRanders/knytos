@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUNDLE="${1:?expected native signed service bundle}"
 OUTPUT="${2:?expected signed fixture output path}"
 source "$ROOT/scripts/lib/signing-policy.sh"
-TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/rust-toolchain.toml")"
+TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/tools/cluster-sign/rust-toolchain.toml")"
 (cd /tmp && cargo +"$TOOLCHAIN" build --locked --quiet --manifest-path "$ROOT/tools/cluster-sign/Cargo.toml")
 SIGNER="$ROOT/target/debug/cluster-sign"
 VARIANTS=()

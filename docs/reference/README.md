@@ -11,6 +11,10 @@ should be updated with the implementation when those contracts change.
 - [Platform discovery boundaries](platform-discovery.md) — working ACPI readers,
   unfinished AML/device-tree backends, fixed-profile assumptions and acceptance.
 
+- [ACPI current resources](acpi-resources.md) — bounded complete-buffer decoding,
+  fixed-address/single-interrupt profile and remaining admission boundaries.
+- [ACPI PCI routing](acpi-routing.md) — complete package/context decoding, tagged
+  link names, exact descriptor ordinals and remaining native routing gates.
 - [ACPI namespace integration](acpi-namespace.md) — required discovery results,
   executable-firmware authority, budgets and bootstrap placement gates.
 - [Subsystem contributor contracts](contributor-contracts.md) — detailed rules
@@ -125,3 +129,5 @@ should be updated with the implementation when those contracts change.
 - [Name-service generation operations](name-service-generations.md) — complete identity records, principal fencing and owned CQ cleanup.
 
 - [Dependency advisory gate](dependency-advisories.md) — Scanner/policy inputs, failure semantics and current dependency blockers.
+- [Rust toolchains](rust-toolchains.md) — Stable host selection, retained nightly
+  target builds, qualified package suites and the two SDK compiler pins.

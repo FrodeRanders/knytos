@@ -60,7 +60,7 @@ raise SystemExit(int(os.environ.get('BUILD_EXIT','0')))
         self.assertEqual(result.returncode, 0, result.stderr)
         builds = [json.loads(line) for line in self.cargo_log.read_text().splitlines()]
         self.assertEqual(len(builds), 1)
-        channel = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        channel = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
         self.assertEqual(builds[0]["args"][:2], ["+" + channel, "build"])
         self.assertIn("--locked", builds[0]["args"])
         self.assertEqual(Path(builds[0]["cwd"]), Path("/tmp").resolve())

@@ -405,9 +405,10 @@ mod tests {
         assert_eq!(device.rx_bytes, 64);
         // Once the reservation succeeds the queued frame is handed over.
         device.tx_scratch = Some(0);
-        let (rx, tx) = device.receive(now).unwrap();
-        rx.consume(|frame| assert_eq!(frame.len(), 64));
-        drop(tx);
+        {
+            let (rx, _tx) = device.receive(now).unwrap();
+            rx.consume(|frame| assert_eq!(frame.len(), 64));
+        }
         device.tx_scratch = None;
     }
 

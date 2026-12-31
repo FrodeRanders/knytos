@@ -22,6 +22,9 @@ logic, and external managed infrastructure at explicit boundaries.
   adapters, SDK distribution and host testing, grounded in the existing owners.
 - [Native C execution environment](c-runtime.md) — implemented single-threaded
   C ABI, libc and startup profile, with future ownership and threading rules.
+- [Restricted AML bootstrap](acpi-bootstrap.md) — selected isolated public worker,
+  independent bootstrap authentication and the required custody phase split;
+  native integration remains pending.
 - [Networking](networking.md) — native message-oriented distributed services,
   transport layering, discovery, and compatibility networking.
 - [Distributed L2 ingress](distributed-l2-ingress.md) — a cluster-level TCP

@@ -58,6 +58,9 @@ toolchain="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$repo_root/rust-toolchain.t
 host_cargo="$(rustup which --toolchain "$toolchain" cargo)"
 host_rustc="$(rustup which --toolchain "$toolchain" rustc)"
 host_rustdoc="$(rustup which --toolchain "$toolchain" rustdoc)"
+nightly_rustc="$host_rustc"
+stable_toolchain="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$repo_root/tools/cluster-sign/rust-toolchain.toml")"
+host_rustc="$(rustup which --toolchain "$stable_toolchain" rustc)"
 host_work_dir="$(mktemp -d "${TMPDIR:-/tmp}/knytos-host-tests.XXXXXX")"
 trap 'rmdir "$host_work_dir"' EXIT
 
@@ -100,14 +103,14 @@ mkdir -p "$repo_root/target/host-self-tests"
 
 # Thread retirement storage is prepared before publication; linking/filtering
 # and explicit node release run through a host allocation tracer.
-"$host_rustc" --edition=2024 --test \
+"$nightly_rustc" --edition=2024 --test \
     "$repo_root/crates/catten/src/klib/collections/retirement_list.rs" \
     -o "$repo_root/target/host-self-tests/retirement-list-tests"
 "$repo_root/target/host-self-tests/retirement-list-tests"
 
 # Allocation-lifetime admission includes failed preparation, allocator clones,
 # final weak release and deallocation before refund of the private holder.
-"$host_rustc" --edition=2024 --test --crate-name charged_allocator_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name charged_allocator_tests - \
     -o "$repo_root/target/host-self-tests/charged-allocator-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code)]
@@ -120,7 +123,7 @@ EOF
 # Compile the actual observer handles, layout admission and policy. This host
 # mutex adapter supplies serialization; native campaigns qualify IRQ/guard use.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name observer_owner_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name observer_owner_tests - \
     -o "$repo_root/target/host-self-tests/observer-owner-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code, unused_attributes)]
@@ -159,7 +162,7 @@ EOF
 
 # Production ledger growth and retaining ownership, with real buffer-free tracing.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name iommu_ledger_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name iommu_ledger_tests - \
     -o "$repo_root/target/host-self-tests/iommu-ledger-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code, unused_attributes)]
@@ -198,7 +201,7 @@ EOF
 
 # Production object catalogs: original class, retained capacity and real free ordering.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name frame_vector_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name frame_vector_tests - \
     -o "$repo_root/target/host-self-tests/frame-vector-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code, unused_attributes)]
@@ -243,7 +246,7 @@ python3 "$repo_root/scripts/tests/test-frame-tracking.py"
 
 # Production byte allocator: complete growth overlap, real deallocation and original class.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name byte_allocator_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name byte_allocator_tests - \
     -o "$repo_root/target/host-self-tests/byte-allocator-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code, unused_attributes)]
@@ -278,7 +281,7 @@ EOF
 
 # Production fixed service-image cache: byte/count ownership and publication.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name service_image_cache_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name service_image_cache_tests - \
     -o "$repo_root/target/host-self-tests/service-image-cache-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code, unused_attributes)]
@@ -313,7 +316,7 @@ EOF
 
 # Production queued attachment retirement capacity: real deallocation/refund order.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name attachment_storage_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name attachment_storage_tests - \
     -o "$repo_root/target/host-self-tests/attachment-storage-tests" <<EOF
 #![feature(allocator_ext)]
 #![allow(dead_code, unused_attributes)]
@@ -384,7 +387,7 @@ EOF
 # Diagnostic capture uses the production compile-time resource policy too.
 # Compile both modules together rather than treating snapshot.rs as a crate root.
 KNYTOS_RESOURCE_POLICY_FILE="$repo_root/crates/catten/src/resource_policy/defaults.rs" \
-"$host_rustc" --edition=2024 --test --crate-name snapshot_tests - \
+"$nightly_rustc" --edition=2024 --test --crate-name snapshot_tests - \
     -o "$repo_root/target/host-self-tests/snapshot-tests" <<EOF
 #![allow(dead_code)]
 #![feature(allocator_ext)]
@@ -405,7 +408,7 @@ EOF
 
 # Scratch metadata admission/release is architecture independent. Exercise the
 # production allocator directly, including its local metadata-failure adapter.
-"$host_rustc" --edition=2024 --test \
+"$nightly_rustc" --edition=2024 --test \
     "$repo_root/crates/catten/src/memory/object/scratch.rs" \
     -o "$repo_root/target/host-self-tests/scratch-window-tests"
 "$repo_root/target/host-self-tests/scratch-window-tests"
@@ -420,22 +423,16 @@ for manifest_path in "$repo_root"/crates/*/Cargo.toml; do
     manifests+=("${manifest_path#"$repo_root"/}")
 done
 
+bash "$repo_root/scripts/run-stable-host-checks.sh" test
+
 for manifest in "${manifests[@]}"; do
+    package="$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["package"]["name"])' "$repo_root/$manifest")"
+    if rg --quiet --fixed-strings --line-regexp "$package" "$repo_root/.cargo/stable-host-packages"; then continue; fi
     # A package may legitimately disable test harnesses for its freestanding
     # binary targets while retaining host unit tests in its library. Cargo
     # applies `test = false` per target, so let it select the enabled targets.
     features=()
     if [ "$manifest" = "crates/knytos-app/Cargo.toml" ]; then features=(--all-features); fi
-    RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" test --locked \
+    RUSTC="$nightly_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" test --locked \
         --manifest-path "$repo_root/$manifest" "${features[@]}"
 done
-
-RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" test --locked \
-    --manifest-path "$repo_root/tools/boot-guard/Cargo.toml"
-
-RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" test --locked \
-    --manifest-path "$repo_root/tools/cluster-sign/Cargo.toml"
-
-RUSTC="$host_rustc" RUSTDOC="$host_rustdoc" "$host_cargo" run --locked --quiet \
-    --manifest-path "$repo_root/tools/cluster-sign/Cargo.toml" \
-    -- selftest

@@ -16,7 +16,7 @@ if [ "${#ENTRIES[@]}" -ne 0 ]; then
     exit 1
 fi
 SIGNER="${ROOT}/target/debug/cluster-sign"
-TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/rust-toolchain.toml")"
+TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/tools/cluster-sign/rust-toolchain.toml")"
 (cd /tmp && cargo +"$TOOLCHAIN" build --locked --quiet --manifest-path "$ROOT/tools/cluster-sign/Cargo.toml")
 "$SIGNER" generate "$OUTPUT/artifact.hex" "$OUTPUT/artifact.pub"
 "$SIGNER" generate "$OUTPUT/deployment.hex" "$OUTPUT/deployment.pub"

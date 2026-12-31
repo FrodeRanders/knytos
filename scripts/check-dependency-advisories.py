@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 
 
 def validate_report(report):
@@ -31,11 +33,11 @@ def main():
     if not (ROOT / ".cargo/audit.toml").is_file():
         raise ValueError("repository advisory policy is missing")
     expected = (ROOT / ".cargo/audit-version").read_text().strip()
-    version = subprocess.run(["cargo", "audit", "--version"], cwd=ROOT,
+    version = subprocess.run(["cargo", "+" + HOST_TOOLCHAIN, "audit", "--version"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout.strip()
     if version.split()[-1] != expected:
         raise ValueError(f"expected cargo-audit {expected}, got {version}")
-    result = subprocess.run(["cargo", "audit", "--db", str(ROOT / "target/security-audit/advisory-db"),
+    result = subprocess.run(["cargo", "+" + HOST_TOOLCHAIN, "audit", "--db", str(ROOT / "target/security-audit/advisory-db"),
                              "--url", "https://github.com/RustSec/advisory-db.git",
                              "--file", str(ROOT / "Cargo.lock"), "--json", "--deny", "warnings"],
                             cwd=ROOT, stdout=subprocess.PIPE)

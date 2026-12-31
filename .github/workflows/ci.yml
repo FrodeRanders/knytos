@@ -24,20 +24,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pinned Rust nightly
+      - name: Install pinned host Rust
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
         with:
-          toolchain: nightly-2026-11-14
+          toolchain: 1.101.0
 
       - name: Install pinned advisory scanner
         working-directory: ${{ runner.temp }}
         run: |
-          cargo install --locked --version "$(cat "$GITHUB_WORKSPACE/.cargo/audit-version")" cargo-audit
+          cargo +1.101.0 install --locked --version "$(cat "$GITHUB_WORKSPACE/.cargo/audit-version")" cargo-audit
 
       - name: Record advisory inputs
         run: |
-          cargo audit --version
-          sha256sum Cargo.lock .cargo/audit.toml .cargo/audit-version scripts/check-dependency-advisories.py
+          cargo +1.101.0 audit --version
+          sha256sum Cargo.lock .cargo/audit.toml .cargo/audit-version scripts/check-dependency-advisories.py tools/cluster-sign/rust-toolchain.toml
 
       - name: Check complete lockfile, including warnings and yanked packages
         run: python3 scripts/check-dependency-advisories.py
@@ -69,6 +69,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install pinned host Rust
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: 1.101.0
+
       - name: Install pinned Rust nightly
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
         with:
@@ -79,6 +84,8 @@ jobs:
       - name: Lint workspace
         run: |
           python3 scripts/tests/test-kernel-c-flags.py
+          python3 -B scripts/tests/test-acpi-resources.py
+          python3 -B scripts/tests/test-acpi-routing.py
           python3 scripts/resolve-dependencies.py --fetch
           scripts/build-knytos-services.sh --embed
           scripts/build-knytos-user.sh --embed
@@ -106,16 +113,8 @@ jobs:
             --release -Z build-std=core,alloc \
             -- -D warnings
           cd /tmp
-          cargo clippy --locked \
-            --manifest-path "$GITHUB_WORKSPACE/tools/cluster-sign/Cargo.toml" \
-            --all-targets \
-            -- -D warnings
-
-          cargo clippy --locked \
-            --manifest-path "$GITHUB_WORKSPACE/tools/boot-guard/Cargo.toml" \
-            --all-targets -- -D warnings
           for arch in aarch64 x86_64; do
-            cargo clippy --locked \
+            cargo +nightly-2026-11-14 clippy --locked \
               --manifest-path "$GITHUB_WORKSPACE/tools/boot-guard/Cargo.toml" \
               --target "$arch-unknown-uefi" --features public-fixture \
               -- -D warnings
@@ -129,6 +128,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install pinned host Rust
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: 1.101.0
+          components: clippy
+
       - name: Install pinned Rust nightly
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
         with:
@@ -140,6 +145,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
           python3 scripts/resolve-dependencies.py --fetch
           scripts/run-host-tests.sh
+          scripts/run-stable-host-checks.sh clippy
 
   sdk-portability:
     name: Portable SDK source closure
@@ -148,6 +154,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+
+      - name: Install pinned host Rust
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: 1.101.0
 
       - name: Install pinned Rust nightly
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
@@ -210,6 +221,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install pinned host Rust
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: 1.101.0
+
       - name: Install pinned Rust nightly
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
         with:
@@ -235,6 +251,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+
+      - name: Install pinned host Rust
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: 1.101.0
 
       - name: Install pinned Rust nightly
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
@@ -309,6 +330,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+
+      - name: Install pinned host Rust
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: 1.101.0
 
       - name: Install pinned Rust nightly
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master

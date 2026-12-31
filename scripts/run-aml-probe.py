@@ -74,20 +74,21 @@ def materialize(source, output):
     return pin
 
 
-def build(source, binary, log, *, patched):
+def build(source, binary, log, *, patched, adapter=PROBE):
     if patched:
         run(["patch", "--batch", "-p1", "-i", PROBE / "engine.patch"], log, cwd=source)
     command = ["clang", "-std=c17", "-D_POSIX_C_SOURCE=200809L", "-DUACPI_REDUCED_HARDWARE",
                "-DUACPI_NATIVE_MMIO", "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                "-fno-omit-frame-pointer", "-g", "-O1", "-Wall", "-Wextra", "-Werror",
-               "-include", PROBE / "checkpoint.h", "-I", source / "include",
-               PROBE / "probe.c", *sorted((source / "source").glob("*.c")), "-o", binary]
+               "-include", adapter / "checkpoint.h", "-I", source / "include",
+               adapter / "probe.c", *sorted((source / "source").glob("*.c")), "-o", binary]
     run(command, log, timeout=120)
 
 
 def evaluate(binary, dsdt, method, log, *, ssdts=(), steps=100000, heap=4*1024*1024,
-             deadline_ms=250, depth=16, clock="real", timeout=3):
-    command = [str(x) for x in [binary, method, steps, heap, deadline_ms, depth, clock, dsdt, *ssdts]]
+             deadline_ms=250, depth=16, clock="real", timeout=3, namespace=False):
+    query = "@namespace:" + method if namespace else method
+    command = [str(x) for x in [binary, query, steps, heap, deadline_ms, depth, clock, dsdt, *ssdts]]
     # Terminal retention is deliberate in rejected workers. ASan/UBSan remain
     # enabled; a leak-only report is not a physical-release proof. Successful
     # workers independently require the adapter's actual live-byte/count zero.
@@ -241,11 +242,14 @@ def main():
     parser.add_argument("--dsdt", type=Path, help="evaluate this captured DSDT instead of running the synthetic campaign")
     parser.add_argument("--ssdt", type=Path, action="append", default=[])
     parser.add_argument("--method", default="\\MAIN")
+    parser.add_argument("--namespace", action="store_true", help="resolve _PRT links and copy static namespace attributes in the same worker")
     args = parser.parse_args()
     if args.dsdt and args.controls:
         parser.error("--controls applies to the built-in campaign")
     if not args.dsdt and (args.ssdt or args.method != "\\MAIN"):
         parser.error("--ssdt and --method require --dsdt")
+    if args.namespace and not args.dsdt:
+        parser.error("--namespace requires --dsdt and an explicit _PRT --method")
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     output = args.output.resolve()
     result = {"passed": False, "scope": "host-only AML candidate; synthetic reduced FADT; no device admission, native execution or production custody"}
@@ -264,7 +268,7 @@ def main():
         build(output / "engine", binary, output / "build.log", patched=True)
         if args.dsdt:
             result["results"] = [evaluate(binary, supplied[0], args.method,
-                                         output / "query.log", ssdts=supplied[1:])]
+                                         output / "query.log", ssdts=supplied[1:], namespace=args.namespace)]
             result["passed"] = result["results"][0].get("observation", {}).get("accepted", False)
         else:
             fixtures(output)

@@ -27,6 +27,19 @@ a failure simply to obtain a passing repeat.
 
 ## Own the complete operation
 
+Bootstrap authentication must be available before the resource it discovers.
+An interpreter needed to find the TPM cannot depend on a key selected from that
+TPM, an encrypted service image or the ordinary storage/service graph. The
+[restricted AML design](../architecture/acpi-bootstrap.md) separates authenticated
+public execution from later custody. A closed C import inventory and compiler
+stack records are useful integration gates; they do not prove callback behavior,
+peak stack bounds or native isolation.
+The [callback candidate](../../tools/aml-native/adapter.md) keeps arena and
+metadata in one private image, and retains them after failure. Charge the whole
+image at launch: an internal heap budget omits fixed bookkeeping and stacks.
+Private zero counters and host process exit cannot replace exact-domain
+retirement or borrowed-memory completion.
+
 A capability handle, a backing allocation and a root lease each protect different
 things. A safe multi-step operation owns all of them together, including temporary
 metadata, authority reservations, borrowed memory and its current phase. Keep
@@ -465,6 +478,28 @@ share payload/node/depth limits across the whole result and publish no prefix.
 Keep missing descriptions distinct from policy-denied I/O. Capture real firmware
 through the existing validated catalog rather than a second physical scanner;
 bind complete export bytes to actual successful boot artifacts.
+Decode resource templates transactionally: check the whole descriptor stream,
+terminal tag, checksum policy, span arithmetic and supported semantics before
+returning a description. Reject unsupported alternatives or resource-source tails
+rather than keeping an earlier usable prefix. Preserve address translation,
+producer/consumer role, ISA-versus-GSI identity and electrical flags. Firmware
+memory hints cannot select CPU mapping attributes. Description validation still
+needs namespace/topology reconciliation before device authority; see the
+[current-resource profile](../reference/acpi-resources.md).
+Decode routing packages with exact field types and width checks before narrowing.
+An integer source is direct only when it is zero; a link needs an engine-tagged
+name path with its originating scope. Preserve the descriptor ordinal rather
+than selecting the Nth interrupt, and keep ISA/GSI and electrical distinctions.
+Reject duplicate device/pin entries even when identical. Copied path text cannot
+establish namespace identity or authorize route publication; see
+[PCI route descriptions](../reference/acpi-routing.md).
+Retain the actual engine namespace through link resolution and copying; manually
+joining a scope string to a leaf cannot reproduce AML lookup and shadowing.
+For a static observation profile, inspect constant members without invoking
+methods between identity, status and resource reads. A method-valued attribute
+must reject before execution. Record absent-status defaults explicitly, check
+every device ancestor, and reject aliases/unsupported identities. Host snapshot
+indices do not supply native generation ownership or resource admission.
 Capture a complete interrupt profile before secondary startup: a valid early
 entry does not authorize access when later entries are malformed. Preserve
 resource spans and explicit optionality; an address resembling a known board is

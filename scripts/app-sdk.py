@@ -68,6 +68,7 @@ def new_project(sdk, project, lock):
     (project / 'Cargo.toml').write_text('[workspace]\nmembers = ["app", "logic"]\nresolver = "3"\n\n[profile.release]\npanic = "abort"\nlto = true\nopt-level = 3\n')
     (project / 'rust-toolchain.toml').write_text(f'[toolchain]\nchannel = "{lock["toolchain"]}"\ncomponents = ["rust-src", "llvm-tools"]\n')
     (project / 'app/Cargo.toml').write_text(f'[package]\nname = "{name}"\nversion = "0.1.0"\nedition = "2024"\n\n[[bin]]\nname = "{name}"\npath = "src/main.rs"\ntest = false\nbench = false\n\n[dependencies]\nknytos-app = {{ path = {sdk_dependency} }}\n{name}-logic = {{ path = "../logic" }}\n')
+    (project / 'logic/rust-toolchain.toml').write_text(f'[toolchain]\nchannel = "{lock["host_toolchain"]}"\n')
     (project / 'logic/Cargo.toml').write_text(f'[package]\nname = "{name}-logic"\nversion = "0.1.0"\nedition = "2024"\n')
     (project / 'logic/src/lib.rs').write_text('''#![no_std]
 /// Example business rule: quantities must be nonzero and totals must fit.
@@ -114,8 +115,10 @@ def main():
     sdk = Path(__file__).resolve().parent
     lock = checked_sdk(sdk)
     toolchain = lock['toolchain']
+    host_toolchain = lock['host_toolchain']
     if args.command == 'doctor':
         execute(['rustup', 'which', '--toolchain', toolchain, 'rustc'], sdk)
+        execute(['rustup', 'which', '--toolchain', host_toolchain, 'rustc'], sdk)
         print(f'SDK inputs verified; runtime ABI {lock["runtime_abi"]}; Sitas {lock["sitas_revision"]}')
         print('Target builds additionally require rust-src and llvm-tools.')
         return
@@ -132,7 +135,7 @@ def main():
     if hashlib.sha256((sdk / 'sdk.json').read_bytes()).hexdigest() != fingerprint:
         raise ValueError('project SDK differs from its reviewed fingerprint')
     checked_project_sources(sdk, project)
-    cargo = ['cargo', f'+{toolchain}']
+    cargo = ['cargo', f'+{host_toolchain}']
     if args.command == 'test':
         execute(cargo + ['test', '--manifest-path', str(project / 'Cargo.toml'), '-p', plan['name'] + '-logic'], project)
     elif args.command == 'build':

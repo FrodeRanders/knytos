@@ -221,6 +221,75 @@ fn put_u64(bytes: &mut [u8], offset: usize, value: u64) {
     bytes[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
 }
 
+#[derive(Clone, Copy, Default)]
+pub struct DirectoryEntry {
+    pub id: u64,
+    pub flags: u32,
+    pub generation: u32,
+    pub header_lba: u64,
+    pub header_blocks: u32,
+}
+
+pub fn encode_directory(entry: DirectoryEntry, bytes: &mut [u8]) {
+    bytes.fill(0);
+    put_u64(bytes, 0, entry.id);
+    put_u32(bytes, 8, entry.flags);
+    put_u32(bytes, 12, entry.generation);
+    put_u64(bytes, 16, entry.header_lba);
+    put_u32(bytes, 24, entry.header_blocks);
+    put_u32(bytes, 28, crc32(&bytes[..28]) ^ DIR_CRC_SALT);
+}
+
+pub fn decode_directory(bytes: &[u8]) -> Option<DirectoryEntry> {
+    if bytes.len() != DIR_ENTRY_SIZE {
+        return None;
+    }
+    let id = get_u64(bytes, 0)?;
+    if id == 0 && bytes.iter().all(|byte| *byte == 0) {
+        return Some(DirectoryEntry::default());
+    }
+    if get_u32(bytes, 28)? != crc32(&bytes[..28]) ^ DIR_CRC_SALT {
+        return None;
+    }
+    let flags = get_u32(bytes, 8)?;
+    let generation = get_u32(bytes, 12)?;
+    let header_lba = get_u64(bytes, 16)?;
+    let header_blocks = get_u32(bytes, 24)?;
+    if generation == 0
+        || if id == 0 {
+            flags != 0 || header_lba != 0 || header_blocks != 0
+        } else {
+            flags != FLAG_ALLOCATED || header_lba == 0 || header_blocks != 1
+        }
+    {
+        return None;
+    }
+    Some(DirectoryEntry {
+        id,
+        flags,
+        generation,
+        header_lba,
+        header_blocks,
+    })
+}
+
+pub fn newest_directory_entry(
+    first: Option<DirectoryEntry>,
+    second: Option<DirectoryEntry>,
+) -> Option<DirectoryEntry> {
+    match (first, second) {
+        (Some(a), Some(b)) => Some(
+            if a.generation >= b.generation {
+                a
+            } else {
+                b
+            },
+        ),
+        (Some(entry), None) | (None, Some(entry)) => Some(entry),
+        (None, None) => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -389,74 +458,5 @@ mod tests {
         put_u32(&mut retired, 28, crc);
         assert!(decode_directory(&retired).is_none());
         assert!(newest_directory_entry(None, None).is_none());
-    }
-}
-
-#[derive(Clone, Copy, Default)]
-pub struct DirectoryEntry {
-    pub id: u64,
-    pub flags: u32,
-    pub generation: u32,
-    pub header_lba: u64,
-    pub header_blocks: u32,
-}
-
-pub fn encode_directory(entry: DirectoryEntry, bytes: &mut [u8]) {
-    bytes.fill(0);
-    put_u64(bytes, 0, entry.id);
-    put_u32(bytes, 8, entry.flags);
-    put_u32(bytes, 12, entry.generation);
-    put_u64(bytes, 16, entry.header_lba);
-    put_u32(bytes, 24, entry.header_blocks);
-    put_u32(bytes, 28, crc32(&bytes[..28]) ^ DIR_CRC_SALT);
-}
-
-pub fn decode_directory(bytes: &[u8]) -> Option<DirectoryEntry> {
-    if bytes.len() != DIR_ENTRY_SIZE {
-        return None;
-    }
-    let id = get_u64(bytes, 0)?;
-    if id == 0 && bytes.iter().all(|byte| *byte == 0) {
-        return Some(DirectoryEntry::default());
-    }
-    if get_u32(bytes, 28)? != crc32(&bytes[..28]) ^ DIR_CRC_SALT {
-        return None;
-    }
-    let flags = get_u32(bytes, 8)?;
-    let generation = get_u32(bytes, 12)?;
-    let header_lba = get_u64(bytes, 16)?;
-    let header_blocks = get_u32(bytes, 24)?;
-    if generation == 0
-        || if id == 0 {
-            flags != 0 || header_lba != 0 || header_blocks != 0
-        } else {
-            flags != FLAG_ALLOCATED || header_lba == 0 || header_blocks != 1
-        }
-    {
-        return None;
-    }
-    Some(DirectoryEntry {
-        id,
-        flags,
-        generation,
-        header_lba,
-        header_blocks,
-    })
-}
-
-pub fn newest_directory_entry(
-    first: Option<DirectoryEntry>,
-    second: Option<DirectoryEntry>,
-) -> Option<DirectoryEntry> {
-    match (first, second) {
-        (Some(a), Some(b)) => Some(
-            if a.generation >= b.generation {
-                a
-            } else {
-                b
-            },
-        ),
-        (Some(entry), None) | (None, Some(entry)) => Some(entry),
-        (None, None) => None,
     }
 }

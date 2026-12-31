@@ -1,0 +1,8075 @@
+{
+  "header": {
+    "Ident": {
+      "Magic": {
+        "Offset": 0,
+        "Bytes": [
+          127,
+          69,
+          76,
+          70
+        ]
+      },
+      "Class": {
+        "Name": "64-bit",
+        "Value": 2
+      },
+      "DataEncoding": {
+        "Name": "LittleEndian",
+        "Value": 1
+      },
+      "FileVersion": 1,
+      "OS/ABI": {
+        "Name": "SystemV",
+        "Value": 0
+      },
+      "ABIVersion": 0,
+      "Unused": {
+        "Offset": 0,
+        "Bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "Type": "Relocatable (0x1)",
+    "Machine": {
+      "Name": "EM_AARCH64",
+      "Value": 183
+    },
+    "Version": 1,
+    "Entry": 0,
+    "ProgramHeaderOffset": 0,
+    "SectionHeaderOffset": 370080,
+    "Flags": {
+      "Value": 0,
+      "Flags": []
+    },
+    "HeaderSize": 64,
+    "ProgramHeaderEntrySize": 0,
+    "ProgramHeaderCount": 0,
+    "SectionHeaderEntrySize": 64,
+    "SectionHeaderCount": "1073",
+    "StringTableSectionIndex": "1071"
+  },
+  "imports": [
+    "knytos_aml_checkpoint",
+    "knytos_aml_fault",
+    "knytos_aml_opcode",
+    "uacpi_kernel_alloc",
+    "uacpi_kernel_create_semaphore",
+    "uacpi_kernel_create_spinlock",
+    "uacpi_kernel_create_work_item",
+    "uacpi_kernel_disable_interrupts",
+    "uacpi_kernel_free",
+    "uacpi_kernel_free_semaphore",
+    "uacpi_kernel_free_spinlock",
+    "uacpi_kernel_free_work_item",
+    "uacpi_kernel_get_nanoseconds_since_boot",
+    "uacpi_kernel_get_rsdp",
+    "uacpi_kernel_get_thread_id",
+    "uacpi_kernel_handle_firmware_request",
+    "uacpi_kernel_io_map",
+    "uacpi_kernel_io_read16",
+    "uacpi_kernel_io_read32",
+    "uacpi_kernel_io_read8",
+    "uacpi_kernel_io_unmap",
+    "uacpi_kernel_io_write16",
+    "uacpi_kernel_io_write32",
+    "uacpi_kernel_io_write8",
+    "uacpi_kernel_lock_spinlock",
+    "uacpi_kernel_log",
+    "uacpi_kernel_map",
+    "uacpi_kernel_mmio_read16",
+    "uacpi_kernel_mmio_read32",
+    "uacpi_kernel_mmio_read64",
+    "uacpi_kernel_mmio_read8",
+    "uacpi_kernel_mmio_write16",
+    "uacpi_kernel_mmio_write32",
+    "uacpi_kernel_mmio_write64",
+    "uacpi_kernel_mmio_write8",
+    "uacpi_kernel_pci_device_close",
+    "uacpi_kernel_pci_device_open",
+    "uacpi_kernel_pci_read16",
+    "uacpi_kernel_pci_read32",
+    "uacpi_kernel_pci_read8",
+    "uacpi_kernel_pci_write16",
+    "uacpi_kernel_pci_write32",
+    "uacpi_kernel_pci_write8",
+    "uacpi_kernel_restore_interrupts",
+    "uacpi_kernel_schedule_work",
+    "uacpi_kernel_signal_semaphore",
+    "uacpi_kernel_sleep",
+    "uacpi_kernel_stall",
+    "uacpi_kernel_unlock_spinlock",
+    "uacpi_kernel_unmap",
+    "uacpi_kernel_wait_for_semaphore",
+    "uacpi_kernel_wait_for_work_completion"
+  ],
+  "import_bindings": {
+    "uacpi_kernel_alloc": 1,
+    "uacpi_kernel_map": 1,
+    "uacpi_kernel_unmap": 1,
+    "uacpi_kernel_free": 1,
+    "uacpi_kernel_io_map": 1,
+    "uacpi_kernel_io_unmap": 1,
+    "uacpi_kernel_pci_device_close": 1,
+    "uacpi_kernel_pci_device_open": 1,
+    "uacpi_kernel_pci_read8": 1,
+    "knytos_aml_checkpoint": 1,
+    "knytos_aml_opcode": 1,
+    "knytos_aml_fault": 1,
+    "uacpi_kernel_get_nanoseconds_since_boot": 1,
+    "uacpi_kernel_sleep": 1,
+    "uacpi_kernel_stall": 1,
+    "uacpi_kernel_signal_semaphore": 1,
+    "uacpi_kernel_wait_for_semaphore": 1,
+    "uacpi_kernel_handle_firmware_request": 1,
+    "uacpi_kernel_mmio_read16": 1,
+    "uacpi_kernel_mmio_read64": 1,
+    "uacpi_kernel_mmio_read8": 1,
+    "uacpi_kernel_mmio_read32": 1,
+    "uacpi_kernel_mmio_write16": 1,
+    "uacpi_kernel_mmio_write64": 1,
+    "uacpi_kernel_mmio_write8": 1,
+    "uacpi_kernel_mmio_write32": 1,
+    "uacpi_kernel_io_read8": 1,
+    "uacpi_kernel_io_read16": 1,
+    "uacpi_kernel_io_read32": 1,
+    "uacpi_kernel_io_write8": 1,
+    "uacpi_kernel_io_write16": 1,
+    "uacpi_kernel_io_write32": 1,
+    "uacpi_kernel_pci_read16": 1,
+    "uacpi_kernel_pci_read32": 1,
+    "uacpi_kernel_pci_write8": 1,
+    "uacpi_kernel_pci_write16": 1,
+    "uacpi_kernel_pci_write32": 1,
+    "uacpi_kernel_get_thread_id": 1,
+    "uacpi_kernel_free_semaphore": 1,
+    "uacpi_kernel_create_semaphore": 1,
+    "uacpi_kernel_create_work_item": 1,
+    "uacpi_kernel_schedule_work": 1,
+    "uacpi_kernel_free_work_item": 1,
+    "uacpi_kernel_wait_for_work_completion": 1,
+    "uacpi_kernel_lock_spinlock": 1,
+    "uacpi_kernel_unlock_spinlock": 1,
+    "uacpi_kernel_create_spinlock": 1,
+    "uacpi_kernel_free_spinlock": 1,
+    "uacpi_kernel_disable_interrupts": 1,
+    "uacpi_kernel_restore_interrupts": 1,
+    "uacpi_kernel_log": 1,
+    "uacpi_kernel_get_rsdp": 1
+  },
+  "sections": [
+    {
+      "index": 0,
+      "name": "",
+      "flags": 0,
+      "size": 0
+    },
+    {
+      "index": 1,
+      "name": ".text",
+      "flags": 6,
+      "size": 0
+    },
+    {
+      "index": 2,
+      "name": ".text.uacpi_install_default_address_space_handlers",
+      "flags": 6,
+      "size": 136
+    },
+    {
+      "index": 3,
+      "name": ".rela.text.uacpi_install_default_address_space_handlers",
+      "flags": 64,
+      "size": 312
+    },
+    {
+      "index": 4,
+      "name": ".text.handle_memory_region",
+      "flags": 6,
+      "size": 228
+    },
+    {
+      "index": 5,
+      "name": ".rela.text.handle_memory_region",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 6,
+      "name": ".text.handle_io_region",
+      "flags": 6,
+      "size": 924
+    },
+    {
+      "index": 7,
+      "name": ".rela.text.handle_io_region",
+      "flags": 64,
+      "size": 1296
+    },
+    {
+      "index": 8,
+      "name": ".text.handle_pci_region",
+      "flags": 6,
+      "size": 2224
+    },
+    {
+      "index": 9,
+      "name": ".rela.text.handle_pci_region",
+      "flags": 64,
+      "size": 1992
+    },
+    {
+      "index": 10,
+      "name": ".text.handle_table_data_region",
+      "flags": 6,
+      "size": 76
+    },
+    {
+      "index": 11,
+      "name": ".rela.text.handle_table_data_region",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 12,
+      "name": ".text.unlikely.handle_memory_region.cold.1",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 13,
+      "name": ".rela.text.unlikely.handle_memory_region.cold.1",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 14,
+      "name": ".rodata.str1.1",
+      "flags": 50,
+      "size": 19825
+    },
+    {
+      "index": 15,
+      "name": ".rodata.protected_io_ranges",
+      "flags": 2,
+      "size": 102
+    },
+    {
+      "index": 16,
+      "name": ".data.find_pci_root.pci_root_ids",
+      "flags": 3,
+      "size": 24
+    },
+    {
+      "index": 17,
+      "name": ".rela.data.find_pci_root.pci_root_ids",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 18,
+      "name": ".data.pci_region_do_rw.ffs",
+      "flags": 3,
+      "size": 8
+    },
+    {
+      "index": 19,
+      "name": ".comment",
+      "flags": 48,
+      "size": 47
+    },
+    {
+      "index": 20,
+      "name": ".llvm_addrsig",
+      "flags": 2147483648,
+      "size": 237
+    },
+    {
+      "index": 21,
+      "name": ".text.unlikely.uacpi_execute_table",
+      "flags": 6,
+      "size": 252
+    },
+    {
+      "index": 22,
+      "name": ".rela.text.unlikely.uacpi_execute_table",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 23,
+      "name": ".text.unlikely.uacpi_execute_control_method",
+      "flags": 6,
+      "size": 8036
+    },
+    {
+      "index": 24,
+      "name": ".rela.text.unlikely.uacpi_execute_control_method",
+      "flags": 64,
+      "size": 6216
+    },
+    {
+      "index": 25,
+      "name": ".rodata.unlikely.uacpi_execute_control_method",
+      "flags": 2,
+      "size": 120
+    },
+    {
+      "index": 26,
+      "name": ".rodata.cst8",
+      "flags": 18,
+      "size": 8
+    },
+    {
+      "index": 27,
+      "name": ".text.unlikely.prepare_method_call",
+      "flags": 6,
+      "size": 1616
+    },
+    {
+      "index": 28,
+      "name": ".rela.text.unlikely.prepare_method_call",
+      "flags": 64,
+      "size": 912
+    },
+    {
+      "index": 29,
+      "name": ".text.ctx_reload_post_ret",
+      "flags": 6,
+      "size": 528
+    },
+    {
+      "index": 30,
+      "name": ".rela.text.ctx_reload_post_ret",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 31,
+      "name": ".text.unlikely.uacpi_osi",
+      "flags": 6,
+      "size": 252
+    },
+    {
+      "index": 32,
+      "name": ".rela.text.unlikely.uacpi_osi",
+      "flags": 64,
+      "size": 408
+    },
+    {
+      "index": 33,
+      "name": ".text.call_frame_clear",
+      "flags": 6,
+      "size": 288
+    },
+    {
+      "index": 34,
+      "name": ".rela.text.call_frame_clear",
+      "flags": 64,
+      "size": 480
+    },
+    {
+      "index": 35,
+      "name": ".text.unlikely.held_mutexes_array_push",
+      "flags": 6,
+      "size": 224
+    },
+    {
+      "index": 36,
+      "name": ".rela.text.unlikely.held_mutexes_array_push",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 37,
+      "name": ".text.unlikely.code_block_array_alloc",
+      "flags": 6,
+      "size": 208
+    },
+    {
+      "index": 38,
+      "name": ".rela.text.unlikely.code_block_array_alloc",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 39,
+      "name": ".text.frame_reset_post_end_block",
+      "flags": 6,
+      "size": 320
+    },
+    {
+      "index": 40,
+      "name": ".rela.text.frame_reset_post_end_block",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 41,
+      "name": ".text.unlikely.held_mutexes_array_remove_and_release",
+      "flags": 6,
+      "size": 280
+    },
+    {
+      "index": 42,
+      "name": ".rela.text.unlikely.held_mutexes_array_remove_and_release",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 43,
+      "name": ".text.held_mutexes_array_remove_idx",
+      "flags": 6,
+      "size": 176
+    },
+    {
+      "index": 44,
+      "name": ".rela.text.held_mutexes_array_remove_idx",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 45,
+      "name": ".text.pop_op",
+      "flags": 6,
+      "size": 424
+    },
+    {
+      "index": 46,
+      "name": ".rela.text.pop_op",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 47,
+      "name": ".text.trace_named_object_lookup_or_creation_failure",
+      "flags": 6,
+      "size": 464
+    },
+    {
+      "index": 48,
+      "name": ".rela.text.trace_named_object_lookup_or_creation_failure",
+      "flags": 64,
+      "size": 768
+    },
+    {
+      "index": 49,
+      "name": ".text.unlikely.do_install_node_item",
+      "flags": 6,
+      "size": 264
+    },
+    {
+      "index": 50,
+      "name": ".rela.text.unlikely.do_install_node_item",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 51,
+      "name": ".text.unlikely.store_to_target",
+      "flags": 6,
+      "size": 696
+    },
+    {
+      "index": 52,
+      "name": ".rela.text.unlikely.store_to_target",
+      "flags": 64,
+      "size": 768
+    },
+    {
+      "index": 53,
+      "name": ".text.unlikely.name_string_to_path",
+      "flags": 6,
+      "size": 380
+    },
+    {
+      "index": 54,
+      "name": ".rela.text.unlikely.name_string_to_path",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 55,
+      "name": ".text.uninstalled_op_handler",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 56,
+      "name": ".rela.text.uninstalled_op_handler",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 57,
+      "name": ".text.unlikely.handle_local",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 58,
+      "name": ".rela.text.unlikely.handle_local",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 59,
+      "name": ".text.unlikely.handle_arg",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 60,
+      "name": ".rela.text.unlikely.handle_arg",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 61,
+      "name": ".text.unlikely.handle_string",
+      "flags": 6,
+      "size": 204
+    },
+    {
+      "index": 62,
+      "name": ".rela.text.unlikely.handle_string",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 63,
+      "name": ".text.handle_binary_math",
+      "flags": 6,
+      "size": 348
+    },
+    {
+      "index": 64,
+      "name": ".rela.text.handle_binary_math",
+      "flags": 64,
+      "size": 312
+    },
+    {
+      "index": 65,
+      "name": ".rodata.handle_binary_math",
+      "flags": 2,
+      "size": 20
+    },
+    {
+      "index": 66,
+      "name": ".text.handle_control_flow",
+      "flags": 6,
+      "size": 228
+    },
+    {
+      "index": 67,
+      "name": ".rela.text.handle_control_flow",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 68,
+      "name": ".text.unlikely.handle_code_block",
+      "flags": 6,
+      "size": 592
+    },
+    {
+      "index": 69,
+      "name": ".rela.text.unlikely.handle_code_block",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 70,
+      "name": ".text.handle_return",
+      "flags": 6,
+      "size": 292
+    },
+    {
+      "index": 71,
+      "name": ".rela.text.handle_return",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 72,
+      "name": ".text.unlikely.handle_create_method",
+      "flags": 6,
+      "size": 292
+    },
+    {
+      "index": 73,
+      "name": ".rela.text.unlikely.handle_create_method",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 74,
+      "name": ".text.unlikely.handle_copy_object_or_store",
+      "flags": 6,
+      "size": 536
+    },
+    {
+      "index": 75,
+      "name": ".rela.text.unlikely.handle_copy_object_or_store",
+      "flags": 64,
+      "size": 552
+    },
+    {
+      "index": 76,
+      "name": ".rodata.unlikely.handle_copy_object_or_store",
+      "flags": 2,
+      "size": 4
+    },
+    {
+      "index": 77,
+      "name": ".text.unlikely.handle_inc_dec",
+      "flags": 6,
+      "size": 392
+    },
+    {
+      "index": 78,
+      "name": ".rela.text.unlikely.handle_inc_dec",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 79,
+      "name": ".text.handle_ref_of",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 80,
+      "name": ".rela.text.handle_ref_of",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 81,
+      "name": ".text.handle_deref_of",
+      "flags": 6,
+      "size": 432
+    },
+    {
+      "index": 82,
+      "name": ".rela.text.handle_deref_of",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 83,
+      "name": ".text.handle_logical_not",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 84,
+      "name": ".rela.text.handle_logical_not",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 85,
+      "name": ".text.handle_binary_logic",
+      "flags": 6,
+      "size": 696
+    },
+    {
+      "index": 86,
+      "name": ".rela.text.handle_binary_logic",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 87,
+      "name": ".text.handle_named_object",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 88,
+      "name": ".rela.text.handle_named_object",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 89,
+      "name": ".text.unlikely.handle_buffer",
+      "flags": 6,
+      "size": 244
+    },
+    {
+      "index": 90,
+      "name": ".rela.text.unlikely.handle_buffer",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 91,
+      "name": ".text.unlikely.handle_package",
+      "flags": 6,
+      "size": 632
+    },
+    {
+      "index": 92,
+      "name": ".rela.text.unlikely.handle_package",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 93,
+      "name": ".text.handle_create_named",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 94,
+      "name": ".rela.text.handle_create_named",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 95,
+      "name": ".text.handle_create_buffer_field",
+      "flags": 6,
+      "size": 456
+    },
+    {
+      "index": 96,
+      "name": ".rela.text.handle_create_buffer_field",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 97,
+      "name": ".text.unlikely.handle_field_read",
+      "flags": 6,
+      "size": 284
+    },
+    {
+      "index": 98,
+      "name": ".rela.text.unlikely.handle_field_read",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 99,
+      "name": ".text.handle_create_alias",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 100,
+      "name": ".rela.text.handle_create_alias",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 101,
+      "name": ".text.unlikely.handle_concatenate",
+      "flags": 6,
+      "size": 692
+    },
+    {
+      "index": 102,
+      "name": ".rela.text.unlikely.handle_concatenate",
+      "flags": 64,
+      "size": 456
+    },
+    {
+      "index": 103,
+      "name": ".text.unlikely.handle_concatenate_res",
+      "flags": 6,
+      "size": 204
+    },
+    {
+      "index": 104,
+      "name": ".rela.text.unlikely.handle_concatenate_res",
+      "flags": 64,
+      "size": 216
+    },
+    {
+      "index": 105,
+      "name": ".text.unlikely.handle_sizeof",
+      "flags": 6,
+      "size": 176
+    },
+    {
+      "index": 106,
+      "name": ".rela.text.unlikely.handle_sizeof",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 107,
+      "name": ".text.handle_unary_math",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 108,
+      "name": ".rela.text.handle_unary_math",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 109,
+      "name": ".text.unlikely.handle_index",
+      "flags": 6,
+      "size": 444
+    },
+    {
+      "index": 110,
+      "name": ".rela.text.unlikely.handle_index",
+      "flags": 64,
+      "size": 480
+    },
+    {
+      "index": 111,
+      "name": ".text.unlikely.handle_object_type",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 112,
+      "name": ".text.unlikely.handle_create_op_region",
+      "flags": 6,
+      "size": 268
+    },
+    {
+      "index": 113,
+      "name": ".rela.text.unlikely.handle_create_op_region",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 114,
+      "name": ".text.unlikely.handle_create_data_region",
+      "flags": 6,
+      "size": 212
+    },
+    {
+      "index": 115,
+      "name": ".rela.text.unlikely.handle_create_data_region",
+      "flags": 64,
+      "size": 240
+    },
+    {
+      "index": 116,
+      "name": ".text.handle_create_field",
+      "flags": 6,
+      "size": 1820
+    },
+    {
+      "index": 117,
+      "name": ".rela.text.handle_create_field",
+      "flags": 64,
+      "size": 792
+    },
+    {
+      "index": 118,
+      "name": ".text.unlikely.handle_to",
+      "flags": 6,
+      "size": 616
+    },
+    {
+      "index": 119,
+      "name": ".rela.text.unlikely.handle_to",
+      "flags": 64,
+      "size": 456
+    },
+    {
+      "index": 120,
+      "name": ".text.unlikely.handle_to_string",
+      "flags": 6,
+      "size": 156
+    },
+    {
+      "index": 121,
+      "name": ".rela.text.unlikely.handle_to_string",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 122,
+      "name": ".text.handle_timer",
+      "flags": 6,
+      "size": 72
+    },
+    {
+      "index": 123,
+      "name": ".rela.text.handle_timer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 124,
+      "name": ".text.unlikely.handle_mid",
+      "flags": 6,
+      "size": 436
+    },
+    {
+      "index": 125,
+      "name": ".rela.text.unlikely.handle_mid",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 126,
+      "name": ".text.handle_match",
+      "flags": 6,
+      "size": 352
+    },
+    {
+      "index": 127,
+      "name": ".rela.text.handle_match",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 128,
+      "name": ".text.handle_create_mutex_or_event",
+      "flags": 6,
+      "size": 136
+    },
+    {
+      "index": 129,
+      "name": ".rela.text.handle_create_mutex_or_event",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 130,
+      "name": ".text.handle_bcd",
+      "flags": 6,
+      "size": 244
+    },
+    {
+      "index": 131,
+      "name": ".text.handle_unload",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 132,
+      "name": ".rela.text.handle_unload",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 133,
+      "name": ".text.unlikely.handle_load_table",
+      "flags": 6,
+      "size": 648
+    },
+    {
+      "index": 134,
+      "name": ".rela.text.unlikely.handle_load_table",
+      "flags": 64,
+      "size": 792
+    },
+    {
+      "index": 135,
+      "name": ".text.handle_load",
+      "flags": 6,
+      "size": 840
+    },
+    {
+      "index": 136,
+      "name": ".rela.text.handle_load",
+      "flags": 64,
+      "size": 1272
+    },
+    {
+      "index": 137,
+      "name": ".text.handle_stall_or_sleep",
+      "flags": 6,
+      "size": 108
+    },
+    {
+      "index": 138,
+      "name": ".rela.text.handle_stall_or_sleep",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 139,
+      "name": ".text.handle_event_ctl",
+      "flags": 6,
+      "size": 312
+    },
+    {
+      "index": 140,
+      "name": ".rela.text.handle_event_ctl",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 141,
+      "name": ".text.unlikely.handle_mutex_ctl",
+      "flags": 6,
+      "size": 496
+    },
+    {
+      "index": 142,
+      "name": ".rela.text.unlikely.handle_mutex_ctl",
+      "flags": 64,
+      "size": 648
+    },
+    {
+      "index": 143,
+      "name": ".text.handle_notify",
+      "flags": 6,
+      "size": 180
+    },
+    {
+      "index": 144,
+      "name": ".rela.text.handle_notify",
+      "flags": 64,
+      "size": 312
+    },
+    {
+      "index": 145,
+      "name": ".text.handle_firmware_request",
+      "flags": 6,
+      "size": 136
+    },
+    {
+      "index": 146,
+      "name": ".rela.text.handle_firmware_request",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 147,
+      "name": ".text.object_assign_with_implicit_cast",
+      "flags": 6,
+      "size": 624
+    },
+    {
+      "index": 148,
+      "name": ".rela.text.object_assign_with_implicit_cast",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 149,
+      "name": ".text.check_no_reference_cycle",
+      "flags": 6,
+      "size": 540
+    },
+    {
+      "index": 150,
+      "name": ".rela.text.check_no_reference_cycle",
+      "flags": 64,
+      "size": 240
+    },
+    {
+      "index": 151,
+      "name": ".text.unlikely.object_replace_child",
+      "flags": 6,
+      "size": 152
+    },
+    {
+      "index": 152,
+      "name": ".rela.text.unlikely.object_replace_child",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 153,
+      "name": ".text.unlikely.queue_object",
+      "flags": 6,
+      "size": 240
+    },
+    {
+      "index": 154,
+      "name": ".rela.text.unlikely.queue_object",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 155,
+      "name": ".text.opregion_try_detach_from_parent",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 156,
+      "name": ".rela.text.opregion_try_detach_from_parent",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 157,
+      "name": ".text.unlikely.buffer_to_string",
+      "flags": 6,
+      "size": 936
+    },
+    {
+      "index": 158,
+      "name": ".rela.text.unlikely.buffer_to_string",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 159,
+      "name": ".text.build_table_id",
+      "flags": 6,
+      "size": 304
+    },
+    {
+      "index": 160,
+      "name": ".rela.text.build_table_id",
+      "flags": 64,
+      "size": 528
+    },
+    {
+      "index": 161,
+      "name": ".text.report_table_id_find_error",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 162,
+      "name": ".rela.text.report_table_id_find_error",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 163,
+      "name": ".text.debug_store_no_recurse",
+      "flags": 6,
+      "size": 776
+    },
+    {
+      "index": 164,
+      "name": ".rela.text.debug_store_no_recurse",
+      "flags": 64,
+      "size": 1608
+    },
+    {
+      "index": 165,
+      "name": ".rodata.debug_store_no_recurse",
+      "flags": 2,
+      "size": 22
+    },
+    {
+      "index": 166,
+      "name": ".text.unlikely.handle_create_field.cold.1",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 167,
+      "name": ".rela.text.unlikely.handle_create_field.cold.1",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 168,
+      "name": ".text.OUTLINED_FUNCTION_0",
+      "flags": 6,
+      "size": 292
+    },
+    {
+      "index": 169,
+      "name": ".text.OUTLINED_FUNCTION_1",
+      "flags": 6,
+      "size": 264
+    },
+    {
+      "index": 170,
+      "name": ".rela.text.OUTLINED_FUNCTION_1",
+      "flags": 64,
+      "size": 576
+    },
+    {
+      "index": 171,
+      "name": ".text.OUTLINED_FUNCTION_2",
+      "flags": 6,
+      "size": 224
+    },
+    {
+      "index": 172,
+      "name": ".text.OUTLINED_FUNCTION_3",
+      "flags": 6,
+      "size": 212
+    },
+    {
+      "index": 173,
+      "name": ".text.OUTLINED_FUNCTION_4",
+      "flags": 6,
+      "size": 216
+    },
+    {
+      "index": 174,
+      "name": ".text.OUTLINED_FUNCTION_5",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 175,
+      "name": ".text.OUTLINED_FUNCTION_6",
+      "flags": 6,
+      "size": 132
+    },
+    {
+      "index": 176,
+      "name": ".rela.text.OUTLINED_FUNCTION_6",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 177,
+      "name": ".text.OUTLINED_FUNCTION_7",
+      "flags": 6,
+      "size": 132
+    },
+    {
+      "index": 178,
+      "name": ".text.OUTLINED_FUNCTION_8",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 179,
+      "name": ".rela.text.OUTLINED_FUNCTION_8",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 180,
+      "name": ".text.OUTLINED_FUNCTION_9",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 181,
+      "name": ".rela.text.OUTLINED_FUNCTION_9",
+      "flags": 64,
+      "size": 216
+    },
+    {
+      "index": 182,
+      "name": ".text.OUTLINED_FUNCTION_10",
+      "flags": 6,
+      "size": 84
+    },
+    {
+      "index": 183,
+      "name": ".rela.text.OUTLINED_FUNCTION_10",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 184,
+      "name": ".text.OUTLINED_FUNCTION_11",
+      "flags": 6,
+      "size": 92
+    },
+    {
+      "index": 185,
+      "name": ".text.OUTLINED_FUNCTION_12",
+      "flags": 6,
+      "size": 56
+    },
+    {
+      "index": 186,
+      "name": ".rela.text.OUTLINED_FUNCTION_12",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 187,
+      "name": ".text.OUTLINED_FUNCTION_13",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 188,
+      "name": ".text.OUTLINED_FUNCTION_14",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 189,
+      "name": ".rela.text.OUTLINED_FUNCTION_14",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 190,
+      "name": ".text.OUTLINED_FUNCTION_15",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 191,
+      "name": ".rela.text.OUTLINED_FUNCTION_15",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 192,
+      "name": ".text.OUTLINED_FUNCTION_16",
+      "flags": 6,
+      "size": 72
+    },
+    {
+      "index": 193,
+      "name": ".rela.text.OUTLINED_FUNCTION_16",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 194,
+      "name": ".text.OUTLINED_FUNCTION_17",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 195,
+      "name": ".rela.text.OUTLINED_FUNCTION_17",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 196,
+      "name": ".text.OUTLINED_FUNCTION_18",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 197,
+      "name": ".rela.text.OUTLINED_FUNCTION_18",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 198,
+      "name": ".text.OUTLINED_FUNCTION_19",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 199,
+      "name": ".rela.text.OUTLINED_FUNCTION_19",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 200,
+      "name": ".text.OUTLINED_FUNCTION_20",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 201,
+      "name": ".rela.text.OUTLINED_FUNCTION_20",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 202,
+      "name": ".text.OUTLINED_FUNCTION_21",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 203,
+      "name": ".rela.text.OUTLINED_FUNCTION_21",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 204,
+      "name": ".text.OUTLINED_FUNCTION_22",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 205,
+      "name": ".text.OUTLINED_FUNCTION_23",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 206,
+      "name": ".text.OUTLINED_FUNCTION_24",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 207,
+      "name": ".rela.text.OUTLINED_FUNCTION_24",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 208,
+      "name": ".text.OUTLINED_FUNCTION_25",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 209,
+      "name": ".text.OUTLINED_FUNCTION_26",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 210,
+      "name": ".text.OUTLINED_FUNCTION_27",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 211,
+      "name": ".text.OUTLINED_FUNCTION_28",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 212,
+      "name": ".text.OUTLINED_FUNCTION_29",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 213,
+      "name": ".text.OUTLINED_FUNCTION_30",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 214,
+      "name": ".rela.text.OUTLINED_FUNCTION_30",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 215,
+      "name": ".text.OUTLINED_FUNCTION_31",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 216,
+      "name": ".rela.text.OUTLINED_FUNCTION_31",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 217,
+      "name": ".text.OUTLINED_FUNCTION_32",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 218,
+      "name": ".text.OUTLINED_FUNCTION_33",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 219,
+      "name": ".text.OUTLINED_FUNCTION_34",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 220,
+      "name": ".rela.text.OUTLINED_FUNCTION_34",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 221,
+      "name": ".text.OUTLINED_FUNCTION_35",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 222,
+      "name": ".rela.text.OUTLINED_FUNCTION_35",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 223,
+      "name": ".text.OUTLINED_FUNCTION_36",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 224,
+      "name": ".rela.text.OUTLINED_FUNCTION_36",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 225,
+      "name": ".text.OUTLINED_FUNCTION_37",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 226,
+      "name": ".rela.text.OUTLINED_FUNCTION_37",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 227,
+      "name": ".text.OUTLINED_FUNCTION_38",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 228,
+      "name": ".rela.text.OUTLINED_FUNCTION_38",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 229,
+      "name": ".text.OUTLINED_FUNCTION_39",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 230,
+      "name": ".rela.text.OUTLINED_FUNCTION_39",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 231,
+      "name": ".text.OUTLINED_FUNCTION_40",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 232,
+      "name": ".rela.text.OUTLINED_FUNCTION_40",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 233,
+      "name": ".text.OUTLINED_FUNCTION_41",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 234,
+      "name": ".rela.text.OUTLINED_FUNCTION_41",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 235,
+      "name": ".text.OUTLINED_FUNCTION_42",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 236,
+      "name": ".rela.text.OUTLINED_FUNCTION_42",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 237,
+      "name": ".text.OUTLINED_FUNCTION_43",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 238,
+      "name": ".text.OUTLINED_FUNCTION_44",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 239,
+      "name": ".rela.text.OUTLINED_FUNCTION_44",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 240,
+      "name": ".text.OUTLINED_FUNCTION_45",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 241,
+      "name": ".rela.text.OUTLINED_FUNCTION_45",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 242,
+      "name": ".text.OUTLINED_FUNCTION_46",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 243,
+      "name": ".rela.text.OUTLINED_FUNCTION_46",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 244,
+      "name": ".text.OUTLINED_FUNCTION_47",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 245,
+      "name": ".rela.text.OUTLINED_FUNCTION_47",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 246,
+      "name": ".text.OUTLINED_FUNCTION_48",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 247,
+      "name": ".rela.text.OUTLINED_FUNCTION_48",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 248,
+      "name": ".text.OUTLINED_FUNCTION_49",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 249,
+      "name": ".rela.text.OUTLINED_FUNCTION_49",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 250,
+      "name": ".text.OUTLINED_FUNCTION_50",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 251,
+      "name": ".rela.text.OUTLINED_FUNCTION_50",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 252,
+      "name": ".text.OUTLINED_FUNCTION_51",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 253,
+      "name": ".text.OUTLINED_FUNCTION_52",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 254,
+      "name": ".rela.text.OUTLINED_FUNCTION_52",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 255,
+      "name": ".text.OUTLINED_FUNCTION_53",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 256,
+      "name": ".rela.text.OUTLINED_FUNCTION_53",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 257,
+      "name": ".text.OUTLINED_FUNCTION_54",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 258,
+      "name": ".text.OUTLINED_FUNCTION_55",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 259,
+      "name": ".text.OUTLINED_FUNCTION_56",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 260,
+      "name": ".text.OUTLINED_FUNCTION_57",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 261,
+      "name": ".text.OUTLINED_FUNCTION_58",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 262,
+      "name": ".text.OUTLINED_FUNCTION_59",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 263,
+      "name": ".rodata.op_handlers",
+      "flags": 2,
+      "size": 368
+    },
+    {
+      "index": 264,
+      "name": ".rela.rodata.op_handlers",
+      "flags": 64,
+      "size": 1104
+    },
+    {
+      "index": 265,
+      "name": ".rodata.parse_op_generates_item",
+      "flags": 2,
+      "size": 256
+    },
+    {
+      "index": 266,
+      "name": ".rodata.handler_idx_of_op",
+      "flags": 2,
+      "size": 256
+    },
+    {
+      "index": 267,
+      "name": ".rodata.handler_idx_of_ext_op",
+      "flags": 2,
+      "size": 256
+    },
+    {
+      "index": 268,
+      "name": ".rodata..L__const.trace_method_abort.oom_absolute_path",
+      "flags": 2,
+      "size": 9
+    },
+    {
+      "index": 269,
+      "name": ".rodata..Lswitch.table.uacpi_execute_control_method",
+      "flags": 2,
+      "size": 88
+    },
+    {
+      "index": 270,
+      "name": ".rela.rodata..Lswitch.table.uacpi_execute_control_method",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 271,
+      "name": ".rodata..Lswitch.table.uacpi_execute_control_method.127",
+      "flags": 2,
+      "size": 44
+    },
+    {
+      "index": 272,
+      "name": ".rodata..Lswitch.table.handle_create_field",
+      "flags": 2,
+      "size": 48
+    },
+    {
+      "index": 273,
+      "name": ".text.uacpi_round_up_bits_to_bytes",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 274,
+      "name": ".text.unlikely.uacpi_read_buffer_field",
+      "flags": 6,
+      "size": 180
+    },
+    {
+      "index": 275,
+      "name": ".rela.text.unlikely.uacpi_read_buffer_field",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 276,
+      "name": ".text.unlikely.uacpi_write_buffer_field",
+      "flags": 6,
+      "size": 192
+    },
+    {
+      "index": 277,
+      "name": ".rela.text.unlikely.uacpi_write_buffer_field",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 278,
+      "name": ".text.unlikely.uacpi_read_field_unit",
+      "flags": 6,
+      "size": 576
+    },
+    {
+      "index": 279,
+      "name": ".rela.text.unlikely.uacpi_read_field_unit",
+      "flags": 64,
+      "size": 312
+    },
+    {
+      "index": 280,
+      "name": ".text.unlikely.lock_field_unit_transaction",
+      "flags": 6,
+      "size": 156
+    },
+    {
+      "index": 281,
+      "name": ".rela.text.unlikely.lock_field_unit_transaction",
+      "flags": 64,
+      "size": 216
+    },
+    {
+      "index": 282,
+      "name": ".text.handle_special_field",
+      "flags": 6,
+      "size": 660
+    },
+    {
+      "index": 283,
+      "name": ".rela.text.handle_special_field",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 284,
+      "name": ".text.access_field_unit",
+      "flags": 6,
+      "size": 364
+    },
+    {
+      "index": 285,
+      "name": ".rela.text.access_field_unit",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 286,
+      "name": ".text.uacpi_write_field_unit",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 287,
+      "name": ".rela.text.uacpi_write_field_unit",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 288,
+      "name": ".text.unlikely.write_field_unit",
+      "flags": 6,
+      "size": 624
+    },
+    {
+      "index": 289,
+      "name": ".rela.text.unlikely.write_field_unit",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 290,
+      "name": ".rodata.unlikely.write_field_unit",
+      "flags": 2,
+      "size": 8
+    },
+    {
+      "index": 291,
+      "name": ".text.unlikely.uacpi_write_field_unit_in_chunks",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 292,
+      "name": ".rela.text.unlikely.uacpi_write_field_unit_in_chunks",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 293,
+      "name": ".text.unlikely.uacpi_field_unit_get_read_type",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 294,
+      "name": ".rela.text.unlikely.uacpi_field_unit_get_read_type",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 295,
+      "name": ".text.unlikely.uacpi_field_unit_get_bit_length",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 296,
+      "name": ".rela.text.unlikely.uacpi_field_unit_get_bit_length",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 297,
+      "name": ".text.unlikely.uacpi_gas_read_mapped",
+      "flags": 6,
+      "size": 240
+    },
+    {
+      "index": 298,
+      "name": ".text.unlikely.uacpi_gas_write_mapped",
+      "flags": 6,
+      "size": 188
+    },
+    {
+      "index": 299,
+      "name": ".rela.text.unlikely.uacpi_gas_write_mapped",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 300,
+      "name": ".text.unlikely.uacpi_map_gas_noalloc",
+      "flags": 6,
+      "size": 504
+    },
+    {
+      "index": 301,
+      "name": ".rela.text.unlikely.uacpi_map_gas_noalloc",
+      "flags": 64,
+      "size": 672
+    },
+    {
+      "index": 302,
+      "name": ".text.uacpi_system_memory_read",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 303,
+      "name": ".rela.text.uacpi_system_memory_read",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 304,
+      "name": ".text.uacpi_system_memory_write",
+      "flags": 6,
+      "size": 132
+    },
+    {
+      "index": 305,
+      "name": ".rela.text.uacpi_system_memory_write",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 306,
+      "name": ".text.unlikely.uacpi_system_io_read",
+      "flags": 6,
+      "size": 120
+    },
+    {
+      "index": 307,
+      "name": ".rela.text.unlikely.uacpi_system_io_read",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 308,
+      "name": ".text.uacpi_system_io_write",
+      "flags": 6,
+      "size": 124
+    },
+    {
+      "index": 309,
+      "name": ".rela.text.uacpi_system_io_write",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 310,
+      "name": ".text.unmap_gas_io",
+      "flags": 6,
+      "size": 4
+    },
+    {
+      "index": 311,
+      "name": ".rela.text.unmap_gas_io",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 312,
+      "name": ".text.unlikely.uacpi_map_gas",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 313,
+      "name": ".rela.text.unlikely.uacpi_map_gas",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 314,
+      "name": ".text.uacpi_unmap_gas_nofree",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 315,
+      "name": ".text.uacpi_unmap_gas",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 316,
+      "name": ".rela.text.uacpi_unmap_gas",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 317,
+      "name": ".text.unlikely.uacpi_gas_read",
+      "flags": 6,
+      "size": 268
+    },
+    {
+      "index": 318,
+      "name": ".rela.text.unlikely.uacpi_gas_read",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 319,
+      "name": ".text.unlikely.uacpi_gas_write",
+      "flags": 6,
+      "size": 224
+    },
+    {
+      "index": 320,
+      "name": ".rela.text.unlikely.uacpi_gas_write",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 321,
+      "name": ".text.unlikely.uacpi_pci_read",
+      "flags": 6,
+      "size": 120
+    },
+    {
+      "index": 322,
+      "name": ".rela.text.unlikely.uacpi_pci_read",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 323,
+      "name": ".text.uacpi_pci_write",
+      "flags": 6,
+      "size": 124
+    },
+    {
+      "index": 324,
+      "name": ".rela.text.uacpi_pci_write",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 325,
+      "name": ".text.bit_copy",
+      "flags": 6,
+      "size": 244
+    },
+    {
+      "index": 326,
+      "name": ".text.field_unit_needs_global_lock",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 327,
+      "name": ".text.unlikely.handle_special_field.cold.1",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 328,
+      "name": ".rela.text.unlikely.handle_special_field.cold.1",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 329,
+      "name": ".text.unlikely.handle_special_field.cold.2",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 330,
+      "name": ".rela.text.unlikely.handle_special_field.cold.2",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 331,
+      "name": ".text.unlikely.access_field_unit.cold.1",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 332,
+      "name": ".rela.text.unlikely.access_field_unit.cold.1",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 333,
+      "name": ".rela.text.OUTLINED_FUNCTION_2",
+      "flags": 64,
+      "size": 408
+    },
+    {
+      "index": 334,
+      "name": ".rela.text.OUTLINED_FUNCTION_5",
+      "flags": 64,
+      "size": 216
+    },
+    {
+      "index": 335,
+      "name": ".rela.text.OUTLINED_FUNCTION_11",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 336,
+      "name": ".rela.text.OUTLINED_FUNCTION_13",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 337,
+      "name": ".text.unlikely.uacpi_acquire_native_mutex_with_timeout",
+      "flags": 6,
+      "size": 132
+    },
+    {
+      "index": 338,
+      "name": ".rela.text.unlikely.uacpi_acquire_native_mutex_with_timeout",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 339,
+      "name": ".text.unlikely.uacpi_acquire_global_lock",
+      "flags": 6,
+      "size": 236
+    },
+    {
+      "index": 340,
+      "name": ".rela.text.unlikely.uacpi_acquire_global_lock",
+      "flags": 64,
+      "size": 408
+    },
+    {
+      "index": 341,
+      "name": ".text.unlikely.uacpi_release_global_lock",
+      "flags": 6,
+      "size": 124
+    },
+    {
+      "index": 342,
+      "name": ".rela.text.unlikely.uacpi_release_global_lock",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 343,
+      "name": ".text.uacpi_this_thread_owns_aml_mutex",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 344,
+      "name": ".rela.text.uacpi_this_thread_owns_aml_mutex",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 345,
+      "name": ".text.uacpi_acquire_aml_mutex",
+      "flags": 6,
+      "size": 292
+    },
+    {
+      "index": 346,
+      "name": ".rela.text.uacpi_acquire_aml_mutex",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 347,
+      "name": ".text.unlikely.uacpi_release_aml_mutex",
+      "flags": 6,
+      "size": 56
+    },
+    {
+      "index": 348,
+      "name": ".rela.text.unlikely.uacpi_release_aml_mutex",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 349,
+      "name": ".text.unlikely.uacpi_recursive_lock_init",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 350,
+      "name": ".rela.text.unlikely.uacpi_recursive_lock_init",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 351,
+      "name": ".text.uacpi_recursive_lock_deinit",
+      "flags": 6,
+      "size": 108
+    },
+    {
+      "index": 352,
+      "name": ".rela.text.uacpi_recursive_lock_deinit",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 353,
+      "name": ".text.unlikely.uacpi_recursive_lock_acquire",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 354,
+      "name": ".rela.text.unlikely.uacpi_recursive_lock_acquire",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 355,
+      "name": ".text.unlikely.uacpi_recursive_lock_release",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 356,
+      "name": ".rela.text.unlikely.uacpi_recursive_lock_release",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 357,
+      "name": ".text.unlikely.uacpi_rw_lock_init",
+      "flags": 6,
+      "size": 72
+    },
+    {
+      "index": 358,
+      "name": ".rela.text.unlikely.uacpi_rw_lock_init",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 359,
+      "name": ".text.uacpi_rw_lock_deinit",
+      "flags": 6,
+      "size": 124
+    },
+    {
+      "index": 360,
+      "name": ".rela.text.uacpi_rw_lock_deinit",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 361,
+      "name": ".text.unlikely.uacpi_rw_lock_read",
+      "flags": 6,
+      "size": 132
+    },
+    {
+      "index": 362,
+      "name": ".rela.text.unlikely.uacpi_rw_lock_read",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 363,
+      "name": ".text.unlikely.uacpi_rw_unlock_read",
+      "flags": 6,
+      "size": 96
+    },
+    {
+      "index": 364,
+      "name": ".rela.text.unlikely.uacpi_rw_unlock_read",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 365,
+      "name": ".text.unlikely.uacpi_rw_lock_write",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 366,
+      "name": ".rela.text.unlikely.uacpi_rw_lock_write",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 367,
+      "name": ".text.unlikely.uacpi_rw_unlock_write",
+      "flags": 6,
+      "size": 32
+    },
+    {
+      "index": 368,
+      "name": ".rela.text.unlikely.uacpi_rw_unlock_write",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 369,
+      "name": ".rela.text.OUTLINED_FUNCTION_0",
+      "flags": 64,
+      "size": 936
+    },
+    {
+      "index": 370,
+      "name": ".rela.text.OUTLINED_FUNCTION_4",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 371,
+      "name": ".text.uacpi_namespace_read_lock",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 372,
+      "name": ".rela.text.uacpi_namespace_read_lock",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 373,
+      "name": ".text.uacpi_namespace_read_unlock",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 374,
+      "name": ".rela.text.uacpi_namespace_read_unlock",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 375,
+      "name": ".text.uacpi_namespace_write_lock",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 376,
+      "name": ".rela.text.uacpi_namespace_write_lock",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 377,
+      "name": ".text.uacpi_namespace_write_unlock",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 378,
+      "name": ".rela.text.uacpi_namespace_write_unlock",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 379,
+      "name": ".text.unlikely.uacpi_initialize_namespace",
+      "flags": 6,
+      "size": 648
+    },
+    {
+      "index": 380,
+      "name": ".rela.text.unlikely.uacpi_initialize_namespace",
+      "flags": 64,
+      "size": 912
+    },
+    {
+      "index": 381,
+      "name": ".rodata.unlikely.uacpi_initialize_namespace",
+      "flags": 2,
+      "size": 10
+    },
+    {
+      "index": 382,
+      "name": ".text.unlikely.uacpi_namespace_node_install",
+      "flags": 6,
+      "size": 148
+    },
+    {
+      "index": 383,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_install",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 384,
+      "name": ".text.uacpi_namespace_root",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 385,
+      "name": ".rela.text.uacpi_namespace_root",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 386,
+      "name": ".text.uacpi_deinitialize_namespace",
+      "flags": 6,
+      "size": 280
+    },
+    {
+      "index": 387,
+      "name": ".rela.text.uacpi_deinitialize_namespace",
+      "flags": 64,
+      "size": 624
+    },
+    {
+      "index": 388,
+      "name": ".text.unlikely.uacpi_namespace_node_uninstall",
+      "flags": 6,
+      "size": 432
+    },
+    {
+      "index": 389,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_uninstall",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 390,
+      "name": ".text.uacpi_namespace_get_predefined",
+      "flags": 6,
+      "size": 92
+    },
+    {
+      "index": 391,
+      "name": ".rela.text.uacpi_namespace_get_predefined",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 392,
+      "name": ".text.unlikely.uacpi_namespace_node_alloc",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 393,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_alloc",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 394,
+      "name": ".text.unlikely.uacpi_namespace_node_unref",
+      "flags": 6,
+      "size": 128
+    },
+    {
+      "index": 395,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_unref",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 396,
+      "name": ".text.uacpi_namespace_node_is_dangling",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 397,
+      "name": ".text.uacpi_namespace_node_is_alias",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 398,
+      "name": ".text.uacpi_namespace_node_is_temporary",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 399,
+      "name": ".text.uacpi_namespace_node_is_predefined",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 400,
+      "name": ".rela.text.uacpi_namespace_node_is_predefined",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 401,
+      "name": ".text.uacpi_namespace_node_find_sub_node",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 402,
+      "name": ".rela.text.uacpi_namespace_node_find_sub_node",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 403,
+      "name": ".text.unlikely.uacpi_namespace_node_resolve",
+      "flags": 6,
+      "size": 744
+    },
+    {
+      "index": 404,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_resolve",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 405,
+      "name": ".text.unlikely.uacpi_namespace_node_find",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 406,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_find",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 407,
+      "name": ".text.unlikely.uacpi_namespace_node_resolve_from_aml_namepath",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 408,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_resolve_from_aml_namepath",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 409,
+      "name": ".text.uacpi_namespace_node_get_object",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 410,
+      "name": ".rela.text.uacpi_namespace_node_get_object",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 411,
+      "name": ".text.unlikely.uacpi_namespace_node_get_object_typed",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 412,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_get_object_typed",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 413,
+      "name": ".text.unlikely.uacpi_namespace_node_acquire_object_typed",
+      "flags": 6,
+      "size": 116
+    },
+    {
+      "index": 414,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_acquire_object_typed",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 415,
+      "name": ".text.unlikely.uacpi_namespace_node_acquire_object",
+      "flags": 6,
+      "size": 120
+    },
+    {
+      "index": 416,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_acquire_object",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 417,
+      "name": ".text.unlikely.uacpi_namespace_node_reacquire_object",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 418,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_reacquire_object",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 419,
+      "name": ".text.unlikely.uacpi_namespace_node_release_object",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 420,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_release_object",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 421,
+      "name": ".text.uacpi_namespace_node_name",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 422,
+      "name": ".text.unlikely.uacpi_namespace_node_type_unlocked",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 423,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_type_unlocked",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 424,
+      "name": ".text.unlikely.uacpi_namespace_node_type",
+      "flags": 6,
+      "size": 108
+    },
+    {
+      "index": 425,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_type",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 426,
+      "name": ".text.unlikely.uacpi_namespace_node_is_one_of_unlocked",
+      "flags": 6,
+      "size": 96
+    },
+    {
+      "index": 427,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_is_one_of_unlocked",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 428,
+      "name": ".text.unlikely.uacpi_namespace_node_is_one_of",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 429,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_is_one_of",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 430,
+      "name": ".text.unlikely.uacpi_namespace_node_is",
+      "flags": 6,
+      "size": 116
+    },
+    {
+      "index": 431,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_is",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 432,
+      "name": ".text.unlikely.uacpi_namespace_do_for_each_child",
+      "flags": 6,
+      "size": 676
+    },
+    {
+      "index": 433,
+      "name": ".rela.text.unlikely.uacpi_namespace_do_for_each_child",
+      "flags": 64,
+      "size": 552
+    },
+    {
+      "index": 434,
+      "name": ".text.unlikely.uacpi_namespace_for_each_child_simple",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 435,
+      "name": ".rela.text.unlikely.uacpi_namespace_for_each_child_simple",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 436,
+      "name": ".text.unlikely.uacpi_namespace_for_each_child",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 437,
+      "name": ".rela.text.unlikely.uacpi_namespace_for_each_child",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 438,
+      "name": ".text.unlikely.uacpi_namespace_node_next_typed_unlocked",
+      "flags": 6,
+      "size": 124
+    },
+    {
+      "index": 439,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_next_typed_unlocked",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 440,
+      "name": ".text.unlikely.uacpi_namespace_node_next_typed",
+      "flags": 6,
+      "size": 220
+    },
+    {
+      "index": 441,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_next_typed",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 442,
+      "name": ".text.unlikely.uacpi_namespace_node_next",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 443,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_next",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 444,
+      "name": ".text.uacpi_namespace_node_depth",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 445,
+      "name": ".text.uacpi_namespace_node_parent",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 446,
+      "name": ".text.unlikely.uacpi_namespace_node_generate_absolute_path",
+      "flags": 6,
+      "size": 220
+    },
+    {
+      "index": 447,
+      "name": ".rela.text.unlikely.uacpi_namespace_node_generate_absolute_path",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 448,
+      "name": ".text.uacpi_free_absolute_path",
+      "flags": 6,
+      "size": 4
+    },
+    {
+      "index": 449,
+      "name": ".rela.text.uacpi_free_absolute_path",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 450,
+      "name": ".rela.text.OUTLINED_FUNCTION_3",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 451,
+      "name": ".bss.namespace_lock",
+      "flags": 3,
+      "size": 24
+    },
+    {
+      "index": 452,
+      "name": ".data.predefined_namespaces",
+      "flags": 3,
+      "size": 480
+    },
+    {
+      "index": 453,
+      "name": ".text.uacpi_initialize_notify",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 454,
+      "name": ".rela.text.uacpi_initialize_notify",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 455,
+      "name": ".text.uacpi_deinitialize_notify",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 456,
+      "name": ".rela.text.uacpi_deinitialize_notify",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 457,
+      "name": ".text.unlikely.uacpi_notify_all",
+      "flags": 6,
+      "size": 304
+    },
+    {
+      "index": 458,
+      "name": ".rela.text.unlikely.uacpi_notify_all",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 459,
+      "name": ".text.do_notify",
+      "flags": 6,
+      "size": 148
+    },
+    {
+      "index": 460,
+      "name": ".rela.text.do_notify",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 461,
+      "name": ".text.unlikely.uacpi_install_notify_handler",
+      "flags": 6,
+      "size": 300
+    },
+    {
+      "index": 462,
+      "name": ".rela.text.unlikely.uacpi_install_notify_handler",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 463,
+      "name": ".text.unlikely.uacpi_uninstall_notify_handler",
+      "flags": 6,
+      "size": 304
+    },
+    {
+      "index": 464,
+      "name": ".rela.text.unlikely.uacpi_uninstall_notify_handler",
+      "flags": 64,
+      "size": 552
+    },
+    {
+      "index": 465,
+      "name": ".bss.notify_mutex",
+      "flags": 3,
+      "size": 8
+    },
+    {
+      "index": 466,
+      "name": ".text.uacpi_get_op_spec",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 467,
+      "name": ".rela.text.uacpi_get_op_spec",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 468,
+      "name": ".text.unlikely.uacpi_parse_op_to_string",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 469,
+      "name": ".rela.text.unlikely.uacpi_parse_op_to_string",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 470,
+      "name": ".data.uacpi_field_op_decode_ops",
+      "flags": 3,
+      "size": 52
+    },
+    {
+      "index": 471,
+      "name": ".data.uacpi_bank_field_op_decode_ops",
+      "flags": 3,
+      "size": 54
+    },
+    {
+      "index": 472,
+      "name": ".data.uacpi_index_field_op_decode_ops",
+      "flags": 3,
+      "size": 53
+    },
+    {
+      "index": 473,
+      "name": ".data.uacpi_load_op_decode_ops",
+      "flags": 3,
+      "size": 20
+    },
+    {
+      "index": 474,
+      "name": ".data.uacpi_load_table_op_decode_ops",
+      "flags": 3,
+      "size": 29
+    },
+    {
+      "index": 475,
+      "name": ".rodata.pop_names",
+      "flags": 2,
+      "size": 480
+    },
+    {
+      "index": 476,
+      "name": ".rela.rodata.pop_names",
+      "flags": 64,
+      "size": 1440
+    },
+    {
+      "index": 477,
+      "name": ".rodata.ext_opcode_table",
+      "flags": 2,
+      "size": 960
+    },
+    {
+      "index": 478,
+      "name": ".rela.rodata.ext_opcode_table",
+      "flags": 64,
+      "size": 840
+    },
+    {
+      "index": 479,
+      "name": ".rodata.ext_op_to_idx",
+      "flags": 2,
+      "size": 256
+    },
+    {
+      "index": 480,
+      "name": ".rodata.opcode_table",
+      "flags": 2,
+      "size": 8192
+    },
+    {
+      "index": 481,
+      "name": ".rela.rodata.opcode_table",
+      "flags": 64,
+      "size": 6144
+    },
+    {
+      "index": 482,
+      "name": ".text.uacpi_initialize_opregion",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 483,
+      "name": ".rela.text.uacpi_initialize_opregion",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 484,
+      "name": ".text.uacpi_deinitialize_opregion",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 485,
+      "name": ".rela.text.uacpi_deinitialize_opregion",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 486,
+      "name": ".text.unlikely.uacpi_trace_region_error",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 487,
+      "name": ".rela.text.unlikely.uacpi_trace_region_error",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 488,
+      "name": ".text.unlikely.uacpi_node_get_address_space_handlers",
+      "flags": 6,
+      "size": 96
+    },
+    {
+      "index": 489,
+      "name": ".rela.text.unlikely.uacpi_node_get_address_space_handlers",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 490,
+      "name": ".text.unlikely.uacpi_opregion_attach",
+      "flags": 6,
+      "size": 440
+    },
+    {
+      "index": 491,
+      "name": ".rela.text.unlikely.uacpi_opregion_attach",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 492,
+      "name": ".text.uacpi_upgrade_to_opregion_lock",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 493,
+      "name": ".rela.text.uacpi_upgrade_to_opregion_lock",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 494,
+      "name": ".text.uacpi_release_opregion_lock",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 495,
+      "name": ".rela.text.uacpi_release_opregion_lock",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 496,
+      "name": ".text.unlikely.uacpi_opregion_uninstall_handler",
+      "flags": 6,
+      "size": 80
+    },
+    {
+      "index": 497,
+      "name": ".rela.text.unlikely.uacpi_opregion_uninstall_handler",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 498,
+      "name": ".text.unlikely.region_uninstall_handler",
+      "flags": 6,
+      "size": 384
+    },
+    {
+      "index": 499,
+      "name": ".rela.text.unlikely.region_uninstall_handler",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 500,
+      "name": ".text.uacpi_address_space_handler_is_default",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 501,
+      "name": ".text.unlikely.uacpi_reg_all_opregions",
+      "flags": 6,
+      "size": 252
+    },
+    {
+      "index": 502,
+      "name": ".rela.text.unlikely.uacpi_reg_all_opregions",
+      "flags": 64,
+      "size": 528
+    },
+    {
+      "index": 503,
+      "name": ".text.unlikely.reg_all_opregions",
+      "flags": 6,
+      "size": 396
+    },
+    {
+      "index": 504,
+      "name": ".rela.text.unlikely.reg_all_opregions",
+      "flags": 64,
+      "size": 528
+    },
+    {
+      "index": 505,
+      "name": ".text.unlikely.uacpi_install_address_space_handler_with_flags",
+      "flags": 6,
+      "size": 452
+    },
+    {
+      "index": 506,
+      "name": ".rela.text.unlikely.uacpi_install_address_space_handler_with_flags",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 507,
+      "name": ".text.unlikely.do_install_or_uninstall_handler",
+      "flags": 6,
+      "size": 416
+    },
+    {
+      "index": 508,
+      "name": ".rela.text.unlikely.do_install_or_uninstall_handler",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 509,
+      "name": ".text.unlikely.uacpi_install_address_space_handler",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 510,
+      "name": ".rela.text.unlikely.uacpi_install_address_space_handler",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 511,
+      "name": ".text.unlikely.uacpi_uninstall_address_space_handler",
+      "flags": 6,
+      "size": 296
+    },
+    {
+      "index": 512,
+      "name": ".rela.text.unlikely.uacpi_uninstall_address_space_handler",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 513,
+      "name": ".text.unlikely.uacpi_initialize_opregion_node",
+      "flags": 6,
+      "size": 344
+    },
+    {
+      "index": 514,
+      "name": ".rela.text.unlikely.uacpi_initialize_opregion_node",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 515,
+      "name": ".text.unlikely.run_reg",
+      "flags": 6,
+      "size": 340
+    },
+    {
+      "index": 516,
+      "name": ".rela.text.unlikely.run_reg",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 517,
+      "name": ".text.uacpi_is_buffer_access_address_space",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 518,
+      "name": ".text.unlikely.uacpi_dispatch_opregion_io",
+      "flags": 6,
+      "size": 1220
+    },
+    {
+      "index": 519,
+      "name": ".rela.text.unlikely.uacpi_dispatch_opregion_io",
+      "flags": 64,
+      "size": 1368
+    },
+    {
+      "index": 520,
+      "name": ".rodata.unlikely.uacpi_dispatch_opregion_io",
+      "flags": 2,
+      "size": 16
+    },
+    {
+      "index": 521,
+      "name": ".text.do_run_reg",
+      "flags": 6,
+      "size": 180
+    },
+    {
+      "index": 522,
+      "name": ".rela.text.do_run_reg",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 523,
+      "name": ".text.unlikely.do_run_orphan_ec_reg",
+      "flags": 6,
+      "size": 348
+    },
+    {
+      "index": 524,
+      "name": ".rela.text.unlikely.do_run_orphan_ec_reg",
+      "flags": 64,
+      "size": 480
+    },
+    {
+      "index": 525,
+      "name": ".bss.g_opregion_lock",
+      "flags": 3,
+      "size": 24
+    },
+    {
+      "index": 526,
+      "name": ".rodata.do_run_orphan_ec_reg.ec_ids",
+      "flags": 2,
+      "size": 16
+    },
+    {
+      "index": 527,
+      "name": ".rela.rodata.do_run_orphan_ec_reg.ec_ids",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 528,
+      "name": ".text.unlikely.uacpi_initialize_interfaces",
+      "flags": 6,
+      "size": 304
+    },
+    {
+      "index": 529,
+      "name": ".rela.text.unlikely.uacpi_initialize_interfaces",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 530,
+      "name": ".text.uacpi_deinitialize_interfaces",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 531,
+      "name": ".rela.text.uacpi_deinitialize_interfaces",
+      "flags": 64,
+      "size": 216
+    },
+    {
+      "index": 532,
+      "name": ".text.uacpi_latest_queried_vendor_interface",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 533,
+      "name": ".rela.text.uacpi_latest_queried_vendor_interface",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 534,
+      "name": ".text.unlikely.uacpi_install_interface",
+      "flags": 6,
+      "size": 332
+    },
+    {
+      "index": 535,
+      "name": ".rela.text.unlikely.uacpi_install_interface",
+      "flags": 64,
+      "size": 528
+    },
+    {
+      "index": 536,
+      "name": ".text.unlikely.uacpi_uninstall_interface",
+      "flags": 6,
+      "size": 280
+    },
+    {
+      "index": 537,
+      "name": ".rela.text.unlikely.uacpi_uninstall_interface",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 538,
+      "name": ".text.uacpi_enable_host_interface",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 539,
+      "name": ".rela.text.uacpi_enable_host_interface",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 540,
+      "name": ".text.unlikely.configure_host_interface",
+      "flags": 6,
+      "size": 188
+    },
+    {
+      "index": 541,
+      "name": ".rela.text.unlikely.configure_host_interface",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 542,
+      "name": ".text.unlikely.uacpi_disable_host_interface",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 543,
+      "name": ".rela.text.unlikely.uacpi_disable_host_interface",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 544,
+      "name": ".text.unlikely.uacpi_set_interface_query_handler",
+      "flags": 6,
+      "size": 156
+    },
+    {
+      "index": 545,
+      "name": ".rela.text.unlikely.uacpi_set_interface_query_handler",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 546,
+      "name": ".text.unlikely.uacpi_bulk_configure_interfaces",
+      "flags": 6,
+      "size": 176
+    },
+    {
+      "index": 547,
+      "name": ".rela.text.unlikely.uacpi_bulk_configure_interfaces",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 548,
+      "name": ".text.unlikely.uacpi_handle_osi",
+      "flags": 6,
+      "size": 216
+    },
+    {
+      "index": 549,
+      "name": ".rela.text.unlikely.uacpi_handle_osi",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 550,
+      "name": ".data.predefined_interfaces",
+      "flags": 3,
+      "size": 696
+    },
+    {
+      "index": 551,
+      "name": ".rela.data.predefined_interfaces",
+      "flags": 64,
+      "size": 696
+    },
+    {
+      "index": 552,
+      "name": ".bss..L_MergedGlobals",
+      "flags": 3,
+      "size": 1904
+    },
+    {
+      "index": 553,
+      "name": ".text.unlikely.uacpi_read_register",
+      "flags": 6,
+      "size": 252
+    },
+    {
+      "index": 554,
+      "name": ".rela.text.unlikely.uacpi_read_register",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 555,
+      "name": ".text.ensure_register_mapped",
+      "flags": 6,
+      "size": 312
+    },
+    {
+      "index": 556,
+      "name": ".rela.text.ensure_register_mapped",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 557,
+      "name": ".text.unlikely.uacpi_write_register",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 558,
+      "name": ".rela.text.unlikely.uacpi_write_register",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 559,
+      "name": ".text.unlikely.do_write_register",
+      "flags": 6,
+      "size": 208
+    },
+    {
+      "index": 560,
+      "name": ".rela.text.unlikely.do_write_register",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 561,
+      "name": ".text.unlikely.uacpi_write_registers",
+      "flags": 6,
+      "size": 204
+    },
+    {
+      "index": 562,
+      "name": ".rela.text.unlikely.uacpi_write_registers",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 563,
+      "name": ".text.uacpi_initialize_registers",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 564,
+      "name": ".rela.text.uacpi_initialize_registers",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 565,
+      "name": ".text.uacpi_deinitialize_registers",
+      "flags": 6,
+      "size": 564
+    },
+    {
+      "index": 566,
+      "name": ".rela.text.uacpi_deinitialize_registers",
+      "flags": 64,
+      "size": 2328
+    },
+    {
+      "index": 567,
+      "name": ".text.unlikely.uacpi_read_register_field",
+      "flags": 6,
+      "size": 228
+    },
+    {
+      "index": 568,
+      "name": ".rela.text.unlikely.uacpi_read_register_field",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 569,
+      "name": ".text.unlikely.uacpi_write_register_field",
+      "flags": 6,
+      "size": 328
+    },
+    {
+      "index": 570,
+      "name": ".rela.text.unlikely.uacpi_write_register_field",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 571,
+      "name": ".rela.text.OUTLINED_FUNCTION_7",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 572,
+      "name": ".rodata.g_fields",
+      "flags": 2,
+      "size": 92
+    },
+    {
+      "index": 573,
+      "name": ".rodata.g_registers",
+      "flags": 2,
+      "size": 360
+    },
+    {
+      "index": 574,
+      "name": ".rela.rodata.g_registers",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 575,
+      "name": ".rodata.cst16",
+      "flags": 18,
+      "size": 320
+    },
+    {
+      "index": 576,
+      "name": ".text.extra_size_for_native_irq_or_dma",
+      "flags": 6,
+      "size": 180
+    },
+    {
+      "index": 577,
+      "name": ".rela.text.extra_size_for_native_irq_or_dma",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 578,
+      "name": ".text.size_for_aml_irq",
+      "flags": 6,
+      "size": 152
+    },
+    {
+      "index": 579,
+      "name": ".rela.text.size_for_aml_irq",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 580,
+      "name": ".text.size_for_aml_start_dependent",
+      "flags": 6,
+      "size": 148
+    },
+    {
+      "index": 581,
+      "name": ".rela.text.size_for_aml_start_dependent",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 582,
+      "name": ".text.extra_size_for_native_vendor",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 583,
+      "name": ".text.size_for_aml_vendor",
+      "flags": 6,
+      "size": 128
+    },
+    {
+      "index": 584,
+      "name": ".rela.text.size_for_aml_vendor",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 585,
+      "name": ".text.extra_size_for_native_address_or_clock_input",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 586,
+      "name": ".text.size_for_aml_address_or_clock_input",
+      "flags": 6,
+      "size": 272
+    },
+    {
+      "index": 587,
+      "name": ".rela.text.size_for_aml_address_or_clock_input",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 588,
+      "name": ".text.extra_size_for_extended_irq",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 589,
+      "name": ".text.size_for_aml_extended_irq",
+      "flags": 6,
+      "size": 164
+    },
+    {
+      "index": 590,
+      "name": ".rela.text.size_for_aml_extended_irq",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 591,
+      "name": ".text.extra_size_for_native_gpio_or_pins",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 592,
+      "name": ".rela.text.extra_size_for_native_gpio_or_pins",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 593,
+      "name": ".text.size_for_aml_gpio_or_pins",
+      "flags": 6,
+      "size": 128
+    },
+    {
+      "index": 594,
+      "name": ".rela.text.size_for_aml_gpio_or_pins",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 595,
+      "name": ".text.extra_size_for_serial_connection",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 596,
+      "name": ".rela.text.extra_size_for_serial_connection",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 597,
+      "name": ".text.aml_size_for_serial_connection",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 598,
+      "name": ".rela.text.aml_size_for_serial_connection",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 599,
+      "name": ".text.extra_size_for_native_pin_group",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 600,
+      "name": ".text.size_for_aml_pin_group",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 601,
+      "name": ".rela.text.size_for_aml_pin_group",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 602,
+      "name": ".text.uacpi_for_each_aml_resource",
+      "flags": 6,
+      "size": 448
+    },
+    {
+      "index": 603,
+      "name": ".rela.text.uacpi_for_each_aml_resource",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 604,
+      "name": ".text.unlikely.uacpi_find_aml_resource_end_tag",
+      "flags": 6,
+      "size": 92
+    },
+    {
+      "index": 605,
+      "name": ".rela.text.unlikely.uacpi_find_aml_resource_end_tag",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 606,
+      "name": ".text.find_end",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 607,
+      "name": ".text.unlikely.uacpi_native_resources_from_aml",
+      "flags": 6,
+      "size": 208
+    },
+    {
+      "index": 608,
+      "name": ".rela.text.unlikely.uacpi_native_resources_from_aml",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 609,
+      "name": ".text.accumulate_native_buffer_size",
+      "flags": 6,
+      "size": 136
+    },
+    {
+      "index": 610,
+      "name": ".rela.text.accumulate_native_buffer_size",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 611,
+      "name": ".text.do_aml_resource_to_native",
+      "flags": 6,
+      "size": 1800
+    },
+    {
+      "index": 612,
+      "name": ".rela.text.do_aml_resource_to_native",
+      "flags": 64,
+      "size": 1800
+    },
+    {
+      "index": 613,
+      "name": ".rodata.do_aml_resource_to_native",
+      "flags": 2,
+      "size": 58
+    },
+    {
+      "index": 614,
+      "name": ".text.uacpi_free_resources",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 615,
+      "name": ".rela.text.uacpi_free_resources",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 616,
+      "name": ".text.unlikely.uacpi_get_resource_from_buffer",
+      "flags": 6,
+      "size": 156
+    },
+    {
+      "index": 617,
+      "name": ".rela.text.unlikely.uacpi_get_resource_from_buffer",
+      "flags": 64,
+      "size": 312
+    },
+    {
+      "index": 618,
+      "name": ".text.uacpi_free_resource",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 619,
+      "name": ".rela.text.uacpi_free_resource",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 620,
+      "name": ".text.uacpi_get_current_resources",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 621,
+      "name": ".rela.text.uacpi_get_current_resources",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 622,
+      "name": ".text.unlikely.extract_native_resources_from_method",
+      "flags": 6,
+      "size": 148
+    },
+    {
+      "index": 623,
+      "name": ".rela.text.unlikely.extract_native_resources_from_method",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 624,
+      "name": ".text.unlikely.uacpi_get_possible_resources",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 625,
+      "name": ".rela.text.unlikely.uacpi_get_possible_resources",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 626,
+      "name": ".text.unlikely.uacpi_get_device_resources",
+      "flags": 6,
+      "size": 4
+    },
+    {
+      "index": 627,
+      "name": ".rela.text.unlikely.uacpi_get_device_resources",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 628,
+      "name": ".text.uacpi_for_each_resource",
+      "flags": 6,
+      "size": 280
+    },
+    {
+      "index": 629,
+      "name": ".rela.text.uacpi_for_each_resource",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 630,
+      "name": ".text.unlikely.uacpi_for_each_device_resource",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 631,
+      "name": ".rela.text.unlikely.uacpi_for_each_device_resource",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 632,
+      "name": ".text.unlikely.uacpi_native_resources_to_aml",
+      "flags": 6,
+      "size": 372
+    },
+    {
+      "index": 633,
+      "name": ".rela.text.unlikely.uacpi_native_resources_to_aml",
+      "flags": 64,
+      "size": 480
+    },
+    {
+      "index": 634,
+      "name": ".text.accumulate_aml_buffer_size",
+      "flags": 6,
+      "size": 184
+    },
+    {
+      "index": 635,
+      "name": ".rela.text.accumulate_aml_buffer_size",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 636,
+      "name": ".text.unlikely.uacpi_set_resources",
+      "flags": 6,
+      "size": 120
+    },
+    {
+      "index": 637,
+      "name": ".rela.text.unlikely.uacpi_set_resources",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 638,
+      "name": ".text.do_native_resource_to_aml",
+      "flags": 6,
+      "size": 2572
+    },
+    {
+      "index": 639,
+      "name": ".rela.text.do_native_resource_to_aml",
+      "flags": 64,
+      "size": 1512
+    },
+    {
+      "index": 640,
+      "name": ".rodata.do_native_resource_to_aml",
+      "flags": 2,
+      "size": 58
+    },
+    {
+      "index": 641,
+      "name": ".rodata.convert_irq_to_aml",
+      "flags": 2,
+      "size": 28
+    },
+    {
+      "index": 642,
+      "name": ".rodata.convert_irq_to_native",
+      "flags": 2,
+      "size": 44
+    },
+    {
+      "index": 643,
+      "name": ".rodata.convert_dma",
+      "flags": 2,
+      "size": 20
+    },
+    {
+      "index": 644,
+      "name": ".rodata.convert_start_dependent_to_native",
+      "flags": 2,
+      "size": 36
+    },
+    {
+      "index": 645,
+      "name": ".rodata.convert_start_dependent_to_aml",
+      "flags": 2,
+      "size": 16
+    },
+    {
+      "index": 646,
+      "name": ".rodata.convert_io",
+      "flags": 2,
+      "size": 24
+    },
+    {
+      "index": 647,
+      "name": ".rodata.convert_fixed_io",
+      "flags": 2,
+      "size": 12
+    },
+    {
+      "index": 648,
+      "name": ".rodata.convert_fixed_dma",
+      "flags": 2,
+      "size": 16
+    },
+    {
+      "index": 649,
+      "name": ".rodata.convert_vendor_type0",
+      "flags": 2,
+      "size": 12
+    },
+    {
+      "index": 650,
+      "name": ".rodata.convert_memory24",
+      "flags": 2,
+      "size": 12
+    },
+    {
+      "index": 651,
+      "name": ".rodata.convert_generic_register",
+      "flags": 2,
+      "size": 12
+    },
+    {
+      "index": 652,
+      "name": ".rodata.convert_vendor_type1",
+      "flags": 2,
+      "size": 12
+    },
+    {
+      "index": 653,
+      "name": ".rodata.convert_memory32",
+      "flags": 2,
+      "size": 12
+    },
+    {
+      "index": 654,
+      "name": ".rodata.convert_fixed_memory32",
+      "flags": 2,
+      "size": 16
+    },
+    {
+      "index": 655,
+      "name": ".rodata.convert_address32",
+      "flags": 2,
+      "size": 80
+    },
+    {
+      "index": 656,
+      "name": ".rodata.convert_address16",
+      "flags": 2,
+      "size": 80
+    },
+    {
+      "index": 657,
+      "name": ".rodata.convert_extended_irq",
+      "flags": 2,
+      "size": 36
+    },
+    {
+      "index": 658,
+      "name": ".rodata.convert_address64",
+      "flags": 2,
+      "size": 80
+    },
+    {
+      "index": 659,
+      "name": ".rodata.convert_address64_extended",
+      "flags": 2,
+      "size": 80
+    },
+    {
+      "index": 660,
+      "name": ".rodata.convert_gpio_connection",
+      "flags": 2,
+      "size": 88
+    },
+    {
+      "index": 661,
+      "name": ".rodata.convert_pin_function",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 662,
+      "name": ".rodata.convert_generic_serial_bus",
+      "flags": 2,
+      "size": 140
+    },
+    {
+      "index": 663,
+      "name": ".rodata.convert_pin_configuration",
+      "flags": 2,
+      "size": 44
+    },
+    {
+      "index": 664,
+      "name": ".rodata.convert_pin_group",
+      "flags": 2,
+      "size": 28
+    },
+    {
+      "index": 665,
+      "name": ".rodata.convert_pin_group_function",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 666,
+      "name": ".rodata.convert_pin_group_configuration",
+      "flags": 2,
+      "size": 44
+    },
+    {
+      "index": 667,
+      "name": ".rodata.convert_clock_input",
+      "flags": 2,
+      "size": 32
+    },
+    {
+      "index": 668,
+      "name": ".rodata.aml_resources",
+      "flags": 2,
+      "size": 1120
+    },
+    {
+      "index": 669,
+      "name": ".rela.rodata.aml_resources",
+      "flags": 64,
+      "size": 1968
+    },
+    {
+      "index": 670,
+      "name": ".rodata.aml_resource_kind_to_header_size",
+      "flags": 2,
+      "size": 2
+    },
+    {
+      "index": 671,
+      "name": ".rodata.aml_serial_resource_to_extra_aml_size",
+      "flags": 2,
+      "size": 5
+    },
+    {
+      "index": 672,
+      "name": ".rodata.aml_serial_resource_to_extra_native_size",
+      "flags": 2,
+      "size": 5
+    },
+    {
+      "index": 673,
+      "name": ".rodata.aml_resource_to_type",
+      "flags": 2,
+      "size": 256
+    },
+    {
+      "index": 674,
+      "name": ".rodata.native_resource_to_type",
+      "flags": 2,
+      "size": 30
+    },
+    {
+      "index": 675,
+      "name": ".rodata.type_to_aml_resource",
+      "flags": 2,
+      "size": 28
+    },
+    {
+      "index": 676,
+      "name": ".rodata..Lswitch.table.extra_size_for_native_gpio_or_pins",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 677,
+      "name": ".rodata..Lswitch.table.size_for_aml_gpio_or_pins",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 678,
+      "name": ".rodata..Lswitch.table.size_for_aml_gpio_or_pins.29",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 679,
+      "name": ".rodata..Lswitch.table.size_for_aml_gpio_or_pins.30",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 680,
+      "name": ".text.unlikely.uacpi_prepare_for_sleep_state",
+      "flags": 6,
+      "size": 204
+    },
+    {
+      "index": 681,
+      "name": ".rela.text.unlikely.uacpi_prepare_for_sleep_state",
+      "flags": 64,
+      "size": 504
+    },
+    {
+      "index": 682,
+      "name": ".text.get_slp_type_for_state",
+      "flags": 6,
+      "size": 524
+    },
+    {
+      "index": 683,
+      "name": ".rela.text.get_slp_type_for_state",
+      "flags": 64,
+      "size": 744
+    },
+    {
+      "index": 684,
+      "name": ".text.unlikely.uacpi_enter_sleep_state",
+      "flags": 6,
+      "size": 292
+    },
+    {
+      "index": 685,
+      "name": ".rela.text.unlikely.uacpi_enter_sleep_state",
+      "flags": 64,
+      "size": 552
+    },
+    {
+      "index": 686,
+      "name": ".text.unlikely.uacpi_enter_sleep_state_simple",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 687,
+      "name": ".rela.text.unlikely.uacpi_enter_sleep_state_simple",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 688,
+      "name": ".text.unlikely.uacpi_prepare_for_wake_from_sleep_state",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 689,
+      "name": ".rela.text.unlikely.uacpi_prepare_for_wake_from_sleep_state",
+      "flags": 64,
+      "size": 240
+    },
+    {
+      "index": 690,
+      "name": ".text.unlikely.uacpi_wake_from_sleep_state",
+      "flags": 6,
+      "size": 176
+    },
+    {
+      "index": 691,
+      "name": ".rela.text.unlikely.uacpi_wake_from_sleep_state",
+      "flags": 64,
+      "size": 480
+    },
+    {
+      "index": 692,
+      "name": ".text.unlikely.uacpi_reboot",
+      "flags": 6,
+      "size": 452
+    },
+    {
+      "index": 693,
+      "name": ".rela.text.unlikely.uacpi_reboot",
+      "flags": 64,
+      "size": 1032
+    },
+    {
+      "index": 694,
+      "name": ".text.unlikely.eval_sleep_helper",
+      "flags": 6,
+      "size": 192
+    },
+    {
+      "index": 695,
+      "name": ".rela.text.unlikely.eval_sleep_helper",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 696,
+      "name": ".rodata..Lswitch.table.uacpi_wake_from_sleep_state",
+      "flags": 2,
+      "size": 24
+    },
+    {
+      "index": 697,
+      "name": ".rela.rodata..Lswitch.table.uacpi_wake_from_sleep_state",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 698,
+      "name": ".text.uacpi_memcpy",
+      "flags": 6,
+      "size": 200
+    },
+    {
+      "index": 699,
+      "name": ".text.uacpi_memmove",
+      "flags": 6,
+      "size": 432
+    },
+    {
+      "index": 700,
+      "name": ".text.uacpi_memset",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 701,
+      "name": ".text.uacpi_memcmp",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 702,
+      "name": ".text.uacpi_strlen",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 703,
+      "name": ".text.uacpi_strnlen",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 704,
+      "name": ".text.uacpi_strcmp",
+      "flags": 6,
+      "size": 76
+    },
+    {
+      "index": 705,
+      "name": ".text.uacpi_memcpy_zerout",
+      "flags": 6,
+      "size": 380
+    },
+    {
+      "index": 706,
+      "name": ".text.uacpi_bit_scan_forward",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 707,
+      "name": ".text.uacpi_bit_scan_backward",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 708,
+      "name": ".text.uacpi_builtin_alloc_zeroed",
+      "flags": 6,
+      "size": 192
+    },
+    {
+      "index": 709,
+      "name": ".rela.text.uacpi_builtin_alloc_zeroed",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 710,
+      "name": ".text.uacpi_vsnprintf",
+      "flags": 6,
+      "size": 6712
+    },
+    {
+      "index": 711,
+      "name": ".rela.text.uacpi_vsnprintf",
+      "flags": 64,
+      "size": 2136
+    },
+    {
+      "index": 712,
+      "name": ".text.consume",
+      "flags": 6,
+      "size": 124
+    },
+    {
+      "index": 713,
+      "name": ".text.uacpi_snprintf",
+      "flags": 6,
+      "size": 108
+    },
+    {
+      "index": 714,
+      "name": ".rela.text.uacpi_snprintf",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 715,
+      "name": ".text.unlikely.uacpi_log",
+      "flags": 6,
+      "size": 152
+    },
+    {
+      "index": 716,
+      "name": ".rela.text.unlikely.uacpi_log",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 717,
+      "name": ".rodata.cst32",
+      "flags": 18,
+      "size": 64
+    },
+    {
+      "index": 718,
+      "name": ".text.uacpi_table_subsystem_available",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 719,
+      "name": ".rela.text.uacpi_table_subsystem_available",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 720,
+      "name": ".text.uacpi_table_count",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 721,
+      "name": ".rela.text.uacpi_table_count",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 722,
+      "name": ".text.unlikely.uacpi_setup_early_table_access",
+      "flags": 6,
+      "size": 284
+    },
+    {
+      "index": 723,
+      "name": ".rela.text.unlikely.uacpi_setup_early_table_access",
+      "flags": 64,
+      "size": 624
+    },
+    {
+      "index": 724,
+      "name": ".text.unlikely.initialize_from_rsdp",
+      "flags": 6,
+      "size": 860
+    },
+    {
+      "index": 725,
+      "name": ".rela.text.unlikely.initialize_from_rsdp",
+      "flags": 64,
+      "size": 912
+    },
+    {
+      "index": 726,
+      "name": ".text.uacpi_deinitialize_tables",
+      "flags": 6,
+      "size": 264
+    },
+    {
+      "index": 727,
+      "name": ".rela.text.uacpi_deinitialize_tables",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 728,
+      "name": ".text.unlikely.uacpi_initialize_tables",
+      "flags": 6,
+      "size": 200
+    },
+    {
+      "index": 729,
+      "name": ".rela.text.unlikely.uacpi_initialize_tables",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 730,
+      "name": ".text.unlikely.uacpi_for_each_installed_table",
+      "flags": 6,
+      "size": 280
+    },
+    {
+      "index": 731,
+      "name": ".rela.text.unlikely.uacpi_for_each_installed_table",
+      "flags": 64,
+      "size": 552
+    },
+    {
+      "index": 732,
+      "name": ".text.warn_if_early_referenced",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 733,
+      "name": ".rela.text.warn_if_early_referenced",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 734,
+      "name": ".text.unlikely.table_install_physical_with_origin_unlocked",
+      "flags": 6,
+      "size": 588
+    },
+    {
+      "index": 735,
+      "name": ".rela.text.unlikely.table_install_physical_with_origin_unlocked",
+      "flags": 64,
+      "size": 912
+    },
+    {
+      "index": 736,
+      "name": ".text.unlikely.uacpi_set_table_installation_handler",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 737,
+      "name": ".rela.text.unlikely.uacpi_set_table_installation_handler",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 738,
+      "name": ".text.uacpi_verify_table_checksum",
+      "flags": 6,
+      "size": 376
+    },
+    {
+      "index": 739,
+      "name": ".rela.text.uacpi_verify_table_checksum",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 740,
+      "name": ".text.uacpi_signatures_match",
+      "flags": 6,
+      "size": 32
+    },
+    {
+      "index": 741,
+      "name": ".rela.text.uacpi_signatures_match",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 742,
+      "name": ".text.uacpi_check_table_signature",
+      "flags": 6,
+      "size": 136
+    },
+    {
+      "index": 743,
+      "name": ".rela.text.uacpi_check_table_signature",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 744,
+      "name": ".text.unlikely.uacpi_table_info_get_by_index",
+      "flags": 6,
+      "size": 252
+    },
+    {
+      "index": 745,
+      "name": ".rela.text.unlikely.uacpi_table_info_get_by_index",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 746,
+      "name": ".text.unlikely.uacpi_for_each_table",
+      "flags": 6,
+      "size": 340
+    },
+    {
+      "index": 747,
+      "name": ".rela.text.unlikely.uacpi_for_each_table",
+      "flags": 64,
+      "size": 528
+    },
+    {
+      "index": 748,
+      "name": ".text.unlikely.uacpi_table_install_physical_with_origin",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 749,
+      "name": ".rela.text.unlikely.uacpi_table_install_physical_with_origin",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 750,
+      "name": ".text.unlikely.uacpi_table_install_with_origin",
+      "flags": 6,
+      "size": 368
+    },
+    {
+      "index": 751,
+      "name": ".rela.text.unlikely.uacpi_table_install_with_origin",
+      "flags": 64,
+      "size": 672
+    },
+    {
+      "index": 752,
+      "name": ".text.uacpi_table_install",
+      "flags": 6,
+      "size": 116
+    },
+    {
+      "index": 753,
+      "name": ".rela.text.uacpi_table_install",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 754,
+      "name": ".text.unlikely.uacpi_table_install_physical",
+      "flags": 6,
+      "size": 144
+    },
+    {
+      "index": 755,
+      "name": ".rela.text.unlikely.uacpi_table_install_physical",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 756,
+      "name": ".text.unlikely.uacpi_table_match",
+      "flags": 6,
+      "size": 80
+    },
+    {
+      "index": 757,
+      "name": ".rela.text.unlikely.uacpi_table_match",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 758,
+      "name": ".text.do_search_tables",
+      "flags": 6,
+      "size": 256
+    },
+    {
+      "index": 759,
+      "name": ".rela.text.do_search_tables",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 760,
+      "name": ".text.uacpi_table_find_by_signature_at",
+      "flags": 6,
+      "size": 188
+    },
+    {
+      "index": 761,
+      "name": ".rela.text.uacpi_table_find_by_signature_at",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 762,
+      "name": ".text.uacpi_table_find_nth_by_signature",
+      "flags": 6,
+      "size": 184
+    },
+    {
+      "index": 763,
+      "name": ".rela.text.uacpi_table_find_nth_by_signature",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 764,
+      "name": ".text.uacpi_table_find_by_signature",
+      "flags": 6,
+      "size": 184
+    },
+    {
+      "index": 765,
+      "name": ".rela.text.uacpi_table_find_by_signature",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 766,
+      "name": ".text.unlikely.uacpi_table_find_next_with_same_signature",
+      "flags": 6,
+      "size": 208
+    },
+    {
+      "index": 767,
+      "name": ".rela.text.unlikely.uacpi_table_find_next_with_same_signature",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 768,
+      "name": ".text.uacpi_table_unref",
+      "flags": 6,
+      "size": 52
+    },
+    {
+      "index": 769,
+      "name": ".rela.text.uacpi_table_unref",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 770,
+      "name": ".text.uacpi_table_find",
+      "flags": 6,
+      "size": 168
+    },
+    {
+      "index": 771,
+      "name": ".rela.text.uacpi_table_find",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 772,
+      "name": ".text.unlikely.uacpi_table_load_with_cause",
+      "flags": 6,
+      "size": 80
+    },
+    {
+      "index": 773,
+      "name": ".rela.text.unlikely.uacpi_table_load_with_cause",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 774,
+      "name": ".text.unlikely.table_ctl",
+      "flags": 6,
+      "size": 516
+    },
+    {
+      "index": 775,
+      "name": ".rela.text.unlikely.table_ctl",
+      "flags": 64,
+      "size": 792
+    },
+    {
+      "index": 776,
+      "name": ".text.unlikely.uacpi_table_load",
+      "flags": 6,
+      "size": 76
+    },
+    {
+      "index": 777,
+      "name": ".rela.text.unlikely.uacpi_table_load",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 778,
+      "name": ".text.unlikely.uacpi_table_mark_as_loaded",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 779,
+      "name": ".rela.text.unlikely.uacpi_table_mark_as_loaded",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 780,
+      "name": ".text.unlikely.uacpi_table_get_by_index",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 781,
+      "name": ".rela.text.unlikely.uacpi_table_get_by_index",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 782,
+      "name": ".text.unlikely.uacpi_table_ref_by_index",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 783,
+      "name": ".rela.text.unlikely.uacpi_table_ref_by_index",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 784,
+      "name": ".text.unlikely.uacpi_table_ref",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 785,
+      "name": ".rela.text.unlikely.uacpi_table_ref",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 786,
+      "name": ".text.unlikely.uacpi_table_unref_by_index",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 787,
+      "name": ".rela.text.unlikely.uacpi_table_unref_by_index",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 788,
+      "name": ".text.uacpi_table_fadt",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 789,
+      "name": ".rela.text.uacpi_table_fadt",
+      "flags": 64,
+      "size": 456
+    },
+    {
+      "index": 790,
+      "name": ".text.unlikely.uacpi_for_each_subtable",
+      "flags": 6,
+      "size": 232
+    },
+    {
+      "index": 791,
+      "name": ".rela.text.unlikely.uacpi_for_each_subtable",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 792,
+      "name": ".text.dump_table_header",
+      "flags": 6,
+      "size": 252
+    },
+    {
+      "index": 793,
+      "name": ".rela.text.dump_table_header",
+      "flags": 64,
+      "size": 456
+    },
+    {
+      "index": 794,
+      "name": ".text.unlikely.verify_and_install_table",
+      "flags": 6,
+      "size": 1424
+    },
+    {
+      "index": 795,
+      "name": ".rela.text.unlikely.verify_and_install_table",
+      "flags": 64,
+      "size": 1992
+    },
+    {
+      "index": 796,
+      "name": ".text.unlikely.table_ref_unlocked",
+      "flags": 6,
+      "size": 540
+    },
+    {
+      "index": 797,
+      "name": ".rela.text.unlikely.table_ref_unlocked",
+      "flags": 64,
+      "size": 312
+    },
+    {
+      "index": 798,
+      "name": ".rela.text.OUTLINED_FUNCTION_27",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 799,
+      "name": ".data.fadt_version_sizes",
+      "flags": 3,
+      "size": 12
+    },
+    {
+      "index": 800,
+      "name": ".rodata..Lswitch.table.uacpi_setup_early_table_access",
+      "flags": 2,
+      "size": 24
+    },
+    {
+      "index": 801,
+      "name": ".rela.rodata..Lswitch.table.uacpi_setup_early_table_access",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 802,
+      "name": ".text.uacpi_address_space_to_string",
+      "flags": 6,
+      "size": 224
+    },
+    {
+      "index": 803,
+      "name": ".rela.text.uacpi_address_space_to_string",
+      "flags": 64,
+      "size": 768
+    },
+    {
+      "index": 804,
+      "name": ".rodata.uacpi_address_space_to_string",
+      "flags": 2,
+      "size": 128
+    },
+    {
+      "index": 805,
+      "name": ".text.uacpi_object_type_to_string",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 806,
+      "name": ".rela.text.uacpi_object_type_to_string",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 807,
+      "name": ".text.unlikely.uacpi_package_fill",
+      "flags": 6,
+      "size": 152
+    },
+    {
+      "index": 808,
+      "name": ".rela.text.unlikely.uacpi_package_fill",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 809,
+      "name": ".text.unlikely.uacpi_create_object",
+      "flags": 6,
+      "size": 92
+    },
+    {
+      "index": 810,
+      "name": ".rela.text.unlikely.uacpi_create_object",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 811,
+      "name": ".text.unlikely.uacpi_create_mutex",
+      "flags": 6,
+      "size": 80
+    },
+    {
+      "index": 812,
+      "name": ".rela.text.unlikely.uacpi_create_mutex",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 813,
+      "name": ".text.unlikely.uacpi_mutex_unref",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 814,
+      "name": ".rela.text.unlikely.uacpi_mutex_unref",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 815,
+      "name": ".text.unlikely.uacpi_address_space_handler_unref",
+      "flags": 6,
+      "size": 96
+    },
+    {
+      "index": 816,
+      "name": ".rela.text.unlikely.uacpi_address_space_handler_unref",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 817,
+      "name": ".text.unlikely.uacpi_method_unref",
+      "flags": 6,
+      "size": 204
+    },
+    {
+      "index": 818,
+      "name": ".rela.text.unlikely.uacpi_method_unref",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 819,
+      "name": ".text.uacpi_field_unit_unref",
+      "flags": 6,
+      "size": 280
+    },
+    {
+      "index": 820,
+      "name": ".rela.text.uacpi_field_unit_unref",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 821,
+      "name": ".text.uacpi_object_ref",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 822,
+      "name": ".rela.text.uacpi_object_ref",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 823,
+      "name": ".text.unlikely.uacpi_object_unref",
+      "flags": 6,
+      "size": 180
+    },
+    {
+      "index": 824,
+      "name": ".rela.text.unlikely.uacpi_object_unref",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 825,
+      "name": ".text.uacpi_object_attach_child",
+      "flags": 6,
+      "size": 112
+    },
+    {
+      "index": 826,
+      "name": ".rela.text.uacpi_object_attach_child",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 827,
+      "name": ".text.make_chain_bugged",
+      "flags": 6,
+      "size": 96
+    },
+    {
+      "index": 828,
+      "name": ".rela.text.make_chain_bugged",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 829,
+      "name": ".text.unlikely.uacpi_object_detach_child",
+      "flags": 6,
+      "size": 228
+    },
+    {
+      "index": 830,
+      "name": ".rela.text.unlikely.uacpi_object_detach_child",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 831,
+      "name": ".text.uacpi_object_get_type",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 832,
+      "name": ".text.uacpi_object_get_type_bit",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 833,
+      "name": ".text.uacpi_object_is",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 834,
+      "name": ".text.uacpi_object_is_one_of",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 835,
+      "name": ".text.unlikely.uacpi_object_get_integer",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 836,
+      "name": ".rela.text.unlikely.uacpi_object_get_integer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 837,
+      "name": ".text.unlikely.uacpi_object_assign_integer",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 838,
+      "name": ".rela.text.unlikely.uacpi_object_assign_integer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 839,
+      "name": ".text.unlikely.uacpi_object_assign",
+      "flags": 6,
+      "size": 984
+    },
+    {
+      "index": 840,
+      "name": ".rela.text.unlikely.uacpi_object_assign",
+      "flags": 64,
+      "size": 1608
+    },
+    {
+      "index": 841,
+      "name": ".rodata.unlikely.uacpi_object_assign",
+      "flags": 2,
+      "size": 22
+    },
+    {
+      "index": 842,
+      "name": ".text.uacpi_buffer_to_view",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 843,
+      "name": ".text.unlikely.uacpi_object_get_string_or_buffer",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 844,
+      "name": ".rela.text.unlikely.uacpi_object_get_string_or_buffer",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 845,
+      "name": ".text.unlikely.uacpi_object_get_string",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 846,
+      "name": ".rela.text.unlikely.uacpi_object_get_string",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 847,
+      "name": ".text.unlikely.uacpi_object_get_buffer",
+      "flags": 6,
+      "size": 28
+    },
+    {
+      "index": 848,
+      "name": ".rela.text.unlikely.uacpi_object_get_buffer",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 849,
+      "name": ".text.unlikely.uacpi_object_is_aml_namepath",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 850,
+      "name": ".text.unlikely.uacpi_object_resolve_as_aml_namepath",
+      "flags": 6,
+      "size": 96
+    },
+    {
+      "index": 851,
+      "name": ".rela.text.unlikely.uacpi_object_resolve_as_aml_namepath",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 852,
+      "name": ".text.uacpi_object_assign_string",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 853,
+      "name": ".rela.text.uacpi_object_assign_string",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 854,
+      "name": ".text.unlikely.uacpi_object_do_assign_buffer",
+      "flags": 6,
+      "size": 308
+    },
+    {
+      "index": 855,
+      "name": ".rela.text.unlikely.uacpi_object_do_assign_buffer",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 856,
+      "name": ".text.unlikely.uacpi_object_assign_buffer",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 857,
+      "name": ".rela.text.unlikely.uacpi_object_assign_buffer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 858,
+      "name": ".text.unlikely.uacpi_object_create_uninitialized",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 859,
+      "name": ".rela.text.unlikely.uacpi_object_create_uninitialized",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 860,
+      "name": ".text.unlikely.uacpi_object_create_integer_safe",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 861,
+      "name": ".rela.text.unlikely.uacpi_object_create_integer_safe",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 862,
+      "name": ".text.unlikely.uacpi_object_create_integer",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 863,
+      "name": ".rela.text.unlikely.uacpi_object_create_integer",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 864,
+      "name": ".text.unlikely.uacpi_object_create_string",
+      "flags": 6,
+      "size": 56
+    },
+    {
+      "index": 865,
+      "name": ".rela.text.unlikely.uacpi_object_create_string",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 866,
+      "name": ".text.unlikely.uacpi_object_create_buffer",
+      "flags": 6,
+      "size": 56
+    },
+    {
+      "index": 867,
+      "name": ".rela.text.unlikely.uacpi_object_create_buffer",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 868,
+      "name": ".text.unlikely.uacpi_object_create_cstring",
+      "flags": 6,
+      "size": 92
+    },
+    {
+      "index": 869,
+      "name": ".rela.text.unlikely.uacpi_object_create_cstring",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 870,
+      "name": ".text.unlikely.uacpi_object_get_package",
+      "flags": 6,
+      "size": 56
+    },
+    {
+      "index": 871,
+      "name": ".rela.text.unlikely.uacpi_object_get_package",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 872,
+      "name": ".text.unlikely.uacpi_object_create_reference",
+      "flags": 6,
+      "size": 180
+    },
+    {
+      "index": 873,
+      "name": ".rela.text.unlikely.uacpi_object_create_reference",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 874,
+      "name": ".text.unlikely.uacpi_object_assign_reference",
+      "flags": 6,
+      "size": 204
+    },
+    {
+      "index": 875,
+      "name": ".rela.text.unlikely.uacpi_object_assign_reference",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 876,
+      "name": ".text.unlikely.uacpi_object_get_dereferenced",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 877,
+      "name": ".rela.text.unlikely.uacpi_object_get_dereferenced",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 878,
+      "name": ".text.unlikely.uacpi_object_get_processor_info",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 879,
+      "name": ".rela.text.unlikely.uacpi_object_get_processor_info",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 880,
+      "name": ".text.unlikely.uacpi_object_get_power_resource_info",
+      "flags": 6,
+      "size": 48
+    },
+    {
+      "index": 881,
+      "name": ".rela.text.unlikely.uacpi_object_get_power_resource_info",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 882,
+      "name": ".text.unlikely.uacpi_object_assign_package",
+      "flags": 6,
+      "size": 344
+    },
+    {
+      "index": 883,
+      "name": ".rela.text.unlikely.uacpi_object_assign_package",
+      "flags": 64,
+      "size": 336
+    },
+    {
+      "index": 884,
+      "name": ".text.free_package",
+      "flags": 6,
+      "size": 604
+    },
+    {
+      "index": 885,
+      "name": ".rela.text.free_package",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 886,
+      "name": ".text.unlikely.uacpi_object_create_package",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 887,
+      "name": ".rela.text.unlikely.uacpi_object_create_package",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 888,
+      "name": ".text.unlikely.free_object_storage",
+      "flags": 6,
+      "size": 1264
+    },
+    {
+      "index": 889,
+      "name": ".rela.text.unlikely.free_object_storage",
+      "flags": 64,
+      "size": 1872
+    },
+    {
+      "index": 890,
+      "name": ".rodata.unlikely.free_object_storage",
+      "flags": 2,
+      "size": 40
+    },
+    {
+      "index": 891,
+      "name": ".text.unlikely.uacpi_create_internal_reference",
+      "flags": 6,
+      "size": 188
+    },
+    {
+      "index": 892,
+      "name": ".rela.text.unlikely.uacpi_create_internal_reference",
+      "flags": 64,
+      "size": 168
+    },
+    {
+      "index": 893,
+      "name": ".text.uacpi_unwrap_internal_reference",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 894,
+      "name": ".text.unlikely.empty_string_or_buffer_alloc",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 895,
+      "name": ".rela.text.unlikely.empty_string_or_buffer_alloc",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 896,
+      "name": ".text.unlikely.empty_package_alloc",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 897,
+      "name": ".rela.text.unlikely.empty_package_alloc",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 898,
+      "name": ".text.unlikely.field_unit_alloc",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 899,
+      "name": ".rela.text.unlikely.field_unit_alloc",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 900,
+      "name": ".text.unlikely.device_alloc",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 901,
+      "name": ".rela.text.unlikely.device_alloc",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 902,
+      "name": ".text.unlikely.event_alloc",
+      "flags": 6,
+      "size": 80
+    },
+    {
+      "index": 903,
+      "name": ".rela.text.unlikely.event_alloc",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 904,
+      "name": ".text.unlikely.method_alloc",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 905,
+      "name": ".rela.text.unlikely.method_alloc",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 906,
+      "name": ".text.unlikely.mutex_alloc",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 907,
+      "name": ".rela.text.unlikely.mutex_alloc",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 908,
+      "name": ".text.unlikely.op_region_alloc",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 909,
+      "name": ".rela.text.unlikely.op_region_alloc",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 910,
+      "name": ".text.unlikely.processor_alloc",
+      "flags": 6,
+      "size": 44
+    },
+    {
+      "index": 911,
+      "name": ".rela.text.unlikely.processor_alloc",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 912,
+      "name": ".text.unlikely.thermal_zone_alloc",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 913,
+      "name": ".rela.text.unlikely.thermal_zone_alloc",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 914,
+      "name": ".text.unlikely.free_queue_push",
+      "flags": 6,
+      "size": 224
+    },
+    {
+      "index": 915,
+      "name": ".rela.text.unlikely.free_queue_push",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 916,
+      "name": ".text.unlikely.deep_copy_package",
+      "flags": 6,
+      "size": 456
+    },
+    {
+      "index": 917,
+      "name": ".rela.text.unlikely.deep_copy_package",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 918,
+      "name": ".text.unlikely.pkg_copy_reqs_push",
+      "flags": 6,
+      "size": 236
+    },
+    {
+      "index": 919,
+      "name": ".rela.text.unlikely.pkg_copy_reqs_push",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 920,
+      "name": ".text.unlikely.uacpi_field_unit_unref.cold.1",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 921,
+      "name": ".rela.text.unlikely.uacpi_field_unit_unref.cold.1",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 922,
+      "name": ".text.unlikely.uacpi_field_unit_unref.cold.2",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 923,
+      "name": ".rela.text.unlikely.uacpi_field_unit_unref.cold.2",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 924,
+      "name": ".text.unlikely.uacpi_field_unit_unref.cold.3",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 925,
+      "name": ".rela.text.unlikely.uacpi_field_unit_unref.cold.3",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 926,
+      "name": ".text.unlikely.uacpi_object_ref.cold.1",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 927,
+      "name": ".text.unlikely.uacpi_object_attach_child.cold.1",
+      "flags": 6,
+      "size": 68
+    },
+    {
+      "index": 928,
+      "name": ".text.unlikely.free_package.cold.1",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 929,
+      "name": ".rela.text.unlikely.free_package.cold.1",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 930,
+      "name": ".text.unlikely.free_package.cold.2",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 931,
+      "name": ".rela.text.unlikely.free_package.cold.2",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 932,
+      "name": ".rela.text.OUTLINED_FUNCTION_22",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 933,
+      "name": ".rela.text.OUTLINED_FUNCTION_23",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 934,
+      "name": ".rela.text.OUTLINED_FUNCTION_32",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 935,
+      "name": ".rodata.object_constructor_table",
+      "flags": 2,
+      "size": 176
+    },
+    {
+      "index": 936,
+      "name": ".rela.rodata.object_constructor_table",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 937,
+      "name": ".rodata..Lswitch.table.uacpi_object_type_to_string",
+      "flags": 2,
+      "size": 176
+    },
+    {
+      "index": 938,
+      "name": ".rela.rodata..Lswitch.table.uacpi_object_type_to_string",
+      "flags": 64,
+      "size": 528
+    },
+    {
+      "index": 939,
+      "name": ".text.uacpi_is_platform_reduced_hardware",
+      "flags": 6,
+      "size": 56
+    },
+    {
+      "index": 940,
+      "name": ".rela.text.uacpi_is_platform_reduced_hardware",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 941,
+      "name": ".text.uacpi_context_set_log_level",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 942,
+      "name": ".rela.text.uacpi_context_set_log_level",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 943,
+      "name": ".text.uacpi_logger_initialize",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 944,
+      "name": ".rela.text.uacpi_logger_initialize",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 945,
+      "name": ".text.uacpi_context_set_proactive_table_checksum",
+      "flags": 6,
+      "size": 36
+    },
+    {
+      "index": 946,
+      "name": ".rela.text.uacpi_context_set_proactive_table_checksum",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 947,
+      "name": ".text.uacpi_status_to_string",
+      "flags": 6,
+      "size": 480
+    },
+    {
+      "index": 948,
+      "name": ".rela.text.uacpi_status_to_string",
+      "flags": 64,
+      "size": 1728
+    },
+    {
+      "index": 949,
+      "name": ".rodata.uacpi_status_to_string",
+      "flags": 2,
+      "size": 33
+    },
+    {
+      "index": 950,
+      "name": ".text.uacpi_state_reset",
+      "flags": 6,
+      "size": 72
+    },
+    {
+      "index": 951,
+      "name": ".rela.text.uacpi_state_reset",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 952,
+      "name": ".text.uacpi_context_set_loop_timeout",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 953,
+      "name": ".rela.text.uacpi_context_set_loop_timeout",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 954,
+      "name": ".text.uacpi_context_set_max_call_stack_depth",
+      "flags": 6,
+      "size": 24
+    },
+    {
+      "index": 955,
+      "name": ".rela.text.uacpi_context_set_max_call_stack_depth",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 956,
+      "name": ".text.uacpi_context_get_loop_timeout",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 957,
+      "name": ".rela.text.uacpi_context_get_loop_timeout",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 958,
+      "name": ".text.uacpi_get_current_init_level",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 959,
+      "name": ".rela.text.uacpi_get_current_init_level",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 960,
+      "name": ".text.uacpi_initialize",
+      "flags": 6,
+      "size": 380
+    },
+    {
+      "index": 961,
+      "name": ".rela.text.uacpi_initialize",
+      "flags": 64,
+      "size": 1008
+    },
+    {
+      "index": 962,
+      "name": ".text.uacpi_namespace_load",
+      "flags": 6,
+      "size": 580
+    },
+    {
+      "index": 963,
+      "name": ".rela.text.uacpi_namespace_load",
+      "flags": 64,
+      "size": 1320
+    },
+    {
+      "index": 964,
+      "name": ".text.trace_table_load_failure",
+      "flags": 6,
+      "size": 88
+    },
+    {
+      "index": 965,
+      "name": ".rela.text.trace_table_load_failure",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 966,
+      "name": ".text.match_ssdt_or_psdt",
+      "flags": 6,
+      "size": 92
+    },
+    {
+      "index": 967,
+      "name": ".rela.text.match_ssdt_or_psdt",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 968,
+      "name": ".text.uacpi_namespace_initialize",
+      "flags": 6,
+      "size": 560
+    },
+    {
+      "index": 969,
+      "name": ".rela.text.uacpi_namespace_initialize",
+      "flags": 64,
+      "size": 1080
+    },
+    {
+      "index": 970,
+      "name": ".text.unlikely.do_sta_ini",
+      "flags": 6,
+      "size": 288
+    },
+    {
+      "index": 971,
+      "name": ".rela.text.unlikely.do_sta_ini",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 972,
+      "name": ".text.unlikely.uacpi_eval",
+      "flags": 6,
+      "size": 368
+    },
+    {
+      "index": 973,
+      "name": ".rela.text.unlikely.uacpi_eval",
+      "flags": 64,
+      "size": 288
+    },
+    {
+      "index": 974,
+      "name": ".text.unlikely.uacpi_eval_simple",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 975,
+      "name": ".rela.text.unlikely.uacpi_eval_simple",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 976,
+      "name": ".text.unlikely.uacpi_execute",
+      "flags": 6,
+      "size": 8
+    },
+    {
+      "index": 977,
+      "name": ".rela.text.unlikely.uacpi_execute",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 978,
+      "name": ".text.unlikely.uacpi_execute_simple",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 979,
+      "name": ".rela.text.unlikely.uacpi_execute_simple",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 980,
+      "name": ".text.unlikely.uacpi_eval_typed",
+      "flags": 6,
+      "size": 396
+    },
+    {
+      "index": 981,
+      "name": ".rela.text.unlikely.uacpi_eval_typed",
+      "flags": 64,
+      "size": 552
+    },
+    {
+      "index": 982,
+      "name": ".text.unlikely.uacpi_eval_simple_typed",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 983,
+      "name": ".rela.text.unlikely.uacpi_eval_simple_typed",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 984,
+      "name": ".text.unlikely.uacpi_eval_integer",
+      "flags": 6,
+      "size": 60
+    },
+    {
+      "index": 985,
+      "name": ".rela.text.unlikely.uacpi_eval_integer",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 986,
+      "name": ".text.unlikely.uacpi_eval_simple_integer",
+      "flags": 6,
+      "size": 64
+    },
+    {
+      "index": 987,
+      "name": ".rela.text.unlikely.uacpi_eval_simple_integer",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 988,
+      "name": ".text.unlikely.uacpi_eval_string_or_buffer",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 989,
+      "name": ".rela.text.unlikely.uacpi_eval_string_or_buffer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 990,
+      "name": ".text.unlikely.uacpi_eval_simple_string_or_buffer",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 991,
+      "name": ".rela.text.unlikely.uacpi_eval_simple_string_or_buffer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 992,
+      "name": ".text.unlikely.uacpi_eval_string",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 993,
+      "name": ".rela.text.unlikely.uacpi_eval_string",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 994,
+      "name": ".text.unlikely.uacpi_eval_simple_string",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 995,
+      "name": ".rela.text.unlikely.uacpi_eval_simple_string",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 996,
+      "name": ".text.unlikely.uacpi_eval_buffer",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 997,
+      "name": ".rela.text.unlikely.uacpi_eval_buffer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 998,
+      "name": ".text.unlikely.uacpi_eval_simple_buffer",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 999,
+      "name": ".rela.text.unlikely.uacpi_eval_simple_buffer",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1000,
+      "name": ".text.unlikely.uacpi_eval_package",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 1001,
+      "name": ".rela.text.unlikely.uacpi_eval_package",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1002,
+      "name": ".text.unlikely.uacpi_eval_simple_package",
+      "flags": 6,
+      "size": 16
+    },
+    {
+      "index": 1003,
+      "name": ".rela.text.unlikely.uacpi_eval_simple_package",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1004,
+      "name": ".text.uacpi_get_aml_bitness",
+      "flags": 6,
+      "size": 140
+    },
+    {
+      "index": 1005,
+      "name": ".rela.text.uacpi_get_aml_bitness",
+      "flags": 64,
+      "size": 360
+    },
+    {
+      "index": 1006,
+      "name": ".text.unlikely.uacpi_namespace_load.cold.1",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 1007,
+      "name": ".rela.text.unlikely.uacpi_namespace_load.cold.1",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 1008,
+      "name": ".text.unlikely.uacpi_namespace_load.cold.2",
+      "flags": 6,
+      "size": 156
+    },
+    {
+      "index": 1009,
+      "name": ".rela.text.unlikely.uacpi_namespace_load.cold.2",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 1010,
+      "name": ".text.unlikely.uacpi_namespace_load.cold.3",
+      "flags": 6,
+      "size": 40
+    },
+    {
+      "index": 1011,
+      "name": ".rela.text.unlikely.uacpi_namespace_load.cold.3",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 1012,
+      "name": ".bss.g_uacpi_rt_ctx",
+      "flags": 3,
+      "size": 400
+    },
+    {
+      "index": 1013,
+      "name": ".bss.uacpi_logger_initialize.version_printed",
+      "flags": 3,
+      "size": 1
+    },
+    {
+      "index": 1014,
+      "name": ".rodata..Lswitch.table.uacpi_initialize",
+      "flags": 2,
+      "size": 24
+    },
+    {
+      "index": 1015,
+      "name": ".rela.rodata..Lswitch.table.uacpi_initialize",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 1016,
+      "name": ".rodata..Lswitch.table.uacpi_namespace_load",
+      "flags": 2,
+      "size": 32
+    },
+    {
+      "index": 1017,
+      "name": ".rela.rodata..Lswitch.table.uacpi_namespace_load",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 1018,
+      "name": ".rodata..Lswitch.table.uacpi_namespace_initialize",
+      "flags": 2,
+      "size": 32
+    },
+    {
+      "index": 1019,
+      "name": ".rela.rodata..Lswitch.table.uacpi_namespace_initialize",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 1020,
+      "name": ".text.uacpi_string_to_integer",
+      "flags": 6,
+      "size": 460
+    },
+    {
+      "index": 1021,
+      "name": ".rela.text.uacpi_string_to_integer",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 1022,
+      "name": ".text.uacpi_is_valid_nameseg",
+      "flags": 6,
+      "size": 148
+    },
+    {
+      "index": 1023,
+      "name": ".rela.text.uacpi_is_valid_nameseg",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 1024,
+      "name": ".text.uacpi_eisa_id_to_string",
+      "flags": 6,
+      "size": 104
+    },
+    {
+      "index": 1025,
+      "name": ".rela.text.uacpi_eisa_id_to_string",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 1026,
+      "name": ".text.uacpi_eval_hid",
+      "flags": 6,
+      "size": 380
+    },
+    {
+      "index": 1027,
+      "name": ".rela.text.uacpi_eval_hid",
+      "flags": 64,
+      "size": 264
+    },
+    {
+      "index": 1028,
+      "name": ".text.uacpi_free_id_string",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 1029,
+      "name": ".rela.text.uacpi_free_id_string",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1030,
+      "name": ".text.unlikely.uacpi_eval_cid",
+      "flags": 6,
+      "size": 636
+    },
+    {
+      "index": 1031,
+      "name": ".rela.text.unlikely.uacpi_eval_cid",
+      "flags": 64,
+      "size": 600
+    },
+    {
+      "index": 1032,
+      "name": ".text.uacpi_free_pnp_id_list",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 1033,
+      "name": ".rela.text.uacpi_free_pnp_id_list",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1034,
+      "name": ".text.uacpi_eval_sta",
+      "flags": 6,
+      "size": 72
+    },
+    {
+      "index": 1035,
+      "name": ".rela.text.uacpi_eval_sta",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 1036,
+      "name": ".text.uacpi_eval_adr",
+      "flags": 6,
+      "size": 20
+    },
+    {
+      "index": 1037,
+      "name": ".rela.text.uacpi_eval_adr",
+      "flags": 64,
+      "size": 72
+    },
+    {
+      "index": 1038,
+      "name": ".text.uacpi_eval_cls",
+      "flags": 6,
+      "size": 316
+    },
+    {
+      "index": 1039,
+      "name": ".rela.text.uacpi_eval_cls",
+      "flags": 64,
+      "size": 192
+    },
+    {
+      "index": 1040,
+      "name": ".text.uacpi_eval_uid",
+      "flags": 6,
+      "size": 332
+    },
+    {
+      "index": 1041,
+      "name": ".rela.text.uacpi_eval_uid",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 1042,
+      "name": ".text.unlikely.uacpi_get_namespace_node_info",
+      "flags": 6,
+      "size": 860
+    },
+    {
+      "index": 1043,
+      "name": ".rela.text.unlikely.uacpi_get_namespace_node_info",
+      "flags": 64,
+      "size": 744
+    },
+    {
+      "index": 1044,
+      "name": ".text.uacpi_eval_dstate_method_template",
+      "flags": 6,
+      "size": 268
+    },
+    {
+      "index": 1045,
+      "name": ".rela.text.uacpi_eval_dstate_method_template",
+      "flags": 64,
+      "size": 240
+    },
+    {
+      "index": 1046,
+      "name": ".text.uacpi_free_namespace_node_info",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 1047,
+      "name": ".rela.text.uacpi_free_namespace_node_info",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1048,
+      "name": ".text.uacpi_device_matches_pnp_id",
+      "flags": 6,
+      "size": 168
+    },
+    {
+      "index": 1049,
+      "name": ".rela.text.uacpi_device_matches_pnp_id",
+      "flags": 64,
+      "size": 120
+    },
+    {
+      "index": 1050,
+      "name": ".text.uacpi_find_devices_at",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 1051,
+      "name": ".rela.text.uacpi_find_devices_at",
+      "flags": 64,
+      "size": 432
+    },
+    {
+      "index": 1052,
+      "name": ".text.find_one_device",
+      "flags": 6,
+      "size": 160
+    },
+    {
+      "index": 1053,
+      "name": ".rela.text.find_one_device",
+      "flags": 64,
+      "size": 96
+    },
+    {
+      "index": 1054,
+      "name": ".text.uacpi_find_devices",
+      "flags": 6,
+      "size": 184
+    },
+    {
+      "index": 1055,
+      "name": ".rela.text.uacpi_find_devices",
+      "flags": 64,
+      "size": 456
+    },
+    {
+      "index": 1056,
+      "name": ".text.unlikely.uacpi_set_interrupt_model",
+      "flags": 6,
+      "size": 192
+    },
+    {
+      "index": 1057,
+      "name": ".rela.text.unlikely.uacpi_set_interrupt_model",
+      "flags": 64,
+      "size": 384
+    },
+    {
+      "index": 1058,
+      "name": ".text.unlikely.uacpi_get_pci_routing_table",
+      "flags": 6,
+      "size": 736
+    },
+    {
+      "index": 1059,
+      "name": ".rela.text.unlikely.uacpi_get_pci_routing_table",
+      "flags": 64,
+      "size": 1320
+    },
+    {
+      "index": 1060,
+      "name": ".text.uacpi_free_pci_routing_table",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 1061,
+      "name": ".rela.text.uacpi_free_pci_routing_table",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1062,
+      "name": ".text.uacpi_free_dynamic_string",
+      "flags": 6,
+      "size": 12
+    },
+    {
+      "index": 1063,
+      "name": ".rela.text.uacpi_free_dynamic_string",
+      "flags": 64,
+      "size": 24
+    },
+    {
+      "index": 1064,
+      "name": ".text.unlikely.uacpi_eval_hid.cold.1",
+      "flags": 6,
+      "size": 72
+    },
+    {
+      "index": 1065,
+      "name": ".rela.text.unlikely.uacpi_eval_hid.cold.1",
+      "flags": 64,
+      "size": 144
+    },
+    {
+      "index": 1066,
+      "name": ".text.unlikely.uacpi_device_matches_pnp_id.cold.1",
+      "flags": 6,
+      "size": 164
+    },
+    {
+      "index": 1067,
+      "name": ".rela.text.unlikely.uacpi_device_matches_pnp_id.cold.1",
+      "flags": 64,
+      "size": 48
+    },
+    {
+      "index": 1068,
+      "name": ".rodata.ascii_map",
+      "flags": 2,
+      "size": 256
+    },
+    {
+      "index": 1069,
+      "name": ".note.GNU-stack",
+      "flags": 0,
+      "size": 0
+    },
+    {
+      "index": 1070,
+      "name": ".symtab",
+      "flags": 0,
+      "size": 53136
+    },
+    {
+      "index": 1071,
+      "name": ".shstrtab",
+      "flags": 0,
+      "size": 22844
+    },
+    {
+      "index": 1072,
+      "name": ".strtab",
+      "flags": 0,
+      "size": 15073
+    }
+  ],
+  "exports": {
+    "uacpi_install_default_address_space_handlers": {
+      "type": 2,
+      "section": 2,
+      "size": 136
+    },
+    "uacpi_namespace_root": {
+      "type": 2,
+      "section": 384,
+      "size": 12
+    },
+    "uacpi_install_address_space_handler_with_flags": {
+      "type": 2,
+      "section": 505,
+      "size": 452
+    },
+    "uacpi_system_memory_read": {
+      "type": 2,
+      "section": 302,
+      "size": 144
+    },
+    "uacpi_system_memory_write": {
+      "type": 2,
+      "section": 304,
+      "size": 132
+    },
+    "uacpi_latest_queried_vendor_interface": {
+      "type": 2,
+      "section": 532,
+      "size": 16
+    },
+    "g_uacpi_rt_ctx": {
+      "type": 1,
+      "section": 1012,
+      "size": 400
+    },
+    "uacpi_log": {
+      "type": 2,
+      "section": 715,
+      "size": 152
+    },
+    "uacpi_trace_region_error": {
+      "type": 2,
+      "section": 486,
+      "size": 144
+    },
+    "uacpi_system_io_read": {
+      "type": 2,
+      "section": 306,
+      "size": 120
+    },
+    "uacpi_system_io_write": {
+      "type": 2,
+      "section": 308,
+      "size": 124
+    },
+    "uacpi_device_matches_pnp_id": {
+      "type": 2,
+      "section": 1048,
+      "size": 168
+    },
+    "uacpi_namespace_node_type": {
+      "type": 2,
+      "section": 424,
+      "size": 108
+    },
+    "uacpi_builtin_alloc_zeroed": {
+      "type": 2,
+      "section": 708,
+      "size": 192
+    },
+    "uacpi_eval_simple_integer": {
+      "type": 2,
+      "section": 986,
+      "size": 64
+    },
+    "uacpi_pci_read": {
+      "type": 2,
+      "section": 321,
+      "size": 120
+    },
+    "uacpi_memcpy": {
+      "type": 2,
+      "section": 698,
+      "size": 200
+    },
+    "uacpi_pci_write": {
+      "type": 2,
+      "section": 323,
+      "size": 124
+    },
+    "uacpi_execute_table": {
+      "type": 2,
+      "section": 21,
+      "size": 252
+    },
+    "uacpi_namespace_write_lock": {
+      "type": 2,
+      "section": 375,
+      "size": 12
+    },
+    "uacpi_execute_control_method": {
+      "type": 2,
+      "section": 23,
+      "size": 8036
+    },
+    "uacpi_namespace_write_unlock": {
+      "type": 2,
+      "section": 377,
+      "size": 12
+    },
+    "uacpi_get_op_spec": {
+      "type": 2,
+      "section": 466,
+      "size": 64
+    },
+    "uacpi_memset": {
+      "type": 2,
+      "section": 700,
+      "size": 160
+    },
+    "uacpi_parse_op_to_string": {
+      "type": 2,
+      "section": 468,
+      "size": 36
+    },
+    "uacpi_create_object": {
+      "type": 2,
+      "section": 809,
+      "size": 92
+    },
+    "uacpi_namespace_node_get_object": {
+      "type": 2,
+      "section": 409,
+      "size": 24
+    },
+    "uacpi_object_unref": {
+      "type": 2,
+      "section": 823,
+      "size": 180
+    },
+    "uacpi_object_assign": {
+      "type": 2,
+      "section": 839,
+      "size": 984
+    },
+    "uacpi_object_ref": {
+      "type": 2,
+      "section": 821,
+      "size": 28
+    },
+    "uacpi_object_is_one_of": {
+      "type": 2,
+      "section": 834,
+      "size": 16
+    },
+    "uacpi_memcpy_zerout": {
+      "type": 2,
+      "section": 705,
+      "size": 380
+    },
+    "uacpi_unwrap_internal_reference": {
+      "type": 2,
+      "section": 893,
+      "size": 36
+    },
+    "uacpi_namespace_node_unref": {
+      "type": 2,
+      "section": 394,
+      "size": 128
+    },
+    "uacpi_field_unit_get_read_type": {
+      "type": 2,
+      "section": 293,
+      "size": 104
+    },
+    "uacpi_namespace_node_generate_absolute_path": {
+      "type": 2,
+      "section": 446,
+      "size": 220
+    },
+    "uacpi_free_absolute_path": {
+      "type": 2,
+      "section": 448,
+      "size": 4
+    },
+    "uacpi_is_valid_nameseg": {
+      "type": 2,
+      "section": 1022,
+      "size": 148
+    },
+    "uacpi_namespace_node_alloc": {
+      "type": 2,
+      "section": 392,
+      "size": 48
+    },
+    "uacpi_status_to_string": {
+      "type": 2,
+      "section": 947,
+      "size": 480
+    },
+    "uacpi_free_dynamic_string": {
+      "type": 2,
+      "section": 1062,
+      "size": 12
+    },
+    "uacpi_object_type_to_string": {
+      "type": 2,
+      "section": 805,
+      "size": 36
+    },
+    "uacpi_release_aml_mutex": {
+      "type": 2,
+      "section": 347,
+      "size": 56
+    },
+    "uacpi_mutex_unref": {
+      "type": 2,
+      "section": 813,
+      "size": 112
+    },
+    "uacpi_create_mutex": {
+      "type": 2,
+      "section": 811,
+      "size": 80
+    },
+    "uacpi_this_thread_owns_aml_mutex": {
+      "type": 2,
+      "section": 343,
+      "size": 44
+    },
+    "uacpi_acquire_aml_mutex": {
+      "type": 2,
+      "section": 345,
+      "size": 292
+    },
+    "uacpi_create_internal_reference": {
+      "type": 2,
+      "section": 891,
+      "size": 188
+    },
+    "uacpi_osi": {
+      "type": 2,
+      "section": 31,
+      "size": 252
+    },
+    "uacpi_handle_osi": {
+      "type": 2,
+      "section": 548,
+      "size": 216
+    },
+    "uacpi_namespace_node_uninstall": {
+      "type": 2,
+      "section": 388,
+      "size": 432
+    },
+    "uacpi_method_unref": {
+      "type": 2,
+      "section": 817,
+      "size": 204
+    },
+    "uacpi_memmove": {
+      "type": 2,
+      "section": 699,
+      "size": 432
+    },
+    "uacpi_namespace_node_install": {
+      "type": 2,
+      "section": 382,
+      "size": 148
+    },
+    "uacpi_strnlen": {
+      "type": 2,
+      "section": 703,
+      "size": 48
+    },
+    "uacpi_read_field_unit": {
+      "type": 2,
+      "section": 278,
+      "size": 576
+    },
+    "uacpi_read_buffer_field": {
+      "type": 2,
+      "section": 274,
+      "size": 180
+    },
+    "uacpi_memcmp": {
+      "type": 2,
+      "section": 701,
+      "size": 40
+    },
+    "uacpi_string_to_integer": {
+      "type": 2,
+      "section": 1020,
+      "size": 460
+    },
+    "uacpi_package_fill": {
+      "type": 2,
+      "section": 807,
+      "size": 152
+    },
+    "uacpi_field_unit_get_bit_length": {
+      "type": 2,
+      "section": 295,
+      "size": 68
+    },
+    "uacpi_round_up_bits_to_bytes": {
+      "type": 2,
+      "section": 273,
+      "size": 12
+    },
+    "uacpi_snprintf": {
+      "type": 2,
+      "section": 713,
+      "size": 108
+    },
+    "uacpi_buffer_to_view": {
+      "type": 2,
+      "section": 842,
+      "size": 20
+    },
+    "uacpi_find_aml_resource_end_tag": {
+      "type": 2,
+      "section": 604,
+      "size": 92
+    },
+    "uacpi_bit_scan_backward": {
+      "type": 2,
+      "section": 707,
+      "size": 24
+    },
+    "uacpi_bit_scan_forward": {
+      "type": 2,
+      "section": 706,
+      "size": 20
+    },
+    "uacpi_initialize_opregion_node": {
+      "type": 2,
+      "section": 513,
+      "size": 344
+    },
+    "uacpi_table_find": {
+      "type": 2,
+      "section": 770,
+      "size": 168
+    },
+    "uacpi_table_unref": {
+      "type": 2,
+      "section": 768,
+      "size": 52
+    },
+    "uacpi_namespace_node_resolve": {
+      "type": 2,
+      "section": 403,
+      "size": 744
+    },
+    "uacpi_table_mark_as_loaded": {
+      "type": 2,
+      "section": 778,
+      "size": 40
+    },
+    "uacpi_table_install_with_origin": {
+      "type": 2,
+      "section": 750,
+      "size": 368
+    },
+    "uacpi_notify_all": {
+      "type": 2,
+      "section": 457,
+      "size": 304
+    },
+    "uacpi_write_field_unit": {
+      "type": 2,
+      "section": 286,
+      "size": 12
+    },
+    "uacpi_write_buffer_field": {
+      "type": 2,
+      "section": 276,
+      "size": 192
+    },
+    "uacpi_write_field_unit_in_chunks": {
+      "type": 2,
+      "section": 291,
+      "size": 20
+    },
+    "uacpi_object_is": {
+      "type": 2,
+      "section": 833,
+      "size": 16
+    },
+    "uacpi_opregion_uninstall_handler": {
+      "type": 2,
+      "section": 496,
+      "size": 80
+    },
+    "uacpi_namespace_do_for_each_child": {
+      "type": 2,
+      "section": 432,
+      "size": 676
+    },
+    "uacpi_object_detach_child": {
+      "type": 2,
+      "section": 829,
+      "size": 228
+    },
+    "uacpi_object_attach_child": {
+      "type": 2,
+      "section": 825,
+      "size": 112
+    },
+    "uacpi_namespace_node_find_sub_node": {
+      "type": 2,
+      "section": 401,
+      "size": 48
+    },
+    "uacpi_release_opregion_lock": {
+      "type": 2,
+      "section": 494,
+      "size": 12
+    },
+    "uacpi_upgrade_to_opregion_lock": {
+      "type": 2,
+      "section": 492,
+      "size": 52
+    },
+    "uacpi_namespace_node_get_object_typed": {
+      "type": 2,
+      "section": 411,
+      "size": 68
+    },
+    "uacpi_dispatch_opregion_io": {
+      "type": 2,
+      "section": 518,
+      "size": 1220
+    },
+    "uacpi_gas_read_mapped": {
+      "type": 2,
+      "section": 297,
+      "size": 240
+    },
+    "uacpi_gas_write_mapped": {
+      "type": 2,
+      "section": 298,
+      "size": 188
+    },
+    "uacpi_map_gas_noalloc": {
+      "type": 2,
+      "section": 300,
+      "size": 504
+    },
+    "uacpi_address_space_to_string": {
+      "type": 2,
+      "section": 802,
+      "size": 224
+    },
+    "uacpi_map_gas": {
+      "type": 2,
+      "section": 312,
+      "size": 104
+    },
+    "uacpi_unmap_gas_nofree": {
+      "type": 2,
+      "section": 314,
+      "size": 24
+    },
+    "uacpi_unmap_gas": {
+      "type": 2,
+      "section": 315,
+      "size": 52
+    },
+    "uacpi_gas_read": {
+      "type": 2,
+      "section": 317,
+      "size": 268
+    },
+    "uacpi_gas_write": {
+      "type": 2,
+      "section": 319,
+      "size": 224
+    },
+    "uacpi_field_unit_unref": {
+      "type": 2,
+      "section": 819,
+      "size": 280
+    },
+    "uacpi_is_buffer_access_address_space": {
+      "type": 2,
+      "section": 517,
+      "size": 48
+    },
+    "uacpi_acquire_native_mutex_with_timeout": {
+      "type": 2,
+      "section": 337,
+      "size": 132
+    },
+    "uacpi_acquire_global_lock": {
+      "type": 2,
+      "section": 339,
+      "size": 236
+    },
+    "uacpi_release_global_lock": {
+      "type": 2,
+      "section": 341,
+      "size": 124
+    },
+    "uacpi_recursive_lock_init": {
+      "type": 2,
+      "section": 349,
+      "size": 48
+    },
+    "uacpi_recursive_lock_deinit": {
+      "type": 2,
+      "section": 351,
+      "size": 108
+    },
+    "uacpi_recursive_lock_acquire": {
+      "type": 2,
+      "section": 353,
+      "size": 112
+    },
+    "uacpi_recursive_lock_release": {
+      "type": 2,
+      "section": 355,
+      "size": 68
+    },
+    "uacpi_rw_lock_init": {
+      "type": 2,
+      "section": 357,
+      "size": 72
+    },
+    "uacpi_rw_lock_deinit": {
+      "type": 2,
+      "section": 359,
+      "size": 124
+    },
+    "uacpi_rw_lock_read": {
+      "type": 2,
+      "section": 361,
+      "size": 132
+    },
+    "uacpi_rw_unlock_read": {
+      "type": 2,
+      "section": 363,
+      "size": 96
+    },
+    "uacpi_rw_lock_write": {
+      "type": 2,
+      "section": 365,
+      "size": 20
+    },
+    "uacpi_rw_unlock_write": {
+      "type": 2,
+      "section": 367,
+      "size": 32
+    },
+    "uacpi_namespace_read_lock": {
+      "type": 2,
+      "section": 371,
+      "size": 12
+    },
+    "uacpi_namespace_read_unlock": {
+      "type": 2,
+      "section": 373,
+      "size": 12
+    },
+    "uacpi_initialize_namespace": {
+      "type": 2,
+      "section": 379,
+      "size": 648
+    },
+    "uacpi_deinitialize_namespace": {
+      "type": 2,
+      "section": 386,
+      "size": 280
+    },
+    "uacpi_namespace_get_predefined": {
+      "type": 2,
+      "section": 390,
+      "size": 92
+    },
+    "uacpi_namespace_node_is_dangling": {
+      "type": 2,
+      "section": 396,
+      "size": 12
+    },
+    "uacpi_namespace_node_is_alias": {
+      "type": 2,
+      "section": 397,
+      "size": 12
+    },
+    "uacpi_namespace_node_is_temporary": {
+      "type": 2,
+      "section": 398,
+      "size": 12
+    },
+    "uacpi_namespace_node_is_predefined": {
+      "type": 2,
+      "section": 399,
+      "size": 28
+    },
+    "uacpi_strlen": {
+      "type": 2,
+      "section": 702,
+      "size": 24
+    },
+    "uacpi_namespace_node_find": {
+      "type": 2,
+      "section": 405,
+      "size": 20
+    },
+    "uacpi_namespace_node_resolve_from_aml_namepath": {
+      "type": 2,
+      "section": 407,
+      "size": 20
+    },
+    "uacpi_namespace_node_acquire_object_typed": {
+      "type": 2,
+      "section": 413,
+      "size": 116
+    },
+    "uacpi_namespace_node_acquire_object": {
+      "type": 2,
+      "section": 415,
+      "size": 120
+    },
+    "uacpi_namespace_node_reacquire_object": {
+      "type": 2,
+      "section": 417,
+      "size": 60
+    },
+    "uacpi_namespace_node_release_object": {
+      "type": 2,
+      "section": 419,
+      "size": 60
+    },
+    "uacpi_namespace_node_name": {
+      "type": 2,
+      "section": 421,
+      "size": 8
+    },
+    "uacpi_namespace_node_type_unlocked": {
+      "type": 2,
+      "section": 422,
+      "size": 88
+    },
+    "uacpi_namespace_node_is_one_of_unlocked": {
+      "type": 2,
+      "section": 426,
+      "size": 96
+    },
+    "uacpi_namespace_node_is_one_of": {
+      "type": 2,
+      "section": 428,
+      "size": 112
+    },
+    "uacpi_namespace_node_is": {
+      "type": 2,
+      "section": 430,
+      "size": 116
+    },
+    "uacpi_namespace_for_each_child_simple": {
+      "type": 2,
+      "section": 434,
+      "size": 20
+    },
+    "uacpi_namespace_for_each_child": {
+      "type": 2,
+      "section": 436,
+      "size": 8
+    },
+    "uacpi_namespace_node_next_typed_unlocked": {
+      "type": 2,
+      "section": 438,
+      "size": 124
+    },
+    "uacpi_namespace_node_next_typed": {
+      "type": 2,
+      "section": 440,
+      "size": 220
+    },
+    "uacpi_namespace_node_next": {
+      "type": 2,
+      "section": 442,
+      "size": 8
+    },
+    "uacpi_namespace_node_depth": {
+      "type": 2,
+      "section": 444,
+      "size": 24
+    },
+    "uacpi_namespace_node_parent": {
+      "type": 2,
+      "section": 445,
+      "size": 8
+    },
+    "uacpi_initialize_notify": {
+      "type": 2,
+      "section": 453,
+      "size": 48
+    },
+    "uacpi_deinitialize_notify": {
+      "type": 2,
+      "section": 455,
+      "size": 44
+    },
+    "uacpi_install_notify_handler": {
+      "type": 2,
+      "section": 461,
+      "size": 300
+    },
+    "uacpi_uninstall_notify_handler": {
+      "type": 2,
+      "section": 463,
+      "size": 304
+    },
+    "uacpi_field_op_decode_ops": {
+      "type": 1,
+      "section": 470,
+      "size": 52
+    },
+    "uacpi_bank_field_op_decode_ops": {
+      "type": 1,
+      "section": 471,
+      "size": 54
+    },
+    "uacpi_index_field_op_decode_ops": {
+      "type": 1,
+      "section": 472,
+      "size": 53
+    },
+    "uacpi_load_op_decode_ops": {
+      "type": 1,
+      "section": 473,
+      "size": 20
+    },
+    "uacpi_load_table_op_decode_ops": {
+      "type": 1,
+      "section": 474,
+      "size": 29
+    },
+    "uacpi_initialize_opregion": {
+      "type": 2,
+      "section": 482,
+      "size": 12
+    },
+    "g_opregion_lock": {
+      "type": 1,
+      "section": 525,
+      "size": 24
+    },
+    "uacpi_deinitialize_opregion": {
+      "type": 2,
+      "section": 484,
+      "size": 12
+    },
+    "uacpi_node_get_address_space_handlers": {
+      "type": 2,
+      "section": 488,
+      "size": 96
+    },
+    "uacpi_opregion_attach": {
+      "type": 2,
+      "section": 490,
+      "size": 440
+    },
+    "uacpi_address_space_handler_unref": {
+      "type": 2,
+      "section": 815,
+      "size": 96
+    },
+    "uacpi_address_space_handler_is_default": {
+      "type": 2,
+      "section": 500,
+      "size": 12
+    },
+    "uacpi_reg_all_opregions": {
+      "type": 2,
+      "section": 501,
+      "size": 252
+    },
+    "uacpi_install_address_space_handler": {
+      "type": 2,
+      "section": 509,
+      "size": 8
+    },
+    "uacpi_uninstall_address_space_handler": {
+      "type": 2,
+      "section": 511,
+      "size": 296
+    },
+    "uacpi_get_current_init_level": {
+      "type": 2,
+      "section": 958,
+      "size": 12
+    },
+    "uacpi_object_get_string_or_buffer": {
+      "type": 2,
+      "section": 843,
+      "size": 36
+    },
+    "uacpi_initialize_interfaces": {
+      "type": 2,
+      "section": 528,
+      "size": 304
+    },
+    "uacpi_deinitialize_interfaces": {
+      "type": 2,
+      "section": 530,
+      "size": 144
+    },
+    "uacpi_install_interface": {
+      "type": 2,
+      "section": 534,
+      "size": 332
+    },
+    "uacpi_strcmp": {
+      "type": 2,
+      "section": 704,
+      "size": 76
+    },
+    "uacpi_uninstall_interface": {
+      "type": 2,
+      "section": 536,
+      "size": 280
+    },
+    "uacpi_enable_host_interface": {
+      "type": 2,
+      "section": 538,
+      "size": 8
+    },
+    "uacpi_disable_host_interface": {
+      "type": 2,
+      "section": 542,
+      "size": 8
+    },
+    "uacpi_set_interface_query_handler": {
+      "type": 2,
+      "section": 544,
+      "size": 156
+    },
+    "uacpi_bulk_configure_interfaces": {
+      "type": 2,
+      "section": 546,
+      "size": 176
+    },
+    "uacpi_read_register": {
+      "type": 2,
+      "section": 553,
+      "size": 252
+    },
+    "uacpi_write_register": {
+      "type": 2,
+      "section": 557,
+      "size": 160
+    },
+    "uacpi_write_registers": {
+      "type": 2,
+      "section": 561,
+      "size": 204
+    },
+    "uacpi_initialize_registers": {
+      "type": 2,
+      "section": 563,
+      "size": 44
+    },
+    "uacpi_deinitialize_registers": {
+      "type": 2,
+      "section": 565,
+      "size": 564
+    },
+    "uacpi_read_register_field": {
+      "type": 2,
+      "section": 567,
+      "size": 228
+    },
+    "uacpi_write_register_field": {
+      "type": 2,
+      "section": 569,
+      "size": 328
+    },
+    "uacpi_for_each_aml_resource": {
+      "type": 2,
+      "section": 602,
+      "size": 448
+    },
+    "aml_resources": {
+      "type": 1,
+      "section": 668,
+      "size": 1120
+    },
+    "uacpi_native_resources_from_aml": {
+      "type": 2,
+      "section": 607,
+      "size": 208
+    },
+    "uacpi_free_resources": {
+      "type": 2,
+      "section": 614,
+      "size": 12
+    },
+    "uacpi_get_resource_from_buffer": {
+      "type": 2,
+      "section": 616,
+      "size": 156
+    },
+    "uacpi_free_resource": {
+      "type": 2,
+      "section": 618,
+      "size": 12
+    },
+    "uacpi_get_current_resources": {
+      "type": 2,
+      "section": 620,
+      "size": 16
+    },
+    "uacpi_eval_simple_buffer": {
+      "type": 2,
+      "section": 998,
+      "size": 16
+    },
+    "uacpi_get_possible_resources": {
+      "type": 2,
+      "section": 624,
+      "size": 16
+    },
+    "uacpi_get_device_resources": {
+      "type": 2,
+      "section": 626,
+      "size": 4
+    },
+    "uacpi_for_each_resource": {
+      "type": 2,
+      "section": 628,
+      "size": 280
+    },
+    "uacpi_for_each_device_resource": {
+      "type": 2,
+      "section": 630,
+      "size": 104
+    },
+    "uacpi_native_resources_to_aml": {
+      "type": 2,
+      "section": 632,
+      "size": 372
+    },
+    "uacpi_set_resources": {
+      "type": 2,
+      "section": 636,
+      "size": 120
+    },
+    "uacpi_eval": {
+      "type": 2,
+      "section": 972,
+      "size": 368
+    },
+    "convert_irq_to_aml": {
+      "type": 1,
+      "section": 641,
+      "size": 28
+    },
+    "uacpi_prepare_for_sleep_state": {
+      "type": 2,
+      "section": 680,
+      "size": 204
+    },
+    "uacpi_eval_typed": {
+      "type": 2,
+      "section": 980,
+      "size": 396
+    },
+    "uacpi_enter_sleep_state": {
+      "type": 2,
+      "section": 684,
+      "size": 292
+    },
+    "uacpi_enter_sleep_state_simple": {
+      "type": 2,
+      "section": 686,
+      "size": 52
+    },
+    "uacpi_prepare_for_wake_from_sleep_state": {
+      "type": 2,
+      "section": 688,
+      "size": 112
+    },
+    "uacpi_wake_from_sleep_state": {
+      "type": 2,
+      "section": 690,
+      "size": 176
+    },
+    "uacpi_reboot": {
+      "type": 2,
+      "section": 692,
+      "size": 452
+    },
+    "uacpi_vsnprintf": {
+      "type": 2,
+      "section": 710,
+      "size": 6712
+    },
+    "uacpi_table_subsystem_available": {
+      "type": 2,
+      "section": 718,
+      "size": 36
+    },
+    "uacpi_table_count": {
+      "type": 2,
+      "section": 720,
+      "size": 12
+    },
+    "uacpi_setup_early_table_access": {
+      "type": 2,
+      "section": 722,
+      "size": 284
+    },
+    "uacpi_logger_initialize": {
+      "type": 2,
+      "section": 943,
+      "size": 104
+    },
+    "uacpi_deinitialize_tables": {
+      "type": 2,
+      "section": 726,
+      "size": 264
+    },
+    "uacpi_initialize_tables": {
+      "type": 2,
+      "section": 728,
+      "size": 200
+    },
+    "uacpi_for_each_installed_table": {
+      "type": 2,
+      "section": 730,
+      "size": 280
+    },
+    "uacpi_set_table_installation_handler": {
+      "type": 2,
+      "section": 736,
+      "size": 88
+    },
+    "uacpi_verify_table_checksum": {
+      "type": 2,
+      "section": 738,
+      "size": 376
+    },
+    "uacpi_signatures_match": {
+      "type": 2,
+      "section": 740,
+      "size": 32
+    },
+    "uacpi_check_table_signature": {
+      "type": 2,
+      "section": 742,
+      "size": 136
+    },
+    "uacpi_table_info_get_by_index": {
+      "type": 2,
+      "section": 744,
+      "size": 252
+    },
+    "uacpi_for_each_table": {
+      "type": 2,
+      "section": 746,
+      "size": 340
+    },
+    "uacpi_table_install_physical_with_origin": {
+      "type": 2,
+      "section": 748,
+      "size": 88
+    },
+    "uacpi_table_install": {
+      "type": 2,
+      "section": 752,
+      "size": 116
+    },
+    "uacpi_table_install_physical": {
+      "type": 2,
+      "section": 754,
+      "size": 144
+    },
+    "uacpi_table_match": {
+      "type": 2,
+      "section": 756,
+      "size": 80
+    },
+    "uacpi_table_find_by_signature_at": {
+      "type": 2,
+      "section": 760,
+      "size": 188
+    },
+    "uacpi_table_find_nth_by_signature": {
+      "type": 2,
+      "section": 762,
+      "size": 184
+    },
+    "uacpi_table_find_by_signature": {
+      "type": 2,
+      "section": 764,
+      "size": 184
+    },
+    "uacpi_table_find_next_with_same_signature": {
+      "type": 2,
+      "section": 766,
+      "size": 208
+    },
+    "uacpi_table_load_with_cause": {
+      "type": 2,
+      "section": 772,
+      "size": 80
+    },
+    "uacpi_table_load": {
+      "type": 2,
+      "section": 776,
+      "size": 76
+    },
+    "uacpi_table_get_by_index": {
+      "type": 2,
+      "section": 780,
+      "size": 68
+    },
+    "uacpi_table_ref_by_index": {
+      "type": 2,
+      "section": 782,
+      "size": 36
+    },
+    "uacpi_table_ref": {
+      "type": 2,
+      "section": 784,
+      "size": 40
+    },
+    "uacpi_table_unref_by_index": {
+      "type": 2,
+      "section": 786,
+      "size": 36
+    },
+    "uacpi_table_fadt": {
+      "type": 2,
+      "section": 788,
+      "size": 160
+    },
+    "uacpi_for_each_subtable": {
+      "type": 2,
+      "section": 790,
+      "size": 232
+    },
+    "fadt_version_sizes": {
+      "type": 1,
+      "section": 799,
+      "size": 12
+    },
+    "uacpi_object_get_type": {
+      "type": 2,
+      "section": 831,
+      "size": 8
+    },
+    "uacpi_object_get_type_bit": {
+      "type": 2,
+      "section": 832,
+      "size": 16
+    },
+    "uacpi_object_get_integer": {
+      "type": 2,
+      "section": 835,
+      "size": 40
+    },
+    "uacpi_object_assign_integer": {
+      "type": 2,
+      "section": 837,
+      "size": 68
+    },
+    "uacpi_object_get_string": {
+      "type": 2,
+      "section": 845,
+      "size": 28
+    },
+    "uacpi_object_get_buffer": {
+      "type": 2,
+      "section": 847,
+      "size": 28
+    },
+    "uacpi_object_is_aml_namepath": {
+      "type": 2,
+      "section": 849,
+      "size": 40
+    },
+    "uacpi_object_resolve_as_aml_namepath": {
+      "type": 2,
+      "section": 850,
+      "size": 96
+    },
+    "uacpi_object_assign_string": {
+      "type": 2,
+      "section": 852,
+      "size": 8
+    },
+    "uacpi_object_assign_buffer": {
+      "type": 2,
+      "section": 856,
+      "size": 8
+    },
+    "uacpi_object_create_uninitialized": {
+      "type": 2,
+      "section": 858,
+      "size": 36
+    },
+    "uacpi_object_create_integer_safe": {
+      "type": 2,
+      "section": 860,
+      "size": 160
+    },
+    "uacpi_get_aml_bitness": {
+      "type": 2,
+      "section": 1004,
+      "size": 140
+    },
+    "uacpi_object_create_integer": {
+      "type": 2,
+      "section": 862,
+      "size": 48
+    },
+    "uacpi_object_create_string": {
+      "type": 2,
+      "section": 864,
+      "size": 56
+    },
+    "uacpi_object_create_buffer": {
+      "type": 2,
+      "section": 866,
+      "size": 56
+    },
+    "uacpi_object_create_cstring": {
+      "type": 2,
+      "section": 868,
+      "size": 92
+    },
+    "uacpi_object_get_package": {
+      "type": 2,
+      "section": 870,
+      "size": 56
+    },
+    "uacpi_object_create_reference": {
+      "type": 2,
+      "section": 872,
+      "size": 180
+    },
+    "uacpi_object_assign_reference": {
+      "type": 2,
+      "section": 874,
+      "size": 204
+    },
+    "uacpi_object_get_dereferenced": {
+      "type": 2,
+      "section": 876,
+      "size": 88
+    },
+    "uacpi_object_get_processor_info": {
+      "type": 2,
+      "section": 878,
+      "size": 68
+    },
+    "uacpi_object_get_power_resource_info": {
+      "type": 2,
+      "section": 880,
+      "size": 48
+    },
+    "uacpi_object_assign_package": {
+      "type": 2,
+      "section": 882,
+      "size": 344
+    },
+    "uacpi_object_create_package": {
+      "type": 2,
+      "section": 886,
+      "size": 60
+    },
+    "uacpi_is_platform_reduced_hardware": {
+      "type": 2,
+      "section": 939,
+      "size": 56
+    },
+    "uacpi_context_set_log_level": {
+      "type": 2,
+      "section": 941,
+      "size": 24
+    },
+    "uacpi_context_set_proactive_table_checksum": {
+      "type": 2,
+      "section": 945,
+      "size": 36
+    },
+    "uacpi_state_reset": {
+      "type": 2,
+      "section": 950,
+      "size": 72
+    },
+    "uacpi_context_set_loop_timeout": {
+      "type": 2,
+      "section": 952,
+      "size": 20
+    },
+    "uacpi_context_set_max_call_stack_depth": {
+      "type": 2,
+      "section": 954,
+      "size": 24
+    },
+    "uacpi_context_get_loop_timeout": {
+      "type": 2,
+      "section": 956,
+      "size": 12
+    },
+    "uacpi_initialize": {
+      "type": 2,
+      "section": 960,
+      "size": 380
+    },
+    "uacpi_namespace_load": {
+      "type": 2,
+      "section": 962,
+      "size": 580
+    },
+    "uacpi_namespace_initialize": {
+      "type": 2,
+      "section": 968,
+      "size": 560
+    },
+    "uacpi_eval_sta": {
+      "type": 2,
+      "section": 1034,
+      "size": 72
+    },
+    "uacpi_eval_simple": {
+      "type": 2,
+      "section": 974,
+      "size": 12
+    },
+    "uacpi_execute": {
+      "type": 2,
+      "section": 976,
+      "size": 8
+    },
+    "uacpi_execute_simple": {
+      "type": 2,
+      "section": 978,
+      "size": 12
+    },
+    "uacpi_eval_simple_typed": {
+      "type": 2,
+      "section": 982,
+      "size": 16
+    },
+    "uacpi_eval_integer": {
+      "type": 2,
+      "section": 984,
+      "size": 60
+    },
+    "uacpi_eval_string_or_buffer": {
+      "type": 2,
+      "section": 988,
+      "size": 12
+    },
+    "uacpi_eval_simple_string_or_buffer": {
+      "type": 2,
+      "section": 990,
+      "size": 16
+    },
+    "uacpi_eval_string": {
+      "type": 2,
+      "section": 992,
+      "size": 12
+    },
+    "uacpi_eval_simple_string": {
+      "type": 2,
+      "section": 994,
+      "size": 16
+    },
+    "uacpi_eval_buffer": {
+      "type": 2,
+      "section": 996,
+      "size": 12
+    },
+    "uacpi_eval_package": {
+      "type": 2,
+      "section": 1000,
+      "size": 12
+    },
+    "uacpi_eval_simple_package": {
+      "type": 2,
+      "section": 1002,
+      "size": 16
+    },
+    "uacpi_eisa_id_to_string": {
+      "type": 2,
+      "section": 1024,
+      "size": 104
+    },
+    "uacpi_eval_hid": {
+      "type": 2,
+      "section": 1026,
+      "size": 380
+    },
+    "uacpi_free_id_string": {
+      "type": 2,
+      "section": 1028,
+      "size": 12
+    },
+    "uacpi_eval_cid": {
+      "type": 2,
+      "section": 1030,
+      "size": 636
+    },
+    "uacpi_free_pnp_id_list": {
+      "type": 2,
+      "section": 1032,
+      "size": 12
+    },
+    "uacpi_eval_adr": {
+      "type": 2,
+      "section": 1036,
+      "size": 20
+    },
+    "uacpi_eval_cls": {
+      "type": 2,
+      "section": 1038,
+      "size": 316
+    },
+    "uacpi_eval_uid": {
+      "type": 2,
+      "section": 1040,
+      "size": 332
+    },
+    "uacpi_get_namespace_node_info": {
+      "type": 2,
+      "section": 1042,
+      "size": 860
+    },
+    "uacpi_free_namespace_node_info": {
+      "type": 2,
+      "section": 1046,
+      "size": 12
+    },
+    "uacpi_find_devices_at": {
+      "type": 2,
+      "section": 1050,
+      "size": 160
+    },
+    "uacpi_find_devices": {
+      "type": 2,
+      "section": 1054,
+      "size": 184
+    },
+    "uacpi_set_interrupt_model": {
+      "type": 2,
+      "section": 1056,
+      "size": 192
+    },
+    "uacpi_get_pci_routing_table": {
+      "type": 2,
+      "section": 1058,
+      "size": 736
+    },
+    "uacpi_free_pci_routing_table": {
+      "type": 2,
+      "section": 1060,
+      "size": 12
+    }
+  }
+}

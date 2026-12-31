@@ -162,6 +162,35 @@ the corrected RPC polling paths, and the remaining notification gaps.
   it. Require complete framing, table integrity and successful matching boot
   artifacts before accepting exported fixtures. Host observations grant no
   resource authority or native interrupt-mode selection.
+  `_CRS` decoding must reject the entire buffer on unsupported descriptors,
+  alternatives, unresolved source tails or conflicts. Preserve translation and
+  interrupt numbering/electrical flags; parsed descriptions and firmware memory
+  hints grant no mapping/IRQ/cache authority. The [bounded resource profile](acpi-resources.md)
+  still needs native namespace/topology and driver admission.
+  `_PRT` decoding must validate the complete four-field packages, DWORD widths,
+  all-functions addresses, zero-based pins and exact-zero direct sources before
+  narrowing. Preserve engine-tagged link paths and originating scope, reject
+  duplicate device/pin pairs, and index all accepted `_CRS` descriptors rather
+  than just interrupts. [Route descriptions](acpi-routing.md) do not establish
+  link identity, controller topology, electrical compatibility or IRQ authority.
+  Same-worker host namespace snapshots must resolve tagged links through the
+  engine before reset, retaining actual query scope and complete static ancestry,
+  identity and resource provenance. No follow-up AML may run in that static
+  profile. Methods, alias nodes, unsupported identity or disabled ancestors reject
+  the whole observation; only a genuinely missing `_STA` may use its recorded
+  default. Snapshot indices/paths are not native generations or admission owners.
+  The selected [isolated AML bootstrap](../architecture/acpi-bootstrap.md) must
+  authenticate independently of TPM-dependent operational artifact selection.
+  Separate public boot selection from custody before introducing a key-release
+  dependency; the worker receives neither keys nor hardware grants. Freestanding
+  imports and per-function stack records do not qualify native callback/FFI,
+  peak stack, complete retirement or signed-image execution.
+  The [restricted C callback candidate](../../tools/aml-native/adapter.md) is
+  private and single-use: retain immutable input backing through actual worker
+  retirement, admit its whole static image, and keep failures sticky. Its IRQ
+  tokens describe logical serialization only; never use it as kernel/IRQ or
+  multithreaded synchronization. Zero private counters cannot acknowledge root,
+  stack or borrowed-memory release.
 
 - Early ARM serial discovery must preserve the SPCR interface and GAS access
   width/spacing, complete mapped span and optional GIC IRQ as well as its base.
@@ -1393,6 +1422,14 @@ the corrected RPC polling paths, and the remaining notification gaps.
   callback-registration API.
 
 ## Runtime ABI and layer boundaries
+
+- Select the compiler for the build role through the two exact
+  [Rust toolchain pins](rust-toolchains.md). Qualified host suites and signing
+  use stable; custom target/runtime and charged-allocation harnesses retain
+  nightly. Preserve matching Cargo/rustc/rustdoc, explicit host selection outside
+  the kernel Cargo configuration, and both SDK fingerprint-bound compiler pins.
+  Stable migration must not remove ownership charging or change target ABI/FP
+  behavior to avoid a feature gate.
 
 - CQ wait has one checked ABI (88): explicit timeout milliseconds, queue and
   timed flag, with readiness/deadline/admission rejection kept distinct. Syscalls

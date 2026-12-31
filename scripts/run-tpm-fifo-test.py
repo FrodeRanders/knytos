@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Host-driven QEMU FIFO/MMIO qualification; guest CPUs remain paused."""
+import tomllib
 import argparse
 import hashlib
 import json
@@ -12,6 +13,7 @@ import tempfile
 import time
 import uuid
 ROOT=Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 IMAGE='knytos-tpm-fifo-test:local'
 def run(command,log,*,env=None,cwd=ROOT,timeout=120):
     with log.open('ab') as stream:
@@ -28,7 +30,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=False);output=args.output.resolve();log=output/'preparation.log'
     result={'passed':False,'scope':'host-driven QEMU FIFO MMIO with guest CPUs paused; no native kernel/firmware, measured boot, custody or physical qualification','results':[]}
-    sources=['Cargo.lock','docker/tpm-fifo-test/Dockerfile','scripts/run-tpm-fifo-test.py','scripts/tpm-fifo-worker.py','scripts/tpm-fifo-bridge.py','crates/knytos-launch/src/trust/installation/tpm2.rs','crates/knytos-launch/src/trust/installation/tpm2/fifo.rs','crates/knytos-launch/src/trust/installation/tpm2/fifo/fdt.rs','crates/knytos-launch/src/trust/installation/tpm2/mmio.rs','crates/knytos-launch/src/trust/installation/tpm2/fence.rs','crates/knytos-launch/src/trust/installation/tpm2/recipient.rs','crates/knytos-launch/tests/installation_fifo.rs','crates/knytos-launch/tests/installation_fifo_fdt.rs','crates/knytos-launch/tests/installation_fifo_qemu.rs','crates/knytos-launch/examples/generate_boot_guard_fixture.rs']
+    sources=['Cargo.lock', "tools/cluster-sign/rust-toolchain.toml",'docker/tpm-fifo-test/Dockerfile','scripts/run-tpm-fifo-test.py','scripts/tpm-fifo-worker.py','scripts/tpm-fifo-bridge.py','crates/knytos-launch/src/trust/installation/tpm2.rs','crates/knytos-launch/src/trust/installation/tpm2/fifo.rs','crates/knytos-launch/src/trust/installation/tpm2/fifo/fdt.rs','crates/knytos-launch/src/trust/installation/tpm2/mmio.rs','crates/knytos-launch/src/trust/installation/tpm2/fence.rs','crates/knytos-launch/src/trust/installation/tpm2/recipient.rs','crates/knytos-launch/tests/installation_fifo.rs','crates/knytos-launch/tests/installation_fifo_fdt.rs','crates/knytos-launch/tests/installation_fifo_qemu.rs','crates/knytos-launch/examples/generate_boot_guard_fixture.rs']
     result['sources_sha256']={s:hashlib.sha256((ROOT/s).read_bytes()).hexdigest() for s in sources}
     try:
         run(['docker','build','-t',IMAGE,ROOT/'docker/tpm-fifo-test'],log,timeout=300)
@@ -37,7 +39,7 @@ def main():
             private=Path(temporary);private.chmod(0o700)
             for name in ['loader','configuration','kernel']:(private/name).write_bytes(('public '+name).encode())
             selection=private/'selection'
-            run(['cargo','+nightly-2026-11-14','run','--locked','--offline','--manifest-path',ROOT/'crates/knytos-launch/Cargo.toml','--example','generate_boot_guard_fixture','--',selection,private/'loader',private/'configuration',private/'kernel','-'],log,cwd='/private/tmp',timeout=120)
+            run(['cargo',f"+{HOST_TOOLCHAIN}",'run','--locked','--offline','--manifest-path',ROOT/'crates/knytos-launch/Cargo.toml','--example','generate_boot_guard_fixture','--',selection,private/'loader',private/'configuration',private/'kernel','-'],log,cwd='/private/tmp',timeout=120)
             for name in ['installation.bin','slot0.bin','slot1.bin']:shutil.copyfile(selection/name,private/name)
             (private/'owner.auth').write_bytes(os.urandom(32));(private/'owner.auth').chmod(0o600)
             shutil.copyfile(ROOT/'scripts/tpm-fifo-worker.py',private/'worker.py');shutil.copyfile(ROOT/'scripts/tpm-fifo-bridge.py',private/'bridge.py')
@@ -52,7 +54,7 @@ def main():
                     # Preserve only public input and DTB alongside the host test.
                     shutil.copyfile(private/'installation.bin',case/'installation.bin')
                     environment=dict(os.environ,KNYTOS_FIFO_CONTAINER=container,KNYTOS_FIFO_INPUT=str(case),KNYTOS_FIFO_ARCH=arch,KNYTOS_FIFO_EXPECT=expected)
-                    run(['cargo','+nightly-2026-11-14','test','--locked','--offline','--manifest-path',ROOT/'crates/knytos-launch/Cargo.toml','--test','installation_fifo_qemu','--','--ignored','--nocapture'],case/'test.log',env=environment,cwd='/private/tmp',timeout=120)
+                    run(['cargo',f"+{HOST_TOOLCHAIN}",'test','--locked','--offline','--manifest-path',ROOT/'crates/knytos-launch/Cargo.toml','--test','installation_fifo_qemu','--','--ignored','--nocapture'],case/'test.log',env=environment,cwd='/private/tmp',timeout=120)
                     text=(case/'test.log').read_text();marker='FIFO QEMU: exact authorization rejection retained attempted lock owner' if expected=='wrong-auth' else 'FIFO QEMU: exact locked snapshot counter=2 and unmeasured PCRs passed'
                     if marker not in text or 'test result: ok. 1 passed; 0 failed' not in text:raise RuntimeError('incomplete FIFO test verdict')
                     verdict['passed']=True

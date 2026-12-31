@@ -31,10 +31,11 @@ class Gate(unittest.TestCase):
         cargo.write_text('''#!/usr/bin/env python3
 import json,os,sys
 from pathlib import Path
+toolchain = sys.argv.pop(1) if sys.argv[1].startswith("+") else None
 if sys.argv[1:]==["audit","--version"]:
     print("cargo-audit-audit "+os.environ["FIXTURE_VERSION"])
 else:
-    Path(os.environ["FIXTURE_ARGS"]).write_text(json.dumps({"args":sys.argv[1:],"cwd":os.getcwd()}))
+    Path(os.environ["FIXTURE_ARGS"]).write_text(json.dumps({"args":sys.argv[1:],"cwd":os.getcwd(),"toolchain":toolchain}))
     print(os.environ["FIXTURE_REPORT"])
     sys.exit(int(os.environ.get("FIXTURE_EXIT","0")))
 ''')
@@ -52,6 +53,8 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         call = json.loads((self.directory / "args.json").read_text())
         self.assertEqual(call["cwd"], str(ROOT))
+        host = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        self.assertEqual(call["toolchain"], "+" + host)
         self.assertEqual(call["args"], ["audit", "--db", str(ROOT / "target/security-audit/advisory-db"),
                                       "--url", "https://github.com/RustSec/advisory-db.git",
                                       "--file", str(ROOT / "Cargo.lock"), "--json", "--deny", "warnings"])
@@ -104,7 +107,8 @@ else:
             with self.subTest(workflow=name):
                 workflow = (ROOT / ".github/workflows" / name).read_text()
                 job = workflow.split("  dependency-advisories:\n", 1)[1].split("  formatting:\n", 1)[0]
-                self.assertIn('cargo install --locked --version "$(cat "$GITHUB_WORKSPACE/.cargo/audit-version")" cargo-audit', job)
+                host = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
+                self.assertIn(f'cargo +{host} install --locked --version "$(cat "$GITHUB_WORKSPACE/.cargo/audit-version")" cargo-audit', job)
                 self.assertIn("working-directory: ${{ runner.temp }}", job)
                 self.assertIn("run: python3 scripts/check-dependency-advisories.py", job)
                 self.assertNotIn("continue-on-error", job)

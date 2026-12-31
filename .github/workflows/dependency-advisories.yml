@@ -22,20 +22,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pinned Rust nightly
+      - name: Install pinned host Rust
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
         with:
-          toolchain: nightly-2026-11-14
+          toolchain: 1.101.0
 
       - name: Install pinned advisory scanner
         working-directory: ${{ runner.temp }}
         run: |
-          cargo install --locked --version "$(cat "$GITHUB_WORKSPACE/.cargo/audit-version")" cargo-audit
+          cargo +1.101.0 install --locked --version "$(cat "$GITHUB_WORKSPACE/.cargo/audit-version")" cargo-audit
 
       - name: Record advisory inputs
         run: |
-          cargo audit --version
-          sha256sum Cargo.lock .cargo/audit.toml .cargo/audit-version scripts/check-dependency-advisories.py
+          cargo +1.101.0 audit --version
+          sha256sum Cargo.lock .cargo/audit.toml .cargo/audit-version scripts/check-dependency-advisories.py tools/cluster-sign/rust-toolchain.toml
 
       - name: Check complete lockfile, including warnings and yanked packages
         run: python3 scripts/check-dependency-advisories.py

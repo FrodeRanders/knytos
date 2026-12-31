@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Disposable native recipient release with separately approved enrollment."""
 import argparse
+import tomllib
 import hashlib
 import importlib.util
 import json
@@ -11,6 +12,7 @@ import subprocess
 import tempfile
 import uuid
 ROOT = Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 IMAGE = 'knytos-boot-guard-test:local'
 
 def module(name, file):
@@ -28,7 +30,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output.resolve()
     result = {'passed': False, 'scope': 'native x86 TPM policy-only recipient release and management authentication under approved fixture enrollment; no kernel secret transfer or production platform/channel qualification'}
-    sources = ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'tools/boot-guard/Cargo.toml', 'crates/knytos-launch/Cargo.toml', 'docker/boot-guard-test/Dockerfile', 'scripts/run-boot-release-test.py', 'scripts/boot-release-test-worker.py', 'scripts/boot-release-results.py', 'scripts/run-boot-guard-test.py', 'scripts/run-secure-boot-test.py', 'scripts/prepare-management-tls-fixture.py']
+    sources = ['Cargo.toml', 'Cargo.lock', "tools/cluster-sign/rust-toolchain.toml", 'rust-toolchain.toml', 'tools/boot-guard/Cargo.toml', 'crates/knytos-launch/Cargo.toml', 'docker/boot-guard-test/Dockerfile', 'scripts/run-boot-release-test.py', 'scripts/boot-release-test-worker.py', 'scripts/boot-release-results.py', 'scripts/run-boot-guard-test.py', 'scripts/run-secure-boot-test.py', 'scripts/prepare-management-tls-fixture.py']
     sources += ['scripts/tests/test-boot-release-results.py']
     sources += [str(p.relative_to(ROOT)) for base in (ROOT / 'crates/knytos-launch/src', ROOT / 'crates/knytos-launch/examples', ROOT / 'tools/boot-guard/src') for p in sorted(base.rglob('*.rs'))]
     result['sources_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sources}
@@ -44,7 +46,7 @@ def main():
         return completed.stdout
 
     def example(name, *arguments):
-        return run(['cargo', '+nightly-2026-11-14', 'run', '--locked', '--offline', '--manifest-path', ROOT / 'crates/knytos-launch/Cargo.toml', '--example', name, '--', *arguments], timeout=300, cwd='/private/tmp' if Path('/private/tmp').exists() else '/tmp')
+        return run(['cargo', f"+{HOST_TOOLCHAIN}", 'run', '--locked', '--offline', '--manifest-path', ROOT / 'crates/knytos-launch/Cargo.toml', '--example', name, '--', *arguments], timeout=300, cwd='/private/tmp' if Path('/private/tmp').exists() else '/tmp')
     container = 'knytos-release-' + uuid.uuid4().hex
     try:
         run(['docker', 'build', '-t', IMAGE, ROOT / 'docker/boot-guard-test'], timeout=300)

@@ -8,6 +8,10 @@ including its Sitas backends, rather than combining independent Git dependencies
 
 ## Prepare Knytos
 
+Host tooling and qualified host suites use Rust 1.101.0; kernel/runtime and UEFI
+builds retain the root nightly pin. See [toolchain selection](../reference/rust-toolchains.md)
+for installation, the qualified package set and the mixed host test runner.
+
 From a Knytos checkout at any location:
 
 ```sh
@@ -44,7 +48,9 @@ scripts/export-app-sdk.sh --fetch --output /tmp/sdk.tar.gz
 
 Export reads the OS checkout's lock and toolchain, includes local OS source
 changes, and records its commit, dirty state, runtime ABI and exact file hashes
-in `sdk.json`. Sitas always comes from its locked commit. The resulting archive
+in `sdk.json`. Schema 3 records separate target and host compiler pins: logic
+tests and signing use stable, while target builds keep nightly. Sitas always
+comes from its locked commit. The resulting archive
 has no paths to either source checkout. SDK-created applications copy the SDK
 under their own `.knytos/` and use relative Cargo and plan paths.
 

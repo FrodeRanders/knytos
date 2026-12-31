@@ -33,6 +33,7 @@ done
 
 REVISION="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
 TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' "$ROOT/rust-toolchain.toml" | head -1)"
+HOST_TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT/tools/cluster-sign/rust-toolchain.toml")"
 if [ -z "$OUTPUT" ]; then
     OUTPUT="$ROOT/target/knytos-app-sdk-${REVISION:0:12}.tar.gz"
 fi
@@ -111,9 +112,10 @@ for key in dev-key.hex dev-operations-key.hex dev-operations-key.pub \
 done
 
 cat > "$SDK/VERSION" <<EOF
-sdk_schema=2
+sdk_schema=3
 os_revision=$REVISION
 toolchain=$TOOLCHAIN
+host_toolchain=$HOST_TOOLCHAIN
 EOF
 
 cat > "$SDK/README.md" <<'EOF'
@@ -130,7 +132,7 @@ any service binary.
 - `platform/<arch>/` holds the target specification and linker script for
   `aarch64` and `x86_64`.
 - `signer/` is a standalone Cargo workspace with `cluster-sign` and its launch
-  ABI dependency. Build it with the pinned toolchain, then use `elf-sign`,
+  ABI dependency. Build it with the pinned host toolchain, then use `elf-sign`,
   `sha256`, `deployment-sign`, `deployment-notify`, and `deployment-status`.
 - `keys/` holds the publicly known development keys only. Production keys are
   held offline and never belong in an SDK.
@@ -142,7 +144,7 @@ any service binary.
   clients and owned Sitas call adapter, the client Kafka codec, and dependency-lock-pinned
   Sitas core/native/Unix backends for host tests and EL0 builds.
 - `sdk.json` binds the exact source snapshot, file hashes, runtime ABI, Sitas
-  revision and toolchain. `VERSION` retains the basic tooling metadata.
+  revision and target/host toolchains. `VERSION` retains the basic tooling metadata.
 - `knytos doctor`, `knytos new DIR`, `knytos test DIR` and
   `knytos build DIR --arch aarch64 --output app.elf` provide the development
   loop. `package` requires an explicit key file, version and rollback counter;
@@ -151,11 +153,11 @@ any service binary.
 - External Cargo dependencies and toolchain components are resolved normally;
   this is a source SDK, not a fully offline distribution.
 
-Toolchain prerequisites: `rust-src` and `llvm-tools`.
+Install both pinned toolchains. Target builds additionally require `rust-src` and `llvm-tools`.
 
 ```sh
-rustup component add rust-src llvm-tools
-rustup toolchain install "$(sed -n 's/^toolchain=//p' VERSION)"
+rustup toolchain install "$(sed -n 's/^toolchain=//p' VERSION)" --component rust-src --component llvm-tools
+rustup toolchain install "$(sed -n 's/^host_toolchain=//p' VERSION)"
 ./knytos doctor
 ./knytos new /path/to/my-app
 ./knytos test /path/to/my-app
@@ -164,10 +166,10 @@ rustup toolchain install "$(sed -n 's/^toolchain=//p' VERSION)"
 EOF
 
 # Hash the exact exported snapshot, including uncommitted source changes.
-python3 - "$SDK" "$REVISION" "$TOOLCHAIN" "$SITAS_REVISION" "$ROOT" <<'PYSDK'
+python3 - "$SDK" "$REVISION" "$TOOLCHAIN" "$HOST_TOOLCHAIN" "$SITAS_REVISION" "$ROOT" <<'PYSDK'
 from pathlib import Path
 import hashlib, json, re, subprocess, sys
-sdk, revision, toolchain, sitas, root = sys.argv[1:]
+sdk, revision, toolchain, host_toolchain, sitas, root = sys.argv[1:]
 sdk = Path(sdk)
 source = (Path(root) / 'crates/knytos-launch/src/execution_target.rs').read_text()
 abi = int(re.search(r'pub const RUNTIME_ABI: u32 = (\d+)', source).group(1))
@@ -175,7 +177,7 @@ launch_source = (Path(root) / 'crates/knytos-launch/src/lib.rs').read_text()
 launch = {part.lower(): int(re.search(r'pub const LAUNCH_ABI_' + part + r': u16 = (\d+)', launch_source).group(1)) for part in ['MAJOR', 'MINOR']}
 files = {str(p.relative_to(sdk)): hashlib.sha256(p.read_bytes()).hexdigest()
          for p in sorted(sdk.rglob('*')) if p.is_file()}
-lock = dict(schema=2, os_revision=revision, toolchain=toolchain,
+lock = dict(schema=3, os_revision=revision, toolchain=toolchain, host_toolchain=host_toolchain,
             runtime_abi=abi, launch_abi=launch, sitas_revision=sitas,
             source_dirty=bool(subprocess.check_output(['git', '-C', root, 'status', '--porcelain'])),
             files=files)

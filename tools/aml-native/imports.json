@@ -1,0 +1,16 @@
+{
+  "required_imports": {
+    "policy_hooks": ["knytos_aml_checkpoint", "knytos_aml_fault", "knytos_aml_opcode"],
+    "input_mapping": ["uacpi_kernel_get_rsdp", "uacpi_kernel_map", "uacpi_kernel_unmap"],
+    "allocation": ["uacpi_kernel_alloc", "uacpi_kernel_free"],
+    "clock_and_log": ["uacpi_kernel_get_nanoseconds_since_boot", "uacpi_kernel_log"],
+    "serialized_runtime": ["uacpi_kernel_create_semaphore", "uacpi_kernel_free_semaphore", "uacpi_kernel_wait_for_semaphore", "uacpi_kernel_signal_semaphore", "uacpi_kernel_create_spinlock", "uacpi_kernel_free_spinlock", "uacpi_kernel_lock_spinlock", "uacpi_kernel_unlock_spinlock", "uacpi_kernel_get_thread_id", "uacpi_kernel_disable_interrupts", "uacpi_kernel_restore_interrupts"],
+    "denied_async_and_wait": ["uacpi_kernel_create_work_item", "uacpi_kernel_free_work_item", "uacpi_kernel_schedule_work", "uacpi_kernel_wait_for_work_completion", "uacpi_kernel_sleep", "uacpi_kernel_stall", "uacpi_kernel_handle_firmware_request"],
+    "denied_pci": ["uacpi_kernel_pci_device_open", "uacpi_kernel_pci_device_close", "uacpi_kernel_pci_read8", "uacpi_kernel_pci_read16", "uacpi_kernel_pci_read32", "uacpi_kernel_pci_write8", "uacpi_kernel_pci_write16", "uacpi_kernel_pci_write32"],
+    "denied_io": ["uacpi_kernel_io_map", "uacpi_kernel_io_unmap", "uacpi_kernel_io_read8", "uacpi_kernel_io_read16", "uacpi_kernel_io_read32", "uacpi_kernel_io_write8", "uacpi_kernel_io_write16", "uacpi_kernel_io_write32"],
+    "denied_mmio": ["uacpi_kernel_mmio_read8", "uacpi_kernel_mmio_read16", "uacpi_kernel_mmio_read32", "uacpi_kernel_mmio_read64", "uacpi_kernel_mmio_write8", "uacpi_kernel_mmio_write16", "uacpi_kernel_mmio_write32", "uacpi_kernel_mmio_write64"]
+  },
+  "optional_compiler_memory": ["memcpy", "memmove", "memset", "memcmp"],
+  "required_exports": ["uacpi_initialize", "uacpi_namespace_load", "uacpi_eval", "uacpi_state_reset", "uacpi_object_resolve_as_aml_namepath", "uacpi_namespace_node_acquire_object", "uacpi_namespace_node_generate_absolute_path", "uacpi_object_get_package"],
+  "max_static_frame_bytes": 16384
+}

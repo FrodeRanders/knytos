@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Qualify sealed recipient release and a boot-time write fence in a host TPM."""
 import argparse
+import tomllib
 import hashlib
 import importlib.util
 import json
@@ -12,6 +13,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 IMAGE = "knytos-boot-guard-test:local"
 
 
@@ -23,7 +25,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output.resolve()
     result = {"passed": False, "scope": "host-injected measurements, real TPM policy-only recipient release and boot-time NV write locks; no native boot/custody qualification"}
-    paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "scripts/run-boot-recipient-tpm-test.py", "scripts/boot-recipient-test-worker.py", "scripts/prepare-management-tls-fixture.py", "docker/boot-guard-test/Dockerfile", "crates/knytos-launch/Cargo.toml"]
+    paths = ["Cargo.toml", "Cargo.lock", "tools/cluster-sign/rust-toolchain.toml", "rust-toolchain.toml", "scripts/run-boot-recipient-tpm-test.py", "scripts/boot-recipient-test-worker.py", "scripts/prepare-management-tls-fixture.py", "docker/boot-guard-test/Dockerfile", "crates/knytos-launch/Cargo.toml"]
     paths += ["scripts/tests/test-boot-recipient-policy.py"]
     paths += [str(p.relative_to(ROOT)) for base in (ROOT / "crates/knytos-launch/src", ROOT / "crates/knytos-launch/examples") for p in sorted(base.rglob("*.rs"))]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths}
@@ -40,7 +42,7 @@ def main():
             raise RuntimeError("missing exact fixture input rejection")
         return completed.stdout
     def example(name, *arguments, rejection=None):
-        return run(["cargo", "+nightly-2026-11-14", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", name, "--", *arguments], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", rejection=rejection)
+        return run(["cargo", f"+{HOST_TOOLCHAIN}", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", name, "--", *arguments], timeout=300, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", rejection=rejection)
     container = "knytos-recipient-" + uuid.uuid4().hex
     try:
         run(["docker", "build", "-t", IMAGE, ROOT / "docker/boot-guard-test"], timeout=300)

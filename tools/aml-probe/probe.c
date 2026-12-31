@@ -21,6 +21,8 @@
 #include <uacpi/context.h>
 #include <uacpi/kernel_api.h>
 #include <uacpi/internal/opcodes.h>
+#include <uacpi/internal/namespace.h>
+#include <uacpi/internal/utilities.h>
 #include <uacpi/namespace.h>
 #include <uacpi/tables.h>
 #include <uacpi/types.h>
@@ -481,13 +483,18 @@ static void print_result(const struct result_snapshot *snapshot, size_t index)
             printf(",\"namepath\":%s", node->namepath ? "true" : "false");
     }
 }
+#include "namespace_probe.h"
 int main(int argc, char **argv)
 {
     uacpi_status status = UACPI_STATUS_OK;
     uacpi_object *result = NULL;
     struct result_snapshot snapshot = { 0 };
+    struct namespace_snapshot namespace = { 0 };
+    uacpi_namespace_node *query = NULL, *scope = NULL;
     size_t root = 0;
     if (argc < 8) return 2;
+    int resolve_namespace = strncmp(argv[1], "@namespace:", 11) == 0;
+    const char *path = argv[1] + (resolve_namespace ? 11 : 0);
     owner.dispatch_limit = number(argv[2], 10000000);
     owner.heap_limit = (size_t)number(argv[3], 16 * 1024 * 1024);
     owner.deadline_ns = monotonic_ns() + number(argv[4], 10000) * 1000000;
@@ -512,11 +519,16 @@ int main(int argc, char **argv)
     if (!owner.failure && status == UACPI_STATUS_OK)
         status = uacpi_set_table_installation_handler(deny_table_install);
     if (!owner.failure && status == UACPI_STATUS_OK) status = uacpi_namespace_load();
+    if (!owner.failure && status == UACPI_STATUS_OK && resolve_namespace)
+        status = namespace_query(path, &query, &scope);
     if (!owner.failure && status == UACPI_STATUS_OK)
-        status = uacpi_eval_simple(NULL, argv[1], &result);
+        status = uacpi_eval_simple(resolve_namespace ? query : NULL,
+                                   resolve_namespace ? NULL : path, &result);
     if (!owner.failure && status == UACPI_STATUS_OK && result) {
         status = snapshot_result(result, 1, &snapshot, &root);
     } else if (!owner.failure && status == UACPI_STATUS_OK) reject("engine-error");
+    if (!owner.failure && status == UACPI_STATUS_OK && resolve_namespace)
+        status = snapshot_namespace(query, scope, result, &snapshot, &namespace);
     if (status != UACPI_STATUS_OK) knytos_aml_fault(status);
     if (!owner.failure) {
         uacpi_object_unref(result);
@@ -531,6 +543,11 @@ int main(int argc, char **argv)
         fputs("{\"accepted\":true,", stdout);
         print_result(&snapshot, root);
         putchar(',');
+        if (resolve_namespace) {
+            fputs("\"namespace\":", stdout);
+            print_namespace(&snapshot, &namespace);
+            putchar(',');
+        }
     }
     printf("\"status\":%u,\"peak_allocations\":%zu,\"retained_allocations\":%zu,",
            (unsigned)status, owner.peak_count, owner.live_count);

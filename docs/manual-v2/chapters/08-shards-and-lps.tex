@@ -32,6 +32,28 @@ physical allocator is not NUMA-aware, and x86-64 has no PCID policy: CR3
 reloads flush non-global translations. Affinity alone therefore does not
 promise that translations remain cached across context switches.
 
+\begin{architecturalcomparison}{Composite and authority over CPU time}
+Composite decomposes even scheduling policy into userspace components
+\cite{prior:composite}. Its temporal capabilities delegate finite CPU budgets
+between scheduler domains, with priority tracking to constrain interference
+\cite{prior:tcaps}. This addresses a question beyond access to an endpoint:
+whose execution allowance pays for the service work a request causes?
+
+Knytos keeps per-LP scheduling in the kernel and lets independently scheduled
+services receive queued calls. A \texttt{PendingCall} retains authority and
+borrows while the caller's shard runs other tasks. It does not delegate a CPU
+budget to the receiver. Original allocation sponsorship, bounded queues and
+absolute deadlines therefore do not establish temporal isolation. A deadline
+also cannot reclaim accepted work before confirmed completion or cancellation.
+
+Composite is relevant comparative prior art, without a claim of implementation
+ancestry. The useful next step is to specify CPU attribution for queued,
+nested and deferred service work, including cleanup after client exhaustion.
+User-level scheduling or a different IPC mechanism would need a separate design
+decision. The \repofiletext|docs/research/related-systems.md|{research comparison}
+also covers Composite's resource-table policy, SPECK quiescence and C3 recovery.
+\end{architecturalcomparison}
+
 \section{The shard: the userspace unit of ownership}
 
 A shard is a userspace ownership and execution domain. The rules of the shard are

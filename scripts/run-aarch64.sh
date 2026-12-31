@@ -688,7 +688,7 @@ fi
 DEPLOYMENT_DESCRIPTOR=""
 DEPLOYMENT_RELEASE=""
 CLUSTER_SIGN_BIN="${ROOT_DIR}/target/debug/cluster-sign"
-SIGN_TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT_DIR/rust-toolchain.toml")"
+SIGN_TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)"/\1/p' "$ROOT_DIR/tools/cluster-sign/rust-toolchain.toml")"
 if [ "$DEPLOYMENT_INGRESS_TEST" = "1" ] || [ "$SHUTDOWN_INGRESS_TEST" = "1" ]; then
     (cd /tmp && cargo +"$SIGN_TOOLCHAIN" build --locked --quiet --manifest-path "${ROOT_DIR}/tools/cluster-sign/Cargo.toml")
 fi

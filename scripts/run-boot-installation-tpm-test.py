@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Disposable host software-TPM qualification, without native boot or custody."""
 import argparse
+import tomllib
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 IMAGE = "knytos-boot-trust-test:local"
 
 
@@ -42,7 +44,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output.resolve()
     result = {"passed": False, "scope": "host software TPM, no kernel boot, no physical power-loss or recipient custody"}
-    paths = ["Cargo.lock", "docker/boot-trust-test/Dockerfile", "scripts/run-boot-installation-tpm-test.py",
+    paths = ["Cargo.lock", "tools/cluster-sign/rust-toolchain.toml", "docker/boot-trust-test/Dockerfile", "scripts/run-boot-installation-tpm-test.py",
              "crates/knytos-launch/src/trust/installation.rs", "crates/knytos-launch/src/trust/installation/nv.rs",
              "crates/knytos-launch/tests/installation_tpm.rs", "crates/knytos-launch/tests/installation_nv.rs",
              "crates/knytos-launch/tests/support/installation.rs"]
@@ -89,7 +91,7 @@ def main():
                 (output / "nv-public.txt").write_bytes(tool("tpm2_nvreadpublic"))
                 (output / "packages.txt").write_bytes(tool("dpkg-query", "-W", "swtpm", "libtpms0", "tpm2-tools", "libtss2-esys-3.0.2-0"))
                 environment = dict(os.environ, KNYTOS_TPM_CONTAINER=container, KNYTOS_TPM_WRAPPER=str(wrapper), KNYTOS_TPM_LOCK=str(private / "installation.lock"))
-                command = ["cargo", "+nightly-2026-11-14", "test", "--locked", "--offline", "--manifest-path", str(ROOT / "crates/knytos-launch/Cargo.toml"), "--test", "installation_tpm", "--", "--ignored", "--test-threads=1", "--nocapture"]
+                command = ["cargo", f"+{HOST_TOOLCHAIN}", "test", "--locked", "--offline", "--manifest-path", str(ROOT / "crates/knytos-launch/Cargo.toml"), "--test", "installation_tpm", "--", "--ignored", "--test-threads=1", "--nocapture"]
                 result["command"] = command
                 with (output / "test.log").open("wb") as log:
                     child = subprocess.Popen(command, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", env=environment, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)

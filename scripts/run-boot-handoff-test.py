@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build and qualify the public captured-installation kernel handoff fixture."""
+import tomllib
 import argparse
 import hashlib
 import importlib.util
@@ -13,6 +14,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+HOST_TOOLCHAIN = tomllib.loads((ROOT / "tools/cluster-sign/rust-toolchain.toml").read_text())["toolchain"]["channel"]
 
 def module(name, filename):
     spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
@@ -50,7 +52,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output.resolve()
     result = {"passed": False, "scope": "public enrolled x86 guard/TPM/captured volume to kernel authority and management preparation; no production enrollment, custody, verifier rollback or network TLS qualification"}
-    sources = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "dependencies.lock", "crates/catten/Cargo.toml", "crates/catten/build.rs", "scripts/run-boot-handoff-test.py", "scripts/prepare-management-tls-fixture.py", "scripts/build-knytos-services-x86_64.sh", "scripts/sign-service-elfs.sh", "crates/knytos-launch/src/trust/installation/handoff.rs", "crates/knytos-launch/examples/generate_boot_handoff_management.rs"]
+    sources = ["Cargo.toml", "Cargo.lock", "tools/cluster-sign/rust-toolchain.toml", "rust-toolchain.toml", "dependencies.lock", "crates/catten/Cargo.toml", "crates/catten/build.rs", "scripts/run-boot-handoff-test.py", "scripts/prepare-management-tls-fixture.py", "scripts/build-knytos-services-x86_64.sh", "scripts/sign-service-elfs.sh", "crates/knytos-launch/src/trust/installation/handoff.rs", "crates/knytos-launch/examples/generate_boot_handoff_management.rs"]
     sources += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "crates/catten/src").rglob("*.rs"))]
     sources += ["crates/knytos-launch/examples/support/recipient.rs"]
     result["sources_sha256"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sources}
@@ -81,7 +83,7 @@ def main():
             credential_script = ROOT / "scripts/prepare-management-tls-fixture.py"
             run(["python3", "-B", "-c", "import importlib.util,sys; from pathlib import Path; spec=importlib.util.spec_from_file_location('credentials',sys.argv[1]); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.prepare_credentials(Path(sys.argv[2]))", credential_script, credentials], log, env=environment)
             resources = private / "resources"
-            run(["cargo", "+nightly-2026-11-14", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_handoff_management", "--", credentials, resources], log, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", env=environment)
+            run(["cargo", f"+{HOST_TOOLCHAIN}", "run", "--locked", "--offline", "--manifest-path", ROOT / "crates/knytos-launch/Cargo.toml", "--example", "generate_boot_handoff_management", "--", credentials, resources], log, cwd="/private/tmp" if Path("/private/tmp").exists() else "/tmp", env=environment)
             result["public_certificates_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(credentials.glob("*.der")) if p.name != "server-key.der"}
             # The guard owns its container and every guest. Invoke it in this
             # process so interruption unwinds both owners before private disposal.
